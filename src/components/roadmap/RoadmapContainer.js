@@ -18,7 +18,48 @@ import './TargetPieceTooltip.js';
 
 let cachedRoadmapCharacters = [];
 
+const ROADMAP_FAMILY_STORAGE_KEY = 'guoba_roadmap_active_family';
+const DEFAULT_ROADMAP_FAMILY = 'overview';
+const ROADMAP_FAMILIES = [
+    { key: 'overview', labelKey: 'roadmap.tabs.overview' },
+    { key: 'action-plan', labelKey: 'roadmap.tabs.actionPlan' },
+    { key: 'artifacts', labelKey: 'roadmap.tabs.artifacts' }
+];
+const VALID_ROADMAP_FAMILIES = ROADMAP_FAMILIES.map(f => f.key);
+
+function getActiveRoadmapFamily() {
+    if (typeof window !== 'undefined' && window.roadmapActiveFamily && VALID_ROADMAP_FAMILIES.includes(window.roadmapActiveFamily)) {
+        return window.roadmapActiveFamily;
+    }
+    if (typeof localStorage !== 'undefined') {
+        const saved = localStorage.getItem(ROADMAP_FAMILY_STORAGE_KEY);
+        if (saved && VALID_ROADMAP_FAMILIES.includes(saved)) {
+            return saved;
+        }
+    }
+    return DEFAULT_ROADMAP_FAMILY;
+}
+
+function rerenderCurrentRoadmap() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    const container = document.getElementById('main-container');
+    if (container && chars.length > 0) {
+        container.innerHTML = renderRoadmapContainer(
+            chars,
+            window.roadmapFocusCharNom,
+            getSavedTargetGrade(),
+            getActiveRoadmapFamily()
+        );
+    }
+}
+
 if (typeof window !== 'undefined') {
+    if (!window.roadmapActiveFamily) {
+        window.roadmapActiveFamily = getActiveRoadmapFamily();
+    }
+
     if (!window.roadmapFocusCharNom && typeof localStorage !== 'undefined') {
         window.roadmapFocusCharNom = localStorage.getItem('guoba_roadmap_focus_char') || null;
     }
@@ -26,6 +67,19 @@ if (typeof window !== 'undefined') {
     if (!window.roadmapTargetGrade) {
         window.roadmapTargetGrade = getSavedTargetGrade();
     }
+
+    window.setRoadmapFamily = function (family) {
+        const validFamily = VALID_ROADMAP_FAMILIES.includes(family) ? family : DEFAULT_ROADMAP_FAMILY;
+        if (window.roadmapActiveFamily === validFamily) return;
+        window.roadmapActiveFamily = validFamily;
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(ROADMAP_FAMILY_STORAGE_KEY, validFamily);
+        }
+        if (typeof window.hideTargetPieceTooltip === 'function') {
+            window.hideTargetPieceTooltip();
+        }
+        rerenderCurrentRoadmap();
+    };
 
     window.setRoadmapTargetGrade = function (grade) {
         const validGrade = TARGET_GRADE_OPTIONS.includes(grade) ? grade : DEFAULT_TARGET_GRADE;
@@ -446,14 +500,17 @@ if (typeof window !== 'undefined') {
                 const cat = setFarmingCategoryBtn.getAttribute('data-category') || 'all';
                 if (window.roadmapFarmingCategory !== cat) {
                     window.roadmapFarmingCategory = cat;
-                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                        ? cachedRoadmapCharacters
-                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                    const container = document.getElementById('main-container');
-                    if (container && chars.length > 0) {
-                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                    }
+                    rerenderCurrentRoadmap();
                 }
+                return;
+            }
+
+            const setFamilyBtn = e.target.closest('[data-action="set-roadmap-family"]');
+            if (setFamilyBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const family = setFamilyBtn.getAttribute('data-family') || DEFAULT_ROADMAP_FAMILY;
+                window.setRoadmapFamily(family);
                 return;
             }
         });
@@ -473,10 +530,107 @@ if (typeof window !== 'undefined') {
     }
 }
 
+function renderRoadmapFamilyContent(characters, focusCharNom, targetGrade, activeFamily, dottedDivider) {
+    if (activeFamily === 'action-plan') {
+        return `
+            <!-- Plan d'action par paliers (Quick Wins) + Total Compte -->
+            ${renderQuickWinsPlan(
+                characters,
+                focusCharNom,
+                renderFarmingAccountTotalBadge(
+                    characters,
+                    focusCharNom,
+                    typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
+                )
+            )}
+
+            <!-- Feuille de Route Quotidienne & Calendrier Hebdomadaire -->
+            ${renderDailyFarmingRoadmap(
+                characters,
+                focusCharNom,
+                typeof window !== 'undefined' ? (window.roadmapSelectedFarmingDay || 'today') : 'today',
+                typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
+            )}
+
+            ${dottedDivider}
+
+            <!-- Proche du Palier Suivant -->
+            ${renderNextGradeAdvisor(
+                characters,
+                focusCharNom,
+                typeof window !== 'undefined' ? (window.roadmapNextGradeScope || 'all') : 'all'
+            )}
+
+            ${dottedDivider}
+
+            <!-- Optimiseur de Swaps Croisés -->
+            ${renderGlobalSwapAdvisor(characters, focusCharNom)}
+        `;
+    }
+
+    if (activeFamily === 'artifacts') {
+        return `
+            <!-- Deux colonnes pour Donjons & Synthèse Mystique -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
+                <!-- Planificateur de Donjons -->
+                ${renderDomainPlanner(characters, focusCharNom, typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities', targetGrade)}
+
+                <!-- Conseiller de Synthèse Mystique -->
+                ${renderStrongboxAdvisor(characters, focusCharNom, typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities', targetGrade)}
+            </div>
+
+            <!-- Conseiller d'Élixir Sanctifiant (Transmutateur) -->
+            ${renderElixirCraftAdvisor(
+                characters,
+                focusCharNom,
+                typeof window !== 'undefined' ? (window.roadmapElixirBudget || 'all') : 'all',
+                typeof window !== 'undefined' ? (window.roadmapElixirScope || 'all') : 'all'
+            )}
+
+            ${dottedDivider}
+
+            <!-- Conseiller de Reroll Global -->
+            ${renderRerollAdvisor(
+                characters,
+                focusCharNom,
+                typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all'
+            )}
+        `;
+    }
+
+    // Vue d'ensemble (défaut)
+    return `
+        <!-- Résumé des classements -->
+        ${renderRankingsSummary(characters, focusCharNom)}
+
+        ${dottedDivider}
+
+        <!-- Baromètre de Maturité Globale -->
+        ${renderMaturityBarometer(characters, focusCharNom)}
+
+        ${dottedDivider}
+
+        <!-- Deux colonnes pour Meilleures & Pires Pièces -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
+            <!-- Hall of Fame (Meilleures Pièces) -->
+            ${renderBestPiecesShowcase(characters, focusCharNom)}
+
+            <!-- Audit des Maillons Faibles -->
+            ${renderWorstPiecesAudit(characters, focusCharNom)}
+        </div>
+
+        ${dottedDivider}
+
+        <!-- Equipes Recommandées -->
+        ${renderTeamAdvisor(characters, focusCharNom)}
+    `;
+}
+
 export function renderRoadmapContainer(
     characters,
     focusCharNom = (typeof window !== 'undefined' ? window.roadmapFocusCharNom : null),
-    targetGrade = getSavedTargetGrade()
+    targetGrade = getSavedTargetGrade(),
+    activeFamily = getActiveRoadmapFamily()
 ) {
     if (characters && characters.length > 0) {
         cachedRoadmapCharacters = characters;
@@ -490,6 +644,7 @@ export function renderRoadmapContainer(
         `;
     }
 
+    const validActiveFamily = VALID_ROADMAP_FAMILIES.includes(activeFamily) ? activeFamily : DEFAULT_ROADMAP_FAMILY;
     const count = characters.length;
     const dottedDivider = `
         <div style="margin: auto 10px; flex-grow: 1; width: unset; min-width: unset; background: none; border-color: var(--dotted-line); border-style: dashed; border-width: 1px 0 0; display: flex; clear: both;"></div>
@@ -634,94 +789,26 @@ export function renderRoadmapContainer(
                     </div>
                     </div>
                 </div>
+
+                <!-- Subheader de navigation par familles -->
+                <div class="roadmap-subnav-group" role="tablist" aria-label="${t('roadmap.page.title')}">
+                    ${ROADMAP_FAMILIES.map(f => {
+            const isSelected = validActiveFamily === f.key;
+            return `
+                        <button data-action="set-roadmap-family"
+                                data-family="${f.key}"
+                                type="button"
+                                role="tab"
+                                aria-selected="${isSelected ? 'true' : 'false'}"
+                                class="roadmap-subnav-item ${isSelected ? 'active' : ''}">
+                            <span>${t(f.labelKey)}</span>
+                        </button>
+                        `;
+        }).join('')}
+                </div>
             </div>
 
-            <!-- NOUVEAU : Résumé des classements -->
-            ${renderRankingsSummary(characters, focusCharNom)}
-            
-            ${dottedDivider}
-
-            <!-- Module 1 : Baromètre de Maturité Globale -->
-            ${renderMaturityBarometer(characters, focusCharNom)}
-
-            ${dottedDivider}
-
-            <!-- Module 2 : Plan d'action par paliers (Quick Wins) + Total Compte -->
-            ${renderQuickWinsPlan(
-                characters,
-                focusCharNom,
-                renderFarmingAccountTotalBadge(
-                    characters,
-                    focusCharNom,
-                    typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
-                )
-            )}
-
-            <!-- Feuille de Route Quotidienne & Calendrier Hebdomadaire -->
-            ${renderDailyFarmingRoadmap(
-                characters,
-                focusCharNom,
-                typeof window !== 'undefined' ? (window.roadmapSelectedFarmingDay || 'today') : 'today',
-                typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
-            )}
-
-            ${dottedDivider}
-
-            <!-- Module : Proche du Palier Suivant -->
-            ${renderNextGradeAdvisor(
-                characters,
-                focusCharNom,
-                typeof window !== 'undefined' ? (window.roadmapNextGradeScope || 'all') : 'all'
-            )}
-
-            ${dottedDivider}
-
-            <!-- Module 3 : Optimiseur de Swaps Croisés -->
-            ${renderGlobalSwapAdvisor(characters, focusCharNom)}
-            
-            ${dottedDivider}
-
-            <!-- NOUVEAU : Equipes Recommandées -->
-            ${renderTeamAdvisor(characters, focusCharNom)}
-
-            ${dottedDivider}
-
-            <!-- Deux colonnes pour Meilleures & Pires Pièces -->
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
-                <!-- Module 6 : Hall of Fame (Meilleures Pièces) -->
-                ${renderBestPiecesShowcase(characters, focusCharNom)}
-
-                <!-- Module 7 : Audit des Maillons Faibles -->
-                ${renderWorstPiecesAudit(characters, focusCharNom)}
-            </div>
-
-            ${dottedDivider}
-
-            <!-- Deux colonnes pour Donjons & Synthèse Mystique -->
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
-                <!-- Module 4 : Planificateur de Donjons -->
-                ${renderDomainPlanner(characters, focusCharNom, typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities', targetGrade)}
-
-                <!-- Module 5 : Conseiller de Synthèse Mystique -->
-                ${renderStrongboxAdvisor(characters, focusCharNom, typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities', targetGrade)}
-            </div>
-
-            <!-- Module 6 : Conseiller d'Élixir Sanctifiant (Transmutateur) -->
-            ${renderElixirCraftAdvisor(
-                characters,
-                focusCharNom,
-                typeof window !== 'undefined' ? (window.roadmapElixirBudget || 'all') : 'all',
-                typeof window !== 'undefined' ? (window.roadmapElixirScope || 'all') : 'all'
-            )}
-
-            ${dottedDivider}
-
-            <!-- Module : Conseiller de Reroll Global -->
-            ${renderRerollAdvisor(
-                characters,
-                focusCharNom,
-                typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all'
-            )}
+            ${renderRoadmapFamilyContent(characters, focusCharNom, targetGrade, validActiveFamily, dottedDivider)}
             
         </div>
     `;

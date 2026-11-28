@@ -4485,6 +4485,50 @@ input:checked+.toggle-track .star-4 {
     color: var(--text-always-white);
 }
 
+.roadmap-subnav-group {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    background: var(--shadow-subtle);
+    border-radius: 8px;
+    padding: 4px;
+    gap: 4px;
+    box-sizing: border-box;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+
+.roadmap-subnav-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 140px;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: normal;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.roadmap-subnav-item:hover:not(.active) {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.roadmap-subnav-item.active {
+    background: var(--bg-active);
+    color: var(--text-always-white);
+}
+
 .roadmap-filter-btn {
     display: inline-flex;
     align-items: center;
