@@ -325,7 +325,7 @@ export function renderIdealPiecesAdvice(persoObj, config) {
                 
                 <div style="display:flex; align-items:center; gap:10px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.1);">
                     <div style="position:relative; display:inline-block; flex-shrink:0;">
-                        <img src="${card.iconUrl}" style="width:38px; height:38px; border-radius:8px; border:2px solid ${isOffSet ? '#FFB13B' : '#FFB13B'};" alt="">
+                        <img src="${card.iconUrl}" style="width:38px; height:38px; border-radius:8px; border:2px solid var(--rarity-5);" alt="">
                         <p style="position:absolute; bottom:7px; right:1px; background:rgba(0,0,0,0.4); color:rgba(255,255,255,0.8); font-size:10px; padding:1px 4px; border-radius:8px; margin:0;">+20</p>
                     </div>
                     <div style="overflow:hidden; display:flex; flex-direction:column; justify-content:center; gap:1px; min-width:0;">

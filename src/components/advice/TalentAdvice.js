@@ -33,7 +33,7 @@ export function getTalentAdvice(persoObj, config) {
     check('burst', t('advice.talent.burst'));
 
     if (criticals.length === 0 && infos.length === 0) {
-        return [{ type: "success", color: "var(--accent-green)", title: t('advice.talent.title'), msg: t('advice.talent.ok') }];
+        return [{ type: "success", color: "var(--status-success)", title: t('advice.talent.title'), msg: t('advice.talent.ok') }];
     }
 
     let advices = [];
@@ -47,7 +47,7 @@ export function getTalentAdvice(persoObj, config) {
     if (criticals.length > 0) {
         advices.push({
             type: "critical",
-            color: "#ef4444",
+            color: "var(--status-danger)",
             title: t('advice.talent.title'),
             msg: t('advice.talent.critical', formatList(criticals))
         });
@@ -56,7 +56,7 @@ export function getTalentAdvice(persoObj, config) {
     if (infos.length > 0) {
         advices.push({
             type: "info",
-            color: "#3b82f6",
+            color: "var(--status-warning)",
             title: t('advice.talent.title'),
             msg: t('advice.talent.info', formatList(infos))
         });
@@ -68,7 +68,7 @@ export function getTalentAdvice(persoObj, config) {
 export function renderTalentAdvice(persoObj, config) {
     const talentAdvices = getTalentAdvice(persoObj, config);
     if (!talentAdvices || talentAdvices.length === 0) return '';
-    const color = talentAdvices[0].type === 'success' ? 'var(--accent-green)' : '#ef4444';
+    const color = talentAdvices[0].color || (talentAdvices[0].type === 'success' ? 'var(--status-success)' : 'var(--status-danger)');
 
     const target = (config && config.talents) || { auto: 1, skill: 1, burst: 1 };
     const talentKeys = ['auto', 'skill', 'burst'];
@@ -83,9 +83,11 @@ export function renderTalentAdvice(persoObj, config) {
 
             const lvlText = curLvl >= tgtLvl
                 ? `<span style="color:var(--text-primary);">${curLvl}</span>`
-                : `<span style="color:var(--text-muted);">${curLvl}</span> <span style="color:var(--text-always-white); font-size:11px;">➔</span> <span style="color:var(--accent-green);">${tgtLvl}</span>`;
+                : `<span style="color:var(--text-muted);">${curLvl}</span> <span style="color:var(--text-always-white); font-size:11px;">➔</span> <span style="color:var(--status-success);">${tgtLvl}</span>`;
 
-            const progressColor = curLvl >= tgtLvl ? 'var(--accent-green)' : '#ef4444';
+            const progressColor = curLvl >= tgtLvl
+                ? 'var(--status-success)'
+                : ((tgtLvl - curLvl === 1) ? 'var(--status-warning)' : 'var(--status-danger)');
 
             circlesHtml += `
                 <div style="display:flex; flex-direction:column; align-items:center; gap:6px; flex:1;">

@@ -339,7 +339,7 @@ export function getSetIcon(setKey, characters = []) {
  * Rendu d'un badge de set d'artéfact inline avec mini icône de fleur et nom en vert,
  * soulignant l'ensemble du span (icône + nom de set).
  */
-export function renderInlineSetBadge(setName, iconUrl, color = 'var(--accent-green)') {
+export function renderInlineSetBadge(setName, iconUrl, color = 'var(--status-success)') {
     if (!setName) return '';
     return `<span style="display:inline-flex; align-items:center; vertical-align:middle; gap:4px; color:${color}; font-weight:500; border-bottom:1px solid ${color}; padding-bottom:1px; line-height:1.2;">${iconUrl ? `<img src="${iconUrl}" alt="" style="width:14px; height:14px; border-radius:3px; object-fit:contain; display:inline-block; vertical-align:middle; background:rgba(255,255,255,0.05);" onerror="this.style.display='none'">` : ''}${setName}</span>`;
 }
@@ -504,20 +504,25 @@ export function calculateDomainRankings(characters, focusCharNom = null, scope =
 
         if (totalScore > 0) {
             let efficiencyKey = 'low';
-            let efficiencyColor = '#f87171';
+            let efficiencyColor = 'var(--status-danger)';
+            let efficiencyBg = 'var(--status-danger-bg)';
 
             if (isResinTrap) {
                 efficiencyKey = 'resinTrap';
-                efficiencyColor = '#f87171';
+                efficiencyColor = 'var(--status-danger)';
+                efficiencyBg = 'var(--status-danger-bg)';
             } else if (totalScore >= 7.0 || (bothSetsUseful && totalScore >= 5.0)) {
                 efficiencyKey = 'veryHigh';
-                efficiencyColor = '#22c55e';
+                efficiencyColor = 'var(--status-success)';
+                efficiencyBg = 'var(--status-success-bg)';
             } else if (totalScore >= 4.0 || isFocusTarget) {
                 efficiencyKey = 'high';
-                efficiencyColor = '#22c55e';
+                efficiencyColor = 'var(--status-success)';
+                efficiencyBg = 'var(--status-success-bg)';
             } else if (totalScore >= 2.0) {
                 efficiencyKey = 'medium';
-                efficiencyColor = '#fb923c';
+                efficiencyColor = 'var(--status-warning)';
+                efficiencyBg = 'var(--status-warning-bg)';
             }
 
             const currentLang = (typeof window !== 'undefined' && window.GUOBA_LANG)
@@ -547,6 +552,7 @@ export function calculateDomainRankings(characters, focusCharNom = null, scope =
                 trapTargetSetBadge,
                 efficiencyKey,
                 efficiencyColor,
+                efficiencyBg,
                 isFocusTarget
             });
         }
@@ -624,14 +630,14 @@ export function renderDomainPlanner(
                                                 ${t('roadmap.focus.domainPriority')}
                                             </span>
                                         ` : ''}
-                                        <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:${d.efficiencyColor}18; color:${d.efficiencyColor}; border:none; white-space:nowrap;">
+                                        <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:${d.efficiencyBg}; color:${d.efficiencyColor}; border:none; white-space:nowrap;">
                                             ${t('roadmap.domains.efficiency.' + d.efficiencyKey)}
                                         </span>
                                     </div>
                                 </div>
 
                                 ${d.bothSetsUseful ? `
-                                    <div style="font-size:11px; font-weight:normal; color:var(--accent-green); background:rgba(34,197,94,0.1); border:none; padding:5px 9px; border-radius:6px; display:flex; align-items:center; gap:6px;">
+                                    <div style="font-size:11px; font-weight:normal; color:var(--status-success); background:var(--status-success-bg); border:none; padding:5px 9px; border-radius:6px; display:flex; align-items:center; gap:6px;">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width:14px; height:14px; flex-shrink:0;">
                                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                                         </svg>
@@ -666,7 +672,7 @@ export function renderDomainPlanner(
                                                         <img src="${c.perso.image}" alt="${c.perso.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                                         <div style="display:flex; flex-direction:column; line-height:1.15;">
                                                             <span style="font-size:11px; color:${c.isFocus ? '#93c5fd' : 'var(--text-primary)'}; font-weight:normal;">${c.perso.nom}</span>
-                                                            <span style="font-size:9px; color:${c.need?.status === 'optimized' ? '#22c55e' : (c.need?.status === 'incomplete' ? '#fbbf24' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
+                                                            <span style="font-size:9px; color:${c.need?.status === 'optimized' ? 'var(--status-success)' : (c.need?.status === 'incomplete' ? 'var(--status-info)' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
                                                         </div>
                                                     </div>
                                                 `).join('')}
@@ -707,7 +713,7 @@ export function renderDomainPlanner(
                                                         <img src="${c.perso.image}" alt="${c.perso.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                                         <div style="display:flex; flex-direction:column; line-height:1.15;">
                                                             <span style="font-size:11px; color:${c.isFocus ? '#93c5fd' : 'var(--text-primary)'}; font-weight:normal;">${c.perso.nom}</span>
-                                                            <span style="font-size:9px; color:${c.need?.status === 'optimized' ? '#22c55e' : (c.need?.status === 'incomplete' ? '#fbbf24' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
+                                                            <span style="font-size:9px; color:${c.need?.status === 'optimized' ? 'var(--status-success)' : (c.need?.status === 'incomplete' ? 'var(--status-info)' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
                                                         </div>
                                                     </div>
                                                 `).join('')}

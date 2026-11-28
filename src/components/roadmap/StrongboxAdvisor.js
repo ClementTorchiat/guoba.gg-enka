@@ -65,8 +65,8 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
             otherSetHasBeneficiaries = characters.some(p => evaluateCharacterNeedForSet(p, otherSetKey, false, targetGrade) !== null);
         }
 
-        // Le 2ème set indésirable est affiché en rouge #f87171, sinon en vert
-        const otherSetColor = otherSetHasBeneficiaries ? 'var(--accent-green)' : '#f87171';
+        // Le 2ème set indésirable est affiché en rouge, sinon en vert
+        const otherSetColor = otherSetHasBeneficiaries ? 'var(--status-success)' : 'var(--status-danger)';
         const otherSetBadge = otherSetKey ? renderInlineSetBadge(otherSetName, otherSetIcon, otherSetColor) : '';
 
         // Typologie et scoring d'opportunité de synthèse :
@@ -75,26 +75,30 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
         // 3. Donjon doublement rentable -> OPTIONNEL / ALTERNATIVE (le farm donjon est déjà excellent)
         let priorityType = 'recommended';
         let priorityBadgeText = t('roadmap.strongbox.badge.recommended');
-        let priorityColor = '#22c55e';
+        let priorityColor = 'var(--status-success)';
+        let priorityBg = 'var(--status-success-bg)';
         let explanationText = '';
         let boxScore = charsWithNeed.length * 10 + (totalWeakCount * 2);
 
         if (!associatedDomain) {
             priorityType = 'mustCraft';
             priorityBadgeText = t('roadmap.strongbox.badge.priority');
-            priorityColor = '#22c55e';
+            priorityColor = 'var(--status-success)';
+            priorityBg = 'var(--status-success-bg)';
             explanationText = t('roadmap.strongbox.reasonBoss', setBadge);
             boxScore += 35;
         } else if (!otherSetHasBeneficiaries) {
             priorityType = 'mustCraft';
             priorityBadgeText = t('roadmap.strongbox.badge.priority');
-            priorityColor = '#22c55e';
+            priorityColor = 'var(--status-success)';
+            priorityBg = 'var(--status-success-bg)';
             explanationText = t('roadmap.strongbox.reasonDeadDomain', otherSetBadge, domainName, setBadge);
             boxScore += 45; // Très forte incitation : évite 50% de perte en donjon
         } else {
             priorityType = 'alternative';
             priorityBadgeText = t('roadmap.strongbox.badge.alternative');
-            priorityColor = '#fb923c';
+            priorityColor = 'var(--status-warning)';
+            priorityBg = 'var(--status-warning-bg)';
             explanationText = t('roadmap.strongbox.reasonFarmableDomain', domainName, setBadge, otherSetBadge);
             boxScore -= 5;
         }
@@ -114,6 +118,7 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
             priorityType,
             priorityBadgeText,
             priorityColor,
+            priorityBg,
             explanationText,
             chars: charsWithNeed,
             isFocusTarget,
@@ -194,7 +199,7 @@ export function renderStrongboxAdvisor(
                                                 ${t('roadmap.focus.strongboxPriority')}
                                             </span>
                                         ` : ''}
-                                        <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:${rec.priorityColor}18; color:${rec.priorityColor}; border:none; white-space:nowrap;">
+                                        <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:${rec.priorityBg}; color:${rec.priorityColor}; border:none; white-space:nowrap;">
                                             ${rec.priorityBadgeText}
                                         </span>
                                     </div>
@@ -219,7 +224,7 @@ export function renderStrongboxAdvisor(
                                                 <img src="${c.image}" alt="${c.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                                 <div style="display:flex; flex-direction:column; line-height:1.15;">
                                                     <span style="font-size:11px; color:${c.isFocus ? '#93c5fd' : 'var(--text-primary)'}; font-weight:normal;">${c.nom}</span>
-                                                    <span style="font-size:9px; color:${c.need?.status === 'optimized' ? '#22c55e' : (c.need?.status === 'incomplete' ? '#fbbf24' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
+                                                    <span style="font-size:9px; color:${c.need?.status === 'optimized' ? 'var(--status-success)' : (c.need?.status === 'incomplete' ? 'var(--status-info)' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
                                                 </div>
                                             </div>
                                         `).join('')}

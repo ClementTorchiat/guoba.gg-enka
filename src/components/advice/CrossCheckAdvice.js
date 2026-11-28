@@ -124,21 +124,21 @@ export function renderCrossCheckAdvice(charIndex) {
         }
 
         const deltasHtml = swap.deltas.map(d => `
-            <div style="display:flex; align-items:center; gap:5px; font-size:11px; color:${d.delta > 0 ? '#4ade80' : '#f87171'};">
-                <div style="width:6px; height:6px; border-radius:50%; flex-shrink:0; background:${d.delta > 0 ? '#4ade80' : '#f87171'};"></div>
+            <div style="display:flex; align-items:center; gap:5px; font-size:11px; color:${d.delta > 0 ? 'var(--status-success)' : 'var(--status-danger)'};">
+                <div style="width:6px; height:6px; border-radius:50%; flex-shrink:0; background:${d.delta > 0 ? 'var(--status-success)' : 'var(--status-danger)'};"></div>
                 ${d.formatted}
             </div>`).join('');
 
         const scoreDiff = Math.round(swap.currEvalNew.score - swap.currEvalOld.score);
 
         return `
-            <div style="flex: 1; min-width: 200px; background:var(--bg-panel); border-radius:8px; padding:11px; display:flex; flex-direction:column; gap:9px; border-top:2px solid var(--accent-gold); box-sizing:border-box;">
+            <div style="flex: 1; min-width: 200px; background:var(--bg-panel); border-radius:8px; padding:11px; display:flex; flex-direction:column; gap:9px; border-top:2px solid var(--status-info); box-sizing:border-box;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
                     <div style="position:relative; flex-shrink:0;">
                         <img src="${swap.currArt.icon}" style="width:52px; height:52px; border-radius: 8px; background-color: var(--shadow-subtle);">
                         <img src="${swap.currCharIcon}" style="position:absolute; bottom:-4px; right:-4px; width:30px; height:30px; border-radius:50%; border:1.5px solid var(--bg-panel);">
                     </div>
-                    <span style="color:var(--accent-gold); font-size:16px;">⇒</span>
+                    <span style="color:var(--status-info); font-size:16px;">⇒</span>
                     <div style="position:relative; flex-shrink:0;">
                         <img src="${swap.newArt.icon}" style="width:52px; height:52px; border-radius: 8px; background-color: var(--shadow-subtle);">
                         <img src="${swap.otherCharIcon}" style="position:absolute; bottom:-4px; right:-4px; width:30px; height:30px; border-radius:50%; border:1.5px solid var(--bg-panel);">

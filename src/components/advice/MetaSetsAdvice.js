@@ -97,9 +97,9 @@ export function renderMetaSetsAdvice(persoObj, config) {
     const adv = getMetaSetAdvice(persoObj, config);
     if (!adv) return '';
 
-    let color = '#ef4444';
-    if (adv.type === 'success') color = 'var(--accent-green)';
-    if (adv.type === 'info') color = '#f97316';
+    let color = 'var(--status-danger)';
+    if (adv.type === 'success') color = 'var(--status-success)';
+    if (adv.type === 'info') color = 'var(--status-warning)';
 
     const ICON_BASE_PATH = "/assets/simulator/icons/";
 

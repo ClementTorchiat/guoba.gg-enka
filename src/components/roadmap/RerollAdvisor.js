@@ -44,14 +44,14 @@ export function getGlobalRerollRecommendations(characters, focusCharNom = null) 
             const mainKey = art.mainStat?.key || 'unknown';
 
             // Uniformiser la palette de badges sur vert / orange / rouge
-            let badgeColor = '#fb923c';
-            let badgeBg = 'rgba(251, 146, 60, 0.12)';
+            let badgeColor = 'var(--status-warning)';
+            let badgeBg = 'var(--status-warning-bg)';
             if (metrics.potential > 40 && metrics.risk < 35) {
-                badgeColor = '#22c55e';
-                badgeBg = 'rgba(34, 197, 94, 0.12)';
+                badgeColor = 'var(--status-success)';
+                badgeBg = 'var(--status-success-bg)';
             } else if (metrics.potential <= 15 || metrics.risk > 60) {
-                badgeColor = '#f87171';
-                badgeBg = 'rgba(248, 113, 113, 0.12)';
+                badgeColor = 'var(--status-danger)';
+                badgeBg = 'var(--status-danger-bg)';
             }
 
             recommendations.push({
@@ -202,7 +202,7 @@ export function renderRerollAdvisor(
                                     <span style="color:var(--text-grey); font-size:10px;">${t('roadmap.reroll.lockSubstats')}</span>
                                     <div style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap; overflow:hidden;">
                                         ${rec.targetSubs.map(sub => `
-                                            <span style="background:rgba(245,158,11,0.12); color:#fbbf24; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:normal; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:50%;">
+                                            <span style="background:var(--status-info-bg); color:var(--status-info); padding:2px 6px; border-radius:4px; font-size:10px; font-weight:normal; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:50%;">
                                                 <img src="${ICON_BASE_PATH}${ICON_MAP[sub.key] || ICON_MAP['unknown']}" style="width:10px; height:10px; flex-shrink:0;" alt="">
                                                 <span style="overflow:hidden; text-overflow:ellipsis;">${sub.label}</span>
                                             </span>
@@ -216,19 +216,19 @@ export function renderRerollAdvisor(
                                 <div style="display:flex; flex-direction:column; gap:3px;">
                                     <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-grey);">
                                         <span>${t('analysis.s6.gainPotential')}</span>
-                                        <span style="color:${rec.potential > 60 ? 'var(--accent-green)' : 'var(--text-primary)'};">${rec.potential}%</span>
+                                        <span style="color:${rec.potential > 60 ? 'var(--status-success)' : 'var(--text-primary)'};">${rec.potential}%</span>
                                     </div>
                                     <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px; overflow:hidden;">
-                                        <div style="width:${rec.potential}%; height:100%; background:linear-gradient(90deg, #3b82f6, var(--accent-green)); border-radius:2px;"></div>
+                                        <div style="width:${rec.potential}%; height:100%; background:linear-gradient(90deg, #3b82f6, var(--status-success)); border-radius:2px;"></div>
                                     </div>
                                 </div>
                                 <div style="display:flex; flex-direction:column; gap:3px;">
                                     <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-grey);">
                                         <span>${t('analysis.s6.lossRisk')}</span>
-                                        <span style="color:${rec.risk > 60 ? '#f87171' : 'var(--text-primary)'};">${rec.risk}%</span>
+                                        <span style="color:${rec.risk > 60 ? 'var(--status-danger)' : 'var(--text-primary)'};">${rec.risk}%</span>
                                     </div>
                                     <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px; overflow:hidden;">
-                                        <div style="width:${rec.risk}%; height:100%; background:linear-gradient(90deg, #f59e0b, #ef4444); border-radius:2px;"></div>
+                                        <div style="width:${rec.risk}%; height:100%; background:linear-gradient(90deg, var(--status-warning), var(--status-danger)); border-radius:2px;"></div>
                                     </div>
                                 </div>
                             </div>

@@ -249,7 +249,7 @@ function renderMiniTargetCard(card, slotStatus) {
             <!-- Entête pièce : icône + nom de slot + nom de set + 5★ -->
             <div style="display:flex; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.08);">
                 <div style="position:relative; display:inline-block; flex-shrink:0;">
-                    <img src="${card.iconUrl}" style="width:30px; height:30px; border-radius:6px; border:1.5px solid #FFB13B; object-fit:cover; display:block;" alt="">
+                    <img src="${card.iconUrl}" style="width:30px; height:30px; border-radius:6px; border:1.5px solid var(--rarity-5); object-fit:cover; display:block;" alt="">
                     <p style="position:absolute; bottom:1px; right:1px; background:rgba(0,0,0,0.6); color:rgba(255,255,255,0.9); font-size:8px; padding:0 3px; border-radius:3px; margin:0; line-height:1.2;">+20</p>
                 </div>
                 <div style="overflow:hidden; display:flex; flex-direction:column; justify-content:center; gap:0; min-width:0; line-height:1.15;">
@@ -391,9 +391,9 @@ export function showTargetPieceTooltip(element, charNom, setKey, forceAll = fals
     // Badge de statut global du perso
     let statusPill = '';
     if (need?.status === 'optimized') {
-        statusPill = `<span style="font-size:10px; color:#22c55e; background:rgba(34,197,94,0.12); padding:2px 7px; border-radius:4px; font-weight:normal;">${t('roadmap.domains.optimized', 'Optimisé')}</span>`;
+        statusPill = `<span style="font-size:10px; color:var(--status-success); background:var(--status-success-bg); padding:2px 7px; border-radius:4px; font-weight:normal;">${t('roadmap.domains.optimized', 'Optimisé')}</span>`;
     } else if (need?.status === 'incomplete') {
-        statusPill = `<span style="font-size:10px; color:#fbbf24; background:rgba(251,191,36,0.12); padding:2px 7px; border-radius:4px; font-weight:normal;">${need.targetPieces === 2 ? t('roadmap.domains.need2p') : t('roadmap.domains.need4p')}</span>`;
+        statusPill = `<span style="font-size:10px; color:var(--status-info); background:var(--status-info-bg); padding:2px 7px; border-radius:4px; font-weight:normal;">${need.targetPieces === 2 ? t('roadmap.domains.need2p') : t('roadmap.domains.need4p')}</span>`;
     } else if (need?.status === 'upgrade') {
         statusPill = `<span style="font-size:10px; font-weight:normal; padding:2px 7px; border-radius:4px; background:var(--shadow-subtle); color:var(--text-always-white);">${t('roadmap.domains.needPiece', need.weakCount)}</span>`;
     }

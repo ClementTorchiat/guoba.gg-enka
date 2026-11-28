@@ -9,7 +9,7 @@ export function calculateRerollMetrics(artifact, config) {
         return {
             potential: 0,
             risk: 0,
-            badge: { text: t('reroll.na.stars', artifact.stars ?? '?'), color: "#6b7280" }
+            badge: { text: t('reroll.na.stars', artifact.stars ?? '?'), color: "var(--status-neutral)", bg: "var(--status-neutral-bg)" }
         };
     }
 
@@ -17,7 +17,7 @@ export function calculateRerollMetrics(artifact, config) {
         return {
             potential: 0,
             risk: 0,
-            badge: { text: t('reroll.na.stars', 4), color: "#6b7280" }
+            badge: { text: t('reroll.na.stars', 4), color: "var(--status-neutral)", bg: "var(--status-neutral-bg)" }
         };
     }
 
@@ -25,7 +25,7 @@ export function calculateRerollMetrics(artifact, config) {
         return {
             potential: 0,
             risk: 0,
-            badge: { text: t('reroll.na.level', artifact.level ?? 0), color: "#6b7280" }
+            badge: { text: t('reroll.na.level', artifact.level ?? 0), color: "var(--status-neutral)", bg: "var(--status-neutral-bg)" }
         };
     }
 
@@ -82,18 +82,18 @@ export function calculateRerollMetrics(artifact, config) {
     if (risk > 99) risk = 99;
     if (risk < 1) risk = 1;
 
-    let badge = { text: t('reroll.neutral'), color: "var(--text-muted)" };
+    let badge = { text: t('reroll.neutral'), color: "var(--status-neutral)", bg: "var(--status-neutral-bg)" };
 
     if ((sortedTerrain[0] || 0) === 0 && (sortedTerrain[1] || 0) === 0) {
-        badge = { text: t("reroll.trash"), color: "#4b5563" };
+        badge = { text: t("reroll.trash"), color: "var(--status-neutral)", bg: "var(--status-neutral-bg)" };
     } else if (risk > 75) {
-        badge = { text: t("reroll.tooRisky"), color: "#ef4444" };
+        badge = { text: t("reroll.tooRisky"), color: "var(--status-danger)", bg: "var(--status-danger-bg)" };
     } else if (potential > 40 && risk < 35) {
-        badge = { text: t("reroll.recommended"), color: "var(--accent-green)" };
+        badge = { text: t("reroll.recommended"), color: "var(--status-success)", bg: "var(--status-success-bg)" };
     } else if (potential > 15) {
-        badge = { text: t("reroll.optimizable"), color: "#3b82f6" };
+        badge = { text: t("reroll.optimizable"), color: "var(--status-warning)", bg: "var(--status-warning-bg)" };
     } else {
-        badge = { text: t("reroll.notWorth"), color: "#f97316" };
+        badge = { text: t("reroll.notWorth"), color: "var(--status-danger)", bg: "var(--status-danger-bg)" };
     }
 
     return {

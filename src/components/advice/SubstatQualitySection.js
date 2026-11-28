@@ -129,7 +129,7 @@ export function renderSubstatQualitySection(persoObj, config) {
             <div style="flex:1; min-width:0; background:var(--bg-panel); padding:10px 12px; border-radius:8px; box-sizing:border-box; display:flex; flex-direction:column; gap:0; ${!hasDead ? 'opacity:0.6;' : ''}">
                 <div style="display:flex; align-items:center; gap:10px; padding-bottom:8px; border-bottom:1px dashed rgba(255,255,255,0.1);">
                     <div style="position:relative; display:inline-block; flex-shrink:0;">
-                        <img src="${art.icon}" style="width:38px; height:38px; border-radius:8px; border:2px solid ${art.stars === 5 ? '#FFB13B' : art.stars === 4 ? '#a855f7' : '#6b7280'};" alt="">
+                        <img src="${art.icon}" style="width:38px; height:38px; border-radius:8px; border:2px solid ${art.stars === 5 ? 'var(--rarity-5)' : art.stars === 4 ? 'var(--rarity-4)' : 'var(--rarity-1)'};" alt="">
                         <p style="position:absolute; bottom:7px; right:1px; background:rgba(0,0,0,0.4); color:rgba(255,255,255,0.8); font-size:10px; padding:1px 4px; border-radius:8px; margin:0;">+${art.level}</p>
                     </div>
                     <div style="overflow:hidden; display:flex; flex-direction:column; justify-content:center; gap:1px; min-width:0;">
@@ -142,7 +142,7 @@ export function renderSubstatQualitySection(persoObj, config) {
                 <div style="display:flex; flex-direction:column; padding-top:12px; gap:0;">
                     ${subsHtml}
                 </div>
-                ${!hasDead ? `<p style="margin-top:10px; text-align:center; background:rgba(34,197,94,0.12); color:var(--accent-green); padding:4px; border-radius:4px; font-size:12px; border:1px solid rgba(34,197,94,0.25);">${t('analysis.s4.optimal')}</p>` : ''}
+                ${!hasDead ? `<p style="margin-top:10px; text-align:center; background:var(--status-success-bg); color:var(--status-success); padding:4px; border-radius:4px; font-size:12px; border:1px solid color-mix(in srgb, var(--status-success) 25%, transparent);">${t('analysis.s4.optimal')}</p>` : ''}
             </div>
         `;
     }).join('');
@@ -227,13 +227,13 @@ export function renderSubstatQualitySection(persoObj, config) {
             const singleDisplay = isFlat ? Math.round(maxRollVal) : maxRollVal.toFixed(1);
             const rollsHtml = Array(rollCount).fill(singleDisplay).map((v, i) => {
                 const plus = i < rollCount - 1 ? ' <span style="color:#555;">+</span> ' : '';
-                return `<span style="color:#EE72F7;">${v}</span>${plus}`;
+                return `<span style="color:var(--roll-perfect);">${v}</span>${plus}`;
             }).join('');
 
             const delta = maxTotal - sub.value;
             const deltaDisplay = isFlat ? Math.round(delta) : parseFloat(delta.toFixed(1));
             const deltaHtml = delta > 0.01
-                ? `<span style="color:var(--accent-green); font-size:10px; font-family:ShinShin, Inter, sans-serif;">(+${deltaDisplay}${suffix})</span>`
+                ? `<span style="color:var(--status-success); font-size:10px; font-family:ShinShin, Inter, sans-serif;">(+${deltaDisplay}${suffix})</span>`
                 : '';
 
             return `

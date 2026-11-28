@@ -5,7 +5,7 @@ export function getCritAdvice(cr, cd, config) {
     const crWeight = (config && config.weights && config.weights['critRate_']) || 0;
 
     if (crWeight < 1) {
-        return { color: '#888', msg: t('advice.crit.noCrit') };
+        return { color: 'var(--status-neutral)', msg: t('advice.crit.noCrit') };
     }
 
     const roundedCR = Math.round(cr * 10) / 10;
@@ -13,7 +13,7 @@ export function getCritAdvice(cr, cd, config) {
 
     if (roundedCR > 100) {
         return {
-            color: '#ef4444',
+            color: 'var(--status-danger)',
             msg: t('advice.crit.overcap', cr.toFixed(1))
         };
     }
@@ -23,16 +23,16 @@ export function getCritAdvice(cr, cd, config) {
     if (roundedCR >= 90) {
         if (roundedCD < 160) {
             return {
-                color: '#eab308',
+                color: 'var(--status-warning)',
                 msg: t('advice.crit.highCDLowCR', roundedCR, roundedCD)
             };
         }
-        return { color: 'var(--accent-green)', msg: t('advice.crit.above90') };
+        return { color: 'var(--status-success)', msg: t('advice.crit.above90') };
     }
 
     if (roundedCR >= 80) {
         return {
-            color: 'var(--accent-green)',
+            color: 'var(--status-success)',
             msg: t('advice.crit.above80')
         };
     }
@@ -40,22 +40,22 @@ export function getCritAdvice(cr, cd, config) {
     if (roundedCR >= 70) {
         if (roundedCD > 200) {
             return {
-                color: '#f97316',
+                color: 'var(--status-warning)',
                 msg: t('advice.crit.highCDLowCR2', roundedCD, roundedCR)
             };
         }
-        return { color: '#eab308', msg: t('advice.crit.above70') };
+        return { color: 'var(--status-warning)', msg: t('advice.crit.above70') };
     }
 
     if (roundedCR >= 60) {
         return {
-            color: '#f97316',
+            color: 'var(--status-warning)',
             msg: t('advice.crit.above60')
         };
     }
 
     return {
-        color: '#ef4444',
+        color: 'var(--status-danger)',
         msg: t('advice.crit.below60')
     };
 }

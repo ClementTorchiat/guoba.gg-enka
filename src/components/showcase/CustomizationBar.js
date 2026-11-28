@@ -304,9 +304,9 @@ export function renderCustomizationBar(persoObj, defaultColor, charIndex, config
                 </button>
                 <button type="button" class="custom-toggle-btn ${rollDotsMode === 'colored' ? 'active' : ''}" id="btn-rolldots-colored" onclick="window.setRollDotsMode && window.setRollDotsMode('colored')" title="${t('custom.rolldots.colored')}" data-i18n-title="custom.rolldots.colored">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
-                        <circle cx="5" cy="12" r="2.2" fill="#6CED75" />
-                        <circle cx="12" cy="12" r="2.2" fill="#00BFE9" />
-                        <circle cx="19" cy="12" r="2.2" fill="#EE72F7" />
+                        <circle cx="5" cy="12" r="2.2" fill="var(--roll-weak)" />
+                        <circle cx="12" cy="12" r="2.2" fill="var(--roll-strong)" />
+                        <circle cx="19" cy="12" r="2.2" fill="var(--roll-perfect)" />
                     </svg>
                 </button>
                 <button type="button" class="custom-toggle-btn ${rollDotsMode === 'no-dots' ? 'active' : ''}" id="btn-rolldots-off" onclick="window.setRollDotsMode && window.setRollDotsMode('no-dots')" title="${t('custom.rolldots.off')}" data-i18n-title="custom.rolldots.off">

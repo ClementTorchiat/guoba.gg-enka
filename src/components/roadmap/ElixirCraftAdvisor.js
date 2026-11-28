@@ -257,16 +257,20 @@ export function getElixirCraftRecommendations(characters, focusCharNom = null, b
 
             // Détermination du verdict
             let verdict = 'moderate';
-            let verdictColor = '#fb923c';
+            let verdictColor = 'var(--status-warning)';
+            let verdictBg = 'var(--status-warning-bg)';
             if (roiComposite >= 30 || (deltaScoreRaw >= 16 && cost <= 2)) {
                 verdict = 'exceptional';
-                verdictColor = '#22c55e';
+                verdictColor = 'var(--status-success)';
+                verdictBg = 'var(--status-success-bg)';
             } else if (roiComposite >= 18 || deltaScoreRaw >= 10) {
                 verdict = 'high';
-                verdictColor = '#22c55e';
+                verdictColor = 'var(--status-success)';
+                verdictBg = 'var(--status-success-bg)';
             } else if (upgradeChance >= 80 && deltaScoreRaw >= 5) {
                 verdict = 'safe';
-                verdictColor = '#22c55e';
+                verdictColor = 'var(--status-success)';
+                verdictBg = 'var(--status-success-bg)';
             }
 
             // Conversion en score / 100 pour l'affichage
@@ -299,6 +303,7 @@ export function getElixirCraftRecommendations(characters, focusCharNom = null, b
                 savedResin,
                 verdict,
                 verdictColor,
+                verdictBg,
                 isFocus
             });
         });
@@ -470,11 +475,11 @@ export function renderElixirCraftAdvisor(
                                 <div style="display:flex; flex-direction:column; gap:4px; font-size:11px;">
                                     <span style="color:var(--text-grey); font-size:10px;">${t('roadmap.elixir.substats')}</span>
                                     <div style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap; overflow:hidden;">
-                                        <span style="background:rgba(245,158,11,0.12); color:#fbbf24; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:normal; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:50%;">
+                                        <span style="background:var(--status-info-bg); color:var(--status-info); padding:2px 6px; border-radius:4px; font-size:10px; font-weight:normal; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:50%;">
                                             <img src="${ICON_BASE_PATH}${ICON_MAP[rec.chosenSub1.key] || ICON_MAP['unknown']}" style="width:10px; height:10px; flex-shrink:0;" alt="">
                                             <span style="overflow:hidden; text-overflow:ellipsis;">${rec.chosenSub1.label}</span>
                                         </span>
-                                        <span style="background:rgba(245,158,11,0.12); color:#fbbf24; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:normal; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:50%;">
+                                        <span style="background:var(--status-info-bg); color:var(--status-info); padding:2px 6px; border-radius:4px; font-size:10px; font-weight:normal; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:50%;">
                                             <img src="${ICON_BASE_PATH}${ICON_MAP[rec.chosenSub2.key] || ICON_MAP['unknown']}" style="width:10px; height:10px; flex-shrink:0;" alt="">
                                             <span style="overflow:hidden; text-overflow:ellipsis;">${rec.chosenSub2.label}</span>
                                         </span>
@@ -488,13 +493,13 @@ export function renderElixirCraftAdvisor(
                                     <div style="font-size:10px; color:var(--text-grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                         ${t('roadmap.elixir.currentPiece')} <span style="color:${rec.curGradeColor}; font-weight:normal;">${rec.curScore} (${rec.curGrade})</span>
                                     </div>
-                                    <div style="font-size:12px; font-weight:normal; color:var(--accent-green); white-space:nowrap;">
+                                    <div style="font-size:12px; font-weight:normal; color:var(--status-success); white-space:nowrap;">
                                         ${t('roadmap.elixir.expectedGain', rec.deltaScore)}
                                     </div>
                                 </div>
 
                                 <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px; flex-shrink:0;">
-                                    <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:${rec.verdictColor}18; color:${rec.verdictColor}; border:none; white-space:nowrap;">
+                                    <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:${rec.verdictBg}; color:${rec.verdictColor}; border:none; white-space:nowrap;">
                                         ${t('roadmap.elixir.verdict.' + rec.verdict)}
                                     </span>
                                     <span style="font-size:10px; color:var(--text-grey); white-space:nowrap;">

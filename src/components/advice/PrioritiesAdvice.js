@@ -76,7 +76,7 @@ export function renderPrioritiesAdvice(persoObj) {
     let contentHtml = '';
 
     if (!priorities || priorities.length === 0) {
-        contentHtml = `<p style="color:var(--accent-green); font-size: 13px;">${t('analysis.s3.noPriority')}</p>`;
+        contentHtml = `<p style="color:var(--status-success); font-size: 13px;">${t('analysis.s3.noPriority')}</p>`;
     } else {
         const avgScore = persoObj.artefacts.reduce((sum, art) => sum + (art.score || 0), 0) / Math.max(persoObj.artefacts.length, 1);
         const maxScale = Math.max(...persoObj.artefacts.map(a => a.score || 0), 50);
@@ -102,7 +102,7 @@ export function renderPrioritiesAdvice(persoObj) {
                         
                         <div style="display:flex; align-items:center; gap:8px;">
                             <p style="font-size: 14px; color:var(--text-primary); margin:0;">${i + 1}. ${prio.piece}</p>
-                            ${prio.isOffPiece ? `<span style="font-size:9px; color:#fbbf24; background:rgba(251,191,36,0.12); border:none; padding:1px 6px; border-radius:4px;">${t('ui.art.offPiece')}</span>` : ''}
+                            ${prio.isOffPiece ? `<span style="font-size:9px; color:var(--status-info); background:var(--status-info-bg); border:none; padding:1px 6px; border-radius:4px;">${t('ui.art.offPiece')}</span>` : ''}
                         </div>
                         
                         <div style="display:flex; align-items:center; gap:5px;">
@@ -112,7 +112,7 @@ export function renderPrioritiesAdvice(persoObj) {
                         </div>
                         
                         <div style="display:flex; align-items:center; gap: 8px;">
-                            <span style="font-size:10px; padding:2px 6px; border-radius:4px; background:${difficulty.color}15; color:${difficulty.color}; border: 1px solid ${difficulty.color}30; cursor:pointer;"
+                            <span style="font-size:10px; padding:2px 6px; border-radius:4px; background:${difficulty.bg || 'var(--status-neutral-bg)'}; color:${difficulty.color}; border: 1px solid color-mix(in srgb, ${difficulty.color} 30%, transparent); cursor:pointer;"
                                   onmouseenter="showGlobalTooltip(this, '${tooltipDifficulty}', '${difficulty.color}')"
                                   onmouseleave="hideGlobalTooltip()">${difficulty.label}</span>
                             

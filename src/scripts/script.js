@@ -2367,18 +2367,18 @@ function calculateRerollMetrics(artifact, config) {
     if (risk > 99) risk = 99;
     if (risk < 1) risk = 1;
 
-    let badge = { text: t('reroll.neutral'), color: "var(--text-muted)" };
+    let badge = { text: t('reroll.neutral'), color: "var(--status-neutral)" };
 
     if (sortedTerrain[0] === 0 && sortedTerrain[1] === 0) {
-        badge = { text: t("reroll.trash"), color: "#4b5563" };
+        badge = { text: t("reroll.trash"), color: "var(--status-neutral)" };
     } else if (risk > 75) {
-        badge = { text: t("reroll.tooRisky"), color: "#ef4444" };
+        badge = { text: t("reroll.tooRisky"), color: "var(--status-danger)" };
     } else if (potential > 40 && risk < 35) {
-        badge = { text: t("reroll.recommended"), color: "var(--accent-green)" };
+        badge = { text: t("reroll.recommended"), color: "var(--status-success)" };
     } else if (potential > 15) {
-        badge = { text: t("reroll.optimizable"), color: "#3b82f6" };
+        badge = { text: t("reroll.optimizable"), color: "var(--status-warning)" };
     } else {
-        badge = { text: t("reroll.notWorth"), color: "#f97316" };
+        badge = { text: t("reroll.notWorth"), color: "var(--status-danger)" };
     }
 
     return {
@@ -4272,7 +4272,7 @@ window.showArtifactStatTooltip = function (element, charIndex, artIndex, subInde
             ? ((typeof window !== 'undefined' && window.BASE_ROLLS_4) ? window.BASE_ROLLS_4 : BASE_ROLLS_4)
             : ((typeof window !== 'undefined' && window.BASE_ROLLS) ? window.BASE_ROLLS : BASE_ROLLS));
         const baseRolls = baseRollsRef?.[sub.key] || [];
-        const colors = ['#6CED75', '#00E497', '#00BFE9', '#EE72F7'];
+        const colors = ['var(--roll-weak)', 'var(--roll-mid)', 'var(--roll-strong)', 'var(--roll-perfect)'];
         const tierNames = [
             t('analysis.s5.rollWeak'),
             t('analysis.s5.rollMed'),

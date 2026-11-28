@@ -148,9 +148,9 @@ function renderDashboardCharacterCard(charData, targetUid = null) {
             ? `${gap.talentLabel} : ${t('ui.char.level', gap.currentLvl)} ➔ ${t('ui.char.level', gap.targetLvl)} (${t('roadmap.farming.ascensionRequiredShort', gap.requiredAsc)})`
             : `${gap.talentLabel} : ${t('ui.char.level', gap.currentLvl)} ➔ ${t('ui.char.level', gap.targetLvl)}`;
 
-        const chipBg = isLocked ? 'rgba(245, 158, 11, 0.12)' : 'var(--shadow-subtle)';
-        const chipBorder = isLocked ? '1px solid rgba(245, 158, 11, 0.4)' : '1px solid transparent';
-        const targetColor = isLocked ? '#fbbf24' : 'var(--accent-green)';
+        const chipBg = isLocked ? 'var(--status-info-bg)' : 'var(--shadow-subtle)';
+        const chipBorder = isLocked ? '1px solid color-mix(in srgb, var(--status-info) 40%, transparent)' : '1px solid transparent';
+        const targetColor = isLocked ? 'var(--status-info)' : 'var(--status-success)';
 
         return `
             <div style="display:inline-flex; align-items:center; gap:5px; background:${chipBg}; border:${chipBorder}; padding:2px 7px; border-radius:5px; font-size:11px; white-space:nowrap; flex-shrink:0;" title="${titleAttr}">
@@ -165,15 +165,15 @@ function renderDashboardCharacterCard(charData, targetUid = null) {
     // 2. Puces de pré-farming intégrées dans la ligne des matériaux si nécessaire
     const prefarmingPillsHtml = hasLocked ? `
         ${(charData.worldBoss?.icon && charData.ascensionCost?.boss > 0) ? `
-            <div style="display:inline-flex; align-items:center; gap:4px; background:rgba(245, 158, 11, 0.12); border:1px solid rgba(245, 158, 11, 0.4); padding:2px 6px 2px 4px; border-radius:5px; flex-shrink:0;" title="${t('roadmap.farming.toUnlockAscendWith')} : ${getLocalizedItemName(charData.worldBoss.name)} (${charData.ascensionCost.boss})">
+            <div style="display:inline-flex; align-items:center; gap:4px; background:var(--status-info-bg); border:1px solid color-mix(in srgb, var(--status-info) 40%, transparent); padding:2px 6px 2px 4px; border-radius:5px; flex-shrink:0;" title="${t('roadmap.farming.toUnlockAscendWith')} : ${getLocalizedItemName(charData.worldBoss.name)} (${charData.ascensionCost.boss})">
                 ${getItemIconHtml(charData.worldBoss.icon, getLocalizedItemName(charData.worldBoss.name), 'width:18px; height:18px; object-fit:contain; flex-shrink:0;')}
-                <span style="font-size:11px; color:#fbbf24; font-weight:normal; line-height:1;">${charData.ascensionCost.boss}</span>
+                <span style="font-size:11px; color:var(--status-info); font-weight:normal; line-height:1;">${charData.ascensionCost.boss}</span>
             </div>
         ` : ''}
         ${(charData.specialty?.icon && charData.ascensionCost?.specialty > 0) ? `
-            <div style="display:inline-flex; align-items:center; gap:4px; background:rgba(245, 158, 11, 0.12); border:1px solid rgba(245, 158, 11, 0.4); padding:2px 6px 2px 4px; border-radius:5px; flex-shrink:0;" title="${t('roadmap.farming.toUnlockAscendWith')} : ${getLocalizedItemName(charData.specialty.name)} (${charData.ascensionCost.specialty})">
+            <div style="display:inline-flex; align-items:center; gap:4px; background:var(--status-info-bg); border:1px solid color-mix(in srgb, var(--status-info) 40%, transparent); padding:2px 6px 2px 4px; border-radius:5px; flex-shrink:0;" title="${t('roadmap.farming.toUnlockAscendWith')} : ${getLocalizedItemName(charData.specialty.name)} (${charData.ascensionCost.specialty})">
                 ${getItemIconHtml(charData.specialty.icon, getLocalizedItemName(charData.specialty.name), 'width:18px; height:18px; object-fit:contain; flex-shrink:0;')}
-                <span style="font-size:11px; color:#fbbf24; font-weight:normal; line-height:1;">${charData.ascensionCost.specialty}</span>
+                <span style="font-size:11px; color:var(--status-info); font-weight:normal; line-height:1;">${charData.ascensionCost.specialty}</span>
             </div>
         ` : ''}
     ` : '';
@@ -187,7 +187,7 @@ function renderDashboardCharacterCard(charData, targetUid = null) {
                     <div style="display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;">
                         <span style="font-size:13px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${charData.charNom}</span>
                         ${charData.isFocus ? `<span style="font-size:9px; background:var(--accent-blue); color:#fff; padding:1px 5px; border-radius:4px; font-weight:normal; text-transform:uppercase;">Focus</span>` : ''}
-                        ${hasLocked ? `<span style="font-size:9px; background:rgba(245, 158, 11, 0.18); color:#fbbf24; padding:1px 6px; border-radius:4px; font-weight:normal; display:inline-flex; align-items:center; gap:3px;" title="${t('roadmap.farming.preFarmingTooltip')} : ${charData.maxRequiredAscLabel || '80/90'}">${t('roadmap.farming.preFarmingBadge')}</span>` : ''}
+                        ${hasLocked ? `<span style="font-size:9px; background:var(--status-info-bg); color:var(--status-info); padding:1px 6px; border-radius:4px; font-weight:normal; display:inline-flex; align-items:center; gap:3px;" title="${t('roadmap.farming.preFarmingTooltip')} : ${charData.maxRequiredAscLabel || '80/90'}">${t('roadmap.farming.preFarmingBadge')}</span>` : ''}
                     </div>
                     <div style="font-size:11px; color:var(--text-grey); display:flex; align-items:center; gap:5px; margin-top:1px;">
                         <div style="display:inline-flex; align-items:center; gap:4px;">
@@ -195,7 +195,7 @@ function renderDashboardCharacterCard(charData, targetUid = null) {
                             <span>${getLocalizedItemName(rot?.name)}</span>
                         </div>
                         <span>•</span>
-                        <span style="color:var(--accent-green); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
+                        <span style="color:var(--status-success); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
                     </div>
                 </div>
             </div>
@@ -207,12 +207,12 @@ function renderDashboardCharacterCard(charData, targetUid = null) {
 
             <!-- Rangée 3 : Matériaux requis (+ matériaux de pré-farming si verrouillé) -->
             <div style="display:flex; align-items:center; gap:5px; min-height:24px; overflow-x:auto; scrollbar-width:none;">
-                ${renderMaterialPill(items.teachings?.icon, cost.teachings, getLocalizedItemName(items.teachings?.name), '#4ade80')}
-                ${renderMaterialPill(items.guide?.icon, cost.guides, getLocalizedItemName(items.guide?.name), '#60a5fa')}
-                ${renderMaterialPill(items.philosophy?.icon, cost.philosophies, getLocalizedItemName(items.philosophy?.name), '#c084fc')}
-                ${renderMaterialPill(charData.weeklyBoss?.icon, cost.weeklyBoss, getLocalizedItemName(charData.weeklyBoss?.name), '#f59e0b')}
-                ${cost.crown > 0 ? renderMaterialPill('UI_ItemIcon_104319', cost.crown, t('roadmap.farming.crownOfInsight'), '#f59e0b') : ''}
-                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), '#fbbf24') : ''}
+                ${renderMaterialPill(items.teachings?.icon, cost.teachings, getLocalizedItemName(items.teachings?.name), 'var(--rarity-2)')}
+                ${renderMaterialPill(items.guide?.icon, cost.guides, getLocalizedItemName(items.guide?.name), 'var(--rarity-3)')}
+                ${renderMaterialPill(items.philosophy?.icon, cost.philosophies, getLocalizedItemName(items.philosophy?.name), 'var(--rarity-4)')}
+                ${renderMaterialPill(charData.weeklyBoss?.icon, cost.weeklyBoss, getLocalizedItemName(charData.weeklyBoss?.name), 'var(--rarity-5)')}
+                ${cost.crown > 0 ? renderMaterialPill('UI_ItemIcon_104319', cost.crown, t('roadmap.farming.crownOfInsight'), 'var(--rarity-5)') : ''}
+                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), 'var(--status-info)') : ''}
                 ${prefarmingPillsHtml}
             </div>
         </div>
@@ -237,7 +237,7 @@ function renderDashboardWeaponCard(weaponData, targetUid = null) {
                 <div style="min-width:0; display:flex; flex-direction:column; gap:2px;">
                     <div style="display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;">
                         <span style="font-size:13px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${weaponData.weaponName}</span>
-                        <span style="font-size:10px; color:#eab308; font-weight:normal;">${weaponData.rarity}★</span>
+                        <span style="font-size:10px; color:var(--rarity-5); font-weight:normal;">${weaponData.rarity}★</span>
                         ${weaponData.isFocus ? `<span style="font-size:9px; background:var(--accent-blue); color:#fff; padding:1px 5px; border-radius:4px; font-weight:normal; text-transform:uppercase;">Focus</span>` : ''}
                     </div>
                     <div style="font-size:11px; color:var(--text-grey); display:flex; align-items:center; gap:5px; margin-top:1px; flex-wrap:wrap;">
@@ -253,7 +253,7 @@ function renderDashboardWeaponCard(weaponData, targetUid = null) {
                             <span>${getLocalizedItemName(rot?.name)}</span>
                         </div>
                         <span>•</span>
-                        <span style="color:var(--accent-green); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
+                        <span style="color:var(--status-success); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
                     </div>
                 </div>
             </div>
@@ -264,17 +264,17 @@ function renderDashboardWeaponCard(weaponData, targetUid = null) {
                     <span style="color:var(--text-grey); font-size:10px;">${t('roadmap.farming.weaponElevation')}</span>
                     <span style="color:var(--text-grey); font-size:10px;">${t('ui.char.level', weaponData.currentLvl)} (${weaponData.currentAsc}★)</span>
                     <span style="color:var(--text-grey); font-size:9px;">➔</span>
-                    <span style="color:var(--accent-green); font-weight:normal; font-size:11px;">${t('ui.char.level', weaponData.targetLvl)} (${weaponData.targetAsc}★)</span>
+                    <span style="color:var(--status-success); font-weight:normal; font-size:11px;">${t('ui.char.level', weaponData.targetLvl)} (${weaponData.targetAsc}★)</span>
                 </div>
             </div>
 
             <!-- Rangée 3 : Matériaux requis -->
             <div style="display:flex; align-items:center; gap:5px; min-height:24px; overflow-x:auto; scrollbar-width:none;">
-                ${renderMaterialPill(items.green?.icon, cost.green, getLocalizedItemName(items.green?.name), '#4ade80')}
-                ${renderMaterialPill(items.blue?.icon, cost.blue, getLocalizedItemName(items.blue?.name), '#60a5fa')}
-                ${renderMaterialPill(items.purple?.icon, cost.purple, getLocalizedItemName(items.purple?.name), '#c084fc')}
-                ${renderMaterialPill(items.gold?.icon, cost.gold, getLocalizedItemName(items.gold?.name), '#f59e0b')}
-                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), '#fbbf24') : ''}
+                ${renderMaterialPill(items.green?.icon, cost.green, getLocalizedItemName(items.green?.name), 'var(--rarity-2)')}
+                ${renderMaterialPill(items.blue?.icon, cost.blue, getLocalizedItemName(items.blue?.name), 'var(--rarity-3)')}
+                ${renderMaterialPill(items.purple?.icon, cost.purple, getLocalizedItemName(items.purple?.name), 'var(--rarity-4)')}
+                ${renderMaterialPill(items.gold?.icon, cost.gold, getLocalizedItemName(items.gold?.name), 'var(--rarity-5)')}
+                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), 'var(--status-info)') : ''}
             </div>
         </div>
     `;
@@ -300,7 +300,7 @@ function renderDashboardAscensionCard(charData, targetUid = null) {
                     <div style="display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;">
                         <span style="font-size:13px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${charData.charNom}</span>
                         ${charData.isFocus ? `<span style="font-size:9px; background:var(--accent-blue); color:#fff; padding:1px 5px; border-radius:4px; font-weight:normal; text-transform:uppercase;">Focus</span>` : ''}
-                        <span style="font-size:9px; background:rgba(245, 158, 11, 0.18); color:#fbbf24; padding:1px 6px; border-radius:4px; font-weight:normal;">
+                        <span style="font-size:9px; background:var(--status-info-bg); color:var(--status-info); padding:1px 6px; border-radius:4px; font-weight:normal;">
                             ${t('roadmap.farming.ascensionMaterialsBadge')}
                         </span>
                     </div>
@@ -318,15 +318,15 @@ function renderDashboardAscensionCard(charData, targetUid = null) {
                 <div style="display:inline-flex; align-items:center; gap:6px; background:var(--shadow-subtle); padding:2px 7px; border-radius:5px; font-size:11px; white-space:nowrap; flex-shrink:0;">
                     <span style="color:var(--text-grey); font-size:10px;">${t('ui.char.level', charData.currentLvl || 1)} (${t('roadmap.farming.ascShort', charData.currentAsc || 0)})</span>
                     <span style="color:var(--text-grey); font-size:9px;">➔</span>
-                    <span style="color:#fbbf24; font-weight:normal; font-size:11px;">${t('ui.char.level', charData.targetLvlLabel || '80/90')} (${t('roadmap.farming.ascShort', charData.targetAsc || 6)})</span>
+                    <span style="color:var(--status-info); font-weight:normal; font-size:11px;">${t('ui.char.level', charData.targetLvlLabel || '80/90')} (${t('roadmap.farming.ascShort', charData.targetAsc || 6)})</span>
                 </div>
             </div>
 
             <!-- Rangée 3 : Matériaux requis (Boss + Spécialité + Moras) -->
             <div style="display:flex; align-items:center; gap:5px; min-height:24px; overflow-x:auto; scrollbar-width:none;">
-                ${charData.worldBoss?.icon ? renderMaterialPill(charData.worldBoss.icon, bossCount > 0 ? bossCount : '', getLocalizedItemName(charData.worldBoss.name), '#f59e0b') : ''}
-                ${charData.specialty?.icon ? renderMaterialPill(charData.specialty.icon, specCount > 0 ? specCount : '', getLocalizedItemName(charData.specialty.name), '#60a5fa') : ''}
-                ${moraCount > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(moraCount), t('roadmap.farming.mora'), '#fbbf24') : ''}
+                ${charData.worldBoss?.icon ? renderMaterialPill(charData.worldBoss.icon, bossCount > 0 ? bossCount : '', getLocalizedItemName(charData.worldBoss.name), 'var(--rarity-5)') : ''}
+                ${charData.specialty?.icon ? renderMaterialPill(charData.specialty.icon, specCount > 0 ? specCount : '', getLocalizedItemName(charData.specialty.name), 'var(--rarity-3)') : ''}
+                ${moraCount > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(moraCount), t('roadmap.farming.mora'), 'var(--status-info)') : ''}
             </div>
         </div>
     `;
@@ -379,7 +379,7 @@ function renderDashboardFreeDayArtifactSlide(topDomain, currentLang, isFallback 
                         ${t('home.recommendedArtifactDomain')}
                     </span>
                     ${bothSetsUseful ? `
-                        <span style="font-size:9px; background:rgba(34, 197, 94, 0.18); color:#4ade80; padding:1px 5px; border-radius:4px; font-weight:normal; white-space:nowrap;">
+                        <span style="font-size:9px; background:var(--status-success-bg); color:var(--status-success); padding:1px 5px; border-radius:4px; font-weight:normal; white-space:nowrap;">
                             ${t('home.dualValue')}
                         </span>
                     ` : ''}
@@ -477,7 +477,7 @@ function renderDashboardStygianSlide(topDomain, cycles, currentLang, isFallback 
                             ${currentLang === 'en' ? 'Recommended Domain' : 'Donjon d\'artéfacts conseillé'}
                         </span>
                         ${bothSetsUseful ? `
-                            <span style="font-size:9px; background:rgba(34, 197, 94, 0.18); color:#4ade80; padding:1px 5px; border-radius:4px; font-weight:normal; white-space:nowrap;">
+                            <span style="font-size:9px; background:var(--status-success-bg); color:var(--status-success); padding:1px 5px; border-radius:4px; font-weight:normal; white-space:nowrap;">
                                 ${currentLang === 'en' ? 'Dual Value' : 'Double rentabilité'}
                             </span>
                         ` : ''}
@@ -885,8 +885,8 @@ export function renderHomeDashboardHtml(data) {
     function renderRemainingTimeBadge(daysLeft, hoursLeft, isEndingSoon) {
         if (isEndingSoon) {
             return `
-                <span style="font-size:11px; color:#fbbf24; display:inline-flex; align-items:center; gap:4px;">
-                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                <span style="font-size:11px; color:var(--status-warning); display:inline-flex; align-items:center; gap:4px;">
+                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="var(--status-warning)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
                         <circle cx="12" cy="12" r="10"></circle>
                         <polyline points="12 6 12 12 16 14"></polyline>
                     </svg>

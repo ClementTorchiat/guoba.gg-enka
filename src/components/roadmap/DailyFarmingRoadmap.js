@@ -70,7 +70,7 @@ export function renderCharacterFarmingCard(charData) {
                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                             <span style="font-size:13px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${charData.charNom}</span>
                             ${charData.isFocus ? `<span style="font-size:9px; background:var(--accent-blue); color:#fff; padding:1px 5px; border-radius:4px; font-weight:normal; text-transform:uppercase;">Focus</span>` : ''}
-                            ${hasLocked ? `<span style="font-size:9px; background:rgba(245, 158, 11, 0.18); color:#fbbf24; padding:1px 6px; border-radius:4px; font-weight:normal; display:inline-flex; align-items:center; gap:3px;" title="${t('roadmap.farming.preFarmingTooltip')}">${t('roadmap.farming.preFarmingBadge')}</span>` : ''}
+                            ${hasLocked ? `<span style="font-size:9px; background:var(--status-info-bg); color:var(--status-info); padding:1px 6px; border-radius:4px; font-weight:normal; display:inline-flex; align-items:center; gap:3px;" title="${t('roadmap.farming.preFarmingTooltip')}">${t('roadmap.farming.preFarmingBadge')}</span>` : ''}
                         </div>
                         <div style="font-size:11px; color:var(--text-grey); display:flex; align-items:center; gap:5px; margin-top:2px;">
                             <div style="display:inline-flex; align-items:center; gap:4px;">
@@ -78,7 +78,7 @@ export function renderCharacterFarmingCard(charData) {
                                 <span>${getLocalizedItemName(rot?.name)}</span>
                             </div>
                             <span>•</span>
-                            <span style="color:var(--accent-green); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
+                            <span style="color:var(--status-success); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
                         </div>
                     </div>
                 </div>
@@ -92,7 +92,7 @@ export function renderCharacterFarmingCard(charData) {
                             ${gap.talentIcon ? `<img src="${gap.talentIcon}" alt="" style="width:16px; height:16px; object-fit:contain; flex-shrink:0; border-radius:3px; background:var(--shadow-subtle);">` : ''}
                             <span style="color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${gap.talentLabel}</span>
                             ${gap.isLocked ? `
-                                <span style="font-size:9px; font-family:sans-serif; background:rgba(245, 158, 11, 0.15); color:#fbbf24; padding:1px 5px; border-radius:4px; display:inline-flex; align-items:center; gap:3px; flex-shrink:0;" title="${t('roadmap.farming.ascensionRequiredTooltip', gap.requiredAsc, gap.requiredCharLvlLabel)}">
+                                <span style="font-size:9px; font-family:sans-serif; background:var(--status-info-bg); color:var(--status-info); padding:1px 5px; border-radius:4px; display:inline-flex; align-items:center; gap:3px; flex-shrink:0;" title="${t('roadmap.farming.ascensionRequiredTooltip', gap.requiredAsc, gap.requiredCharLvlLabel)}">
                                     ${t('roadmap.farming.ascensionRequiredShort', gap.requiredAsc)}
                                 </span>
                             ` : ''}
@@ -100,7 +100,7 @@ export function renderCharacterFarmingCard(charData) {
                         <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
                             <span style="color:var(--text-grey);">${t('ui.char.level', gap.currentLvl)}</span>
                             <span style="color:var(--text-grey);">➔</span>
-                            <span style="color:var(--accent-green); font-weight:normal;">${t('ui.char.level', gap.targetLvl)}</span>
+                            <span style="color:var(--status-success); font-weight:normal;">${t('ui.char.level', gap.targetLvl)}</span>
                         </div>
                     </div>
                 `).join('')}
@@ -108,9 +108,9 @@ export function renderCharacterFarmingCard(charData) {
 
             <!-- Encadré Pré-farming si des talents sont bloqués par l'élévation -->
             ${hasLocked ? `
-                <div style="background:rgba(245, 158, 11, 0.08); border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
+                <div style="background:var(--status-info-bg); border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
                     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:11px;">
-                        <div style="display:flex; align-items:center; gap:5px; color:#fbbf24;">
+                        <div style="display:flex; align-items:center; gap:5px; color:var(--status-info);">
                             <span>${t('roadmap.farming.ascensionNotice', charData.charNom, charData.currentLvl, charData.currentAsc)}</span>
                         </div>
                         <span style="color:var(--text-grey); font-size:10px;">${t('roadmap.farming.ascensionTargetInfo', charData.maxRequiredAsc, charData.maxRequiredAscLabel || ASCENSION_LEVEL_LABELS[charData.maxRequiredAsc] || '80/90')}</span>
@@ -141,12 +141,12 @@ export function renderCharacterFarmingCard(charData) {
 
             <!-- Matériaux réels requis avec icônes officielles -->
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-top:2px;">
-                ${renderMaterialPill(items.teachings?.icon, cost.teachings, getLocalizedItemName(items.teachings?.name), '#4ade80')}
-                ${renderMaterialPill(items.guide?.icon, cost.guides, getLocalizedItemName(items.guide?.name), '#60a5fa')}
-                ${renderMaterialPill(items.philosophy?.icon, cost.philosophies, getLocalizedItemName(items.philosophy?.name), '#c084fc')}
-                ${renderMaterialPill(charData.weeklyBoss?.icon, cost.weeklyBoss, getLocalizedItemName(charData.weeklyBoss?.name), '#f59e0b')}
-                ${cost.crown > 0 ? renderMaterialPill('UI_ItemIcon_104319', cost.crown, t('roadmap.farming.crownOfInsight'), '#f59e0b') : ''}
-                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), '#fbbf24') : ''}
+                ${renderMaterialPill(items.teachings?.icon, cost.teachings, getLocalizedItemName(items.teachings?.name), 'var(--rarity-2)')}
+                ${renderMaterialPill(items.guide?.icon, cost.guides, getLocalizedItemName(items.guide?.name), 'var(--rarity-3)')}
+                ${renderMaterialPill(items.philosophy?.icon, cost.philosophies, getLocalizedItemName(items.philosophy?.name), 'var(--rarity-4)')}
+                ${renderMaterialPill(charData.weeklyBoss?.icon, cost.weeklyBoss, getLocalizedItemName(charData.weeklyBoss?.name), 'var(--rarity-5)')}
+                ${cost.crown > 0 ? renderMaterialPill('UI_ItemIcon_104319', cost.crown, t('roadmap.farming.crownOfInsight'), 'var(--rarity-5)') : ''}
+                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), 'var(--status-info)') : ''}
             </div>
         </div>
     `;
@@ -176,7 +176,7 @@ export function renderWeaponFarmingCard(weaponData) {
                     <div style="min-width:0;">
                         <div style="display:flex; align-items:center; gap:6px;">
                             <span style="font-size:13px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${weaponData.weaponName}</span>
-                            <span style="font-size:10px; color:#eab308; font-weight:normal;">${weaponData.rarity}★</span>
+                            <span style="font-size:10px; color:var(--rarity-5); font-weight:normal;">${weaponData.rarity}★</span>
                             ${weaponData.isFocus ? `<span style="font-size:9px; background:var(--accent-blue); color:#fff; padding:1px 5px; border-radius:4px; font-weight:normal; text-transform:uppercase;">Focus</span>` : ''}
                         </div>
                         <div style="font-size:11px; color:var(--text-grey); display:flex; align-items:center; gap:5px; margin-top:2px; flex-wrap:wrap;">
@@ -190,7 +190,7 @@ export function renderWeaponFarmingCard(weaponData) {
                                 <span>${getLocalizedItemName(rot?.name)}</span>
                             </div>
                             <span>•</span>
-                            <span style="color:var(--accent-green); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
+                            <span style="color:var(--status-success); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
                         </div>
                     </div>
                 </div>
@@ -202,17 +202,17 @@ export function renderWeaponFarmingCard(weaponData) {
                 <div style="display:flex; align-items:center; gap:4px;">
                     <span style="color:var(--text-grey);">${t('ui.char.level', weaponData.currentLvl)} (${weaponData.currentAsc}★)</span>
                     <span style="color:var(--text-grey);">➔</span>
-                    <span style="color:var(--accent-green); font-weight:normal;">${t('ui.char.level', weaponData.targetLvl)} (${weaponData.targetAsc}★)</span>
+                    <span style="color:var(--status-success); font-weight:normal;">${t('ui.char.level', weaponData.targetLvl)} (${weaponData.targetAsc}★)</span>
                 </div>
             </div>
 
             <!-- Matériaux réels requis avec icônes officielles -->
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-top:2px;">
-                ${renderMaterialPill(items.green?.icon, cost.green, getLocalizedItemName(items.green?.name), '#4ade80')}
-                ${renderMaterialPill(items.blue?.icon, cost.blue, getLocalizedItemName(items.blue?.name), '#60a5fa')}
-                ${renderMaterialPill(items.purple?.icon, cost.purple, getLocalizedItemName(items.purple?.name), '#c084fc')}
-                ${renderMaterialPill(items.gold?.icon, cost.gold, getLocalizedItemName(items.gold?.name), '#f59e0b')}
-                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), '#fbbf24') : ''}
+                ${renderMaterialPill(items.green?.icon, cost.green, getLocalizedItemName(items.green?.name), 'var(--rarity-2)')}
+                ${renderMaterialPill(items.blue?.icon, cost.blue, getLocalizedItemName(items.blue?.name), 'var(--rarity-3)')}
+                ${renderMaterialPill(items.purple?.icon, cost.purple, getLocalizedItemName(items.purple?.name), 'var(--rarity-4)')}
+                ${renderMaterialPill(items.gold?.icon, cost.gold, getLocalizedItemName(items.gold?.name), 'var(--rarity-5)')}
+                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), 'var(--status-info)') : ''}
             </div>
         </div>
     `;
@@ -283,7 +283,7 @@ function renderSingleDaySchedule(daySchedule, allCharactersWithNeeds = [], allWe
                                             <div style="display:flex; align-items:center; gap:4px; font-size:10px; margin-top:3px; white-space:nowrap;">
                                                 <span style="color:var(--text-grey);">${t('ui.char.level', c.currentLvl || 1)} (${t('roadmap.farming.ascShort', c.currentAsc || 0)})</span>
                                                 <span style="color:var(--text-grey); font-size:9px;">➔</span>
-                                                <span style="color:var(--accent-green); font-weight:normal;">${t('ui.char.level', c.targetLvlLabel || '80/90')} (${t('roadmap.farming.ascShort', c.targetAsc || 6)})</span>
+                                                <span style="color:var(--status-success); font-weight:normal;">${t('ui.char.level', c.targetLvlLabel || '80/90')} (${t('roadmap.farming.ascShort', c.targetAsc || 6)})</span>
                                             </div>
                                         </div>
                                     </div>
@@ -320,7 +320,7 @@ function renderSingleDaySchedule(daySchedule, allCharactersWithNeeds = [], allWe
             ${isSunday ? `
                 <div style="background:linear-gradient(135deg, rgba(234, 179, 8, 0.12) 0%, rgba(245, 158, 11, 0.04) 100%); border:none; border-radius:8px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
                     <div>
-                        <div style="font-size:13px; font-weight:normal; color:#fbbf24;">${t('roadmap.farming.sundayAllDomainsTitle')}</div>
+                        <div style="font-size:13px; font-weight:normal; color:var(--status-info);">${t('roadmap.farming.sundayAllDomainsTitle')}</div>
                         <div style="font-size:11px; color:var(--text-grey); margin-top:2px;">${t('roadmap.farming.sundayAllDomainsDesc')}</div>
                     </div>
                 </div>
@@ -389,11 +389,11 @@ function renderFullWeekSchedule(weekSchedule) {
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
                         <div style="display:flex; align-items:center; gap:8px;">
                             <span style="font-size:14px; font-weight:normal; color:var(--text-primary);">${day.dayName}</span>
-                            ${day.isToday ? `<span style="width:6px; height:6px; border-radius:50%; background:#22c55e; display:inline-block; flex-shrink:0;" title="${t('roadmap.farming.today')}"></span>` : ''}
+                            ${day.isToday ? `<span style="width:6px; height:6px; border-radius:50%; background:var(--status-success); display:inline-block; flex-shrink:0;" title="${t('roadmap.farming.today')}"></span>` : ''}
                         </div>
 
                         <div style="font-size:11px; color:var(--text-grey);">
-                            ${day.totalResin > 0 ? `<span style="color:var(--accent-green); font-weight:normal;">${t('roadmap.farming.resinCount', day.totalResin)}</span>` : t('roadmap.farming.freeDayBadge')}
+                            ${day.totalResin > 0 ? `<span style="color:var(--status-success); font-weight:normal;">${t('roadmap.farming.resinCount', day.totalResin)}</span>` : t('roadmap.farming.freeDayBadge')}
                         </div>
                     </div>
 
@@ -449,7 +449,7 @@ export function renderFarmingAccountTotalBadge(characters = [], focusCharNom = n
                 <span style="color:var(--text-grey);">•</span>
                 <div style="display:inline-flex; align-items:center; gap:4px;" title="${t('roadmap.farming.moraRequired')}">
                     ${getItemIconHtml('UI_ItemIcon_202', t('roadmap.farming.mora'), 'width:16px; height:16px; object-fit:contain;')}
-                    <span style="color:#fbbf24; font-weight:normal;">${formatMora(schedule.totalAccountMora)}</span>
+                    <span style="color:var(--status-info); font-weight:normal;">${formatMora(schedule.totalAccountMora)}</span>
                 </div>
             ` : ''}
         </div>
@@ -546,7 +546,7 @@ export function renderDailyFarmingRoadmap(characters = [], focusCharNom = null, 
                                 type="button"
                                 class="roadmap-segmented-item ${isTabActive ? 'active' : ''}"
                             >
-                                ${isTodayBtn && tab.key === 'today' ? `<span style="width:6px; height:6px; border-radius:50%; background:#22c55e; display:inline-block;"></span>` : ''}
+                                ${isTodayBtn && tab.key === 'today' ? `<span style="width:6px; height:6px; border-radius:50%; background:var(--status-success); display:inline-block;"></span>` : ''}
                                 <span>${tab.label}</span>
                             </button>
                         `;

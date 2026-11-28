@@ -63,14 +63,14 @@ export function getNextGradeCandidates(characters, focusCharNom = null) {
 
         const weakest = sortedArts[0];
         let leverText = '';
-        let leverColor = '#fb923c';
-        let leverBg = 'rgba(251, 146, 60, 0.12)';
+        let leverColor = 'var(--status-warning)';
+        let leverBg = 'var(--status-warning-bg)';
         let leverIcon = weakest?.icon || null;
 
         if ((perso.evaluation.overcapPenalty || 0) > 0) {
             leverText = t('roadmap.nextGrade.lever.overcap');
-            leverColor = '#f87171';
-            leverBg = 'rgba(248, 113, 113, 0.12)';
+            leverColor = 'var(--status-danger)';
+            leverBg = 'var(--status-danger-bg)';
             leverIcon = null;
         } else if (weakest) {
             const slotLabel = getSlotShortName(weakest.type);
@@ -79,20 +79,20 @@ export function getNextGradeCandidates(characters, focusCharNom = null) {
 
             if (isBadMainStat(weakest, config)) {
                 leverText = t('roadmap.nextGrade.lever.badMain', slotLabel);
-                leverColor = '#f87171';
-                leverBg = 'rgba(248, 113, 113, 0.12)';
+                leverColor = 'var(--status-danger)';
+                leverBg = 'var(--status-danger-bg)';
             } else if (isOffPiece) {
                 leverText = t('roadmap.nextGrade.lever.offPiece', slotLabel, artGrade);
-                leverColor = '#fb923c';
-                leverBg = 'rgba(251, 146, 60, 0.12)';
+                leverColor = 'var(--status-warning)';
+                leverBg = 'var(--status-warning-bg)';
             } else if (weakest.type === 'EQUIP_BRACER' || weakest.type === 'EQUIP_NECKLACE') {
                 leverText = t('roadmap.nextGrade.lever.easySlot', slotLabel, artGrade);
-                leverColor = '#22c55e';
-                leverBg = 'rgba(34, 197, 94, 0.12)';
+                leverColor = 'var(--status-success)';
+                leverBg = 'var(--status-success-bg)';
             } else {
                 leverText = t('roadmap.nextGrade.lever.piece', slotLabel, artGrade);
-                leverColor = '#fb923c';
-                leverBg = 'rgba(251, 146, 60, 0.12)';
+                leverColor = 'var(--status-warning)';
+                leverBg = 'var(--status-warning-bg)';
             }
         }
 
@@ -219,7 +219,7 @@ export function renderNextGradeAdvisor(
                             <div style="display:flex; flex-direction:column; gap:6px; background:var(--shadow-subtle); padding:9px 10px; border-radius:8px;">
                                 <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:11px;">
                                     <span style="color:var(--text-grey);">${c.currentRolls} / ${c.maxRolls} rolls</span>
-                                    <span style="color:var(--accent-green); white-space:nowrap;">${t('roadmap.nextGrade.rollsNeeded', c.rollsNeeded)}</span>
+                                    <span style="color:var(--status-success); white-space:nowrap;">${t('roadmap.nextGrade.rollsNeeded', c.rollsNeeded)}</span>
                                 </div>
                                 <div style="width:100%; height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden; position:relative;">
                                     <div style="position:absolute; top:0; left:0; bottom:0; width:${c.progressPct}%; background:linear-gradient(90deg, ${c.curGradeColor}, ${c.nextGradeColor}); border-radius:3px; transition:width 0.5s ease;"></div>

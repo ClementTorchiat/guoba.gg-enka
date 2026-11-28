@@ -187,7 +187,7 @@ function renderWeaponItem(item) {
             <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0; pointer-events:none;">
                 <span style="color:var(--text-grey);">${item.current}</span>
                 <span style="color:var(--text-grey);">➔</span>
-                <span style="color:var(--accent-green);">${item.target}</span>
+                <span style="color:var(--status-success);">${item.target}</span>
             </div>
         </div>
     `;
@@ -208,7 +208,7 @@ function renderLevelItem(item) {
             <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0; pointer-events:none;">
                 <span style="color:var(--text-grey);">${item.current}</span>
                 <span style="color:var(--text-grey);">➔</span>
-                <span style="color:var(--accent-green);">${item.target}</span>
+                <span style="color:var(--status-success);">${item.target}</span>
             </div>
         </div>
     `;
@@ -233,7 +233,7 @@ function renderTalentItem(item) {
             <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0; pointer-events:none;">
                 <span style="color:var(--text-grey);">${item.current}</span>
                 <span style="color:var(--text-grey);">➔</span>
-                <span style="color:var(--accent-green);">${item.target}</span>
+                <span style="color:var(--status-success);">${item.target}</span>
             </div>
         </div>
     `;
@@ -256,9 +256,9 @@ function renderMainstatItem(item) {
             </div>
 
             <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0; pointer-events:none;">
-                <span style="color:#f87171;">${item.current}</span>
+                <span style="color:var(--status-danger);">${item.current}</span>
                 <span style="color:var(--text-grey);">➔</span>
-                <span style="color:var(--accent-green);">${item.target}</span>
+                <span style="color:var(--status-success);">${item.target}</span>
             </div>
         </div>
     `;
@@ -361,7 +361,7 @@ export function renderQuickWinsPlan(characters, focusCharNom = null, extraHeader
                         </div>
 
                         ${sec.items.length === 0 ? `
-                            <div style="padding:16px 12px; background:rgba(34,197,94,0.06); border:1px dashed rgba(34,197,94,0.25); border-radius:6px; color:var(--accent-green); font-size:11px; text-align:center; display:flex; align-items:center; justify-content:center; min-height:80px; box-sizing:border-box;">
+                            <div style="padding:16px 12px; background:var(--status-success-bg); border:1px dashed color-mix(in srgb, var(--status-success) 25%, transparent); border-radius:6px; color:var(--status-success); font-size:11px; text-align:center; display:flex; align-items:center; justify-content:center; min-height:80px; box-sizing:border-box;">
                                 ${sec.okText}
                             </div>
                         ` : `

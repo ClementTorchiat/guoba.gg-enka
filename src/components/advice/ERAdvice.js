@@ -36,14 +36,16 @@ export function renderERAdvice(p, b) {
     const adv = getERAdvice(currentER, targetER);
     if (!adv) return '';
 
-    const color = adv.type === 'success' ? 'var(--accent-green)' : (adv.type === 'info' ? '#3b82f6' : '#ef4444');
+    const color = adv.type === 'success'
+        ? 'var(--status-success)'
+        : (adv.type === 'info' ? 'var(--status-info)' : 'var(--status-danger)');
 
     const pctCurrent = Math.max(0, Math.min(((currentER - 100) / 200) * 100, 100));
     const pctTarget = Math.max(0, Math.min(((targetER - 100) / 200) * 100, 100));
 
     let hatchedHtml = '';
     if (pctCurrent < pctTarget) {
-        hatchedHtml = `<div style="position:absolute; top:0; bottom:0; left:${pctCurrent}%; width:${pctTarget - pctCurrent}%; background:repeating-linear-gradient(45deg, rgba(239,68,68,0.4), rgba(239,68,68,0.4) 4px, transparent 4px, transparent 8px);"></div>`;
+        hatchedHtml = `<div style="position:absolute; top:0; bottom:0; left:${pctCurrent}%; width:${pctTarget - pctCurrent}%; background:repeating-linear-gradient(45deg, color-mix(in srgb, var(--status-danger) 40%, transparent), color-mix(in srgb, var(--status-danger) 40%, transparent) 4px, transparent 4px, transparent 8px);"></div>`;
     } else if (pctCurrent > pctTarget) {
         hatchedHtml = `<div style="position:absolute; top:0; bottom:0; left:${pctTarget}%; width:${pctCurrent - pctTarget}%; background:repeating-linear-gradient(45deg, rgba(255,255,255,0.2), rgba(255,255,255,0.2) 4px, transparent 4px, transparent 8px);"></div>`;
     }
