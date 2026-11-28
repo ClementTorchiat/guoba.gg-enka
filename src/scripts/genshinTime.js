@@ -133,21 +133,29 @@ export function getDayName(dayIndex, lang = 'fr') {
 
 /**
  * Calcule le temps restant avant le prochain reset quotidien (04:00 heure serveur).
+ * Utilise directement l'heure UTC du reset serveur (resetUtcHour) pour éviter
+ * tout décalage lié au passage à l'heure d'été/hiver du navigateur.
  */
 export function getTimeUntilDailyReset(serverKey = 'EU') {
     const s = SERVERS[serverKey] || SERVERS.EU;
-    const now = new Date();
-    const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
-    const serverTimeMs = utcMs + (s.offsetHours * 3600000);
-    const serverNow = new Date(serverTimeMs);
+    const nowMs = Date.now();
+    const now = new Date(nowMs);
 
-    const nextReset = new Date(serverNow);
-    if (serverNow.getHours() >= 4) {
-        nextReset.setDate(nextReset.getDate() + 1);
+    let nextResetMs = Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate(),
+        s.resetUtcHour,
+        0,
+        0,
+        0
+    );
+
+    if (nowMs >= nextResetMs) {
+        nextResetMs += 86400000;
     }
-    nextReset.setHours(4, 0, 0, 0);
 
-    const diffMs = Math.max(0, nextReset.getTime() - serverNow.getTime());
+    const diffMs = Math.max(0, nextResetMs - nowMs);
     const hours = Math.floor(diffMs / 3600000);
     const minutes = Math.floor((diffMs % 3600000) / 60000);
     const seconds = Math.floor((diffMs % 60000) / 1000);

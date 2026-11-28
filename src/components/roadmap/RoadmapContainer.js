@@ -535,31 +535,31 @@ function renderRoadmapFamilyContent(characters, focusCharNom, targetGrade, activ
         return `
             <!-- Plan d'action par paliers (Quick Wins) + Total Compte -->
             ${renderQuickWinsPlan(
+            characters,
+            focusCharNom,
+            renderFarmingAccountTotalBadge(
                 characters,
                 focusCharNom,
-                renderFarmingAccountTotalBadge(
-                    characters,
-                    focusCharNom,
-                    typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
-                )
-            )}
+                typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
+            )
+        )}
 
             <!-- Feuille de Route Quotidienne & Calendrier Hebdomadaire -->
             ${renderDailyFarmingRoadmap(
-                characters,
-                focusCharNom,
-                typeof window !== 'undefined' ? (window.roadmapSelectedFarmingDay || 'today') : 'today',
-                typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
-            )}
+            characters,
+            focusCharNom,
+            typeof window !== 'undefined' ? (window.roadmapSelectedFarmingDay || 'today') : 'today',
+            typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
+        )}
 
             ${dottedDivider}
 
             <!-- Proche du Palier Suivant -->
             ${renderNextGradeAdvisor(
-                characters,
-                focusCharNom,
-                typeof window !== 'undefined' ? (window.roadmapNextGradeScope || 'all') : 'all'
-            )}
+            characters,
+            focusCharNom,
+            typeof window !== 'undefined' ? (window.roadmapNextGradeScope || 'all') : 'all'
+        )}
 
             ${dottedDivider}
 
@@ -581,20 +581,20 @@ function renderRoadmapFamilyContent(characters, focusCharNom, targetGrade, activ
 
             <!-- Conseiller d'Élixir Sanctifiant (Transmutateur) -->
             ${renderElixirCraftAdvisor(
-                characters,
-                focusCharNom,
-                typeof window !== 'undefined' ? (window.roadmapElixirBudget || 'all') : 'all',
-                typeof window !== 'undefined' ? (window.roadmapElixirScope || 'all') : 'all'
-            )}
+            characters,
+            focusCharNom,
+            typeof window !== 'undefined' ? (window.roadmapElixirBudget || 'all') : 'all',
+            typeof window !== 'undefined' ? (window.roadmapElixirScope || 'all') : 'all'
+        )}
 
             ${dottedDivider}
 
             <!-- Conseiller de Reroll Global -->
             ${renderRerollAdvisor(
-                characters,
-                focusCharNom,
-                typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all'
-            )}
+            characters,
+            focusCharNom,
+            typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all'
+        )}
         `;
     }
 
@@ -655,7 +655,7 @@ export function renderRoadmapContainer(
     return `
         <div class="roadmap-main-wrapper" style="display:flex; flex-direction:column; gap:40px; width:100%; max-width:1400px; margin:0 auto; padding-bottom:8px;">          
             <div class="roadmap-header" style="padding:20px 20px 0 20px; display:flex; flex-direction:column; margin-bottom: -15px;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; border-bottom:2px solid var(--text-primary); padding-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--text-primary); padding-bottom:20px;">
                     <div>
                         <h2 style="color:var(--text-primary); font-size:32px; display:flex; align-items:center; gap:10px; font-weight:normal; margin:0 0 5px 0;">
                             ${t('roadmap.page.title')}
@@ -685,9 +685,9 @@ export function renderRoadmapContainer(
                         <div id="roadmap-target-grade-dropdown-menu" style="display:none; position:absolute; top:calc(100% + 8px); right:0; z-index:50; background:var(--bg-panel, #1a1a1a); border-radius:12px; padding:5px; box-shadow:0 10px 30px rgba(0,0,0,0.8); width:max-content; min-width:300px; backdrop-filter:blur(10px); transform: scale(0.85); transform-origin: top right;">
                             <div style="display:grid; grid-template-columns:repeat(3, minmax(92px, 1fr)); gap:5px; width:100%;">
                                 ${TARGET_GRADE_OPTIONS.map(gradeOption => {
-            const isSelected = targetGrade === gradeOption;
-            const gColor = getGradeColor(gradeOption);
-            return `
+        const isSelected = targetGrade === gradeOption;
+        const gColor = getGradeColor(gradeOption);
+        return `
                                     <div class="char-card ${isSelected ? 'active' : ''}"
                                          data-action="set-roadmap-target-grade"
                                          data-grade="${gradeOption}"
@@ -695,7 +695,7 @@ export function renderRoadmapContainer(
                                         <span style="font-size:13px; color:${gColor}; font-weight:normal; pointer-events:none; white-space:nowrap;">≥ ${gradeOption}</span>
                                     </div>
                                     `;
-        }).join('')}
+    }).join('')}
                             </div>
                         </div>
                     </div>

@@ -22,7 +22,8 @@ import {
     getEndgameCyclesInfo,
     getDayName,
     getGenshinDayIndex,
-    getServerFromUid
+    getServerFromUid,
+    getTimeUntilDailyReset
 } from '../../scripts/genshinTime.js';
 
 const ICON_PATH = '/assets/simulator/icons/';
@@ -56,6 +57,30 @@ const DID_YOU_KNOW_TIPS = [
 ];
 
 let sessionTipIndex = null;
+let dashResetTimerInterval = null;
+
+/**
+ * Rendu du badge de compte à rebours avant le reset quotidien (04:00 heure serveur).
+ */
+function renderDailyResetBadge(resetInfo, serverKey, dayIdx) {
+    const serverInfo = SERVERS[serverKey] || SERVERS.EU;
+    const isResetSoon = resetInfo.totalMs > 0 && resetInfo.totalMs < (3 * 3600 * 1000);
+    const color = isResetSoon ? 'var(--status-warning)' : 'var(--text-muted)';
+
+    return `
+        <span id="dash-reset-timer"
+              data-server="${serverInfo.id}"
+              data-game-day="${dayIdx}"
+              title="${t('home.dailyResetTooltip', serverInfo.name)}"
+              style="font-size:11px; color:${color}; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; font-variant-numeric:tabular-nums;">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; opacity:0.85;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span class="dash-reset-timer-text">${t('home.dailyResetIn', resetInfo.hours, resetInfo.minutes)}</span>
+        </span>
+    `;
+}
 
 function formatMora(num) {
     if (!num) return '0';
@@ -823,6 +848,7 @@ export function renderHomeDashboardHtml(data) {
     const currentLang = (LANG === 'en') ? 'en' : 'fr';
     const dayIdx = getGenshinDayIndex(activeServer);
     const dayName = getDayName(dayIdx, currentLang);
+    const dailyReset = getTimeUntilDailyReset(activeServer);
     const cycles = getEndgameCyclesInfo(activeServer);
 
     // Résolution du profil mis en vedette (uniquement si un compte Discord est lié ou si un favori a été défini)
@@ -1069,7 +1095,7 @@ export function renderHomeDashboardHtml(data) {
     function renderProfileCard(p, isPinned = false) {
         const isDiscord = String(p.uid) === String(linkedUid);
         const isFav = String(p.uid) === String(favoriteUid);
-        const server = p.uid ? (SERVERS[p.uid[0]]?.id || 'EU') : 'EU';
+        const server = getServerFromUid(p.uid) || 'EU';
 
         const row1 = [
             `<span class="pp-badge pp-badge-server pp-badge-server-${server}">${server}</span>`,
@@ -1179,25 +1205,31 @@ export function renderHomeDashboardHtml(data) {
                 <div class="dash-col-right" style="flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: 12px;">
                 <!-- WIDGET 1 : AUJOURD'HUI (CARROUSEL AUTO) -->
                 <div id="dash-farming-carousel" class="dash-widget" style="background:var(--bg-panel); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:12px; position:relative;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                         <h3 style="margin:0; font-size:15px; color:var(--text-primary); font-weight:normal;">
                             <span>${t('home.today')} (${dayName.toLowerCase()})</span>
                         </h3>
 
-                        <!-- SÉLECTEUR RAPIDE DE SERVEUR (affiché uniquement si la région n'est pas déjà déterminée) -->
-                        ${!isServerDetermined ? `
-                            <div class="custom-select-container" style="position:relative;">
-                                <button onclick="toggleServerQuickMenu(event)" class="link-button hover-bg-hover" style="border:none; background:var(--shadow-subtle); color:var(--text-primary); padding:2px 8px; border-radius:6px; cursor:pointer; font-size:12px; height:24px; display:flex; align-items:center; gap:4px;">
-                                    <span style="font-family: 'ShinShin', sans-serif;">${activeServer}</span>
-                                    <img src="${ICON_PATH}icon_arrow_down_white.svg" alt="" style="width:8px; opacity:0.6;">
-                                </button>
-                                <div id="server-quick-menu" class="custom-select-menu" style="bottom: auto !important; top: calc(100% + 4px) !important; margin-bottom: 0 !important; right: 0; left: auto; min-width: 100px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);">
-                                    <div class="custom-select-item" onclick="switchServerManual('EU')">EU (Europe)</div>
-                                    <div class="custom-select-item" onclick="switchServerManual('NA')">NA (America)</div>
-                                    <div class="custom-select-item" onclick="switchServerManual('Asia')">Asia</div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                            ${renderDailyResetBadge(dailyReset, activeServer, dayIdx)}
+
+                            <!-- SÉLECTEUR RAPIDE DE SERVEUR (affiché uniquement si la région n'est pas déjà déterminée) -->
+                            ${!isServerDetermined ? `
+                                <div class="custom-select-container" style="position:relative;">
+                                    <button onclick="toggleServerQuickMenu(event)" class="link-button hover-bg-hover" style="border:none; background:var(--shadow-subtle); color:var(--text-primary); padding:2px 8px; border-radius:6px; cursor:pointer; font-size:12px; height:24px; display:flex; align-items:center; gap:4px;">
+                                        <span style="font-family: 'ShinShin', sans-serif;">${activeServer}</span>
+                                        <img src="${ICON_PATH}icon_arrow_down_white.svg" alt="" style="width:8px; opacity:0.6;">
+                                    </button>
+                                    <div id="server-quick-menu" class="custom-select-menu" style="bottom: auto !important; top: calc(100% + 4px) !important; margin-bottom: 0 !important; right: 0; left: auto; min-width: 115px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);">
+                                        <div class="custom-select-item" onclick="switchServerManual('EU')">EU (Europe)</div>
+                                        <div class="custom-select-item" onclick="switchServerManual('NA')">NA (America)</div>
+                                        <div class="custom-select-item" onclick="switchServerManual('Asia')">Asia</div>
+                                        <div class="custom-select-item" onclick="switchServerManual('TW')">TW / HK / MO</div>
+                                        <div class="custom-select-item" onclick="switchServerManual('CN')">CN (China)</div>
+                                    </div>
                                 </div>
-                            </div>
-                        ` : ''}
+                            ` : ''}
+                        </div>
                     </div>
 
                     <!-- SLIDES CONTAINER -->
@@ -1278,6 +1310,50 @@ export function initHomeDashboardInteractions() {
 
         // Démarre la première slide et son animation de progression
         showSlide(0);
+    }
+
+    // Rafraîchissement périodique du timer de reset quotidien + bascule auto à 04:00 heure serveur
+    if (dashResetTimerInterval) {
+        clearInterval(dashResetTimerInterval);
+        dashResetTimerInterval = null;
+    }
+
+    const updateDailyResetTimer = () => {
+        const timerEl = document.getElementById('dash-reset-timer');
+        if (!timerEl) {
+            if (dashResetTimerInterval) {
+                clearInterval(dashResetTimerInterval);
+                dashResetTimerInterval = null;
+            }
+            return;
+        }
+
+        const serverKey = timerEl.dataset.server || 'EU';
+        const renderedGameDay = Number(timerEl.dataset.gameDay);
+        const currentGameDay = getGenshinDayIndex(serverKey);
+
+        if (!Number.isNaN(renderedGameDay) && currentGameDay !== renderedGameDay) {
+            if (dashResetTimerInterval) {
+                clearInterval(dashResetTimerInterval);
+                dashResetTimerInterval = null;
+            }
+            if (typeof window.renderHome === 'function') {
+                window.renderHome();
+            }
+            return;
+        }
+
+        const resetInfo = getTimeUntilDailyReset(serverKey);
+        const textEl = timerEl.querySelector('.dash-reset-timer-text');
+        if (textEl) {
+            textEl.textContent = t('home.dailyResetIn', resetInfo.hours, resetInfo.minutes);
+        }
+        const isResetSoon = resetInfo.totalMs > 0 && resetInfo.totalMs < (3 * 3600 * 1000);
+        timerEl.style.color = isResetSoon ? 'var(--status-warning)' : 'var(--text-muted)';
+    };
+
+    if (document.getElementById('dash-reset-timer')) {
+        dashResetTimerInterval = setInterval(updateDailyResetTimer, 30000);
     }
 
     window.goToFarmingSlide = function (idx) {
