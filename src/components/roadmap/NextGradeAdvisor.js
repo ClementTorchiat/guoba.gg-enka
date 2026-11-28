@@ -221,7 +221,7 @@ export function renderNextGradeAdvisor(
                                     <span style="color:var(--text-grey);">${c.currentRolls} / ${c.maxRolls} rolls</span>
                                     <span style="color:var(--status-success); white-space:nowrap;">${t('roadmap.nextGrade.rollsNeeded', c.rollsNeeded)}</span>
                                 </div>
-                                <div style="width:100%; height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden; position:relative;">
+                                <div style="width:100%; height:6px; background:var(--bg-track); border-radius:3px; overflow:hidden; position:relative;">
                                     <div style="position:absolute; top:0; left:0; bottom:0; width:${c.progressPct}%; background:linear-gradient(90deg, ${c.curGradeColor}, ${c.nextGradeColor}); border-radius:3px; transition:width 0.5s ease;"></div>
                                 </div>
                             </div>

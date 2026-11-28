@@ -162,7 +162,7 @@ export function renderSetForcingAdvice(persoObj, config) {
                         <span>${t('analysis.offPiece.setAvg')}</span>
                         <span style="color: ${color}; font-size: 12px;">${adv.targetSet.avgScore.toFixed(1)} <span style="font-size:10px; color:var(--text-grey);">/ 25.0</span></span>
                     </div>
-                    <div style="width: 100%; height: 16px; background: var(--shadow-subtle); border-radius: 4px; overflow: hidden; position: relative;">
+                    <div style="width: 100%; height: 16px; background: var(--bg-track); border-radius: 4px; overflow: hidden; position: relative;">
                         <div style="
                             width: ${scorePct}%;
                             height: 100%;

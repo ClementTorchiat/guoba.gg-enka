@@ -123,7 +123,7 @@ export function renderRankingsSummary(characters, focusCharNom = null) {
                         </div>
                     </div>
                     
-                    <div style="margin: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.12); width: 100%;"></div>
+                    <div style="margin: 10px 0; border-top: 1px solid var(--divider-subtle); width: 100%;"></div>
 
                     <div style="display:flex; justify-content:center; align-items:center; gap:8px; pointer-events:none;">
                         <span style="font-size:12px; color:${scoreColor};">${scoreTxt}</span>

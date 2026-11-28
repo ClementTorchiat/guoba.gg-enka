@@ -176,7 +176,7 @@ export function renderStrongboxAdvisor(
             </div>
 
             ${recs.length === 0 ? `
-                <div style="padding:16px; background:var(--shadow-subtle); border:1px dashed rgba(255,255,255,0.1); border-radius:8px; color:var(--text-grey); font-size:13px; text-align:center; flex-grow: 1;">
+                <div style="padding:16px; background:var(--shadow-subtle); border:1px dashed var(--divider-subtle); border-radius:8px; color:var(--text-grey); font-size:13px; text-align:center; flex-grow: 1;">
                     ${t('roadmap.strongbox.empty', targetGrade)}
                 </div>
             ` : `
@@ -231,7 +231,7 @@ export function renderStrongboxAdvisor(
                                         ${nonVitrine.map(c => {
             const cName = (LANG === 'fr' ? c.nom : (c.enName || c.nom));
             return `
-                                            <div style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:1px dashed rgba(255,255,255,0.15); opacity:0.6; filter:grayscale(20%); cursor:pointer; transition:transform 0.15s ease;"
+                                            <div style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:1px dashed var(--divider-subtle); opacity:0.6; filter:grayscale(20%); cursor:pointer; transition:transform 0.15s ease;"
                                                  onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.nom.replace(/'/g, "\\'")}', '${rec.setKey}')"
                                                  onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                 <img src="${c.image}" alt="${cName}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">

@@ -144,9 +144,9 @@ export function renderCrossCheckAdvice(charIndex) {
                         <img src="${swap.otherCharIcon}" style="position:absolute; bottom:-4px; right:-4px; width:30px; height:30px; border-radius:50%; border:1.5px solid var(--bg-panel);">
                     </div>
                 </div>
-                <div style="width:100%; height:1px; background:rgba(255,255,255,0.06);"></div>
+                <div style="width:100%; height:1px; background:var(--divider-subtle);"></div>
                 <div style="display:flex; flex-direction:column; gap:4px;">${deltasHtml}</div>
-                <div style="width:100%; height:1px; background:rgba(255,255,255,0.06);"></div>
+                <div style="width:100%; height:1px; background:var(--divider-subtle);"></div>
                 <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
                     <span style="font-size:13px; color:${(swap.currEvalOld.grade && swap.currEvalOld.grade.color) || '#888'};">${swap.currEvalOld.score}</span>
                     <span style="font-size:12px; color:#666;">→</span>

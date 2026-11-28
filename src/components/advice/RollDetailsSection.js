@@ -56,7 +56,7 @@ export function renderRollDetailsSection(persoObj) {
             }).join('');
 
             return `
-                <div style="padding: 4px 0; ${idx < art.subStats.length - 1 ? 'border-bottom: 1px dashed rgba(255,255,255,0.08);' : ''}">
+                <div style="padding: 4px 0; ${idx < art.subStats.length - 1 ? 'border-bottom: 1px dashed var(--divider-subtle);' : ''}">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2px;">
                         <p style="font-size:11px; color:var(--text-grey); display:flex; align-items:center; gap:4px; margin:0;">
                             <img src="${ICON_BASE_PATH}${ICON_MAP[sub.key] || ICON_MAP['unknown']}" style="width:13px; height:13px;" alt="">
@@ -73,7 +73,7 @@ export function renderRollDetailsSection(persoObj) {
 
         return `
             <div style="width: 100%; background:var(--bg-panel); padding:10px 12px; border-radius:8px;">
-                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; border-bottom: 1px dashed var(--divider-subtle); padding-bottom:8px;">
                     <img src="${art.icon}" style="width:38px; height:38px; border-radius:8px; background-color: var(--shadow-subtle)" alt="">
                     <div style="display:flex; flex-direction:column; justify-content:center; gap: 2px;">
                         <p style="font-size:12px; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; margin:0;">

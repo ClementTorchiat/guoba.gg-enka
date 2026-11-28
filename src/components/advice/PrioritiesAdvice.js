@@ -96,7 +96,7 @@ export function renderPrioritiesAdvice(persoObj) {
             const avgPct = Math.min((avgScore / maxScale) * 100, 100);
 
             return `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:14px; border-bottom:1px dashed rgba(255,255,255,0.05); width:100%;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:14px; border-bottom:1px dashed var(--divider-subtle); width:100%;">
                     
                     <div style="display:flex; flex-direction:column; flex:1; min-width:0; gap:4px;">
                         
@@ -117,7 +117,7 @@ export function renderPrioritiesAdvice(persoObj) {
                                   onmouseleave="hideGlobalTooltip()">${difficulty.label}</span>
                             
                             <p style="font-size:11px; color:var(--text-grey); cursor:pointer; margin:0;"
-                               onmouseenter="showGlobalTooltip(this, '${tooltipResin}', 'rgba(255,255,255,0.4)')"
+                               onmouseenter="showGlobalTooltip(this, '${tooltipResin}', 'var(--border-inactive)')"
                                onmouseleave="hideGlobalTooltip()">
                                 <span style="color:var(--text-primary);">${t('analysis.s3.resinEst', estimate.resin, estimate.days)}</span>
                             </p>
@@ -129,7 +129,7 @@ export function renderPrioritiesAdvice(persoObj) {
                             <span>${t('analysis.top3.thisPiece')} : <strong style="color: ${prio.color};">${prio.score}</strong></span>
                             <span>${t('analysis.top3.globalAvg')} : <strong style="color: var(--text-always-white);">${avgScore.toFixed(1)}</strong></span>
                         </div>
-                        <div style="width: 100%; height: 6px; background: var(--shadow-subtle); border-radius: 3px; position: relative;">
+                        <div style="width: 100%; height: 6px; background: var(--bg-track); border-radius: 3px; position: relative;">
                             <div style="position: absolute; left: 0; top: 0; bottom: 0; width: ${pct}%; background: ${prio.color}; opacity: 0.85; border-radius: 3px;"></div>
                             <div style="position: absolute; left: ${avgPct}%; top: -3px; bottom: -3px; width: 2px; background: var(--text-always-white); box-shadow: 0 0 4px rgba(0,0,0,0.8); z-index: 2;">
                                 <div style="position: absolute; top: -4px; left: -3px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid var(--text-always-white);"></div>

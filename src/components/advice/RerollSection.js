@@ -32,7 +32,7 @@ export function renderRerollSection(persoObj, config) {
                         <p style="margin:0;">${t('analysis.s6.gainPotential')}</p>
                         <p style="color:${metrics.potential > 60 ? 'var(--status-success)' : 'var(--text-primary)'}; margin:0;">${metrics.potential}%</p>
                     </div>
-                    <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px;">
+                    <div style="width:100%; height:4px; background:var(--bg-track); border-radius:2px;">
                         <div style="width:${metrics.potential}%; height:100%; background:linear-gradient(90deg, #3b82f6, var(--status-success)); border-radius:2px;"></div>
                     </div>
                 </div>
@@ -42,7 +42,7 @@ export function renderRerollSection(persoObj, config) {
                         <p style="margin:0;">${t('analysis.s6.lossRisk')}</p>
                         <p style="color:${metrics.risk > 60 ? 'var(--status-danger)' : 'var(--text-primary)'}; margin:0;">${metrics.risk}%</p>
                     </div>
-                    <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px;">
+                    <div style="width:100%; height:4px; background:var(--bg-track); border-radius:2px;">
                         <div style="width:${metrics.risk}%; height:100%; background:linear-gradient(90deg, var(--status-warning), var(--status-danger)); border-radius:2px;"></div>
                     </div>
                 </div>

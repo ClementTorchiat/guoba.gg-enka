@@ -341,7 +341,7 @@ export function getSetIcon(setKey, characters = []) {
  */
 export function renderInlineSetBadge(setName, iconUrl, color = 'var(--status-success)') {
     if (!setName) return '';
-    return `<span style="display:inline-flex; align-items:center; vertical-align:middle; gap:4px; color:${color}; font-weight:500; border-bottom:1px solid ${color}; padding-bottom:1px; line-height:1.2;">${iconUrl ? `<img src="${iconUrl}" alt="" style="width:14px; height:14px; border-radius:3px; object-fit:contain; display:inline-block; vertical-align:middle; background:rgba(255,255,255,0.05);" onerror="this.style.display='none'">` : ''}${setName}</span>`;
+    return `<span style="display:inline-flex; align-items:center; vertical-align:middle; gap:4px; color:${color}; font-weight:500; border-bottom:1px solid ${color}; padding-bottom:1px; line-height:1.2;">${iconUrl ? `<img src="${iconUrl}" alt="" style="width:14px; height:14px; border-radius:3px; object-fit:contain; display:inline-block; vertical-align:middle; background:var(--shadow-subtle);" onerror="this.style.display='none'">` : ''}${setName}</span>`;
 }
 
 /**
@@ -357,7 +357,7 @@ export function renderDomainSplitIcon(set1Icon, set2Icon, set1Name = '', set2Nam
         const icon = set1Icon || set2Icon;
         const name = set1Name || set2Name;
         return `
-            <div style="width:${size}px; height:${size}px; border-radius:6px; overflow:hidden; background:var(--shadow-subtle); border:1px solid rgba(255,255,255,0.1); flex-shrink:0; display:flex; align-items:center; justify-content:center;" title="${name}">
+            <div style="width:${size}px; height:${size}px; border-radius:6px; overflow:hidden; background:var(--shadow-subtle); border:1px solid var(--divider-subtle); flex-shrink:0; display:flex; align-items:center; justify-content:center;" title="${name}">
                 <img src="${icon}" alt="${name}" style="width:100%; height:100%; object-fit:contain;" onerror="this.style.display='none'">
             </div>
         `;
@@ -379,7 +379,7 @@ export function renderDomainSplitIcon(set1Icon, set2Icon, set1Name = '', set2Nam
             <!-- Ligne de séparation diagonale avec ombre -->
             <svg style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:2;" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <line x1="100" y1="0" x2="0" y2="100" stroke="rgba(0,0,0,0.5)" stroke-width="2.5" />
-                <line x1="100" y1="0" x2="0" y2="100" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" />
+                <line x1="100" y1="0" x2="0" y2="100" stroke="var(--border-inactive)" stroke-width="1.2" />
             </svg>
         </div>
     `;
@@ -605,7 +605,7 @@ export function renderDomainPlanner(
             </div>
 
             ${domains.length === 0 ? `
-                <div style="padding:16px; background:var(--shadow-subtle); border:1px dashed rgba(255,255,255,0.1); border-radius:8px; color:var(--text-grey); font-size:13px; text-align:center; flex-grow: 1;">
+                <div style="padding:16px; background:var(--shadow-subtle); border:1px dashed var(--divider-subtle); border-radius:8px; color:var(--text-grey); font-size:13px; text-align:center; flex-grow: 1;">
                     ${t('roadmap.domains.empty', targetGrade)}
                 </div>
             ` : `
@@ -679,7 +679,7 @@ export function renderDomainPlanner(
                                                 ${nonVitrine1.map(c => {
             const cName = (LANG === 'fr' ? c.nom : (c.enName || c.nom));
             return `
-                                                        <div style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:1px dashed rgba(255,255,255,0.15); opacity:0.6; filter:grayscale(20%); cursor:pointer; transition:transform 0.15s ease;"
+                                                        <div style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:1px dashed var(--divider-subtle); opacity:0.6; filter:grayscale(20%); cursor:pointer; transition:transform 0.15s ease;"
                                                              onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.nom.replace(/'/g, "\\'")}', '${d.set1.key}')"
                                                              onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                             <img src="${c.image}" alt="${cName}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
@@ -720,7 +720,7 @@ export function renderDomainPlanner(
                                                 ${nonVitrine2.map(c => {
             const cName = (LANG === 'fr' ? c.nom : (c.enName || c.nom));
             return `
-                                                        <div style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:1px dashed rgba(255,255,255,0.15); opacity:0.6; filter:grayscale(20%); cursor:pointer; transition:transform 0.15s ease;"
+                                                        <div style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:1px dashed var(--divider-subtle); opacity:0.6; filter:grayscale(20%); cursor:pointer; transition:transform 0.15s ease;"
                                                              onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.nom.replace(/'/g, "\\'")}', '${d.set2.key}')"
                                                              onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                             <img src="${c.image}" alt="${cName}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">

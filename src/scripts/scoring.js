@@ -373,15 +373,15 @@ export function getGlobalGrade(pts, maxPossibleRolls = 45.0) {
 }
 
 export function getGradeColor(grade) {
-    if (grade.includes("ARCHON")) return "#00FFFF";
-    if (grade.includes("WTF")) return "#FF0080";
-    if (grade.includes("SSS")) return "#FF4500";
-    if (grade.includes("SS")) return "#FFA500";
-    if (grade.includes("S")) return "#FFD700";
-    if (grade.includes("A")) return "#C66EFF";
-    if (grade.includes("B")) return "#4D94FF";
+    if (grade.includes("ARCHON")) return "var(--grade-archon)";
+    if (grade.includes("WTF")) return "var(--grade-wtf)";
+    if (grade.includes("SSS")) return "var(--grade-sss)";
+    if (grade.includes("SS")) return "var(--grade-ss)";
+    if (grade.includes("S")) return "var(--grade-s)";
+    if (grade.includes("A")) return "var(--grade-a)";
+    if (grade.includes("B")) return "var(--grade-b)";
 
-    return "#aaa";
+    return "var(--grade-default)";
 }
 
 export function generateScoreBar(totalRolls, currentGrade, maxPossibleRolls = 45) {

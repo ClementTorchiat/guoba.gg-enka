@@ -203,7 +203,7 @@ function renderMiniTargetCard(card, slotStatus) {
                     </div>
                     <div style="display:flex; align-items:center; gap:3px; margin-top:1px; opacity:0.6;">
                         <span style="color:var(--text-grey); font-size:8.5px; padding-left:1px;">↳ ${t('wtl.or')}</span>
-                        <div style="width:12px; height:12px; border-radius:2px; border:1px dashed rgba(255,255,255,0.3); flex-shrink:0;"></div>
+                        <div style="width:12px; height:12px; border-radius:2px; border:1px dashed var(--border-inactive); flex-shrink:0;"></div>
                         <span style="font-size:9px; font-style:italic;">${t('wtl.anyChoice')}</span>
                     </div>
                 </div>`;
@@ -215,9 +215,9 @@ function renderMiniTargetCard(card, slotStatus) {
                     <p style="font-size:9px; color:#c8a96e; margin:0 0 3px 0;">${t('wtl.chooseAmong', sub.count)}</p>
                     <div style="display:flex; flex-wrap:wrap; gap:3px; align-items:center;">
                         ${sub.keys.map(k => `
-                            <div style="display:flex; align-items:center; gap:2px; background:rgba(255,255,255,0.05); padding:1px 3px; border-radius:3px; border:1px solid rgba(255,255,255,0.08);">
+                            <div style="display:flex; align-items:center; gap:2px; background:var(--shadow-subtle); padding:1px 3px; border-radius:3px; border:1px solid var(--divider-subtle);">
                                 <img src="${ICON_BASE_PATH}${ICON_MAP[k.key] || ICON_MAP['unknown']}" style="width:10px; height:10px;" alt="">
-                                <span style="font-size:8.5px; color:#ddd;">${k.label}</span>
+                                <span style="font-size:8.5px; color:var(--text-primary);">${k.label}</span>
                             </div>
                         `).join('')}
                     </div>
@@ -228,7 +228,7 @@ function renderMiniTargetCard(card, slotStatus) {
             return `
                 <div style="${divider}">
                     <div style="display:flex; align-items:center; gap:4px; opacity:0.4;">
-                        <div style="width:12px; height:12px; border-radius:2px; border:1px solid rgba(255,255,255,0.3); flex-shrink:0;"></div>
+                        <div style="width:12px; height:12px; border-radius:2px; border:1px solid var(--border-inactive); flex-shrink:0;"></div>
                         <span style="font-size:9px; font-style:italic;">${t('wtl.anyChoice')}</span>
                     </div>
                 </div>`;
@@ -247,7 +247,7 @@ function renderMiniTargetCard(card, slotStatus) {
         <div style="flex:1 1 0px; min-width:135px; box-sizing:border-box; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:0; background:var(--shadow-subtle); border:none;">
             
             <!-- Entête pièce : icône + nom de slot + nom de set + 5★ -->
-            <div style="display:flex; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--divider-subtle);">
                 <div style="position:relative; display:inline-block; flex-shrink:0;">
                     <img src="${card.iconUrl}" style="width:30px; height:30px; border-radius:6px; border:1.5px solid var(--rarity-5); object-fit:cover; display:block;" alt="">
                     <p style="position:absolute; bottom:1px; right:1px; background:rgba(0,0,0,0.6); color:rgba(255,255,255,0.9); font-size:8px; padding:0 3px; border-radius:3px; margin:0; line-height:1.2;">+20</p>
@@ -255,13 +255,13 @@ function renderMiniTargetCard(card, slotStatus) {
                 <div style="overflow:hidden; display:flex; flex-direction:column; justify-content:center; gap:0; min-width:0; line-height:1.15;">
                     <p style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:11px; margin:0; color:var(--text-primary); font-weight:normal;">${card.pieceName}</p>
                     <p style="font-size:10px; color:${isOffSet ? 'var(--accent-gold)' : 'var(--accent-gold)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; font-weight:normal;">${card.setNameFR}</p>
-                    <p style="font-size:8.5px; color:rgba(255,255,255,0.4); margin:0;">5★</p>
+                    <p style="font-size:8.5px; color:var(--text-muted); margin:0;">5★</p>
                 </div>
             </div>
 
             <!-- Stats : Principale + Secondaires -->
             <div style="display:flex; flex-direction:column; padding-top:8px; gap:0;">
-                <div style="border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:6px; margin-bottom:6px;">
+                <div style="border-bottom:1px solid var(--divider-subtle); padding-bottom:6px; margin-bottom:6px;">
                     ${mainHtml}
                 </div>
 

@@ -91,7 +91,7 @@ export function renderTalentAdvice(persoObj, config) {
 
             circlesHtml += `
                 <div style="display:flex; flex-direction:column; align-items:center; gap:6px; flex:1;">
-                    <div style="width: 60px; height: 60px; border-radius: 50%; background: conic-gradient(${progressColor} ${pct}%, rgba(255,255,255,0.1) ${pct}%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-subtle);">
+                    <div style="width: 60px; height: 60px; border-radius: 50%; background: conic-gradient(${progressColor} ${pct}%, var(--bg-track) ${pct}%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-elevation);">
                         <div style="width: 54px; height: 54px; border-radius: 50%; background: var(--bg-panel); display: flex; align-items: center; justify-content: center; overflow: hidden;">
                             <img src="${persoObj.talents[idx].icon}" style="width: 40px; height: 40px; object-fit: contain;" alt="">
                         </div>

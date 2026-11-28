@@ -46,7 +46,7 @@ export function renderScoreSection(p, config, charIndex = 0) {
                             <span style="color:var(--text-grey); font-size: 12px; text-transform: uppercase;">${t('analysis.s1.maxScore')}</span>
                             <span style="color:var(--accent-gold);">${potential.score} <span style="color:var(--status-success); font-size:0.7rem;">(+${gain})</span></span>
                         </div>
-                        <div style="width:100%; background:#333; height:40px; border-radius:8px; position:relative;">
+                        <div style="width:100%; background:var(--bg-track); height:40px; border-radius:8px; position:relative;">
                             <div style="height:100%; background:var(--text-primary); width:${Math.min((ev.score / (potential.score || 100)) * 100, 100)}%; border-radius:8px; position:absolute;"></div>
                             <div style="height:100%; background:var(--accent-gold); width:100%; opacity:0.3; border-radius:8px;"></div>
                         </div>

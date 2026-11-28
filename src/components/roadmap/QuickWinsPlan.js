@@ -281,7 +281,7 @@ function renderSetItem(item) {
             </div>
 
             <div style="display:flex; align-items:center; font-size:10px; color:var(--text-grey); flex-shrink:0; pointer-events:none;">
-                <span style="padding:2px 6px; background:rgba(255,255,255,0.05); border-radius:4px;">${item.current}</span>
+                <span style="padding:2px 6px; background:var(--shadow-subtle); border-radius:4px;">${item.current}</span>
             </div>
         </div>
     `;

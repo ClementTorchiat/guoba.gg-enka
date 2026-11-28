@@ -90,7 +90,7 @@ export function renderBestPiecesShowcase(characters, focusCharNom = null, mode =
             </div>
 
             ${topPieces.length === 0 ? `
-                <div style="padding:16px; background:var(--shadow-subtle); border:1px dashed rgba(255,255,255,0.1); border-radius:8px; color:var(--text-grey); font-size:13px; text-align:center;">
+                <div style="padding:16px; background:var(--shadow-subtle); border:1px dashed var(--divider-subtle); border-radius:8px; color:var(--text-grey); font-size:13px; text-align:center;">
                     ${t('roadmap.best.empty')}
                 </div>
             ` : `                <div style="display:flex; flex-direction:column; gap:10px;">

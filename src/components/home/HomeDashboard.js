@@ -992,7 +992,7 @@ export function renderHomeDashboardHtml(data) {
                 </div>
 
                 ${stygianRecordIdx !== null && stygianRecordIdx !== undefined ? `
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.06); padding-top:10px; margin-top:2px; font-size:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--divider-subtle); padding-top:10px; margin-top:2px; font-size:12px;">
                         <span style="color:var(--text-grey);">${t('home.stygianRecord')} :</span>
                         <div style="display:flex; align-items:center; gap:6px;">
                             ${stygianIconHtml(stygianRecordIdx, stygianRecordSec)}

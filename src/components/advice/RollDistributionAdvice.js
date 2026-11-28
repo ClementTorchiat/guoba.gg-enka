@@ -16,7 +16,7 @@ export function renderRollDistributionAdvice(persoObj, config) {
                     </div>
                 </div>
                 
-                <div style="display:flex; width:100%; height:8px; background:#333; border-radius:4px; overflow:hidden;">
+                <div style="display:flex; width:100%; height:8px; background:var(--bg-track); border-radius:4px; overflow:hidden;">
                     <div style="width:${rollStats.total > 0 ? (rollStats.usefulCount / rollStats.total) * 100 : 0}%; background:var(--status-success);"></div>
                     <div style="width:${rollStats.total > 0 ? (rollStats.deadCount / rollStats.total) * 100 : 0}%; background:var(--status-danger);"></div>
                 </div>

@@ -83,7 +83,7 @@ export function renderLevelAdvice(persoObj) {
             </div>
             
             <div style="width: 100%; position: relative; margin-top:auto;">
-                <div style="width: 100%; height: 16px; background: var(--shadow-subtle); border-radius: 4px; overflow: hidden; position: relative;">
+                <div style="width: 100%; height: 16px; background: var(--bg-track); border-radius: 4px; overflow: hidden; position: relative;">
                     <div style="
                         width: ${pctCurrent}%; 
                         height: 100%; 
@@ -139,7 +139,7 @@ export function renderWeaponAdvice(persoObj) {
             </div>
             
             <div style="width: 100%; position: relative; margin-top:auto;">
-                <div style="width: 100%; height: 16px; background: var(--shadow-subtle); border-radius: 4px; overflow: hidden; position: relative;">
+                <div style="width: 100%; height: 16px; background: var(--bg-track); border-radius: 4px; overflow: hidden; position: relative;">
                     <div style="
                         width: ${pctCurrent}%; 
                         height: 100%; 

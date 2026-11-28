@@ -129,7 +129,7 @@ export function renderOffPieceAdvice(persoObj) {
                            <span>${t('analysis.offPiece.setAvg')} : <strong style="color: var(--text-always-white);">${avgScore.toFixed(1)}</strong></span>
                         </div>
                         
-                        <div style="width: 100%; height: 8px; background: #222; border-radius: 4px; position: relative;">
+                        <div style="width: 100%; height: 8px; background: var(--bg-track); border-radius: 4px; position: relative;">
                             <div style="position: absolute; left: 0; top: 0; bottom: 0; width: ${offPct}%; background: ${innerColor}; opacity: 0.85; border-radius: 4px; transition: width 0.5s ease-out;"></div>
                             
                             <div style="position: absolute; left: ${avgPct}%; top: -3px; bottom: -3px; width: 2px; background: var(--text-always-white); box-shadow: 0 0 4px rgba(0,0,0,0.8); z-index: 2;">

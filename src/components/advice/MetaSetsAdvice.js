@@ -118,7 +118,7 @@ export function renderMetaSetsAdvice(persoObj, config) {
         let piecesHtml = '';
         for (let i = 0; i < targetSet.required; i++) {
             const isEquipped = i < targetSet.current;
-            const pieceColor = isEquipped ? color : 'rgba(255,255,255,0.15)';
+            const pieceColor = isEquipped ? color : 'var(--border-inactive)';
             piecesHtml += `<div style="width: 14px; height: 14px; border-radius: 3px; background: ${pieceColor}; transform: rotate(45deg); margin: 0 6px;"></div>`;
         }
 

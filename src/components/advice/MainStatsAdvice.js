@@ -123,7 +123,7 @@ export function renderMainStatsAdvice(persoObj, config) {
             if (!slot.isEquipped) {
                 circlesHtml += `
                     <div style="display:flex; flex-direction:column; align-items:center; flex:1;">
-                        <div style="width: 60px; height: 60px; border-radius: 8px; background: conic-gradient(#4b5563 100%, rgba(255,255,255,0.1) 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-subtle); opacity: 0.4;">
+                        <div style="width: 60px; height: 60px; border-radius: 8px; background: conic-gradient(#4b5563 100%, var(--bg-track) 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-elevation); opacity: 0.4;">
                             <div style="position:relative; width: 54px; height: 54px; border-radius: 6px; background: var(--bg-panel); display: flex; align-items: center; justify-content: center; overflow: hidden;">
                                 <img src="${ICON_BASE_PATH}icon_unknown.webp" style="width: 28px; height: 28px; object-fit: contain; opacity: 0.3;" alt="?">
                             </div>
@@ -136,7 +136,7 @@ export function renderMainStatsAdvice(persoObj, config) {
 
             circlesHtml += `
                 <div style="display:flex; flex-direction:column; align-items:center; flex:1;">
-                    <div style="width: 60px; height: 60px; border-radius: 8px; background: conic-gradient(${progressColor} 100%, rgba(255,255,255,0.1) 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-subtle);">
+                    <div style="width: 60px; height: 60px; border-radius: 8px; background: conic-gradient(${progressColor} 100%, var(--bg-track) 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-elevation);">
                         <div style="position:relative; width: 54px; height: 54px; border-radius: 6px; background: var(--bg-panel); display: flex; align-items: center; justify-content: center; overflow: hidden;">
                             <img src="${slot.icon}" style="width: 48px; height: 48px; object-fit: contain; border-radius: 4px;" alt="">
                             ${slot.isOk ? `

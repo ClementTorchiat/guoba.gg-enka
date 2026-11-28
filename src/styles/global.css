@@ -269,7 +269,21 @@ html[data-theme="dark"] {
     --rarity-5: #FFB13B;
 
     --shadow-very-subtle: rgba(0, 0, 0, 0.1);
-    --shadow-subtle: rgba(0, 0, 0, 0.2)
+    --shadow-subtle: rgba(0, 0, 0, 0.2);
+    --shadow-elevation: rgba(0, 0, 0, 0.2);
+
+    --bg-track: rgba(0, 0, 0, 0.25);
+    --divider-subtle: rgba(255, 255, 255, 0.08);
+    --border-inactive: rgba(255, 255, 255, 0.2);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #aaaaaa;
 }
 
 html[data-theme="abyssal"] {
@@ -317,7 +331,21 @@ html[data-theme="abyssal"] {
     --rarity-5: #FFB13B;
 
     --shadow-very-subtle: rgba(0, 0, 0, 0.1);
-    --shadow-subtle: rgba(0, 0, 0, 0.2)
+    --shadow-subtle: rgba(0, 0, 0, 0.2);
+    --shadow-elevation: rgba(0, 0, 0, 0.2);
+
+    --bg-track: rgba(0, 0, 0, 0.25);
+    --divider-subtle: rgba(255, 255, 255, 0.08);
+    --border-inactive: rgba(255, 255, 255, 0.2);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #aaaaaa;
 }
 
 html[data-theme="sea"] {
@@ -365,7 +393,21 @@ html[data-theme="sea"] {
     --rarity-5: #FFB13B;
 
     --shadow-very-subtle: rgba(0, 0, 0, 0.1);
-    --shadow-subtle: rgba(0, 0, 0, 0.2)
+    --shadow-subtle: rgba(0, 0, 0, 0.2);
+    --shadow-elevation: rgba(0, 0, 0, 0.2);
+
+    --bg-track: rgba(0, 0, 0, 0.25);
+    --divider-subtle: rgba(255, 255, 255, 0.08);
+    --border-inactive: rgba(255, 255, 255, 0.2);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #aaaaaa;
 }
 
 html[data-theme="wish"] {
@@ -413,7 +455,21 @@ html[data-theme="wish"] {
     --rarity-5: #FFB13B;
 
     --shadow-very-subtle: rgba(0, 0, 0, 0.1);
-    --shadow-subtle: rgba(0, 0, 0, 0.2)
+    --shadow-subtle: rgba(0, 0, 0, 0.2);
+    --shadow-elevation: rgba(0, 0, 0, 0.2);
+
+    --bg-track: rgba(0, 0, 0, 0.25);
+    --divider-subtle: rgba(255, 255, 255, 0.08);
+    --border-inactive: rgba(255, 255, 255, 0.2);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #aaaaaa;
 }
 
 html[data-theme="guild"] {
@@ -461,7 +517,21 @@ html[data-theme="guild"] {
     --rarity-5: #FFB13B;
 
     --shadow-very-subtle: rgba(0, 0, 0, 0.1);
-    --shadow-subtle: rgba(0, 0, 0, 0.2)
+    --shadow-subtle: rgba(0, 0, 0, 0.2);
+    --shadow-elevation: rgba(0, 0, 0, 0.2);
+
+    --bg-track: rgba(0, 0, 0, 0.25);
+    --divider-subtle: rgba(255, 255, 255, 0.08);
+    --border-inactive: rgba(255, 255, 255, 0.2);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #aaaaaa;
 }
 
 /*
@@ -507,6 +577,23 @@ html[data-theme="light"] {
     --rarity-3: #2563eb;
     --rarity-4: #9333ea;
     --rarity-5: #d97706;
+
+    --shadow-very-subtle: rgba(0, 0, 0, 0.04);
+    --shadow-subtle: rgba(0, 0, 0, 0.06);
+    --shadow-elevation: rgba(0, 0, 0, 0.12);
+
+    --bg-track: rgba(0, 0, 0, 0.1);
+    --divider-subtle: rgba(0, 0, 0, 0.08);
+    --border-inactive: rgba(0, 0, 0, 0.22);
+
+    --grade-archon: #0284c7;
+    --grade-wtf: #db2777;
+    --grade-sss: #dc2626;
+    --grade-ss: #d97706;
+    --grade-s: #b45309;
+    --grade-a: #9333ea;
+    --grade-b: #2563eb;
+    --grade-default: #6b7280;
 }*/
 
 * {
@@ -2434,7 +2521,7 @@ main {
 
 .recent-account-card-wrapper:hover {
     transform: scale(1.02) translateY(-2px);
-    box-shadow: 0 10px 20px var(--shadow-subtle);
+    box-shadow: 0 10px 20px var(--shadow-elevation);
 }
 
 .recent-account-card-wrapper:hover::after {
@@ -4159,7 +4246,7 @@ input:checked+.toggle-track .star-4 {
     border-radius: 16px;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 8px 32px var(--shadow-subtle);
+    box-shadow: 0 8px 32px var(--shadow-elevation);
 }
 
 .roadmap-header-hero::after {
@@ -5475,7 +5562,7 @@ input:checked+.toggle-track .star-4 {
     background-color: var(--text-grey);
     transition: 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
     border-radius: 50%;
-    box-shadow: 0 2px 4px var(--shadow-subtle);
+    box-shadow: 0 2px 4px var(--shadow-elevation);
 }
 
 .toggle-switch input:checked+.toggle-slider {

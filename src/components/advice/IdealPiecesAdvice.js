@@ -275,7 +275,7 @@ export function renderIdealPiecesAdvice(persoObj, config) {
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:3px;">
                             <div style="display:flex; flex-direction:row; align-items:center; gap:4px; opacity:0.6;">
                                 <span style="color:var(--text-grey); font-size:10px; padding-left:2px;">↳ ${t('wtl.or')}</span>
-                                <div style="width:15px; height:15px; border-radius:3px; border:1px dashed rgba(255,255,255,0.3); flex-shrink:0;"></div>
+                                <div style="width:15px; height:15px; border-radius:3px; border:1px dashed var(--border-inactive); flex-shrink:0;"></div>
                                 <p style="font-size:11px; font-style:italic; margin:0;">${t('wtl.anyChoice')}</p>
                             </div>
                         </div>
@@ -288,9 +288,9 @@ export function renderIdealPiecesAdvice(persoObj, config) {
                         <p style="font-size:10px; color:#c8a96e; margin-bottom:5px; margin-top:0;">${t('wtl.chooseAmong', sub.count)}</p>
                         <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
                             ${sub.keys.map(k => `
-                                <div style="display:flex; align-items:center; gap:3px; background:rgba(255,255,255,0.05); padding:2px 4px; border-radius:4px; border:1px solid rgba(255,255,255,0.1);">
+                                <div style="display:flex; align-items:center; gap:3px; background:var(--shadow-subtle); padding:2px 4px; border-radius:4px; border:1px solid var(--divider-subtle);">
                                     <img src="${ICON_BASE_PATH}${ICON_MAP[k.key] || ICON_MAP['unknown']}" style="width:12px; height:12px;" alt="">
-                                    <span style="font-size:10px; color:#ddd;">${k.label}</span>
+                                    <span style="font-size:10px; color:var(--text-primary);">${k.label}</span>
                                 </div>
                             `).join('')}
                         </div>
@@ -302,7 +302,7 @@ export function renderIdealPiecesAdvice(persoObj, config) {
                     <div style="${divider}">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <div style="display:flex; flex-direction:row; align-items:center; gap:5px; opacity:0.4;">
-                                <div style="width:15px; height:15px; border-radius:3px; border:1px solid rgba(255,255,255,0.3); flex-shrink:0;"></div>
+                                <div style="width:15px; height:15px; border-radius:3px; border:1px solid var(--border-inactive); flex-shrink:0;"></div>
                                 <p style="font-size:11px; font-style:italic; margin:0;">${t('wtl.anyChoice')}</p>
                             </div>
                         </div>
@@ -323,7 +323,7 @@ export function renderIdealPiecesAdvice(persoObj, config) {
         return `
             <div style="flex:1; min-width:0; background:var(--bg-panel); padding:10px 12px; border-radius:8px; box-sizing:border-box; display:flex; flex-direction:column; gap:0;">
                 
-                <div style="display:flex; align-items:center; gap:10px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.1);">
+                <div style="display:flex; align-items:center; gap:10px; padding-bottom:8px; border-bottom:1px solid var(--divider-subtle);">
                     <div style="position:relative; display:inline-block; flex-shrink:0;">
                         <img src="${card.iconUrl}" style="width:38px; height:38px; border-radius:8px; border:2px solid var(--rarity-5);" alt="">
                         <p style="position:absolute; bottom:7px; right:1px; background:rgba(0,0,0,0.4); color:rgba(255,255,255,0.8); font-size:10px; padding:1px 4px; border-radius:8px; margin:0;">+20</p>
@@ -331,12 +331,12 @@ export function renderIdealPiecesAdvice(persoObj, config) {
                     <div style="overflow:hidden; display:flex; flex-direction:column; justify-content:center; gap:1px; min-width:0;">
                         <p style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; margin:0;">${card.pieceName}</p>
                         <p style="font-size:11px; color:${isOffSet ? 'var(--accent-gold)' : 'var(--accent-gold)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;">${card.setNameFR}</p>
-                        <p style="font-size:10px; color:rgba(255,255,255,0.4); margin:0;">5★</p>
+                        <p style="font-size:10px; color:var(--text-muted); margin:0;">5★</p>
                     </div>
                 </div>
 
                 <div style="display:flex; flex-direction:column; padding-top:12px; gap:0;">
-                    <div style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 12px;">
+                    <div style="border-bottom: 1px solid var(--divider-subtle); padding-bottom: 12px; margin-bottom: 12px;">
                         ${mainHtml}
                     </div>
 
