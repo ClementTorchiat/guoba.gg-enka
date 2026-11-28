@@ -87,6 +87,7 @@ export const T = {
         "ui.exportBtn": "Exporter image",
         "ui.helpBtn": "Mode d'emploi",
         "ui.searchBtn": "Rechercher",
+        "ui.refreshBtn": "Actualiser le profil",
         "ui.coffee": "Offrir un café",
 
         // ── Fiche personnage ──────────────────────────────
@@ -1405,6 +1406,7 @@ export const T = {
         "ui.exportBtn": "Export image",
         "ui.helpBtn": "Help",
         "ui.searchBtn": "Search",
+        "ui.refreshBtn": "Refresh profile",
         "ui.coffee": "Buy me a coffee",
 
         // ── Character sheet ───────────────────────────────

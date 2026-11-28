@@ -716,6 +716,7 @@ main {
     padding-left: 15px;
     padding-top: 17px;
     padding-bottom: 14px;
+    padding-right: 86px;
     color: var(--text-primary);
 }
 
@@ -751,6 +752,39 @@ main {
 
 .search-btn:hover {
     background-color: var(--bg-hover);
+}
+
+.search-btn.refresh-btn {
+    right: 44px;
+    color: var(--text-primary);
+    opacity: 0.85;
+    transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.search-btn.refresh-btn:hover:not(:disabled) {
+    opacity: 1;
+}
+
+.search-btn.refresh-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.search-btn.refresh-btn:disabled:hover {
+    background-color: transparent;
+}
+
+.search-btn.refresh-btn.is-spinning svg {
+    animation: refresh-spin 0.8s linear infinite;
+}
+
+@keyframes refresh-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* Cooldown expansion under search bar */
@@ -5283,7 +5317,8 @@ input:checked+.toggle-track .star-4 {
     color: transparent;
 }
 
-.sidebar.sidebar-collapsed .search-cooldown-bar {
+.sidebar.sidebar-collapsed .search-cooldown-bar,
+.sidebar.sidebar-collapsed .refresh-btn {
     display: none !important;
 }
 

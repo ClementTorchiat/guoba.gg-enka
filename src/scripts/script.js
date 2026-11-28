@@ -714,6 +714,7 @@ async function loadGameData(forceRefresh = false) {
 
 function toggleSearchIcon(isLoaded) {
     const searchBtn = document.getElementById('searchBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
     if (!searchBtn) return;
 
     if (isLoaded) {
@@ -721,11 +722,33 @@ function toggleSearchIcon(isLoaded) {
         searchBtn.type = 'button';
         searchBtn.onclick = (e) => { e.preventDefault(); clearSearch(); };
         searchBtn.classList.add('is-clear');
+
+        if (refreshBtn) {
+            refreshBtn.style.display = 'flex';
+            const currentUid = (document.getElementById('uidInput')?.value || window.globalPersoUid || '').trim();
+            const storedExpiry = currentUid ? sessionStorage.getItem(`guoba_cooldown_${currentUid}`) : null;
+            const remaining = storedExpiry ? Math.max(0, Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000)) : 0;
+            if (remaining > 0) {
+                refreshBtn.disabled = true;
+                refreshBtn.title = t('ui.search.cooldown', remaining);
+                refreshBtn.setAttribute('aria-label', t('ui.search.cooldown', remaining));
+            } else {
+                refreshBtn.disabled = false;
+                refreshBtn.title = t('ui.refreshBtn');
+                refreshBtn.setAttribute('aria-label', t('ui.refreshBtn'));
+            }
+        }
     } else {
         searchBtn.innerHTML = `<img src="/assets/simulator/icons/icon_search_white.svg" alt="${t('ui.searchBtn')}" style="width: 20px; height: 20px;">`;
         searchBtn.type = 'submit';
         searchBtn.onclick = null;
         searchBtn.classList.remove('is-clear');
+
+        if (refreshBtn) {
+            refreshBtn.style.display = 'none';
+            refreshBtn.classList.remove('is-spinning');
+            refreshBtn.disabled = false;
+        }
     }
 }
 
@@ -738,6 +761,13 @@ function stopSearchCooldown() {
     }
     const bar = document.getElementById('searchCooldownBar');
     if (bar) bar.classList.remove('is-active');
+
+    const refreshBtn = document.getElementById('refreshBtn');
+    if (refreshBtn) {
+        refreshBtn.disabled = false;
+        refreshBtn.title = t('ui.refreshBtn');
+        refreshBtn.setAttribute('aria-label', t('ui.refreshBtn'));
+    }
 }
 
 function startSearchCooldown(expiryTimestamp) {
@@ -745,6 +775,7 @@ function startSearchCooldown(expiryTimestamp) {
 
     const bar = document.getElementById('searchCooldownBar');
     const textEl = document.getElementById('searchCooldownText');
+    const refreshBtn = document.getElementById('refreshBtn');
     if (!bar || !textEl) return;
 
     const tick = () => {
@@ -757,10 +788,51 @@ function startSearchCooldown(expiryTimestamp) {
         if (!bar.classList.contains('is-active')) {
             bar.classList.add('is-active');
         }
+        if (refreshBtn) {
+            refreshBtn.disabled = true;
+            refreshBtn.title = t('ui.search.cooldown', remaining);
+            refreshBtn.setAttribute('aria-label', t('ui.search.cooldown', remaining));
+        }
     };
 
     tick();
     searchCooldownInterval = setInterval(tick, 1000);
+}
+
+async function refreshProfile() {
+    const refreshBtn = document.getElementById('refreshBtn');
+    if (refreshBtn && (refreshBtn.disabled || refreshBtn.classList.contains('is-spinning'))) return;
+
+    const uid = (document.getElementById('uidInput')?.value || window.globalPersoUid || '').trim();
+    if (!uid) return;
+
+    const storedExpiry = sessionStorage.getItem(`guoba_cooldown_${uid}`);
+    const cooldownRemaining = storedExpiry ? Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000) : 0;
+    if (cooldownRemaining > 0) {
+        startSearchCooldown(parseInt(storedExpiry, 10));
+        return;
+    }
+
+    if (refreshBtn) {
+        refreshBtn.classList.add('is-spinning');
+        refreshBtn.disabled = true;
+    }
+    try {
+        await fetchUserData(uid, true);
+    } catch (err) {
+        console.error("Erreur lors du rafraîchissement du profil :", err);
+    } finally {
+        if (refreshBtn) {
+            refreshBtn.classList.remove('is-spinning');
+            const currentExpiry = sessionStorage.getItem(`guoba_cooldown_${uid}`);
+            const rem = currentExpiry ? Math.max(0, Math.ceil((parseInt(currentExpiry, 10) - Date.now()) / 1000)) : 0;
+            if (rem <= 0) {
+                refreshBtn.disabled = false;
+                refreshBtn.title = t('ui.refreshBtn');
+                refreshBtn.setAttribute('aria-label', t('ui.refreshBtn'));
+            }
+        }
+    }
 }
 
 function clearSearch() {
@@ -872,7 +944,7 @@ function hasUnknownShowcaseData(data) {
     return false;
 }
 
-async function fetchUserData(optionalUid) {
+async function fetchUserData(optionalUid, forceRefresh = false) {
     const uid = (optionalUid || document.getElementById('uidInput')?.value || '').trim();
     if (!uid) return alert(t('error.noUid'));
 
@@ -902,7 +974,7 @@ async function fetchUserData(optionalUid) {
         const storedExpiry = sessionStorage.getItem(`guoba_cooldown_${uid}`);
         const cooldownRemaining = storedExpiry ? Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000) : 0;
 
-        if (apiSessionCache[uid] && cooldownRemaining > 0) {
+        if (!forceRefresh && apiSessionCache[uid] && cooldownRemaining > 0) {
             startSearchCooldown(parseInt(storedExpiry, 10));
             const cachedData = apiSessionCache[uid].data;
             window.currentPlayerNickname = cachedData.playerInfo.nickname || t('data.unknownPlayer');
@@ -5948,6 +6020,7 @@ if (typeof window !== 'undefined') {
     window.loadGameData = loadGameData;
     window.toggleSearchIcon = toggleSearchIcon;
     window.clearSearch = clearSearch;
+    window.refreshProfile = refreshProfile;
     window.fetchUserData = fetchUserData;
     window.renderPlayerProfile = renderPlayerProfile;
     window.getText = getText;
