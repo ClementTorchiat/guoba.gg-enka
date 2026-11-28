@@ -2,10 +2,10 @@
 import { t, LANG } from '../../scripts/i18n.js';
 import STRONGBOX_SETS from '../../data/strongbox_sets.json';
 import ARTIFACT_DOMAINS from '../../data/artifact_domains.json';
-import { getSetIcon, getLocalizedSetName, evaluateCharacterNeedForSet, getSlotShortName, renderInlineSetBadge } from './DomainPlanner.js';
+import { getSetIcon, getLocalizedSetName, evaluateCharacterNeedForSet, getSlotShortName, renderInlineSetBadge, getSavedTargetGrade } from './DomainPlanner.js';
 import { getNonVitrineCharactersForSet } from './allCharactersSetData.js';
 
-export function getStrongboxRecommendations(characters, focusCharNom = null, scope = 'priorities') {
+export function getStrongboxRecommendations(characters, focusCharNom = null, scope = 'priorities', targetGrade = getSavedTargetGrade()) {
     if (!characters || characters.length === 0) return [];
 
     const allowOptimized = (scope !== 'priorities');
@@ -17,7 +17,7 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
         let totalWeakCount = 0;
 
         characters.forEach(perso => {
-            const need = evaluateCharacterNeedForSet(perso, setKey, allowOptimized);
+            const need = evaluateCharacterNeedForSet(perso, setKey, allowOptimized, targetGrade);
             if (need) {
                 const isFocus = focusCharNom && perso.nom === focusCharNom;
                 if (isFocus) isFocusTarget = true;
@@ -62,7 +62,7 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
         // Analyser si le 2ème set du donjon est utile pour le compte
         let otherSetHasBeneficiaries = false;
         if (otherSetKey) {
-            otherSetHasBeneficiaries = characters.some(p => evaluateCharacterNeedForSet(p, otherSetKey, false) !== null);
+            otherSetHasBeneficiaries = characters.some(p => evaluateCharacterNeedForSet(p, otherSetKey, false, targetGrade) !== null);
         }
 
         // Le 2ème set indésirable est affiché en rouge #f87171, sinon en vert
@@ -129,8 +129,13 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
     return recommendations;
 }
 
-export function renderStrongboxAdvisor(characters, focusCharNom = null, scope = (typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities')) {
-    const recs = getStrongboxRecommendations(characters, focusCharNom, scope);
+export function renderStrongboxAdvisor(
+    characters,
+    focusCharNom = null,
+    scope = (typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities'),
+    targetGrade = getSavedTargetGrade()
+) {
+    const recs = getStrongboxRecommendations(characters, focusCharNom, scope, targetGrade);
     const showAllChars = (scope === 'all');
 
     return `
@@ -167,7 +172,7 @@ export function renderStrongboxAdvisor(characters, focusCharNom = null, scope = 
 
             ${recs.length === 0 ? `
                 <div style="padding:16px; background:var(--shadow-subtle); border:1px dashed rgba(255,255,255,0.1); border-radius:8px; color:var(--text-grey); font-size:13px; text-align:center; flex-grow: 1;">
-                    ${t('roadmap.strongbox.empty')}
+                    ${t('roadmap.strongbox.empty', targetGrade)}
                 </div>
             ` : `
                 <div style="display:flex; flex-direction:column; gap:12px; flex-grow: 1;">
@@ -204,7 +209,11 @@ export function renderStrongboxAdvisor(characters, focusCharNom = null, scope = 
                                     <div style="font-size:11px; color:var(--text-grey); margin-bottom:6px;">${t('roadmap.strongbox.targetChars')}</div>
                                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                         ${rec.chars.map(c => `
-                                            <div style="display:flex; align-items:center; gap:5px; background:${c.isFocus ? 'rgba(59,130,246,0.15)' : 'var(--shadow-subtle)'}; padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
+                                            <div data-action="open-character-showcase"
+                                                 data-char-nom="${c.nom.replace(/"/g, '&quot;')}"
+                                                 role="button"
+                                                 tabindex="0"
+                                                 style="display:flex; align-items:center; gap:5px; background:${c.isFocus ? 'rgba(59,130,246,0.15)' : 'var(--shadow-subtle)'}; padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
                                                  onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.nom.replace(/'/g, "\\'")}', '${rec.setKey}')"
                                                  onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                 <img src="${c.image}" alt="${c.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">

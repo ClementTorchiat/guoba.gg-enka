@@ -1,7 +1,7 @@
 // src/components/roadmap/TargetPieceTooltip.js
 import { t, LANG } from '../../scripts/i18n.js';
 import { computeIdealCardsData } from '../advice/IdealPiecesAdvice.js';
-import { evaluateCharacterNeedForSet } from './DomainPlanner.js';
+import { evaluateCharacterNeedForSet, getSavedTargetGrade } from './DomainPlanner.js';
 import { ALL_GAME_CHARACTERS, getRawCharacterConfig, ENKA_ICON_MAP } from './allCharactersSetData.js';
 import { ICON_MAP } from '../../scripts/icons.js';
 import CONFIG_NAME_ALIASES_EN_TO_FR from '../../data/config_name_aliases_en_to_fr.json';
@@ -325,7 +325,7 @@ export function showTargetPieceTooltip(element, charNom, setKey, forceAll = fals
     const allCards = computeIdealCardsData(perso, mergedConfig);
 
     // Évaluer le besoin sur les pièces du personnage
-    const need = evaluateCharacterNeedForSet(perso, setKey, true);
+    const need = evaluateCharacterNeedForSet(perso, setKey, true, getSavedTargetGrade());
     const weakSlotTypes = need?.weakSlotTypes || [];
     const artefacts = perso.artefacts || [];
 

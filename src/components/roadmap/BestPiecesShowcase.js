@@ -98,7 +98,12 @@ export function renderBestPiecesShowcase(characters, focusCharNom = null, mode =
         const rankColor = index === 0 ? '#f59e0b' : index === 1 ? '#cbd5e1' : index === 2 ? '#b45309' : 'var(--text-grey)';
         const rankBg = index === 0 ? 'rgba(245,158,11,0.15)' : index === 1 ? 'rgba(203,213,225,0.15)' : index === 2 ? 'rgba(180,83,9,0.15)' : 'transparent';
         return `
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:${p.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid rgba(59,130,246,0.25)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; gap:12px; min-height:72px; box-sizing:border-box;">
+                        <div data-action="open-character-showcase"
+                             data-char-nom="${p.persoNom.replace(/"/g, '&quot;')}"
+                             role="button"
+                             tabindex="0"
+                             title="${t('roadmap.rankings.cardTooltip', p.persoNom).replace(/"/g, '&quot;')}"
+                             style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:${p.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid rgba(59,130,246,0.25)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; gap:12px; min-height:72px; box-sizing:border-box; cursor:pointer;">
                             <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
                                 ${p.icon ? `<img src="${p.icon}" alt="${p.typeName}" style="width:34px; height:34px; border-radius:4px; object-fit:contain; flex-shrink:0; background:var(--shadow-subtle);">` : ''}
                                 <div style="display:flex; flex-direction:column; min-width:0; flex:1;">

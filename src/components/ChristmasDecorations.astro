@@ -198,7 +198,7 @@ const bulbs = Array.from({ length: 30 });
             if (homeTitle && !document.getElementById("christmas-home-text")) {
                 const span = document.createElement("span");
                 span.id = "christmas-home-text";
-                span.textContent = (window as any).t ? (window as any)("home.event.christmas") : "Joyeux Noël !";
+                span.textContent = (window as any).t ? (window as any).t("home.event.christmas") : "Joyeux Noël !";
                 span.style.fontSize = "14px";
                 span.style.color = "var(--text-grey)";
                 span.style.fontWeight = "normal";

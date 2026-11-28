@@ -1,6 +1,7 @@
 // src/components/roadmap/MaturityBarometer.js
 import { t } from '../../scripts/i18n.js';
 import { calculateMaxTheoreticalScore, getGradeColor } from '../../scripts/scoring.js';
+import { getCharacterAscension, getRecommendedCharacterAscension, hasOptimalArtifactSet } from './farmingEngine.js';
 
 export function calculateAccountMaturity(characters) {
     if (!characters || characters.length === 0) {
@@ -53,15 +54,17 @@ export function calculateAccountMaturity(characters) {
             weaponMaxCount++;
         }
 
-        // 2. Perso Niv. 90 (ou 80/90)
-        if (perso.level >= 90 || (perso.level >= 80 && perso.ascension >= 6)) {
+        // 2. Niveau recommandé (basé sur aptitudes, scalings et rôle)
+        const targets = (config.talents && typeof config.talents.auto === 'number')
+            ? config.talents
+            : (config.talents?.target || config.talents || { auto: 1, skill: 8, burst: 8 });
+        const pAsc = getCharacterAscension(perso);
+        const { targetAsc } = getRecommendedCharacterAscension(perso, config, targets);
+        if (pAsc >= targetAsc) {
             charMaxLevelCount++;
         }
 
         // 3. Aptitudes
-        const targets = (config.talents && typeof config.talents.auto === 'number')
-            ? config.talents
-            : (config.talents?.target || config.talents || { auto: 1, skill: 8, burst: 8 });
         const keyMap = { auto: 0, skill: 1, burst: 2 };
         if (perso.talents && perso.talents.length >= 3) {
             Object.entries(keyMap).forEach(([k, idx]) => {
@@ -92,17 +95,8 @@ export function calculateAccountMaturity(characters) {
             });
         }
 
-        // 5. Sets
-        const bestSets = (config.bestSets || []).map(s => s.split(':')[0]);
-        const goodSets = (config.goodSets || []).map(s => s.split(':')[0]);
-        const activeSetKeys = Object.keys(perso.setsCounter || {}).filter(k => perso.setsCounter[k] >= 2);
-        let hasOptimalSet = false;
-        if (activeSetKeys.some(k => bestSets.includes(k) || goodSets.includes(k))) {
-            hasOptimalSet = true;
-        } else if (Object.values(perso.setsCounter || {}).some(count => count >= 4)) {
-            hasOptimalSet = true;
-        }
-        if (hasOptimalSet) {
+        // 5. Sets optimaux (4p ou 2p+2p dans bestSets/goodSets)
+        if (hasOptimalArtifactSet(perso, config)) {
             optimalSetsCount++;
         }
     });

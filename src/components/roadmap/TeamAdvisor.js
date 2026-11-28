@@ -293,10 +293,14 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
         const bgStyle = displayedElem && ELEMENT_COLORS[displayedElem] ? `background: ${ELEMENT_COLORS[displayedElem]}` : 'background: #333';
         const resolvedDisplayName = resolveTeammate(displayedName, displayedElem);
 
+        const clickableAttrs = (inShowcase && showcaseChar?.nom)
+            ? `data-action="open-character-showcase" data-char-nom="${showcaseChar.nom.replace(/"/g, '&quot;')}" role="button" tabindex="0"`
+            : '';
+
         return `
-            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; opacity: ${opacity}; filter: ${filter}; width:58px; min-width:0; max-width:58px;">
-                <img src="${iconPath}" alt="${displayedName}" style="width:58px; height:58px; border-radius:6px; ${bgStyle}; border: 2px solid var(--border-color); object-fit:cover;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'" decoding="async" title="${resolvedDisplayName}">
-                <span style="font-size:11px; color:var(--text-grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%; text-align:center; display:block;" title="${resolvedDisplayName}">${resolvedDisplayName}</span>
+            <div ${clickableAttrs} style="display:flex; flex-direction:column; align-items:center; gap:4px; opacity: ${opacity}; filter: ${filter}; width:58px; min-width:0; max-width:58px; ${inShowcase && showcaseChar?.nom ? 'cursor:pointer;' : ''}" title="${(inShowcase && showcaseChar?.nom ? t('roadmap.rankings.cardTooltip', showcaseChar.nom) : resolvedDisplayName).replace(/"/g, '&quot;')}">
+                <img src="${iconPath}" alt="${displayedName}" style="width:58px; height:58px; border-radius:6px; ${bgStyle}; border: 2px solid var(--border-color); object-fit:cover; pointer-events:none;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'" decoding="async">
+                <span style="font-size:11px; color:var(--text-grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%; text-align:center; display:block; pointer-events:none;">${resolvedDisplayName}</span>
             </div>
         `;
     };
@@ -379,9 +383,14 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
                             </div>
                             
                             <div style="display:flex; align-items:flex-start; gap:12px; justify-content:center;">
-                                <div style="display:flex; flex-direction:column; align-items:center; gap:4px; width:58px; min-width:0; max-width:58px;">
-                                    <img src="${dpsIconPath}" alt="${dps.nom}" style="width:58px; height:58px; border-radius:6px; background:${dpsBg}; border: 1px solid rgba(255, 255, 255, 0.5); object-fit:cover;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'" decoding="async" title="${resolveTeammateNameFn(dps.nom)}">
-                                    <span style="font-size:11px; color:var(--text-primary); white-space:nowrap; font-weight:normal; overflow:hidden; text-overflow:ellipsis; width:100%; text-align:center; display:block;" title="${resolveTeammateNameFn(dps.nom)}">${resolveTeammateNameFn(dps.nom)}</span>
+                                <div data-action="open-character-showcase"
+                                     data-char-nom="${dps.nom.replace(/"/g, '&quot;')}"
+                                     role="button"
+                                     tabindex="0"
+                                     title="${t('roadmap.rankings.cardTooltip', dps.nom).replace(/"/g, '&quot;')}"
+                                     style="display:flex; flex-direction:column; align-items:center; gap:4px; width:58px; min-width:0; max-width:58px; cursor:pointer;">
+                                    <img src="${dpsIconPath}" alt="${dps.nom}" style="width:58px; height:58px; border-radius:6px; background:${dpsBg}; border: 1px solid rgba(255, 255, 255, 0.5); object-fit:cover; pointer-events:none;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'" decoding="async">
+                                    <span style="font-size:11px; color:var(--text-primary); white-space:nowrap; font-weight:normal; overflow:hidden; text-overflow:ellipsis; width:100%; text-align:center; display:block; pointer-events:none;">${resolveTeammateNameFn(dps.nom)}</span>
                                 </div>
                                 ${[...resolvedSlots].sort((a, b) => (a.slot || 99) - (b.slot || 99)).map(slot => renderSlot(slot)).join('')}
                             </div>

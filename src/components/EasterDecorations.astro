@@ -109,7 +109,7 @@ const colors = ["#ff8a80", "#ffd180", "#ccff90", "#84ffff", "#b388ff", "#ff80ab"
             if (homeTitle && !document.getElementById("easter-home-text")) {
                 const span = document.createElement("span");
                 span.id = "easter-home-text";
-                span.textContent = (window as any).t ? (window as any)("home.event.easter") : "Joyeuses Pâques !";
+                span.textContent = (window as any).t ? (window as any).t("home.event.easter") : "Joyeuses Pâques !";
                 span.style.fontSize = "14px";
                 span.style.color = "var(--text-grey)";
                 span.style.fontWeight = "normal";

@@ -393,6 +393,34 @@ export function getMaxTalentLevelForAscension(ascension) {
 }
 
 /**
+ * Détermine si un personnage porte un set d'artéfacts optimal (4p ou 2p+2p présent dans bestSets/goodSets).
+ * @param {Object} perso
+ * @param {Object} config
+ * @returns {boolean}
+ */
+export function hasOptimalArtifactSet(perso, config = {}) {
+    if (!perso) return false;
+    const setsCounter = perso.setsCounter || {};
+    const allRecommended = [...(config?.bestSets || []), ...(config?.goodSets || [])];
+    if (allRecommended.length === 0) {
+        return Object.values(setsCounter).some(count => count >= 4);
+    }
+
+    const matchesEntry = (key, count) => allRecommended.some(entry => entry === `${key}:${count}` || entry === key);
+    const active4pKeys = Object.keys(setsCounter).filter(k => setsCounter[k] >= 4);
+    if (active4pKeys.some(k => matchesEntry(k, 4))) {
+        return true;
+    }
+
+    const active2pKeys = Object.keys(setsCounter).filter(k => setsCounter[k] >= 2 && setsCounter[k] < 4);
+    if (active2pKeys.length >= 2 && active2pKeys.every(k => matchesEntry(k, 2))) {
+        return true;
+    }
+
+    return false;
+}
+
+/**
  * Détermine l'élévation réelle ou estimée du personnage (0 à 6) avec repli sécurisé sur son niveau.
  * @param {Object} perso 
  * @returns {number}

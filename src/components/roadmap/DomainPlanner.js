@@ -12,6 +12,26 @@ export const GRADE_RANKS = {
     "SS": 12, "SS+": 13, "SSS": 14, "SSS+": 15, "WTF": 16, "WTF+": 17, "ARCHON": 18
 };
 
+export const TARGET_GRADE_OPTIONS = [
+    "A", "A+", "S", "S+", "SS", "SS+", "SSS", "SSS+", "WTF", "WTF+", "ARCHON"
+];
+
+export const DEFAULT_TARGET_GRADE = "A+";
+export const TARGET_GRADE_STORAGE_KEY = "guoba_roadmap_target_grade";
+
+export function getSavedTargetGrade() {
+    if (typeof window !== 'undefined' && window.roadmapTargetGrade && TARGET_GRADE_OPTIONS.includes(window.roadmapTargetGrade)) {
+        return window.roadmapTargetGrade;
+    }
+    if (typeof localStorage !== 'undefined') {
+        const stored = localStorage.getItem(TARGET_GRADE_STORAGE_KEY);
+        if (stored && TARGET_GRADE_OPTIONS.includes(stored)) {
+            return stored;
+        }
+    }
+    return DEFAULT_TARGET_GRADE;
+}
+
 export const VARIABLE_PIECES = ["EQUIP_SHOES", "EQUIP_RING", "EQUIP_DRESS"];
 
 export const SLOT_SHORT_NAMES = {
@@ -77,9 +97,10 @@ export function isBadMainStat(art, config) {
  * 4. Si le 4p n'est pas encore équipé :
  *    besoin majeur d'obtenir le set.
  */
-export function evaluateCharacterNeedForSet(perso, setKey, allowOptimized = false) {
+export function evaluateCharacterNeedForSet(perso, setKey, allowOptimized = false, targetGrade = DEFAULT_TARGET_GRADE) {
     if (!perso || !setKey) return null;
     const cleanKey = setKey.split(':')[0];
+    const targetRank = GRADE_RANKS[targetGrade] !== undefined ? GRADE_RANKS[targetGrade] : GRADE_RANKS[DEFAULT_TARGET_GRADE];
 
     const config = perso.activeBuild ? { ...perso.charConfig, ...perso.activeBuild } : (perso.charConfig || {});
     const rawBestSets = config.bestSets || [];
@@ -144,17 +165,35 @@ export function evaluateCharacterNeedForSet(perso, setKey, allowOptimized = fals
     const weakSlotTypes = [];
 
     if (hasTargetPieces) {
-        setPieces.forEach(art => {
+        // Si le personnage porte plus de pièces du set que le nombre requis (ex: 5p sur un build 4p),
+        // la pièce excédentaire la plus faible peut être remplacée par n'importe quelle hors-set :
+        // on n'évalue donc que les `targetPieces` meilleures pièces du set.
+        let piecesToEvaluate = setPieces;
+        if (setPieces.length > targetPieces) {
+            piecesToEvaluate = [...setPieces].sort((a, b) => {
+                const badA = isBadMainStat(a, config) ? 1 : 0;
+                const badB = isBadMainStat(b, config) ? 1 : 0;
+                if (badA !== badB) return badA - badB;
+                const rankA = GRADE_RANKS[a.grade?.letter || 'F'] ?? 0;
+                const rankB = GRADE_RANKS[b.grade?.letter || 'F'] ?? 0;
+                if (rankA !== rankB) return rankB - rankA;
+                const scoreA = a.rawScore !== undefined ? a.rawScore : (a.score || 0);
+                const scoreB = b.rawScore !== undefined ? b.rawScore : (b.score || 0);
+                return scoreB - scoreA;
+            }).slice(0, targetPieces);
+        }
+
+        piecesToEvaluate.forEach(art => {
             const letter = art.grade?.letter || 'F';
             const rank = GRADE_RANKS[letter] !== undefined ? GRADE_RANKS[letter] : 0;
             const badMain = isBadMainStat(art, config);
-            if (rank <= 8 || badMain) { // Grade <= A ou mauvaise stat principale
+            if (rank < targetRank || badMain) { // Grade < objectif ou mauvaise stat principale
                 weakPieces.push(art);
                 weakSlotTypes.push(art.type);
             }
         });
 
-        // Consigne : si toutes les pièces sont A+ ou au-dessus avec bonne stat :
+        // Consigne : si toutes les pièces évaluées atteignent l'objectif avec bonne stat :
         if (weakPieces.length === 0) {
             if (!allowOptimized) {
                 return null;
@@ -188,7 +227,7 @@ export function evaluateCharacterNeedForSet(perso, setKey, allowOptimized = fals
             const letter = art.grade?.letter || 'F';
             const rank = GRADE_RANKS[letter] !== undefined ? GRADE_RANKS[letter] : 0;
             const badMain = isBadMainStat(art, config);
-            if (rank <= 8 || badMain) {
+            if (rank < targetRank || badMain) {
                 weakPieces.push(art);
                 weakSlotTypes.push(art.type);
             }
@@ -346,7 +385,7 @@ export function renderDomainSplitIcon(set1Icon, set2Icon, set1Name = '', set2Nam
     `;
 }
 
-export function calculateDomainRankings(characters, focusCharNom = null, scope = 'priorities') {
+export function calculateDomainRankings(characters, focusCharNom = null, scope = 'priorities', targetGrade = getSavedTargetGrade()) {
     if (!characters || characters.length === 0) return [];
 
     const allowOptimized = (scope !== 'priorities');
@@ -365,7 +404,7 @@ export function calculateDomainRankings(characters, focusCharNom = null, scope =
             const isFocusPerso = focusCharNom && perso.nom === focusCharNom;
 
             // Set 1 - Évaluation du besoin
-            const need1 = evaluateCharacterNeedForSet(perso, set1Key, allowOptimized);
+            const need1 = evaluateCharacterNeedForSet(perso, set1Key, allowOptimized, targetGrade);
             if (need1) {
                 const weakSlotLabels = need1.weakSlotTypes.map(s => getSlotShortName(s));
                 let label = '';
@@ -403,7 +442,7 @@ export function calculateDomainRankings(characters, focusCharNom = null, scope =
             }
 
             // Set 2 - Évaluation du besoin
-            const need2 = evaluateCharacterNeedForSet(perso, set2Key, allowOptimized);
+            const need2 = evaluateCharacterNeedForSet(perso, set2Key, allowOptimized, targetGrade);
             if (need2) {
                 const weakSlotLabels = need2.weakSlotTypes.map(s => getSlotShortName(s));
                 let label = '';
@@ -518,8 +557,13 @@ export function calculateDomainRankings(characters, focusCharNom = null, scope =
     return domainResults;
 }
 
-export function renderDomainPlanner(characters, focusCharNom = null, scope = (typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities')) {
-    const domains = calculateDomainRankings(characters, focusCharNom, scope);
+export function renderDomainPlanner(
+    characters,
+    focusCharNom = null,
+    scope = (typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities'),
+    targetGrade = getSavedTargetGrade()
+) {
+    const domains = calculateDomainRankings(characters, focusCharNom, scope, targetGrade);
     const showAllChars = (scope === 'all');
 
     return `
@@ -556,7 +600,7 @@ export function renderDomainPlanner(characters, focusCharNom = null, scope = (ty
 
             ${domains.length === 0 ? `
                 <div style="padding:16px; background:var(--shadow-subtle); border:1px dashed rgba(255,255,255,0.1); border-radius:8px; color:var(--text-grey); font-size:13px; text-align:center; flex-grow: 1;">
-                    ${t('roadmap.domains.empty')}
+                    ${t('roadmap.domains.empty', targetGrade)}
                 </div>
             ` : `
                 <div style="display:flex; flex-direction:column; gap:14px; flex-grow: 1;">
@@ -612,7 +656,11 @@ export function renderDomainPlanner(characters, focusCharNom = null, scope = (ty
                                         ${(d.set1.chars.length > 0 || nonVitrine1.length > 0) ? `
                                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                                  ${d.set1.chars.map(c => `
-                                                    <div style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
+                                                    <div data-action="open-character-showcase"
+                                                         data-char-nom="${c.perso.nom.replace(/"/g, '&quot;')}"
+                                                         role="button"
+                                                         tabindex="0"
+                                                         style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
                                                          onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.perso.nom.replace(/'/g, "\\'")}', '${d.set1.key}')"
                                                          onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                         <img src="${c.perso.image}" alt="${c.perso.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
@@ -649,7 +697,11 @@ export function renderDomainPlanner(characters, focusCharNom = null, scope = (ty
                                         ${(d.set2.chars.length > 0 || nonVitrine2.length > 0) ? `
                                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                                 ${d.set2.chars.map(c => `
-                                                    <div style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
+                                                    <div data-action="open-character-showcase"
+                                                         data-char-nom="${c.perso.nom.replace(/"/g, '&quot;')}"
+                                                         role="button"
+                                                         tabindex="0"
+                                                         style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
                                                          onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.perso.nom.replace(/'/g, "\\'")}', '${d.set2.key}')"
                                                          onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                         <img src="${c.perso.image}" alt="${c.perso.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">

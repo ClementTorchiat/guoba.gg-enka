@@ -58,8 +58,13 @@ export function renderCharacterFarmingCard(charData) {
     return `
         <div style="background:var(--shadow-subtle); border:none; border-radius:8px; padding:6px; display:flex; flex-direction:column; gap:10px; transition:all 0.2s ease;">
             <!-- Header Personnage -->
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div data-action="open-character-showcase"
+                 data-char-nom="${charData.charNom.replace(/"/g, '&quot;')}"
+                 role="button"
+                 tabindex="0"
+                 title="${t('roadmap.rankings.cardTooltip', charData.charNom).replace(/"/g, '&quot;')}"
+                 style="display:flex; justify-content:space-between; align-items:center; gap:10px; cursor:pointer;">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; pointer-events:none;">
                     <img src="${charData.charAvatar}" alt="${charData.charNom}" style="width:40px; height:40px; border-radius:8px; background:var(--shadow-subtle); object-fit:cover; flex-shrink:0; border:none;">
                     <div style="min-width:0;">
                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -160,8 +165,13 @@ export function renderWeaponFarmingCard(weaponData) {
     return `
         <div style="background:var(--shadow-subtle); border:none; border-radius:8px; padding:6px; display:flex; flex-direction:column; gap:10px; transition:all 0.2s ease;">
             <!-- Header Arme -->
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div data-action="open-character-showcase"
+                 data-char-nom="${weaponData.charNom.replace(/"/g, '&quot;')}"
+                 role="button"
+                 tabindex="0"
+                 title="${t('roadmap.rankings.cardTooltip', weaponData.charNom).replace(/"/g, '&quot;')}"
+                 style="display:flex; justify-content:space-between; align-items:center; gap:10px; cursor:pointer;">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; pointer-events:none;">
                     <img src="${weaponData.weaponIcon}" alt="${weaponData.weaponName}" style="width:40px; height:40px; border-radius:8px; background:var(--shadow-subtle); object-fit:contain; flex-shrink:0; border:none;">
                     <div style="min-width:0;">
                         <div style="display:flex; align-items:center; gap:6px;">
@@ -260,9 +270,14 @@ function renderSingleDaySchedule(daySchedule, allCharactersWithNeeds = [], allWe
 
                 return `
                                 <div style="background:var(--shadow-subtle); border:none; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
-                                    <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                                        <img src="${c.charAvatar}" alt="" style="width:36px; height:36px; border-radius:8px; background:var(--shadow-subtle); object-fit:cover; border:none; flex-shrink:0;">
-                                        <div style="min-width:0;">
+                                    <div data-action="open-character-showcase"
+                                         data-char-nom="${c.charNom.replace(/"/g, '&quot;')}"
+                                         role="button"
+                                         tabindex="0"
+                                         title="${t('roadmap.rankings.cardTooltip', c.charNom).replace(/"/g, '&quot;')}"
+                                         style="display:flex; align-items:center; gap:10px; min-width:0; cursor:pointer;">
+                                        <img src="${c.charAvatar}" alt="" style="width:36px; height:36px; border-radius:8px; background:var(--shadow-subtle); object-fit:cover; border:none; flex-shrink:0; pointer-events:none;">
+                                        <div style="min-width:0; pointer-events:none;">
                                             <div style="font-size:13px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.charNom}</div>
                                             <div style="font-size:11px; color:var(--text-grey); margin-top:2px;">${t('roadmap.farming.ascensionMaterialsBadge')}</div>
                                             <div style="display:flex; align-items:center; gap:4px; font-size:10px; margin-top:3px; white-space:nowrap;">
@@ -395,14 +410,14 @@ function renderFullWeekSchedule(weekSchedule) {
                                     </div>
                                     <div style="display:flex; flex-wrap:wrap; gap:6px;">
                                         ${isWep ? (dom.weapons || []).map(w => `
-                                            <div style="display:flex; align-items:center; gap:6px; background:var(--shadow-subtle); padding:3px 7px 3px 4px; border-radius:6px; border:none;" title="${w.weaponName} (${t('roadmap.farming.resinCount', w.totalCost.estimatedResin)})">
-                                                <img src="${w.weaponIcon}" alt="" style="width:20px; height:20px; border-radius:4px; background:var(--shadow-subtle); object-fit:contain; border:none;">
-                                                <span style="font-size:11px; color:var(--text-primary);">${w.weaponName}</span>
+                                            <div data-action="open-character-showcase" data-char-nom="${w.charNom.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; align-items:center; gap:6px; background:var(--shadow-subtle); padding:3px 7px 3px 4px; border-radius:6px; border:none; cursor:pointer;" title="${w.weaponName} (${t('roadmap.farming.resinCount', w.totalCost.estimatedResin)})">
+                                                <img src="${w.weaponIcon}" alt="" style="width:20px; height:20px; border-radius:4px; background:var(--shadow-subtle); object-fit:contain; border:none; pointer-events:none;">
+                                                <span style="font-size:11px; color:var(--text-primary); pointer-events:none;">${w.weaponName}</span>
                                             </div>
                                         `).join('') : (dom.characters || []).map(c => `
-                                            <div style="display:flex; align-items:center; gap:6px; background:var(--shadow-subtle); padding:3px 7px 3px 4px; border-radius:6px; border:none;" title="${c.charNom} (${t('roadmap.farming.resinCount', c.totalCost.estimatedResin)})">
-                                                <img src="${c.charAvatar}" alt="" style="width:20px; height:20px; border-radius:4px; background:var(--shadow-subtle); object-fit:cover; border:none;">
-                                                <span style="font-size:11px; color:var(--text-primary);">${c.charNom}</span>
+                                            <div data-action="open-character-showcase" data-char-nom="${c.charNom.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; align-items:center; gap:6px; background:var(--shadow-subtle); padding:3px 7px 3px 4px; border-radius:6px; border:none; cursor:pointer;" title="${c.charNom} (${t('roadmap.farming.resinCount', c.totalCost.estimatedResin)})">
+                                                <img src="${c.charAvatar}" alt="" style="width:20px; height:20px; border-radius:4px; background:var(--shadow-subtle); object-fit:cover; border:none; pointer-events:none;">
+                                                <span style="font-size:11px; color:var(--text-primary); pointer-events:none;">${c.charNom}</span>
                                             </div>
                                         `).join('')}
                                     </div>

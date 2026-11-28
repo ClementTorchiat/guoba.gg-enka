@@ -154,7 +154,12 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
             ` : `
                 <div style="display:flex; flex-direction:column; gap:10px;">
                     ${worstPieces.map((p, index) => `
-                        <div style="background:${p.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid rgba(59,130,246,0.25)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:72px; box-sizing:border-box;">
+                        <div data-action="open-character-showcase"
+                             data-char-nom="${p.persoNom.replace(/"/g, '&quot;')}"
+                             role="button"
+                             tabindex="0"
+                             title="${t('roadmap.rankings.cardTooltip', p.persoNom).replace(/"/g, '&quot;')}"
+                             style="background:${p.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid rgba(59,130,246,0.25)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:72px; box-sizing:border-box; cursor:pointer;">
                             <!-- Gauche : Icône, Type, Set, Perso & Stat -->
                             <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
                                 ${p.icon ? `<img src="${p.icon}" alt="${p.typeName}" style="width:34px; height:34px; border-radius:4px; object-fit:contain; flex-shrink:0; background:var(--shadow-subtle);">` : ''}

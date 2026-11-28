@@ -210,7 +210,7 @@ const lanterns = Array.from({ length: 25 });
             if (homeTitle && !document.getElementById("lanternrite-home-text")) {
                 const span = document.createElement("span");
                 span.id = "lanternrite-home-text";
-                span.textContent = (window as any).t ? (window as any)("home.event.lanternrite") : "Joyeux Festival des lanternes !";
+                span.textContent = (window as any).t ? (window as any).t("home.event.lanternrite") : "Joyeux Festival des lanternes !";
                 span.style.fontSize = "14px";
                 span.style.color = "var(--text-grey)";
                 span.style.fontWeight = "normal";
