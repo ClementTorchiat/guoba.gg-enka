@@ -31,28 +31,84 @@ const ENKA_CDN = 'https://enka.network/ui/';
 
 const DID_YOU_KNOW_TIPS = [
     {
-        fr: "Pendant les 10 premiers jours du Carnage Chtonien, vous recevez 1 artéfact bonus toutes les 120 résines dépensées sur le domaine de votre choix !",
-        en: "During the first 10 days of Stygian Onslaught, you get 1 bonus artifact for every 120 resin spent in any domain of your choice!"
+        fr: "Dans la toute première version du site, le moteur de scoring était déjà terminé à 95 %, alors que le reste de l'interface autour n'existait même pas encore.",
+        en: "In the very first version of the site, the scoring engine was already 95% complete, even before the rest of the interface around it existed."
     },
     {
-        fr: "Le Baromètre de maturité de Guoba calcule statistiquement le moment exact où continuer à farmer un set d'artéfacts devient moins rentable qu'investir sur d'autres personnages.",
-        en: "Guoba's Maturity Barometer statistically calculates the exact threshold where farming an artifact set becomes less efficient than upgrading other characters."
+        fr: "Avant l'intégration d'Enka.Network, il n'y avait aucun import par UID. Les tout premiers utilisateurs devaient saisir chaque artéfact et chaque sous-statistique entièrement à la main.",
+        en: "Before Enka.Network integration, there was no UID import at all. The very first users had to enter every artifact and every sub-stat completely by hand."
     },
     {
-        fr: "Le score d'artéfact de Guoba est basé sur le Roll Value théorique maximal de chaque sous-statistique adapté au rôle de votre personnage.",
-        en: "Guoba's artifact score is based on the maximum theoretical Roll Value of each sub-stat tailored to your character's role."
+        fr: "Au tout début du projet, les modules de conseils, le Bilan du compte et le classement mondial n'étaient même pas sur la table. Guoba devait simplement noter vos personnages, un point c'est tout.",
+        en: "At the very start of the project, the advice modules, Account Review, and global leaderboards weren't even on the table. Guoba was meant to simply score your characters, nothing more."
     },
     {
-        fr: "Xiangling ne possède pas de temps de recharge interne (ICD) sur son Pyronado, ce qui lui permet d'évaporer à chaque rotation.",
-        en: "Xiangling has no Internal Cooldown (ICD) on her Pyronado, allowing her to trigger Vaporize on every single hit."
+        fr: "L'échelle officielle compte 19 grades de F à ARCHON, mais le moteur de scoring cache un 20e grade secret baptisé « Bro... » pour les cas extrêmes où le potentiel théorique calculé tombe à zéro.",
+        en: "The official scale has 19 grades from F to ARCHON, yet the scoring engine hides a 20th secret grade called \"Bro...\" for extreme cases where the theoretical max drops to zero."
     },
     {
-        fr: "L'utilisation de résine condensée double les récompenses de donjon tout en réduisant de moitié votre temps de farm quotidien.",
-        en: "Using Condensed Resin doubles domain rewards while halving your daily farming time."
+        fr: "Le Bilan du compte dissimule 78 badges liés à vos habitudes de jeu, comme laisser un personnage niveau 89, dépasser 200 % de Recharge d'Énergie, ou encore placer Sandrone dans votre vitrine. I love her so much...",
+        en: "The Account Review hides 78 badges tied to your play habits, like leaving a character at level 89, stacking over 200% Energy Recharge, or showcasing Sandrone on your profile. I love her so much..."
     },
     {
-        fr: "Vous pouvez exporter une fiche de build haute résolution en un seul clic grâce au bouton d'export dans la barre d'outils du showcase.",
-        en: "You can export a high-resolution build card in a single click using the export button in the showcase toolbar."
+        fr: "Un Grade élevé avec un Score moyen signifie souvent de très bons rolls sur des pièces imparfaites, avec une mauvaise statistique principale ou un mauvais set. Le Grade mesure votre chance aux rolls, tandis que le Score mesure l'efficacité réelle du build.",
+        en: "A high Grade with an average Score usually means lucky rolls on imperfect pieces with the wrong main stat or set. Grade measures roll luck, while Score measures actual build efficiency."
+    },
+    {
+        fr: "Guoba simule vos statistiques avec les buffs d'équipe et de sets activés. Si votre Taux CRIT dépasse 100 % en combat, chaque point excédentaire est automatiquement pénalisé dans votre Score et vos Rolls.",
+        en: "Guoba simulates your stats with active team and set buffs. If your CRIT Rate exceeds 100% in combat, every excess point is automatically penalized from your Score and Rolls."
+    },
+    {
+        fr: "Pour afficher les points colorés sous vos sous-statistiques, Guoba n'estime rien au hasard. Il reconstitue la combinaison exacte des améliorations grâce aux tables de rolls officielles du jeu.",
+        en: "To display the colored dots under your sub-stats, Guoba doesn't guess. It solves the exact upgrade combination using the game's official roll tables."
+    },
+    {
+        fr: "Le simulateur tient compte de l'ordre réel de votre équipe. Les buffs mono-cibles comme L'Histoire des chasseurs de dragons ne s'appliquent qu'au personnage en première position, pas à toute l'escouade.",
+        en: "The simulator respects your actual team order. Single-target buffs like Thrilling Tales of Dragon Slayers only apply to the character in Slot 1, never the whole squad."
+    },
+    {
+        fr: "Dans le Bilan du compte, le Planificateur de Donjons repère les donjons pièges où un seul des deux sets vous intéresse alors qu'il est déjà disponible en Boîte Mystique, afin d'éviter de gaspiller votre résine.",
+        en: "In the Account Review, the Domain Planner flags trap domains where you only need one of the two sets and it's already in the Strongbox, saving you from wasting resin."
+    },
+    {
+        fr: "Le Baromètre de maturité évalue l'avancement global de votre compte sur 100 via cinq piliers pondérés, soit les armes niveau 90, l'élévation recommandée, les aptitudes cibles, les statistiques principales et les sets optimaux.",
+        en: "The Maturity Barometer evaluates your account's overall progress out of 100 across five weighted pillars, covering Lv. 90 weapons, recommended ascension, target talents, main stats, and optimal sets."
+    },
+    {
+        fr: "La barre d'outils du showcase cache bien plus qu'un bouton d'export. Vous pouvez basculer entre Score, Rolls ou Valeur CRIT, barrer les stats inutiles et passer en mode Moderne avant de générer votre image.",
+        en: "The showcase toolbar hides more than an export button. You can toggle between Score, Rolls, or Crit Value, strike through dead stats, and switch to Modern mode before generating your image."
+    },
+    {
+        fr: "Lier votre compte via Discord permet de conserver localement plus de personnages que votre vitrine en jeu, et de superposer votre graphique radar face à celui de n'importe quel joueur inspecté.",
+        en: "Linking your account via Discord lets you save more characters locally than your in-game showcase allows, and unlocks a side-by-side radar chart comparison against any inspected player."
+    },
+    {
+        fr: "Impossible de falsifier un build dans les classements mondiaux de Guoba. Avant toute inscription en base de données, le serveur recalcule et valide lui-même l'intégralité de vos stats et de votre score.",
+        en: "There's no faking a build on Guoba's global leaderboards. Before saving anything to the database, the server recalculates and validates your entire stats and score from scratch."
+    },
+    {
+        fr: "Pendant les 10 premiers jours du Carnage Chtonien, dépensez votre résine directement dans ce mode en difficulté Difficile ou supérieure sur le set choisi. Vous obtenez 1 artéfact 5★ bonus toutes les 120 résines, et une Poussière d'illumination à 1 200 résines.",
+        en: "During the first 10 days of Stygian Onslaught, spend resin directly inside the mode on Hard difficulty or higher for your chosen set. You earn 1 bonus 5★ artifact every 120 resin, plus a Dust of Enlightenment at 1,200 resin."
+    },
+    {
+        fr: "Depuis la version 6.0, une Résine condensée coûte 60 Résines originelles et triple les récompenses d'un donjon. En parallèle, dépenser 40 résines directement à l'arbre permet déjà de doubler vos gains sans rien crafter.",
+        en: "Since Version 6.0, a Condensed Resin costs 60 Original Resin and triples domain rewards. Meanwhile, spending 40 resin directly at the tree already doubles rewards with zero crafting."
+    },
+    {
+        fr: "Un artéfact 5★ obtenu avec 4 sous-stats dès le niveau 0 reçoit 5 améliorations jusqu'au niveau 20, soit 9 rolls au total, contre seulement 8 s'il démarre à 3 lignes. C'est pourquoi deux pièces chanceuses n'ont pas toujours le même plafond.",
+        en: "A 5★ artifact that drops with 4 sub-stats at level 0 gets 5 upgrades by level 20 for 9 total rolls, compared to only 8 if it starts with 3 lines. That is why two lucky pieces can have different ceilings."
+    },
+    {
+        fr: "La plupart des attaques de Genshin Impact respectent un temps de recharge interne de 2,5 secondes ou 3 coups avant de réappliquer leur élément. Des exceptions comme le Pyronado de Xiangling n'en ont aucun et réagissent à chaque coup.",
+        en: "Most attacks in Genshin Impact follow a standard Internal Cooldown of 2.5 seconds or 3 hits before reapplying their element. Exceptions like Xiangling's Pyronado have none, allowing every single hit to trigger a reaction."
+    },
+    {
+        fr: "Le fameux ratio de 1 % de Taux CRIT pour 2 % de DGT CRIT n'est pas qu'une règle empirique. C'est l'optimum mathématique qui maximise votre multiplicateur de dégâts moyen jusqu'à approcher les 100 % de Taux CRIT.",
+        en: "The classic ratio of 1% CRIT Rate for every 2% CRIT DMG isn't just a rule of thumb. It's the mathematical optimum that maximizes your average damage multiplier right up until you approach 100% CRIT Rate."
+    },
+    {
+        fr: "La journée en jeu bascule toujours à 4 h du matin heure serveur, et non à minuit, tandis que le dimanche ouvre tous les donjons d'aptitudes et d'armes. Guoba cale automatiquement votre planning sur le fuseau horaire de votre UID.",
+        en: "The in-game day always resets at 4 AM server time instead of midnight, and Sundays unlock every talent and weapon domain. Guoba automatically syncs your schedule to your UID's server timezone."
     }
 ];
 
