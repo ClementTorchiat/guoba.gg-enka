@@ -186,7 +186,6 @@ const colors = ["#f44336", "#2196f3", "#4caf50", "#ffeb3b", "#9c27b0", "#ff9800"
                 span.style.fontSize = "14px";
                 span.style.color = "var(--text-grey)";
                 span.style.fontWeight = "normal";
-                span.style.marginLeft = "8px";
                 span.style.fontFamily = "ShinShin, sans-serif";
                 homeTitle.appendChild(span);
             }
@@ -198,7 +197,7 @@ const colors = ["#f44336", "#2196f3", "#4caf50", "#ffeb3b", "#9c27b0", "#ff9800"
                 if (decorations) decorations.style.display = isProfileActive ? "none" : "block";
                 if (garland) garland.style.display = isProfileActive ? "none" : "flex";
                 if (icon) icon.style.display = isProfileActive ? "none" : "block";
-                if (textNode) textNode.style.display = isProfileActive ? "none" : "block";
+                if (textNode) textNode.style.display = isProfileActive ? "none" : "inline-block";
             }
         }
 

@@ -249,7 +249,7 @@ export const THEATER_SCHEDULES = [
     },
     {
         month: '2026-12', // Décembre 2026
-        elements: ['anemo', 'electro', 'cryo']
+        elements: ['pyro', 'hydro', 'geo']
     },
     {
         month: '2027-01', // Janvier 2027

@@ -3599,7 +3599,7 @@ async function renderHome() {
         <div style="padding-left: 20px; padding-right: 20px; padding-top: 30px; display: flex; flex-direction: column; min-height: calc(100vh - 80px);">
             <div style="flex: 1;">
                 ${isDashboard ? profilesContentHtml : `
-                    <h2 id="home-title" style="color: var(--text-primary); font-size: 28px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; font-weight: normal;">
+                    <h2 id="home-title" style="color: var(--text-primary); font-size: 28px; margin-bottom: 10px; display: flex; align-items: safe center; flex-wrap: wrap; gap: 6px 12px; font-weight: normal;">
                         ${displayTitle}
                     </h2>
                     <p style="max-width:980px; color: var(--text-grey); font-size: 14px; margin-bottom: 30px;">${t('home.subtitle')}</p>

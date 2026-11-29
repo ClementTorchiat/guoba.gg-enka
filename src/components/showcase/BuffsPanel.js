@@ -56,7 +56,7 @@ export function renderActiveBuffsSection(persoObj, charIndex) {
 
         if (buff.source === 'teammate') {
             const internalName = buff.id.split('_')[1] || 'Unknown';
-            charName = buff.category.includes(' : ') ? buff.category.split(' : ')[1] : (t(`char.${internalName}`) || internalName);
+            charName = buff.category.includes(' : ') ? buff.category.split(' : ')[1] : internalName;
             charImg = `https://enka.network/ui/UI_AvatarIcon_${internalName}.png`;
             charSplash = `https://enka.network/ui/UI_Gacha_AvatarImg_${internalName}.webp`;
 

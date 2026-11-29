@@ -113,7 +113,6 @@ const colors = ["#ff8a80", "#ffd180", "#ccff90", "#84ffff", "#b388ff", "#ff80ab"
                 span.style.fontSize = "14px";
                 span.style.color = "var(--text-grey)";
                 span.style.fontWeight = "normal";
-                span.style.marginLeft = "8px";
                 span.style.fontFamily = "ShinShin, sans-serif";
                 homeTitle.appendChild(span);
             }
@@ -124,7 +123,7 @@ const colors = ["#ff8a80", "#ffd180", "#ccff90", "#84ffff", "#b388ff", "#ff80ab"
                 const isProfileActive = profile.innerHTML.trim().length > 0;
                 if (decorations) decorations.style.display = isProfileActive ? "none" : "block";
                 if (icon) icon.style.display = isProfileActive ? "none" : "block";
-                if (textNode) textNode.style.display = isProfileActive ? "none" : "block";
+                if (textNode) textNode.style.display = isProfileActive ? "none" : "inline-block";
             }
         }
 

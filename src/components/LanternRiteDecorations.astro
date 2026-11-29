@@ -214,7 +214,6 @@ const lanterns = Array.from({ length: 25 });
                 span.style.fontSize = "14px";
                 span.style.color = "var(--text-grey)";
                 span.style.fontWeight = "normal";
-                span.style.marginLeft = "8px";
                 span.style.fontFamily = "ShinShin, sans-serif";
                 homeTitle.appendChild(span);
             }
@@ -226,7 +225,7 @@ const lanterns = Array.from({ length: 25 });
                 if (decorations) decorations.style.display = isProfileActive ? "none" : "block";
                 if (icon) icon.style.display = isProfileActive ? "none" : "block";
                 if (knots) knots.style.display = isProfileActive ? "none" : "block";
-                if (textNode) textNode.style.display = isProfileActive ? "none" : "block";
+                if (textNode) textNode.style.display = isProfileActive ? "none" : "inline-block";
             }
         }
 

@@ -202,7 +202,6 @@ const bulbs = Array.from({ length: 30 });
                 span.style.fontSize = "14px";
                 span.style.color = "var(--text-grey)";
                 span.style.fontWeight = "normal";
-                span.style.marginLeft = "8px";
                 span.style.fontFamily = "ShinShin, sans-serif";
                 homeTitle.appendChild(span);
             }
@@ -214,7 +213,7 @@ const bulbs = Array.from({ length: 30 });
                 if (decorations) decorations.style.display = isProfileActive ? "none" : "block";
                 if (garland) garland.style.display = isProfileActive ? "none" : "flex";
                 if (hat) hat.style.display = isProfileActive ? "none" : "block";
-                if (textNode) textNode.style.display = isProfileActive ? "none" : "block";
+                if (textNode) textNode.style.display = isProfileActive ? "none" : "inline-block";
             }
         }
 

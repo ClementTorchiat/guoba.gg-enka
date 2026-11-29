@@ -333,7 +333,6 @@ const rings = [20, 40, 60, 80, 100];
                 span.style.fontSize = "14px";
                 span.style.color = "var(--text-grey)";
                 span.style.fontWeight = "normal";
-                span.style.marginLeft = "8px";
                 span.style.fontFamily = "ShinShin, sans-serif";
                 homeTitle.appendChild(span);
             }
@@ -346,7 +345,7 @@ const rings = [20, 40, 60, 80, 100];
                 if (decorations) decorations.style.display = isProfileActive ? "none" : "block";
                 if (pumpkinNode) pumpkinNode.style.display = isProfileActive ? "none" : "block";
                 if (webLeft) webLeft.style.display = isProfileActive ? "none" : "block";
-                if (textNode) textNode.style.display = isProfileActive ? "none" : "block";
+                if (textNode) textNode.style.display = isProfileActive ? "none" : "inline-block";
             }
         }
 

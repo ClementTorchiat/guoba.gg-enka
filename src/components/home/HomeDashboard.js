@@ -1172,7 +1172,7 @@ export function renderHomeDashboardHtml(data) {
 
     return `
         <div class="dash-page" style="display: flex; flex-direction: column; width: 100%; box-sizing: border-box;">
-            <h2 id="home-title" style="color: var(--text-primary); font-size: 26px; margin: 0 0 14px 0; font-weight: normal;">
+            <h2 id="home-title" style="color: var(--text-primary); font-size: 26px; margin: 0 0 14px 0; display: flex; align-items: safe center; flex-wrap: wrap; gap: 6px 12px; font-weight: normal;">
                 ${greetingTitle}
             </h2>
 
