@@ -1192,27 +1192,14 @@ export function renderHomeDashboardHtml(data) {
             <!-- COG VECTORIEL EN FOND EN BAS À DROITE (COUPÉ PAR LA CARTE) -->
             <img src="/assets/home/cog.svg" alt="" style="position:absolute; right:-25px; bottom:-45px; width:125px; height:125px; object-fit:contain; opacity:0.07; pointer-events:none; user-select:none; z-index:0;">
 
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; position:relative; z-index:1;">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <img src="/assets/home/sandrone_idea.webp" alt="Sandrone" style="width:38px; height:38px; object-fit:contain; flex-shrink:0;">
-                    <div style="display:flex; flex-direction:column; gap:1px;">
-                        <h3 style="margin:0; font-size:15px; color:var(--text-primary); font-weight:normal; line-height:1.2;">${t('home.didYouKnow')}</h3>
-                        <span style="font-size:11px; color:var(--text-muted); line-height:1.2;">${t('home.didYouKnowSubtitle')}</span>
-                    </div>
+            <div style="display:flex; align-items:center; gap:10px; position:relative; z-index:1;">
+                <img src="/assets/home/sandrone_idea.webp" alt="Sandrone" style="width:38px; height:38px; object-fit:contain; flex-shrink:0;">
+                <div style="display:flex; flex-direction:column; gap:1px;">
+                    <h3 style="margin:0; font-size:15px; color:var(--text-primary); font-weight:normal; line-height:1.2;">${t('home.didYouKnow')}</h3>
+                    <span style="font-size:11px; color:var(--text-muted); line-height:1.2;">${t('home.didYouKnowSubtitle')}</span>
                 </div>
-                <button type="button"
-                        onclick="nextDidYouKnowTip(this)"
-                        class="hover-bg-hover"
-                        title="${currentLang === 'en' ? 'Next anecdote' : 'Anecdote suivante'}"
-                        aria-label="${currentLang === 'en' ? 'Next anecdote' : 'Anecdote suivante'}"
-                        style="border:none; background:var(--shadow-subtle); color:var(--text-grey); width:26px; height:26px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:background-color 0.2s, color 0.2s;">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.3s ease;">
-                        <polyline points="23 4 23 10 17 10"></polyline>
-                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                    </svg>
-                </button>
             </div>
-            <p id="dash-tip-text" style="margin:0; font-size:13px; color:var(--text-grey); line-height:1.5; position:relative; z-index:1;">
+            <p style="margin:0; font-size:13px; color:var(--text-grey); line-height:1.5; position:relative; z-index:1;">
                 ${tipText}
             </p>
         </div>
@@ -1507,27 +1494,6 @@ export function initHomeDashboardInteractions() {
         setForcedServer(serverKey);
         if (typeof window.renderHome === 'function') {
             window.renderHome();
-        }
-    };
-
-    window.nextDidYouKnowTip = function (btn) {
-        if (DID_YOU_KNOW_TIPS.length <= 1) return;
-        let nextIdx = sessionTipIndex;
-        while (nextIdx === sessionTipIndex) {
-            nextIdx = Math.floor(Math.random() * DID_YOU_KNOW_TIPS.length);
-        }
-        sessionTipIndex = nextIdx;
-
-        const tipEl = document.getElementById('dash-tip-text');
-        if (tipEl) {
-            const tip = DID_YOU_KNOW_TIPS[sessionTipIndex];
-            tipEl.textContent = (LANG === 'en') ? tip.en : tip.fr;
-        }
-        const svg = btn?.querySelector('svg');
-        if (svg) {
-            const cur = Number(svg.dataset.rot || 0) + 180;
-            svg.dataset.rot = String(cur);
-            svg.style.transform = `rotate(${cur}deg)`;
         }
     };
 
