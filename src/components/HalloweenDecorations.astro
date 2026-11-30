@@ -262,29 +262,29 @@ const rings = [20, 40, 60, 80, 100];
 </style>
 
 <script>
-    // Ce script permet de cacher les décorations d'Halloween si l'utilisateur consulte un profil.
-    // Il écoute les changements dans le DOM pour rester totalement isolé de la logique principale de l'app.
-    document.addEventListener("astro:page-load", () => {
-        // Ajouter le masque citrouille au logo
-        const logoContainer = document.querySelector(".sidebar-title-container");
-        if (logoContainer && !document.getElementById("halloween-pumpkin-icon")) {
+    import { initSeasonalDecorations } from "../scripts/seasonalDecorations";
+
+    initSeasonalDecorations({
+        decorationsId: "halloween-decorations",
+        logoSelector: "#halloween-pumpkin-icon",
+        mountLogo: (logoContainer) => {
             const img = logoContainer.querySelector("img");
-            if (img && img.parentNode) {
-                // Créer un wrapper pour superposer le masque facilement
-                const wrapper = document.createElement("div");
-                wrapper.style.position = "relative";
-                wrapper.style.display = "flex";
-                wrapper.style.alignItems = "center";
-                wrapper.style.justifyContent = "center";
-                wrapper.style.width = "32px";
-                wrapper.style.height = "32px";
+            if (!img || !img.parentNode) return;
 
-                img.parentNode.insertBefore(wrapper, img);
-                wrapper.appendChild(img);
+            const wrapper = document.createElement("div");
+            wrapper.style.position = "relative";
+            wrapper.style.display = "flex";
+            wrapper.style.alignItems = "center";
+            wrapper.style.justifyContent = "center";
+            wrapper.style.width = "32px";
+            wrapper.style.height = "32px";
 
-                const mask = document.createElement("div");
-                mask.id = "halloween-pumpkin-icon";
-                mask.innerHTML = `
+            img.parentNode.insertBefore(wrapper, img);
+            wrapper.appendChild(img);
+
+            const mask = document.createElement("div");
+            mask.id = "halloween-pumpkin-icon";
+            mask.innerHTML = `
                 <svg viewBox="0 0 32 32" width="32" height="32" style="overflow: visible;" xmlns="http://www.w3.org/2000/svg">
                     <!-- Masque citrouille avec bordures arrondies de 8px (creusé) -->
                     <path d="
@@ -299,61 +299,19 @@ const rings = [20, 40, 60, 80, 100];
                     <!-- Tige -->
                     <path d="M 14,0 Q 16,-5 19,-3 Q 17,0 16,0 Z" fill="#2e7d32" />
                 </svg>`;
-                mask.style.position = "absolute";
-                mask.style.top = "0";
-                mask.style.left = "0";
-                mask.style.pointerEvents = "none";
-                mask.style.zIndex = "10";
+            mask.style.position = "absolute";
+            mask.style.top = "0";
+            mask.style.left = "0";
+            mask.style.pointerEvents = "none";
+            mask.style.zIndex = "10";
 
-                wrapper.appendChild(mask);
-            }
-        }
-
-        // Ajouter la petite toile dans main-content
-        const mainContent = document.querySelector<HTMLElement>(".main-content");
-        if (mainContent && !document.querySelector(".spider-container-left")) {
-            mainContent.style.position = "relative";
-            const webTemplate = document.getElementById("halloween-web-template") as HTMLTemplateElement;
-            if (webTemplate) {
-                mainContent.appendChild(webTemplate.content.cloneNode(true));
-            }
-        }
-
-        function updateVisibility() {
-            const profile = document.getElementById("player-profile");
-            const decorations = document.getElementById("halloween-decorations");
-            const pumpkinNode = document.getElementById("halloween-pumpkin-icon");
-            const webLeft = document.querySelector<HTMLElement>(".spider-container-left");
-            const homeTitle = document.getElementById("home-title");
-
-            if (homeTitle && !document.getElementById("halloween-home-text")) {
-                const span = document.createElement("span");
-                span.id = "halloween-home-text";
-                span.textContent = (window as any).t ? (window as any).t("home.event.halloween") : "Joyeux Halloween !";
-                span.style.fontSize = "14px";
-                span.style.color = "var(--text-grey)";
-                span.style.fontWeight = "normal";
-                span.style.fontFamily = "ShinShin, sans-serif";
-                homeTitle.appendChild(span);
-            }
-
-            const textNode = document.getElementById("halloween-home-text");
-
-            if (profile) {
-                // Si la div player-profile n'est pas vide, c'est qu'un profil est affiché
-                const isProfileActive = profile.innerHTML.trim().length > 0;
-                if (decorations) decorations.style.display = isProfileActive ? "none" : "block";
-                if (pumpkinNode) pumpkinNode.style.display = isProfileActive ? "none" : "block";
-                if (webLeft) webLeft.style.display = isProfileActive ? "none" : "block";
-                if (textNode) textNode.style.display = isProfileActive ? "none" : "inline-block";
-            }
-        }
-
-        updateVisibility();
-
-        const observer = new MutationObserver(updateVisibility);
-
-        // Observer le body pour détecter quand le profil est peuplé ou vidé
-        if (document.body) observer.observe(document.body, { childList: true, subtree: true });
+            wrapper.appendChild(mask);
+        },
+        contentSelector: ".spider-container-left",
+        contentTemplateId: "halloween-web-template",
+        contentDisplay: "block",
+        homeTextId: "halloween-home-text",
+        homeTextI18nKey: "home.event.halloween",
+        homeTextFallback: "Joyeux Halloween !",
     });
 </script>
