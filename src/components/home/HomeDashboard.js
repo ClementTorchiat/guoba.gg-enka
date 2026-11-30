@@ -31,84 +31,144 @@ const ENKA_CDN = 'https://enka.network/ui/';
 
 const DID_YOU_KNOW_TIPS = [
     {
-        fr: "Dans la toute première version du site, le moteur de scoring était déjà terminé à 95 %, alors que le reste de l'interface autour n'existait même pas encore.",
-        en: "In the very first version of the site, the scoring engine was already 95% complete, even before the rest of the interface around it existed."
+        fr: "Dans la toute première version du site, le moteur de scoring était déjà fini à 95 %, alors que le reste de l'interface n'existait même pas encore.",
+        en: "In the very first version of the site, the scoring engine was already 95% done, even before the rest of the interface existed."
     },
     {
-        fr: "Avant l'intégration d'Enka.Network, il n'y avait aucun import par UID. Les tout premiers utilisateurs devaient saisir chaque artéfact et chaque sous-statistique entièrement à la main.",
-        en: "Before Enka.Network integration, there was no UID import at all. The very first users had to enter every artifact and every sub-stat completely by hand."
+        fr: "Avant l'intégration d'Enka.Network, il fallait saisir chaque artéfact et chaque sous-statistique à la main. La bonne époque.",
+        en: "Before Enka.Network integration, you had to type in every single artifact and sub-stat by hand. Good times."
     },
     {
-        fr: "Au tout début du projet, les modules de conseils, le Bilan du compte et le classement mondial n'étaient même pas sur la table. Guoba devait simplement noter vos personnages, un point c'est tout.",
-        en: "At the very start of the project, the advice modules, Account Review, and global leaderboards weren't even on the table. Guoba was meant to simply score your characters, nothing more."
+        fr: "Au tout début, les conseils, le Bilan du compte et le classement mondial n'étaient même pas sur la table. Guoba devait juste noter vos personnages, point final.",
+        en: "At the very beginning, advice modules, Account Review, and global leaderboards weren't even on the table. Guoba was just supposed to score your characters, nothing more."
     },
     {
-        fr: "L'échelle officielle compte 19 grades de F à ARCHON, mais le moteur de scoring cache un 20e grade secret baptisé « Bro... » pour les cas extrêmes où le potentiel théorique calculé tombe à zéro.",
-        en: "The official scale has 19 grades from F to ARCHON, yet the scoring engine hides a 20th secret grade called \"Bro...\" for extreme cases where the theoretical max drops to zero."
+        fr: "L'échelle officielle va de F à ARCHON, mais le code cache un 20e grade baptisé « Bro... » si votre potentiel théorique tombe à zéro.",
+        en: "The official scale runs from F to ARCHON, yet the code hides a 20th secret grade called \"Bro...\" if your theoretical potential drops to zero."
     },
     {
-        fr: "Le Bilan du compte dissimule 78 badges liés à vos habitudes de jeu, comme laisser un personnage niveau 89, dépasser 200 % de Recharge d'Énergie, ou encore placer Sandrone dans votre vitrine. I love her so much...",
-        en: "The Account Review hides 78 badges tied to your play habits, like leaving a character at level 89, stacking over 200% Energy Recharge, or showcasing Sandrone on your profile. I love her so much..."
+        fr: "Le Bilan du compte cache 78 badges, dont un si vous exposez Sandrone dans votre vitrine. I love her so much...",
+        en: "The Account Review hides 78 badges, including one just for putting Sandrone in your showcase. I love her so much..."
     },
     {
-        fr: "Un Grade élevé avec un Score moyen signifie souvent de très bons rolls sur des pièces imparfaites, avec une mauvaise statistique principale ou un mauvais set. Le Grade mesure votre chance aux rolls, tandis que le Score mesure l'efficacité réelle du build.",
-        en: "A high Grade with an average Score usually means lucky rolls on imperfect pieces with the wrong main stat or set. Grade measures roll luck, while Score measures actual build efficiency."
+        fr: "Sans l'API d'Enka.Network, ce site n'existerait tout simplement pas. Merci à eux de maintenir tout ça debout après chaque mise à jour du jeu.",
+        en: "Without the Enka.Network API, this site simply wouldn't exist. Big thanks to them for keeping it running after every single game update."
     },
     {
-        fr: "Guoba simule vos statistiques avec les buffs d'équipe et de sets activés. Si votre Taux CRIT dépasse 100 % en combat, chaque point excédentaire est automatiquement pénalisé dans votre Score et vos Rolls.",
-        en: "Guoba simulates your stats with active team and set buffs. If your CRIT Rate exceeds 100% in combat, every excess point is automatically penalized from your Score and Rolls."
+        fr: "Dans les fichiers internes du jeu, Kirara s'appelle encore Momoka, Amber s'écrit Ambor et Sandrone répond au nom de MarionetteNew. J'adore maintenir ce mapping à jour.",
+        en: "Inside the game's internal files, Kirara is still called Momoka, Amber is spelled Ambor, and Sandrone goes by MarionetteNew. Maintaining this mapping is always fun."
     },
     {
-        fr: "Pour afficher les points colorés sous vos sous-statistiques, Guoba n'estime rien au hasard. Il reconstitue la combinaison exacte des améliorations grâce aux tables de rolls officielles du jeu.",
-        en: "To display the colored dots under your sub-stats, Guoba doesn't guess. It solves the exact upgrade combination using the game's official roll tables."
+        fr: "À quoi bon comparer sa chance au RNG dans un classement mondial... Bon, au moins ici on compare vraiment vos stats et pas des simulations de dégâts.",
+        en: "What's the point of comparing your RNG luck on a global leaderboard... Well, at least here you're actually ranked on your stats, not damage simulations."
     },
     {
-        fr: "Le simulateur tient compte de l'ordre réel de votre équipe. Les buffs mono-cibles comme L'Histoire des chasseurs de dragons ne s'appliquent qu'au personnage en première position, pas à toute l'escouade.",
-        en: "The simulator respects your actual team order. Single-target buffs like Thrilling Tales of Dragon Slayers only apply to the character in Slot 1, never the whole squad."
+        fr: "Chaque personnage du jeu possède ses propres poids de stats, ses sets et ses équipes configurés à la main. Il y a déjà plus de 130 fiches dans les dossiers.",
+        en: "Every character in the game has hand-tuned stat weights, sets, and teams. There are already more than 130 config files sitting in the repo."
     },
     {
-        fr: "Dans le Bilan du compte, le Planificateur de Donjons repère les donjons pièges où un seul des deux sets vous intéresse alors qu'il est déjà disponible en Boîte Mystique, afin d'éviter de gaspiller votre résine.",
-        en: "In the Account Review, the Domain Planner flags trap domains where you only need one of the two sets and it's already in the Strongbox, saving you from wasting resin."
+        fr: "Laisser un personnage au niveau 89 vous fait gagner un badge spécial dans le Bilan du compte. Apparemment les derniers livres d'XP coûtent trop cher.",
+        en: "Leaving a character at level 89 earns you a special badge in the Account Review. Apparently those last few EXP books are too expensive."
     },
     {
-        fr: "Le Baromètre de maturité évalue l'avancement global de votre compte sur 100 via cinq piliers pondérés, soit les armes niveau 90, l'élévation recommandée, les aptitudes cibles, les statistiques principales et les sets optimaux.",
-        en: "The Maturity Barometer evaluates your account's overall progress out of 100 across five weighted pillars, covering Lv. 90 weapons, recommended ascension, target talents, main stats, and optimal sets."
+        fr: "Guoba simule vos stats avec les buffs actifs, et retire automatiquement des points si vous dépassez 100 % de Taux CRIT en combat.",
+        en: "Guoba simulates your stats with active buffs, and automatically docks points if you go over 100% CRIT Rate in combat."
     },
     {
-        fr: "La barre d'outils du showcase cache bien plus qu'un bouton d'export. Vous pouvez basculer entre Score, Rolls ou Valeur CRIT, barrer les stats inutiles et passer en mode Moderne avant de générer votre image.",
-        en: "The showcase toolbar hides more than an export button. You can toggle between Score, Rolls, or Crit Value, strike through dead stats, and switch to Modern mode before generating your image."
+        fr: "Un gros Grade avec un Score moyen veut juste dire que vous avez eu beaucoup de chance sur les mauvaises pièces.",
+        en: "A high Grade with an average Score just means you got very lucky on the wrong pieces."
     },
     {
-        fr: "Lier votre compte via Discord permet de conserver localement plus de personnages que votre vitrine en jeu, et de superposer votre graphique radar face à celui de n'importe quel joueur inspecté.",
-        en: "Linking your account via Discord lets you save more characters locally than your in-game showcase allows, and unlocks a side-by-side radar chart comparison against any inspected player."
+        fr: "La barre à droite de votre fiche permet de passer en mode Moderne, en thème sombre ou d'afficher la Valeur CRIT. Essayez avant d'exporter !",
+        en: "The bar to the right of your card lets you switch to Modern mode, dark card theme, or Crit Value display. Try it before exporting!"
     },
     {
-        fr: "Impossible de falsifier un build dans les classements mondiaux de Guoba. Avant toute inscription en base de données, le serveur recalcule et valide lui-même l'intégralité de vos stats et de votre score.",
-        en: "There's no faking a build on Guoba's global leaderboards. Before saving anything to the database, the server recalculates and validates your entire stats and score from scratch."
+        fr: "Le simulateur respecte l'ordre réel de votre équipe. L'Histoire des chasseurs de dragons ne boostera jamais votre support, seulement le personnage en première position.",
+        en: "The simulator respects your actual team order. Thrilling Tales of Dragon Slayers will never buff your support, only the character in Slot 1."
     },
     {
-        fr: "Pendant les 10 premiers jours du Carnage Chtonien, dépensez votre résine directement dans ce mode en difficulté Difficile ou supérieure sur le set choisi. Vous obtenez 1 artéfact 5★ bonus toutes les 120 résines, et une Poussière d'illumination à 1 200 résines.",
-        en: "During the first 10 days of Stygian Onslaught, spend resin directly inside the mode on Hard difficulty or higher for your chosen set. You earn 1 bonus 5★ artifact every 120 resin, plus a Dust of Enlightenment at 1,200 resin."
+        fr: "Lier votre Discord permet de sauvegarder localement plus de personnages que votre vitrine en jeu et de comparer vos graphiques radar face aux autres joueurs.",
+        en: "Linking Discord lets you save more characters locally than your in-game showcase allows and compare radar charts head to head with other players."
     },
     {
-        fr: "Depuis la version 6.0, une Résine condensée coûte 60 Résines originelles et triple les récompenses d'un donjon. En parallèle, dépenser 40 résines directement à l'arbre permet déjà de doubler vos gains sans rien crafter.",
-        en: "Since Version 6.0, a Condensed Resin costs 60 Original Resin and triples domain rewards. Meanwhile, spending 40 resin directly at the tree already doubles rewards with zero crafting."
+        fr: "Le Planificateur de Donjons repère les domaines où vous ne cherchez qu'un set déjà présent en Boîte Mystique, histoire de vous éviter d'y gaspiller votre résine.",
+        en: "The Domain Planner flags trap domains where the only set you need is already in the Strongbox, just to stop you from throwing resin away."
     },
     {
-        fr: "Un artéfact 5★ obtenu avec 4 sous-stats dès le niveau 0 reçoit 5 améliorations jusqu'au niveau 20, soit 9 rolls au total, contre seulement 8 s'il démarre à 3 lignes. C'est pourquoi deux pièces chanceuses n'ont pas toujours le même plafond.",
-        en: "A 5★ artifact that drops with 4 sub-stats at level 0 gets 5 upgrades by level 20 for 9 total rolls, compared to only 8 if it starts with 3 lines. That is why two lucky pieces can have different ceilings."
+        fr: "Le Baromètre de maturité résume votre compte sur 100 selon cinq critères concrets, des armes aux sets d'artéfacts, sans magie statistique derrière.",
+        en: "The Maturity Barometer scores your account out of 100 across five concrete pillars, from weapons to artifact sets, with zero fake math behind it."
     },
     {
-        fr: "La plupart des attaques de Genshin Impact respectent un temps de recharge interne de 2,5 secondes ou 3 coups avant de réappliquer leur élément. Des exceptions comme le Pyronado de Xiangling n'en ont aucun et réagissent à chaque coup.",
-        en: "Most attacks in Genshin Impact follow a standard Internal Cooldown of 2.5 seconds or 3 hits before reapplying their element. Exceptions like Xiangling's Pyronado have none, allowing every single hit to trigger a reaction."
+        fr: "Votre planning de farm s'adapte tout seul au serveur de votre UID. Le premier chiffre suffit à savoir quand votre journée bascule à 4 h du matin.",
+        en: "Your farming schedule adjusts to your UID's server automatically. Just the first digit is enough to know when your day resets at 4 AM."
     },
     {
-        fr: "Le fameux ratio de 1 % de Taux CRIT pour 2 % de DGT CRIT n'est pas qu'une règle empirique. C'est l'optimum mathématique qui maximise votre multiplicateur de dégâts moyen jusqu'à approcher les 100 % de Taux CRIT.",
-        en: "The classic ratio of 1% CRIT Rate for every 2% CRIT DMG isn't just a rule of thumb. It's the mathematical optimum that maximizes your average damage multiplier right up until you approach 100% CRIT Rate."
+        fr: "Avant chaque ajout ou changement sur le site, l'interface est d'abord testée sur Figma. Le fichier est ÉNORME.",
+        en: "Before every addition or change on the site, the interface is tested in Figma first. The file is HUGE."
     },
     {
-        fr: "La journée en jeu bascule toujours à 4 h du matin heure serveur, et non à minuit, tandis que le dimanche ouvre tous les donjons d'aptitudes et d'armes. Guoba cale automatiquement votre planning sur le fuseau horaire de votre UID.",
-        en: "The in-game day always resets at 4 AM server time instead of midnight, and Sundays unlock every talent and weapon domain. Guoba automatically syncs your schedule to your UID's server timezone."
+        fr: "Bluvitae a rejoint le projet après que je lui ai présenté l'idée sur une diapositive atroce, rose fluo sur fond vert fluo.",
+        en: "Bluvitae joined the project after I pitched it to her on an awful neon pink slide with a neon green background."
+    },
+    {
+        fr: "Mettre en place les classements mondiaux m'a coûté une demi-journée entière, entre tremblements et sueurs froides.",
+        en: "Setting up the global leaderboards took me half a day straight, complete with shaking hands and cold sweats."
+    },
+    {
+        fr: "Entre nous, j'utilise le Bilan du compte quasiment tous les jours, mais je regarde très rarement les classements mondiaux.",
+        en: "Between us, I use the Account Review almost every day, yet I barely ever check the global leaderboards."
+    },
+    {
+        fr: "Une relique du tout premier code mappe encore 253 noms d'armes français à la main. Je suis sûr qu'on pourrait faire beaucoup plus simple, mais ça tient.",
+        en: "A relic from the very first codebase still maps 253 French weapon names by hand. I'm sure there's a much simpler way, yet it still works."
+    },
+    {
+        fr: "Tout le site tournait au départ en Vanilla JS pur avant la grosse refonte vers Astro en version 2.0.0. L'architecture et les performances ont enfin respiré.",
+        en: "The entire site originally ran on plain Vanilla JS before the big migration to Astro in version 2.0.0. Both performance and architecture finally caught a break."
+    },
+    {
+        fr: "Varka est un cauchemar à maintenir. Entre ses 4 archétypes d'équipe et ses passifs qui changent selon vos alliés, sa fiche fait 542 lignes à elle toute seule.",
+        en: "Varka is a nightmare to maintain. Between his 4 team archetypes and passives that shift depending on his allies, his config file is 542 lines long on its own."
+    },
+    {
+        fr: "Configurer et équilibrer un tout nouveau personnage prend environ une heure à la main, à chaque sortie.",
+        en: "Mapping and tuning a brand new character by hand takes about an hour every single release."
+    },
+    {
+        fr: "En mode Moderne, votre fiche personnage superpose 4 couches de fond, d'image floutée, de teinte et de cartes semi-transparentes pour obtenir ce rendu.",
+        en: "In Modern mode, your character card stacks 4 layers of background, blurred art, color tint, and semi-transparent panels to achieve that look."
+    },
+    {
+        fr: "Des décorations saisonnières viennent parfois habiller l'interface, comme à Noël ou pour l'anniversaire du site, juste pour rendre l'endroit plus accueillant.",
+        en: "Seasonal decorations occasionally dress up the interface, like for Christmas or the site's anniversary, just to make the place feel warmer."
+    },
+    {
+        fr: "Une bonne partie de ce site est codée tard le soir, après de longues journées de cours à l'université.",
+        en: "A big chunk of this site is coded late at night, after long days of university classes."
+    },
+    {
+        fr: "Il existe un badge VIP codé en dur pour seulement 7 personnes dans tout le jeu. Spoiler, vous n'en faites probablement pas partie.",
+        en: "There is a VIP badge hardcoded for only 7 people in the entire game. Spoiler, you're probably not one of them."
+    },
+    {
+        fr: "Entre le Donut de la Honte, Point de non-retour pour Bennett C6 et Voyageur Temporel pour les 12 derniers joueurs d'Aloy, certains badges ont été écrits avec le sourire.",
+        en: "Between Donut of Shame, Point of No Return for C6 Bennett, and Time Traveler for the last 12 Aloy players, some badges were written with a grin."
+    },
+    {
+        fr: "Le badge le plus rare du site s'appelle L'Élu de Célestia. Il demande que 100 % des rolls d'un personnage tombent sur des stats utiles. Bonne chance.",
+        en: "The rarest badge on the site is Chosen of Celestia. It requires 100% of a character's rolls to land on useful stats. Good luck."
+    },
+    {
+        fr: "J'ai passé un très mauvais moment à configurer des personnages presque inutiles comme Dori, Dahlia ou Mika. Oui, ils ont quand même eu droit à leur fiche.",
+        en: "I had a rough time mapping nearly useless characters like Dori, Dahlia, or Mika. Yes, they still got their own config files."
+    },
+    {
+        fr: "Malgré tout l'amour que je lui porte, je trouve que ma propre Furina a un build assez catastrophique. Cordonnier mal chaussé, tout ça.",
+        en: "As much as I adore her, I think my own Furina has a pretty catastrophic build. The shoemaker's children always go barefoot."
+    },
+    {
+        fr: "C'est le tout premier projet de cette ampleur que je développe. Autant dire que j'ai appris pas mal de choses dans la douleur.",
+        en: "This is the very first project of this scale I have ever built. Safe to say I learned quite a few things the hard way."
     }
 ];
 
@@ -1132,14 +1192,27 @@ export function renderHomeDashboardHtml(data) {
             <!-- COG VECTORIEL EN FOND EN BAS À DROITE (COUPÉ PAR LA CARTE) -->
             <img src="/assets/home/cog.svg" alt="" style="position:absolute; right:-25px; bottom:-45px; width:125px; height:125px; object-fit:contain; opacity:0.07; pointer-events:none; user-select:none; z-index:0;">
 
-            <div style="display:flex; align-items:center; gap:10px; position:relative; z-index:1;">
-                <img src="/assets/home/sandrone_idea.webp" alt="Sandrone" style="width:38px; height:38px; object-fit:contain; flex-shrink:0;">
-                <div style="display:flex; flex-direction:column; gap:1px;">
-                    <h3 style="margin:0; font-size:15px; color:var(--text-primary); font-weight:normal; line-height:1.2;">${t('home.didYouKnow')}</h3>
-                    <span style="font-size:11px; color:var(--text-muted); line-height:1.2;">${t('home.didYouKnowSubtitle')}</span>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; position:relative; z-index:1;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <img src="/assets/home/sandrone_idea.webp" alt="Sandrone" style="width:38px; height:38px; object-fit:contain; flex-shrink:0;">
+                    <div style="display:flex; flex-direction:column; gap:1px;">
+                        <h3 style="margin:0; font-size:15px; color:var(--text-primary); font-weight:normal; line-height:1.2;">${t('home.didYouKnow')}</h3>
+                        <span style="font-size:11px; color:var(--text-muted); line-height:1.2;">${t('home.didYouKnowSubtitle')}</span>
+                    </div>
                 </div>
+                <button type="button"
+                        onclick="nextDidYouKnowTip(this)"
+                        class="hover-bg-hover"
+                        title="${currentLang === 'en' ? 'Next anecdote' : 'Anecdote suivante'}"
+                        aria-label="${currentLang === 'en' ? 'Next anecdote' : 'Anecdote suivante'}"
+                        style="border:none; background:var(--shadow-subtle); color:var(--text-grey); width:26px; height:26px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:background-color 0.2s, color 0.2s;">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.3s ease;">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                    </svg>
+                </button>
             </div>
-            <p style="margin:0; font-size:13px; color:var(--text-grey); line-height:1.5; position:relative; z-index:1;">
+            <p id="dash-tip-text" style="margin:0; font-size:13px; color:var(--text-grey); line-height:1.5; position:relative; z-index:1;">
                 ${tipText}
             </p>
         </div>
@@ -1434,6 +1507,27 @@ export function initHomeDashboardInteractions() {
         setForcedServer(serverKey);
         if (typeof window.renderHome === 'function') {
             window.renderHome();
+        }
+    };
+
+    window.nextDidYouKnowTip = function (btn) {
+        if (DID_YOU_KNOW_TIPS.length <= 1) return;
+        let nextIdx = sessionTipIndex;
+        while (nextIdx === sessionTipIndex) {
+            nextIdx = Math.floor(Math.random() * DID_YOU_KNOW_TIPS.length);
+        }
+        sessionTipIndex = nextIdx;
+
+        const tipEl = document.getElementById('dash-tip-text');
+        if (tipEl) {
+            const tip = DID_YOU_KNOW_TIPS[sessionTipIndex];
+            tipEl.textContent = (LANG === 'en') ? tip.en : tip.fr;
+        }
+        const svg = btn?.querySelector('svg');
+        if (svg) {
+            const cur = Number(svg.dataset.rot || 0) + 180;
+            svg.dataset.rot = String(cur);
+            svg.style.transform = `rotate(${cur}deg)`;
         }
     };
 
