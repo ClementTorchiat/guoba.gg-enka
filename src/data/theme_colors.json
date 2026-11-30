@@ -1,7 +1,7 @@
 {
-  "dark": "#323338",
-  "abyssal": "#000000",
-  "sea": "#15223B",
-  "wish": "#181926",
-  "guild": "#2F2620"
+  "abyssal": "linear-gradient(135deg, #000000 52%, #F4F4F6 100%)",
+  "sea": "linear-gradient(135deg, #15223B 55%, #3B74BB 100%)",
+  "wish": "linear-gradient(135deg, #181926 55%, #6A6DA6 100%)",
+  "celestia": "linear-gradient(135deg, #131926 55%, #D3BC8E 100%)",
+  "frostmoon": "linear-gradient(135deg, #0E1622 55%, #86D5F7 100%)"
 }

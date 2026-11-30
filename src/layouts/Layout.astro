@@ -48,7 +48,9 @@ const finalSchema = schema || defaultSchema;
                     const W = window.screen.width;
                     if (W >= 3840) document.documentElement.style.zoom = "1.5";
                     else if (W >= 2560) document.documentElement.style.zoom = "1.25";
-                    const savedTheme = localStorage.getItem("guoba_theme") || "wish";
+                    const rawSavedTheme = localStorage.getItem("guoba_theme");
+                    const validThemes = ["abyssal", "sea", "wish", "celestia", "frostmoon"];
+                    const savedTheme = validThemes.includes(rawSavedTheme) ? rawSavedTheme : "wish";
                     document.documentElement.setAttribute("data-theme", savedTheme);
 
                     const storedLang = localStorage.getItem("guoba_lang");

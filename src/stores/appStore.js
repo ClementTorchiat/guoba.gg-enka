@@ -18,7 +18,7 @@ export const $currentLanguage = atom(
     typeof window !== 'undefined' ? (window.GUOBA_LANG || localStorage.getItem('guoba_lang') || 'fr') : 'fr'
 );
 export const $currentTheme = atom(
-    typeof window !== 'undefined' ? (localStorage.getItem('guoba_theme') || 'wish') : 'wish'
+    typeof window !== 'undefined' ? ((() => { const t = localStorage.getItem('guoba_theme'); return ['abyssal', 'sea', 'wish', 'celestia', 'frostmoon'].includes(t) ? t : 'wish'; })()) : 'wish'
 );
 export const $recentProfiles = atom([]);
 

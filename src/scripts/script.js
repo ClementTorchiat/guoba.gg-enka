@@ -3591,7 +3591,8 @@ async function renderHome() {
         `;
     }
 
-    const savedTheme = localStorage.getItem('guoba_theme') || 'wish';
+    const rawSavedTheme = localStorage.getItem('guoba_theme');
+    const savedTheme = ['abyssal', 'sea', 'wish', 'celestia', 'frostmoon'].includes(rawSavedTheme) ? rawSavedTheme : 'wish';
     const discordName = localStorage.getItem('guoba_discord_name');
     const displayTitle = discordName ? t('home.titleWelcome').replace('{name}', discordName) : t('home.title');
 
@@ -3630,21 +3631,27 @@ async function renderHome() {
                         </button>
 
                         <div id="theme-custom-menu" class="custom-select-menu">
-                            <div class="custom-select-item" onclick="selectCustomTheme('dark', '${t('theme.dark')}')">
-                                <span class="theme-dot" style="background: #323338;"></span> ${t('theme.dark')}
+                            <div class="custom-select-item" onclick="selectCustomTheme('wish', '${t('theme.wish')}')">
+                                <span class="theme-dot" style="background: ${THEME_COLORS['wish']}; border-color: rgba(167, 139, 250, 0.55);"></span> ${t('theme.wish')}
+                            </div>
+                            <div class="custom-select-item" onclick="selectCustomTheme('celestia', '${t('theme.celestia')}')">
+                                <span class="theme-dot" style="background: ${THEME_COLORS['celestia']}; border-color: rgba(211, 188, 142, 0.75);"></span> ${t('theme.celestia')}
+                            </div>
+                            <div class="custom-select-item" onclick="selectCustomTheme('frostmoon', '${t('theme.frostmoon')}')">
+                                <span class="theme-dot" style="background: ${THEME_COLORS['frostmoon']}; border-color: rgba(134, 213, 247, 0.72);"></span> ${t('theme.frostmoon')}
                             </div>
                             <div class="custom-select-item" onclick="selectCustomTheme('abyssal', '${t('theme.abyssal')}')">
-                                <span class="theme-dot" style="background: #000000;"></span> ${t('theme.abyssal')}
+                                <span class="theme-dot" style="background: ${THEME_COLORS['abyssal']}; border-color: rgba(255, 255, 255, 0.85);"></span> ${t('theme.abyssal')}
                             </div>
                             <div class="custom-select-item" onclick="selectCustomTheme('sea', '${t('theme.sea')}')">
-                                <span class="theme-dot" style="background: #15223B;"></span> ${t('theme.sea')}
+                                <span class="theme-dot" style="background: ${THEME_COLORS['sea']}; border-color: rgba(75, 195, 247, 0.55);"></span> ${t('theme.sea')}
                             </div>
-                            <div class="custom-select-item" onclick="selectCustomTheme('wish', '${t('theme.wish')}')">
-                                <span class="theme-dot" style="background: #181926;"></span> ${t('theme.wish')}
-                            </div>
-                            <div class="custom-select-item" onclick="selectCustomTheme('guild', '${t('theme.guild')}')">
+                            <!-- <div class="custom-select-item" onclick="selectCustomTheme('dark', '${t('theme.dark')}')">
+                                <span class="theme-dot" style="background: #323338;"></span> ${t('theme.dark')}
+                            </div> -->
+                            <!-- <div class="custom-select-item" onclick="selectCustomTheme('guild', '${t('theme.guild')}')">
                                 <span class="theme-dot" style="background: #2F2620;"></span> ${t('theme.guild')}
-                            </div>
+                            </div> -->
                         </div>
                     </div>
 

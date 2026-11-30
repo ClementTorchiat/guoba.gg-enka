@@ -665,11 +665,13 @@ export const T = {
         "data.traveler": "Voyageur",
 
         // ── Thèmes ────────────────────────────────────────
-        "theme.dark": "Sombre Classique",
+        // "theme.dark": "Sombre Classique",
         "theme.abyssal": "Fond Abyssal",
         "theme.sea": "Mer Primordiale",
         "theme.wish": "Vœu de Minuit",
-        "theme.guild": "Guilde des Aventuriers",
+        // "theme.guild": "Guilde des Aventuriers",
+        "theme.celestia": "Nuit Céleste",
+        "theme.frostmoon": "Lune de Givre",
 
         "wtl.or": "ou",
         "wtl.anyChoice": "Au choix",
@@ -1979,11 +1981,13 @@ export const T = {
         "data.traveler": "Traveler",
 
         // ── Themes ────────────────────────────────────────
-        "theme.dark": "Dark Classic",
+        // "theme.dark": "Dark Classic",
         "theme.abyssal": "Abyssal Void",
         "theme.sea": "Primordial Sea",
         "theme.wish": "Night Wish",
-        "theme.guild": "Adventurer's Guild",
+        // "theme.guild": "Adventurer's Guild",
+        "theme.celestia": "Celestial Night",
+        "theme.frostmoon": "Frostmoon",
 
         "wtl.or": "or",
         "wtl.anyChoice": "Any",
