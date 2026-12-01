@@ -2,6 +2,7 @@
 import { t } from '../../scripts/i18n.js';
 import { formatValueDisplay } from '../../scripts/data.js';
 import { ICON_BASE_PATH, ICON_MAP } from '../../scripts/icons.js';
+import { getRollCount, getRollDetails } from '../../scripts/scoring.js';
 import STAT_LABELS from '../../data/stat_labels.json';
 import SUBSTAT_RANGES from '../../data/substat_ranges.json';
 
@@ -46,9 +47,7 @@ export function renderSubstatQualitySection(persoObj, config) {
             let w = config?.weights?.[sub.key];
             if (w === undefined && sub.key.includes("_dmg_")) w = config?.weights?.["elemental_dmg_"];
             if (!w || w === 0) {
-                const rolls = (typeof window !== 'undefined' && window.getRollCount)
-                    ? window.getRollCount(sub.key, sub.value, art.stars || 5)
-                    : 1;
+                const rolls = getRollCount(sub.key, sub.value, art.stars || 5);
                 if (rolls > 0) deadStats.push({ key: sub.key, rolls });
             }
         });
@@ -199,9 +198,7 @@ export function renderSubstatQualitySection(persoObj, config) {
         const maxRollsRef = (art.stars === 4 && typeof window !== 'undefined' && window.MAX_ROLLS_4) ? window.MAX_ROLLS_4 : (typeof window !== 'undefined' ? window.MAX_ROLLS : {});
 
         const subsMaxHtml = (art.subStats || []).map((sub, idx) => {
-            const details = (typeof window !== 'undefined' && window.getRollDetails)
-                ? window.getRollDetails(sub.key, sub.value, art.stars || 5)
-                : { k: 1 };
+            const details = getRollDetails(sub.key, sub.value, art.stars || 5);
             const rollCount = details.k;
             const maxRollVal = maxRollsRef ? maxRollsRef[sub.key] : null;
 
@@ -274,9 +271,7 @@ export function renderSubstatQualitySection(persoObj, config) {
         if ((art.stars || 5) < 4) return;
         const maxRollsRef = (art.stars === 4 && typeof window !== 'undefined' && window.MAX_ROLLS_4) ? window.MAX_ROLLS_4 : (typeof window !== 'undefined' ? window.MAX_ROLLS : {});
         (art.subStats || []).forEach(sub => {
-            const details = (typeof window !== 'undefined' && window.getRollDetails)
-                ? window.getRollDetails(sub.key, sub.value, art.stars || 5)
-                : { k: 1 };
+            const details = getRollDetails(sub.key, sub.value, art.stars || 5);
             const maxRollVal = maxRollsRef ? maxRollsRef[sub.key] : null;
             if (!maxRollVal || details.k === 0) return;
             const delta = (maxRollVal * details.k) - sub.value;

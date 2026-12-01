@@ -1,6 +1,6 @@
 // src/components/advice/RerollAdvice.js
 import { t } from '../../scripts/i18n.js';
-import { MAX_ROLLS } from '../../scripts/data.js';
+import { getRollCount } from '../../scripts/scoring.js';
 
 export function calculateRerollMetrics(artifact, config) {
     if (!config || !config.weights) return null;
@@ -35,9 +35,7 @@ export function calculateRerollMetrics(artifact, config) {
     let maxWeightOnArtifact = 0;
 
     (artifact.subStats || []).forEach(sub => {
-        const rolls = (typeof window !== 'undefined' && window.getRollCount)
-            ? window.getRollCount(sub.key, sub.value, artifact.stars || 5)
-            : 1;
+        const rolls = getRollCount(sub.key, sub.value, artifact.stars || 5);
         totalRolls += rolls;
 
         let w = config.weights[sub.key];

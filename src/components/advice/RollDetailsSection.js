@@ -27,9 +27,7 @@ export function renderRollDetailsSection(persoObj) {
         }
 
         const subsDetailsHtml = (art.subStats || []).map((sub, idx) => {
-            const details = (typeof window !== 'undefined' && window.getRollDetails)
-                ? window.getRollDetails(sub.key, sub.value, art.stars || 5)
-                : getRollDetails(sub.key, sub.value, art.stars || 5);
+            const details = getRollDetails(sub.key, sub.value, art.stars || 5);
 
             const baseRollsRef = (art.stars === 4 ? (typeof window !== 'undefined' && window.BASE_ROLLS_4 ? window.BASE_ROLLS_4 : BASE_ROLLS_4) : (typeof window !== 'undefined' && window.BASE_ROLLS ? window.BASE_ROLLS : BASE_ROLLS));
             const baseRolls = baseRollsRef?.[sub.key] || [];

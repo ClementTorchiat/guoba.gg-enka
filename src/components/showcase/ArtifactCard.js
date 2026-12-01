@@ -2,7 +2,7 @@
 import { t } from '../../scripts/i18n.js';
 import ICON_MAP from '../../data/icon_map.json';
 import { formatValueDisplay, BASE_ROLLS, BASE_ROLLS_4 } from '../../scripts/data.js';
-import { getRollDetails } from '../../scripts/scoring.js';
+import { getRollDetails, getRollCount } from '../../scripts/scoring.js';
 
 export function renderArtifactCard(art, weights = {}, charIndex = 0, artIndex = 0) {
     if (!art) return '';
@@ -19,14 +19,10 @@ export function renderArtifactCard(art, weights = {}, charIndex = 0, artIndex = 
         if (w === undefined && sub.key.includes("dmg_")) w = weights["elemental_dmg_"] || 0;
         if (w === undefined) w = 0;
         const isDead = w === 0;
-        const rolls = (typeof window !== 'undefined' && window.getRollCount)
-            ? window.getRollCount(sub.key, sub.value, art.stars || 5)
-            : 1;
+        const rolls = getRollCount(sub.key, sub.value, art.stars || 5);
 
         const stars = art.stars || 5;
-        const details = (typeof window !== 'undefined' && window.getRollDetails)
-            ? window.getRollDetails(sub.key, sub.value, stars)
-            : getRollDetails(sub.key, sub.value, stars);
+        const details = getRollDetails(sub.key, sub.value, stars);
 
         const rollsArray = (details && details.rolls && details.rolls.length > 0)
             ? details.rolls

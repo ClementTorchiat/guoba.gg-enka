@@ -809,6 +809,7 @@ if (typeof window !== 'undefined') {
     window.SCORING_NORMS = SCORING_NORMS;
     window.getRollDetails = getRollDetails;
     window.getRollCount = getRollCount;
+    window.generateScoreBar = generateScoreBar;
     window.getMaxTheoreticalScoreForPiece = getMaxTheoreticalScoreForPiece;
     window.calculateMaxTheoreticalScore = calculateMaxTheoreticalScore;
     window.calculateRollDistribution = calculateRollDistribution;

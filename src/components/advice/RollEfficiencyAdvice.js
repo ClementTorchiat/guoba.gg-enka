@@ -1,6 +1,7 @@
 // src/components/advice/RollEfficiencyAdvice.js
 import { t } from '../../scripts/i18n.js';
 import { MAX_ROLLS, MAX_ROLLS_4 } from '../../scripts/data.js';
+import { getRollCount } from '../../scripts/scoring.js';
 
 export function calculateRNGQuality(persoObj, config) {
     if (!config || !config.weights) return 0;
@@ -15,9 +16,7 @@ export function calculateRNGQuality(persoObj, config) {
                 const maxRollsRef = (art.stars === 4 && MAX_ROLLS_4) ? MAX_ROLLS_4 : MAX_ROLLS;
                 const maxVal = maxRollsRef[sub.key];
                 if (maxVal) {
-                    const rolls = (typeof window !== 'undefined' && window.getRollCount)
-                        ? window.getRollCount(sub.key, sub.value, art.stars || 5)
-                        : 1;
+                    const rolls = getRollCount(sub.key, sub.value, art.stars || 5);
                     if (rolls > 0) {
                         const theoreticalMax = rolls * maxVal;
                         totalPct += (sub.value / theoreticalMax);
