@@ -14,9 +14,9 @@ import {
     calculateRollDistribution,
     calculateDeadRolls,
     calculateRNGQuality,
-    simulateDeadStatReplacements,
-    calculateRerollMetrics
+    simulateDeadStatReplacements
 } from './scoring.js';
+import { calculateRerollMetrics } from '../components/advice/RerollAdvice.js';
 import { BASE_ROLLS, MAX_ROLLS, BASE_ROLLS_4, MAX_ROLLS_4 } from './data.js';
 import { renderShowcaseComponent } from '../components/showcase/ShowcaseContainer.js';
 import { renderToolbarControls } from '../components/showcase/ToolbarControls.js';

@@ -1,10 +1,16 @@
 // src/components/roadmap/RerollAdvisor.js
 import { t, LANG } from '../../scripts/i18n.js';
-import { calculateRerollMetrics } from '../advice/RerollAdvice.js';
+import { calculateRerollMetrics, getDustSvg, renderRerollTierSelector } from '../advice/RerollAdvice.js';
 import { getLocalizedSetName, isBadMainStat } from './DomainPlanner.js';
 import { ICON_MAP, ICON_BASE_PATH } from '../../scripts/icons.js';
+import { getRerollGuaranteedTier, getRoadmapRerollBudget } from '../../stores/appStore.js';
 
-export function getGlobalRerollRecommendations(characters, focusCharNom = null) {
+export function getGlobalRerollRecommendations(
+    characters,
+    focusCharNom = null,
+    budgetFilter = getRoadmapRerollBudget(),
+    tier = getRerollGuaranteedTier()
+) {
     if (!characters || characters.length === 0) return [];
 
     const recommendations = [];
@@ -14,7 +20,6 @@ export function getGlobalRerollRecommendations(characters, focusCharNom = null) 
         if (!config || !config.weights) return;
 
         const isFocus = Boolean(focusCharNom && perso.nom === focusCharNom);
-        const weights = config.weights || {};
 
         const buildName = perso.activeBuild?.name?.[LANG]
             || perso.activeBuild?.name?.['fr']
@@ -25,31 +30,21 @@ export function getGlobalRerollRecommendations(characters, focusCharNom = null) 
             if ((art.stars || 5) < 5 || (art.level || 0) < 20) return;
             if (isBadMainStat(art, config)) return;
 
-            const metrics = calculateRerollMetrics(art, config);
-            if (!metrics || metrics.potential <= 15 || metrics.risk > 75) return;
+            const metrics = calculateRerollMetrics(art, config, tier);
+            if (!metrics || metrics.targetSubs.length === 0) return;
+            if (budgetFilter !== 'all' && String(metrics.dustCost) !== String(budgetFilter)) return;
+            if (metrics.upgradeChance < 25 || metrics.expectedDeltaRaw <= 0 || metrics.regressionRisk >= 75) return;
 
-            const targetSubs = (art.subStats || [])
-                .map(sub => {
-                    let w = weights[sub.key];
-                    if (w === undefined && sub.key.includes('_dmg_')) w = weights['elemental_dmg_'];
-                    return { key: sub.key, label: t('stat.' + sub.key), w: w || 0 };
-                })
-                .filter(s => s.w > 0)
-                .sort((a, b) => b.w - a.w)
-                .slice(0, 2);
-
-            if (targetSubs.length === 0) return;
-
-            const rerollScore = parseFloat((metrics.potential * (1 - metrics.risk / 130)).toFixed(1));
+            const roiPerDust = (Math.max(0.5, metrics.expectedDeltaScore100) * (metrics.upgradeChance / 100)) / metrics.dustCost;
+            const rerollScore = parseFloat(roiPerDust.toFixed(2));
             const mainKey = art.mainStat?.key || 'unknown';
 
-            // Uniformiser la palette de badges sur vert / orange / rouge
             let badgeColor = 'var(--status-warning)';
             let badgeBg = 'var(--status-warning-bg)';
-            if (metrics.potential > 40 && metrics.risk < 35) {
+            if (metrics.upgradeChance >= 55 && metrics.regressionRisk <= 40 && metrics.expectedDeltaRaw > 1.0) {
                 badgeColor = 'var(--status-success)';
                 badgeBg = 'var(--status-success-bg)';
-            } else if (metrics.potential <= 15 || metrics.risk > 60) {
+            } else if (metrics.regressionRisk >= 68 || metrics.expectedDeltaRaw <= 0) {
                 badgeColor = 'var(--status-danger)';
                 badgeBg = 'var(--status-danger-bg)';
             }
@@ -67,12 +62,16 @@ export function getGlobalRerollRecommendations(characters, focusCharNom = null) 
                 curScore: art.score || 0,
                 curGrade: art.grade?.letter || '?',
                 curGradeColor: art.grade?.color || '#aaa',
-                potential: metrics.potential,
-                risk: metrics.risk,
+                potential: metrics.upgradeChance,
+                upgradeChance: metrics.upgradeChance,
+                risk: metrics.regressionRisk,
+                regressionRisk: metrics.regressionRisk,
+                expectedDeltaScore100: metrics.expectedDeltaScore100,
+                dustCost: metrics.dustCost,
                 badgeText: metrics.badge?.text || '',
                 badgeColor,
                 badgeBg,
-                targetSubs,
+                targetSubs: metrics.targetSubs,
                 rerollScore,
                 isFocus
             });
@@ -94,7 +93,9 @@ export function getGlobalRerollRecommendations(characters, focusCharNom = null) 
 export function renderRerollAdvisor(
     characters,
     focusCharNom = null,
-    scopeFilter = (typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all')
+    scopeFilter = (typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all'),
+    budgetFilter = getRoadmapRerollBudget(),
+    tier = getRerollGuaranteedTier()
 ) {
     let targetCharacters = characters || [];
     if (scopeFilter === 'showcase') {
@@ -103,12 +104,18 @@ export function renderRerollAdvisor(
         targetCharacters = targetCharacters.filter(c => c.isArchived);
     }
 
-    const recs = getGlobalRerollRecommendations(targetCharacters, focusCharNom);
+    const recs = getGlobalRerollRecommendations(targetCharacters, focusCharNom, budgetFilter, tier);
 
     const scopes = [
         { key: 'all', label: t('roadmap.scope.all') },
         { key: 'showcase', label: t('roadmap.scope.showcase') },
         { key: 'reserve', label: t('roadmap.scope.reserve') }
+    ];
+
+    const budgets = [
+        { key: 'all', label: t('roadmap.reroll.budget.all'), count: null },
+        { key: '1', label: '1', fullLabel: t('roadmap.reroll.budget.1'), count: 1 },
+        { key: '2', label: '2', fullLabel: t('roadmap.reroll.budget.2'), count: 2 }
     ];
 
     return `
@@ -125,19 +132,43 @@ export function renderRerollAdvisor(
                     </p>
                 </div>
 
-                <!-- Sélecteur de Portée : Tous vs Vitrine vs Réserve -->
-                <div class="roadmap-segmented-group">
-                    ${scopes.map(s => {
+                <!-- Filtres : Portée + Coût en poussières + Palier garanti -->
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <div class="roadmap-segmented-group">
+                        ${scopes.map(s => {
         const isSelected = String(scopeFilter) === String(s.key);
         return `
-                        <button data-action="set-reroll-scope"
-                                data-scope="${s.key}"
-                                type="button"
-                                class="roadmap-segmented-item ${isSelected ? 'active' : ''}">
-                            <span>${s.label}</span>
-                        </button>
-                    `;
+                            <button data-action="set-reroll-scope"
+                                    data-scope="${s.key}"
+                                    type="button"
+                                    class="roadmap-segmented-item ${isSelected ? 'active' : ''}">
+                                <span>${s.label}</span>
+                            </button>
+                        `;
     }).join('')}
+                    </div>
+
+                    <div style="width:1px; height:20px; background:var(--border-color);"></div>
+
+                    <div class="roadmap-segmented-group">
+                        ${budgets.map(b => {
+        const isSelected = String(budgetFilter) === String(b.key);
+        return `
+                            <button data-action="set-reroll-budget"
+                                    data-budget="${b.key}"
+                                    type="button"
+                                    class="roadmap-segmented-item ${isSelected ? 'active' : ''}"
+                                    title="${b.fullLabel || b.label}">
+                                <span>${b.label}</span>
+                                ${b.count ? getDustSvg(11) : ''}
+                            </button>
+                        `;
+    }).join('')}
+                    </div>
+
+                    <div style="width:1px; height:20px; background:var(--border-color);"></div>
+
+                    ${renderRerollTierSelector(tier, 'set-roadmap-reroll-tier')}
                 </div>
             </div>
 
@@ -149,7 +180,7 @@ export function renderRerollAdvisor(
                 <div class="roadmap-swaps-grid">
                     ${recs.map(rec => `
                         <div style="background:${rec.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${rec.isFocus ? '1px solid rgba(59,130,246,0.4)' : '1px solid rgba(255,255,255,0)'}; border-radius:10px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; box-sizing:border-box; min-width:0; height:100%;">
-                            <!-- Ligne 1 : Perso + Build + Verdict -->
+                            <!-- Ligne 1 : Perso + Build + Coût + Verdict -->
                             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:8px; min-height:38px; box-sizing:border-box; gap:8px;">
                                 <div data-action="open-character-showcase"
                                      data-char-nom="${rec.persoNom.replace(/"/g, '&quot;')}"
@@ -170,9 +201,14 @@ export function renderRerollAdvisor(
                                     </div>
                                 </div>
 
-                                <span style="font-size:9px; font-weight:normal; padding:2px 7px; border-radius:4px; background:${rec.badgeBg}; color:${rec.badgeColor}; white-space:nowrap; flex-shrink:0;">
-                                    ${rec.badgeText}
-                                </span>
+                                <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                                    <span title="${t('roadmap.reroll.costLabel', rec.dustCost)}" style="font-size:10px; padding:2px 6px; border-radius:999px; background:var(--shadow-subtle); color:var(--text-grey); display:inline-flex; align-items:center; gap:3px; white-space:nowrap;">
+                                        ${rec.dustCost}${getDustSvg(10)}
+                                    </span>
+                                    <span style="font-size:9px; font-weight:normal; padding:2px 7px; border-radius:4px; background:${rec.badgeBg}; color:${rec.badgeColor}; white-space:nowrap;">
+                                        ${rec.badgeText}
+                                    </span>
+                                </div>
                             </div>
 
                             <!-- Ligne 2 : Détail de la pièce + Substats à verrouiller -->
@@ -199,7 +235,10 @@ export function renderRerollAdvisor(
                                 </div>
 
                                 <div style="display:flex; flex-direction:column; gap:4px; font-size:11px;">
-                                    <span style="color:var(--text-grey); font-size:10px;">${t('roadmap.reroll.lockSubstats')}</span>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                        <span style="color:var(--text-grey); font-size:10px;">${t('roadmap.reroll.lockSubstats')}</span>
+                                        <span style="color:var(--status-success); font-size:10px;">${t('analysis.s6.expectedDelta', rec.expectedDeltaScore100)}</span>
+                                    </div>
                                     <div style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap; overflow:hidden;">
                                         ${rec.targetSubs.map(sub => `
                                             <span style="background:var(--status-info-bg); color:var(--status-info); padding:2px 6px; border-radius:4px; font-size:10px; font-weight:normal; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:50%;">
@@ -211,24 +250,24 @@ export function renderRerollAdvisor(
                                 </div>
                             </div>
 
-                            <!-- Ligne 3 : Jauges Potentiel & Risque -->
+                            <!-- Ligne 3 : Chances de gain & Risque de perte -->
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                                 <div style="display:flex; flex-direction:column; gap:3px;">
                                     <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-grey);">
                                         <span>${t('analysis.s6.gainPotential')}</span>
-                                        <span style="color:${rec.potential > 60 ? 'var(--status-success)' : 'var(--text-primary)'};">${rec.potential}%</span>
+                                        <span style="color:${rec.upgradeChance >= 55 ? 'var(--status-success)' : 'var(--text-primary)'};">${rec.upgradeChance}%</span>
                                     </div>
                                     <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px; overflow:hidden;">
-                                        <div style="width:${rec.potential}%; height:100%; background:linear-gradient(90deg, #3b82f6, var(--status-success)); border-radius:2px;"></div>
+                                        <div style="width:${rec.upgradeChance}%; height:100%; background:linear-gradient(90deg, #3b82f6, var(--status-success)); border-radius:2px;"></div>
                                     </div>
                                 </div>
                                 <div style="display:flex; flex-direction:column; gap:3px;">
                                     <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-grey);">
                                         <span>${t('analysis.s6.lossRisk')}</span>
-                                        <span style="color:${rec.risk > 60 ? 'var(--status-danger)' : 'var(--text-primary)'};">${rec.risk}%</span>
+                                        <span style="color:${rec.regressionRisk >= 60 ? 'var(--status-danger)' : 'var(--text-primary)'};">${rec.regressionRisk}%</span>
                                     </div>
                                     <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px; overflow:hidden;">
-                                        <div style="width:${rec.risk}%; height:100%; background:linear-gradient(90deg, var(--status-warning), var(--status-danger)); border-radius:2px;"></div>
+                                        <div style="width:${rec.regressionRisk}%; height:100%; background:linear-gradient(90deg, var(--status-warning), var(--status-danger)); border-radius:2px;"></div>
                                     </div>
                                 </div>
                             </div>

@@ -353,9 +353,17 @@ export const T = {
         "analysis.s5b.unavailable": (stars) => `Artéfact ${stars}★ — Analyse indisponible`,
 
         "analysis.s6.title": "Simulateur de reroll",
-        "analysis.s6.desc": "Évaluez s'il est rentable de redistribuer les valeurs des statistiques de vos artéfacts vers de meilleures valeurs.",
-        "analysis.s6.gainPotential": "Potentiel de gain",
+        "analysis.s6.desc": "Évaluez s'il est rentable de remodeler les rolls de vos artéfacts (Poussière d'illumination) selon les probabilités réelles.",
+        "analysis.s6.gainPotential": "Chances de gain",
         "analysis.s6.lossRisk": "Risque de perte",
+        "analysis.s6.tierLabel": "Palier garanti :",
+        "analysis.s6.tier2": "2+ garantis",
+        "analysis.s6.tier3": "3+ garantis",
+        "analysis.s6.tier4": "4+ garantis",
+        "analysis.s6.tierHint2": "Remodelage standard : au moins 2 améliorations combinées sur vos 2 substats choisies",
+        "analysis.s6.tierHint3": "Remodelage avancé (6 pts) : au moins 3 améliorations combinées garanties",
+        "analysis.s6.tierHint4": "Remodelage décrété : au moins 4 améliorations combinées garanties (100% sur un 3-liner)",
+        "analysis.s6.expectedDelta": (delta) => `Espérance : ${delta >= 0 ? '+' : ''}${delta} pts`,
 
         // ── Messages des fonctions de conseil ─────────────
         // getCritAdvice
@@ -1294,8 +1302,12 @@ export const T = {
 
         // Module : Conseiller de Reroll Global
         "roadmap.reroll.title": "Conseiller de Reroll Global",
-        "roadmap.reroll.desc": "Identifiez vos meilleures pièces 5★ +20 ayant mal proc à remodeler en priorité (fort potentiel pour un faible risque).",
+        "roadmap.reroll.desc": "Identifiez vos meilleures pièces 5★ +20 à remodeler en priorité selon la vraie probabilité d'amélioration et le coût en poussières.",
         "roadmap.reroll.lockSubstats": "2 Substats à verrouiller :",
+        "roadmap.reroll.budget.all": "Tous",
+        "roadmap.reroll.budget.1": "1 Poussière (Fleur / Plume)",
+        "roadmap.reroll.budget.2": "2 Poussières (Sablier / Coupe / Casque)",
+        "roadmap.reroll.costLabel": (cost) => `${cost} poussière${cost > 1 ? 's' : ''}`,
         "roadmap.reroll.empty": "Aucune pièce prioritaire à remodeler pour ce filtre.",
         "lb.search.placeholder": "Rechercher par nom de personnage...",
         "lb.count": (n) => `${n} classement${n > 1 ? 's' : ''}`,
@@ -1681,9 +1693,17 @@ export const T = {
         "analysis.s5b.unavailable": (stars) => `${stars}★ Artifact — Analysis unavailable`,
 
         "analysis.s6.title": "Reroll simulator",
-        "analysis.s6.desc": "Evaluate whether redistributing your artifact's stat values toward better ones is worth it.",
-        "analysis.s6.gainPotential": "Gain potential",
+        "analysis.s6.desc": "Evaluate whether reshaping your artifact rolls (Dust of Enlightenment) is worth it based on exact probabilities.",
+        "analysis.s6.gainPotential": "Upgrade chance",
         "analysis.s6.lossRisk": "Loss risk",
+        "analysis.s6.tierLabel": "Guaranteed tier:",
+        "analysis.s6.tier2": "2+ guaranteed",
+        "analysis.s6.tier3": "3+ guaranteed",
+        "analysis.s6.tier4": "4+ guaranteed",
+        "analysis.s6.tierHint2": "Standard Reshape: at least 2 combined upgrades on your 2 chosen substats",
+        "analysis.s6.tierHint3": "Advanced Reshape (6 pts): at least 3 combined upgrades guaranteed",
+        "analysis.s6.tierHint4": "Decreed Reshape: at least 4 combined upgrades guaranteed (100% on a 3-liner)",
+        "analysis.s6.expectedDelta": (delta) => `Expected: ${delta >= 0 ? '+' : ''}${delta} pts`,
 
         // ── Advice messages ───────────────────────────────
         "advice.crit.noCrit": "This character does not rely on crit stats.",
@@ -2610,8 +2630,12 @@ export const T = {
 
         // Module: Global Reroll Advisor
         "roadmap.reroll.title": "Global Reroll Advisor",
-        "roadmap.reroll.desc": "Identify your best 5★ +20 artifacts that rolled poorly to reshape first (high gain potential, low risk).",
+        "roadmap.reroll.desc": "Identify your best 5★ +20 artifacts to reshape first based on real upgrade probability and Dust cost.",
         "roadmap.reroll.lockSubstats": "2 Substats to Lock:",
+        "roadmap.reroll.budget.all": "All",
+        "roadmap.reroll.budget.1": "1 Dust (Flower / Plume)",
+        "roadmap.reroll.budget.2": "2 Dust (Sands / Goblet / Circlet)",
+        "roadmap.reroll.costLabel": (cost) => `${cost} dust`,
         "roadmap.reroll.empty": "No priority artifact to reshape for this filter.",
         "lb.search.placeholder": "Search by character name...",
         "lb.count": (n) => `${n} leaderboard${n > 1 ? 's' : ''}`,

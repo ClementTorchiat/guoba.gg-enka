@@ -363,6 +363,56 @@ export function setRoadmapFocusCharState(charNom) {
     return next;
 }
 
+// ── Préférences de Reroll (Poussière d'illumination) ─────────
+export const REROLL_TIER_STORAGE_KEY = 'guoba_reroll_guaranteed_tier';
+export const VALID_REROLL_TIERS = [2, 3, 4];
+export const DEFAULT_REROLL_TIER = 2;
+
+export const ROADMAP_REROLL_BUDGET_KEY = 'guoba_roadmap_reroll_budget';
+export const VALID_REROLL_BUDGETS = ['all', '1', '2'];
+
+function readInitialRerollTier() {
+    const stored = parseInt(readStorage(REROLL_TIER_STORAGE_KEY), 10);
+    return VALID_REROLL_TIERS.includes(stored) ? stored : DEFAULT_REROLL_TIER;
+}
+
+export const $rerollGuaranteedTier = atom(readInitialRerollTier());
+export const $roadmapRerollBudget = atom(
+    VALID_REROLL_BUDGETS.includes(readStorage(ROADMAP_REROLL_BUDGET_KEY)) ? readStorage(ROADMAP_REROLL_BUDGET_KEY) : 'all'
+);
+
+export function getRerollGuaranteedTier() {
+    return $rerollGuaranteedTier.get();
+}
+
+export function setRerollGuaranteedTier(tier) {
+    const parsed = parseInt(tier, 10);
+    const valid = VALID_REROLL_TIERS.includes(parsed) ? parsed : DEFAULT_REROLL_TIER;
+    $rerollGuaranteedTier.set(valid);
+    writeStorage(REROLL_TIER_STORAGE_KEY, String(valid));
+    return valid;
+}
+
+export function getRoadmapRerollBudget() {
+    if (typeof window !== 'undefined' && window.roadmapRerollBudget && VALID_REROLL_BUDGETS.includes(String(window.roadmapRerollBudget))) {
+        return String(window.roadmapRerollBudget);
+    }
+    return $roadmapRerollBudget.get();
+}
+
+export function setRoadmapRerollBudget(budget) {
+    const str = String(budget);
+    const valid = VALID_REROLL_BUDGETS.includes(str) ? str : 'all';
+    $roadmapRerollBudget.set(valid);
+    if (typeof window !== 'undefined') window.roadmapRerollBudget = valid;
+    writeStorage(ROADMAP_REROLL_BUDGET_KEY, valid);
+    return valid;
+}
+
+if (typeof window !== 'undefined') {
+    window.roadmapRerollBudget = $roadmapRerollBudget.get();
+}
+
 // ── Actions de mise à jour ───────────────────────────────────
 
 export function setUserData(data, uid) {
@@ -418,6 +468,8 @@ if (typeof window !== 'undefined') {
         $roadmapFamily,
         $roadmapTargetGrade,
         $roadmapFocusChar,
+        $rerollGuaranteedTier,
+        $roadmapRerollBudget,
         selectCharacter,
         setSidebarSort,
         updateCharacter,
@@ -425,6 +477,10 @@ if (typeof window !== 'undefined') {
         getShowcaseModeFlags,
         setRoadmapFamilyState,
         setRoadmapTargetGradeState,
-        setRoadmapFocusCharState
+        setRoadmapFocusCharState,
+        getRerollGuaranteedTier,
+        setRerollGuaranteedTier,
+        getRoadmapRerollBudget,
+        setRoadmapRerollBudget
     };
 }

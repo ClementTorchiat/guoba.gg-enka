@@ -23,7 +23,9 @@ import {
     setRoadmapTargetGradeState,
     setRoadmapFocusCharState,
     getRoadmapFocusChar,
-    getRoadmapTargetGrade
+    getRoadmapTargetGrade,
+    setRerollGuaranteedTier,
+    setRoadmapRerollBudget
 } from '../../stores/appStore.js';
 
 let cachedRoadmapCharacters = [];
@@ -331,14 +333,28 @@ if (typeof window !== 'undefined') {
                 const scope = setRerollScopeBtn.getAttribute('data-scope') || 'all';
                 if (window.roadmapRerollScope !== scope) {
                     window.roadmapRerollScope = scope;
-                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                        ? cachedRoadmapCharacters
-                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                    const container = document.getElementById('main-container');
-                    if (container && chars.length > 0) {
-                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                    }
+                    rerenderCurrentRoadmap();
                 }
+                return;
+            }
+
+            const setRerollBudgetBtn = e.target.closest('[data-action="set-reroll-budget"]');
+            if (setRerollBudgetBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const budget = setRerollBudgetBtn.getAttribute('data-budget') || 'all';
+                setRoadmapRerollBudget(budget);
+                rerenderCurrentRoadmap();
+                return;
+            }
+
+            const setRerollTierBtn = e.target.closest('[data-action="set-roadmap-reroll-tier"]');
+            if (setRerollTierBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const tier = parseInt(setRerollTierBtn.getAttribute('data-tier') || '2', 10);
+                setRerollGuaranteedTier(tier);
+                rerenderCurrentRoadmap();
                 return;
             }
 
