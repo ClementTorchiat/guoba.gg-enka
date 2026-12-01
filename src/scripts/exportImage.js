@@ -1,5 +1,6 @@
 // src/scripts/exportImage.js
 import { t } from './i18n.js';
+import { getShowcaseCustomization, getShowcaseModeFlags } from '../stores/appStore.js';
 
 export async function exportBuildAsImage() {
     const element = document.querySelector('.top-row');
@@ -30,29 +31,10 @@ export async function exportBuildAsImage() {
         }
     }
 
-    const activeModes = [
-        { key: 'guoba_custom_card_design', val: 'modern', cls: 'mode-modern' },
-        { key: 'guoba_custom_shadow_mode', val: 'no-shadow', cls: 'mode-no-shadow' },
-        { key: 'guoba_custom_shadow_mode', val: 'glow', cls: 'mode-glow-shadow' },
-        { key: 'guoba_custom_border_mode', val: 'no-border', cls: 'mode-no-border' },
-        { key: 'guoba_custom_corner_mode', val: 'square', cls: 'mode-square-corners' },
-        { key: 'guoba_custom_rarity_mode', val: 'no-rarity', cls: 'mode-no-rarity' },
-        { key: 'guoba_custom_rolldots_mode', val: 'no-dots', cls: 'mode-no-roll-dots' },
-        { key: 'guoba_custom_rolldots_mode', val: 'colored', cls: 'mode-colored-roll-dots' },
-        { key: 'guoba_custom_deaddim_mode', val: 'no-dim', cls: 'mode-no-dead-dim' },
-        { key: 'guoba_custom_deaddim_mode', val: 'strike', cls: 'mode-strike-dead-dim' },
-        { key: 'guoba_custom_score_mode', val: 'rolls', cls: 'mode-score-rolls' },
-        { key: 'guoba_custom_artscore_mode', val: 'cv', cls: 'mode-artifact-cv' },
-        { key: 'guoba_custom_bgsplash_mode', val: 'no-splash', cls: 'mode-no-bg-splash' },
-        { key: 'guoba_custom_style_mode', val: 'transparent', cls: 'mode-transparent' },
-        { key: 'guoba_custom_theme_mode', val: 'dark', cls: 'mode-dark' }
-    ];
-
-    activeModes.forEach(({ key, val, cls }) => {
-        const isSet = (wrapper && wrapper.classList.contains(cls)) ||
-            (window.customizationState && Object.values(window.customizationState).includes(val)) ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem(key) === val);
-        if (isSet && !element.classList.contains(cls)) {
+    const storeFlags = getShowcaseModeFlags();
+    const storeState = getShowcaseCustomization();
+    storeFlags.modeClasses.trim().split(/\s+/).filter(Boolean).forEach(cls => {
+        if (!element.classList.contains(cls)) {
             element.classList.add(cls);
             addedClasses.push(cls);
         }
@@ -93,17 +75,13 @@ export async function exportBuildAsImage() {
         }
     }
 
-    const isModernExport = element.classList.contains('mode-modern') ||
-        (window.customizationState?.cardDesignMode === 'modern') ||
-        (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_card_design') === 'modern');
+    const isModernExport = element.classList.contains('mode-modern') || storeFlags.isModern;
     let originalBgFilter = "";
     let originalBgBlend = "";
     if (bgDiv && isModernExport) {
         originalBgFilter = bgDiv.style.filter;
         originalBgBlend = bgDiv.style.mixBlendMode;
-        const isDarkExport = element.classList.contains('mode-dark') ||
-            (window.customizationState?.themeMode === 'dark') ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_theme_mode') === 'dark');
+        const isDarkExport = element.classList.contains('mode-dark') || storeFlags.isDark;
         const brightness = isDarkExport ? '0.25' : '0.35';
         bgDiv.style.setProperty('filter', `blur(40px) brightness(${brightness}) saturate(1.5) contrast(1.25)`, 'important');
         bgDiv.style.setProperty('mix-blend-mode', 'screen', 'important');
@@ -143,33 +121,13 @@ export async function exportBuildAsImage() {
             return true;
         },
         onclone: (clonedElement) => {
-            const hasNoShadow = clonedElement.classList.contains('mode-no-shadow') ||
-                (window.customizationState?.shadowMode === 'no-shadow') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_shadow_mode') === 'no-shadow');
-
-            const isGlowShadow = clonedElement.classList.contains('mode-glow-shadow') ||
-                (window.customizationState?.shadowMode === 'glow') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_shadow_mode') === 'glow');
-
-            const hasSquareCorners = clonedElement.classList.contains('mode-square-corners') ||
-                (window.customizationState?.cornerMode === 'square') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_corner_mode') === 'square');
-
-            const hasNoBorder = clonedElement.classList.contains('mode-no-border') ||
-                (window.customizationState?.borderMode === 'no-border') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_border_mode') === 'no-border');
-
-            const hasNoRarity = clonedElement.classList.contains('mode-no-rarity') ||
-                (window.customizationState?.rarityMode === 'no-rarity') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_rarity_mode') === 'no-rarity');
-
-            const hasNoDeadDim = clonedElement.classList.contains('mode-no-dead-dim') ||
-                (window.customizationState?.deadDimMode === 'no-dim') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_deaddim_mode') === 'no-dim');
-
-            const isDeadDimStrike = clonedElement.classList.contains('mode-strike-dead-dim') ||
-                (window.customizationState?.deadDimMode === 'strike') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_deaddim_mode') === 'strike');
+            const hasNoShadow = clonedElement.classList.contains('mode-no-shadow') || storeFlags.hasNoShadow;
+            const isGlowShadow = clonedElement.classList.contains('mode-glow-shadow') || storeFlags.isGlowShadow;
+            const hasSquareCorners = clonedElement.classList.contains('mode-square-corners') || storeFlags.isSquareCorners;
+            const hasNoBorder = clonedElement.classList.contains('mode-no-border') || storeFlags.hasNoBorder;
+            const hasNoRarity = clonedElement.classList.contains('mode-no-rarity') || storeFlags.hasNoRarity;
+            const hasNoDeadDim = clonedElement.classList.contains('mode-no-dead-dim') || storeFlags.hasNoDeadDim;
+            const isDeadDimStrike = clonedElement.classList.contains('mode-strike-dead-dim') || storeFlags.isDeadDimStrike;
 
             const isModern = isModernExport || clonedElement.classList.contains('mode-modern');
 
@@ -180,7 +138,7 @@ export async function exportBuildAsImage() {
                     el.style.setProperty('box-shadow', 'none', 'important');
                 });
             } else if (isGlowShadow && !isModern) {
-                const charHex = clonedElement.style.getPropertyValue('--char-hex') || window.customizationState?.activeHex || '#ffffff';
+                const charHex = clonedElement.style.getPropertyValue('--char-hex') || storeState.activeHex || '#ffffff';
                 clonedElement.querySelectorAll(
                     '.card, .character-portrait-container, .showcase-area-base-stats, .showcase-area-score, .showcase-area-skills, .showcase-area-combat-stats, .buff-category-card, .artifact-card, .weapon-card, .buffs-card'
                 ).forEach(el => {
@@ -250,13 +208,8 @@ export async function exportBuildAsImage() {
             }
 
             // 5b. POINTS DE ROLLS SUBSTATS (Masqués / Colorisés / Blancs)
-            const isRollDotsColored = clonedElement.classList.contains('mode-colored-roll-dots') ||
-                (window.customizationState?.rollDotsMode === 'colored') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_rolldots_mode') === 'colored');
-
-            const hasNoRollDots = clonedElement.classList.contains('mode-no-roll-dots') ||
-                (window.customizationState?.rollDotsMode === 'no-dots') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_rolldots_mode') === 'no-dots');
+            const isRollDotsColored = clonedElement.classList.contains('mode-colored-roll-dots') || storeFlags.isRollDotsColored;
+            const hasNoRollDots = clonedElement.classList.contains('mode-no-roll-dots') || storeFlags.hasNoRollDots;
 
             if (hasNoRollDots) {
                 clonedElement.querySelectorAll('.substat-rolls-indicator').forEach(el => {
@@ -275,9 +228,7 @@ export async function exportBuildAsImage() {
             if (isModernExport) {
                 const bgSplash = clonedElement.querySelector('.background-splash-art');
                 if (bgSplash) {
-                    const isDarkExport = clonedElement.classList.contains('mode-dark') ||
-                        (window.customizationState?.themeMode === 'dark') ||
-                        (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_theme_mode') === 'dark');
+                    const isDarkExport = clonedElement.classList.contains('mode-dark') || storeFlags.isDark;
                     const brightness = isDarkExport ? '0.25' : '0.35';
                     bgSplash.style.setProperty('filter', `blur(40px) brightness(${brightness}) saturate(1.5) contrast(1.25)`, 'important');
                     bgSplash.style.setProperty('mix-blend-mode', 'screen', 'important');
@@ -288,7 +239,7 @@ export async function exportBuildAsImage() {
                     modernTint.style.setProperty('opacity', '0.4', 'important');
                     modernTint.style.setProperty('visibility', 'visible', 'important');
                     modernTint.style.setProperty('mix-blend-mode', 'soft-light', 'important');
-                    const charHex = clonedElement.style.getPropertyValue('--char-hex') || window.customizationState?.activeHex;
+                    const charHex = clonedElement.style.getPropertyValue('--char-hex') || storeState.activeHex;
                     if (charHex) {
                         modernTint.style.setProperty('background', charHex, 'important');
                     }
@@ -308,7 +259,7 @@ export async function exportBuildAsImage() {
                 const modernCards = clonedElement.querySelectorAll(
                     '.card, .character-portrait-container, .showcase-area-base-stats, .showcase-area-skills, .showcase-area-combat-stats, .buff-category-card, .artifact-card, .weapon-card, .buffs-card'
                 );
-                const charHex = clonedElement.style.getPropertyValue('--char-hex') || window.customizationState?.activeHex || '#ffffff';
+                const charHex = clonedElement.style.getPropertyValue('--char-hex') || storeState.activeHex || '#ffffff';
                 modernCards.forEach(el => {
                     if (hasNoShadow) {
                         el.style.setProperty('box-shadow', 'inset 0 1px 0 0 rgba(255, 255, 255, 0.15)', 'important');

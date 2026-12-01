@@ -15,30 +15,24 @@ import { renderTeamAdvisor } from './TeamAdvisor.js';
 import { renderBestPiecesShowcase } from './BestPiecesShowcase.js';
 import { renderDailyFarmingRoadmap, renderFarmingAccountTotalBadge } from './DailyFarmingRoadmap.js';
 import './TargetPieceTooltip.js';
+import {
+    DEFAULT_ROADMAP_FAMILY,
+    VALID_ROADMAP_FAMILIES,
+    getRoadmapFamily as getActiveRoadmapFamily,
+    setRoadmapFamilyState,
+    setRoadmapTargetGradeState,
+    setRoadmapFocusCharState,
+    getRoadmapFocusChar,
+    getRoadmapTargetGrade
+} from '../../stores/appStore.js';
 
 let cachedRoadmapCharacters = [];
 
-const ROADMAP_FAMILY_STORAGE_KEY = 'guoba_roadmap_active_family';
-const DEFAULT_ROADMAP_FAMILY = 'overview';
 const ROADMAP_FAMILIES = [
     { key: 'overview', labelKey: 'roadmap.tabs.overview' },
     { key: 'action-plan', labelKey: 'roadmap.tabs.actionPlan' },
     { key: 'artifacts', labelKey: 'roadmap.tabs.artifacts' }
 ];
-const VALID_ROADMAP_FAMILIES = ROADMAP_FAMILIES.map(f => f.key);
-
-function getActiveRoadmapFamily() {
-    if (typeof window !== 'undefined' && window.roadmapActiveFamily && VALID_ROADMAP_FAMILIES.includes(window.roadmapActiveFamily)) {
-        return window.roadmapActiveFamily;
-    }
-    if (typeof localStorage !== 'undefined') {
-        const saved = localStorage.getItem(ROADMAP_FAMILY_STORAGE_KEY);
-        if (saved && VALID_ROADMAP_FAMILIES.includes(saved)) {
-            return saved;
-        }
-    }
-    return DEFAULT_ROADMAP_FAMILY;
-}
 
 function rerenderCurrentRoadmap() {
     const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
@@ -48,33 +42,18 @@ function rerenderCurrentRoadmap() {
     if (container && chars.length > 0) {
         container.innerHTML = renderRoadmapContainer(
             chars,
-            window.roadmapFocusCharNom,
-            getSavedTargetGrade(),
+            getRoadmapFocusChar(),
+            getRoadmapTargetGrade(),
             getActiveRoadmapFamily()
         );
     }
 }
 
 if (typeof window !== 'undefined') {
-    if (!window.roadmapActiveFamily) {
-        window.roadmapActiveFamily = getActiveRoadmapFamily();
-    }
-
-    if (!window.roadmapFocusCharNom && typeof localStorage !== 'undefined') {
-        window.roadmapFocusCharNom = localStorage.getItem('guoba_roadmap_focus_char') || null;
-    }
-
-    if (!window.roadmapTargetGrade) {
-        window.roadmapTargetGrade = getSavedTargetGrade();
-    }
-
     window.setRoadmapFamily = function (family) {
         const validFamily = VALID_ROADMAP_FAMILIES.includes(family) ? family : DEFAULT_ROADMAP_FAMILY;
-        if (window.roadmapActiveFamily === validFamily) return;
-        window.roadmapActiveFamily = validFamily;
-        if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(ROADMAP_FAMILY_STORAGE_KEY, validFamily);
-        }
+        if (getActiveRoadmapFamily() === validFamily) return;
+        setRoadmapFamilyState(validFamily);
         if (typeof window.hideTargetPieceTooltip === 'function') {
             window.hideTargetPieceTooltip();
         }
@@ -82,37 +61,26 @@ if (typeof window !== 'undefined') {
     };
 
     window.setRoadmapTargetGrade = function (grade) {
-        const validGrade = TARGET_GRADE_OPTIONS.includes(grade) ? grade : DEFAULT_TARGET_GRADE;
-        window.roadmapTargetGrade = validGrade;
-        if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(TARGET_GRADE_STORAGE_KEY, validGrade);
-        }
+        const validGrade = setRoadmapTargetGradeState(grade);
         const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
             ? cachedRoadmapCharacters
             : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
 
         const container = document.getElementById('main-container');
         if (container && chars.length > 0) {
-            container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom, validGrade);
+            container.innerHTML = renderRoadmapContainer(chars, getRoadmapFocusChar(), validGrade);
         }
     };
 
     window.setRoadmapFocusChar = function (charNom) {
-        window.roadmapFocusCharNom = charNom || null;
-        if (typeof localStorage !== 'undefined') {
-            if (charNom) {
-                localStorage.setItem('guoba_roadmap_focus_char', charNom);
-            } else {
-                localStorage.removeItem('guoba_roadmap_focus_char');
-            }
-        }
+        const nextFocus = setRoadmapFocusCharState(charNom);
         const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
             ? cachedRoadmapCharacters
             : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
 
         const container = document.getElementById('main-container');
         if (container && chars.length > 0) {
-            container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
+            container.innerHTML = renderRoadmapContainer(chars, nextFocus);
         }
     };
 

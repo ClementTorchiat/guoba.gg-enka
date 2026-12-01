@@ -31,7 +31,7 @@ import { renderHomeDashboardHtml, initHomeDashboardInteractions } from '../compo
 import { detectActiveServer } from './genshinTime.js';
 import { renderSidebarList } from '../components/profile/Sidebar.js';
 import { renderRoadmapContainer } from '../components/roadmap/RoadmapContainer.js';
-import { setUserData, setCharacterList, selectCharacter } from '../stores/appStore.js';
+import { setUserData, setCharacterList, selectCharacter, getRoadmapFocusChar } from '../stores/appStore.js';
 import { preloadConfigsForShowcase, loadCharacterConfig } from './configLoader.js';
 import { idbGet, idbSet } from './db.js';
 import { loadRollTable } from './rollTableLoader.js';
@@ -785,6 +785,8 @@ function clearSearch() {
     globalPersoData = [];
     window.globalPersoData = [];
     window.globalPersoUid = null;
+    window.userLeaderboardRanks = {};
+    window.userLeaderboardRanksUid = null;
     if (window.hideCombatStatTooltip) window.hideCombatStatTooltip();
     if (window.hideBaseStatTooltip) window.hideBaseStatTooltip();
     if (window.hideArtifactStatTooltip) window.hideArtifactStatTooltip();
@@ -917,6 +919,10 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
         if (!forceRefresh && apiSessionCache[uid] && cooldownRemaining > 0) {
             startSearchCooldown(parseInt(storedExpiry, 10));
             const cachedData = apiSessionCache[uid].data;
+            if (window.userLeaderboardRanksUid !== uid) {
+                window.userLeaderboardRanks = {};
+                window.userLeaderboardRanksUid = uid;
+            }
             window.currentPlayerNickname = cachedData.playerInfo.nickname || t('data.unknownPlayer');
             await preloadConfigsForShowcase(cachedData, charData, locData, window.HASH_TO_KEY);
             await processData(cachedData, uid);
@@ -962,6 +968,8 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
 
             // Le leaderboard est déjà synchronisé par GET /api/player/:uid côté serveur
             window.leaderboardUpdatePromise = Promise.resolve();
+            window.userLeaderboardRanks = {};
+            window.userLeaderboardRanksUid = uid;
 
             // Lecture du TTL dynamique Enka (en secondes) et démarrage du cooldown
             const ttlSec = (typeof data.ttl === 'number' && data.ttl > 0) ? data.ttl : 60;
@@ -1720,13 +1728,23 @@ async function processData(data, uid = null) {
     renderSidebar();
     hideSidebarNav();
     if (globalPersoData.length > 0) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlUid = urlParams.get('uid');
+        const urlView = urlParams.get('view');
+        const urlChar = urlParams.get('char');
+
         let targetIdx = 0;
-        const urlChar = new URLSearchParams(window.location.search).get('char');
         if (urlChar) {
             const found = findCharacterIndexByUrlName(globalPersoData, urlChar);
             if (found !== -1) targetIdx = found;
         }
-        renderShowcase(targetIdx);
+
+        const isUrlRoadmap = (urlView === 'account-review' || urlView === 'roadmap') && (!urlUid || urlUid === currentUidStr);
+        if (isUrlRoadmap) {
+            showAccountRoadmap();
+        } else {
+            renderShowcase(targetIdx);
+        }
         preloadSplashArts(globalPersoData, targetIdx);
     }
 }
@@ -2228,8 +2246,7 @@ async function renderHome() {
             playerProfile.style.display = '';
         }
 
-        const focusCharNom = (typeof window !== 'undefined' ? window.roadmapFocusCharNom : null)
-            || (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_roadmap_focus_char') : null);
+        const focusCharNom = getRoadmapFocusChar();
 
         profilesContentHtml = renderHomeDashboardHtml({
             profiles,
@@ -2555,6 +2572,35 @@ function renderShowcase(index) {
     initCompareModule(p, index);
 }
 
+let activeRankRequestId = 0;
+const inflightRankPromises = new Map();
+
+function applyLeaderboardRankUI(data, leaderboardId, placeholder, badgeTop, badgeRank, link) {
+    if (data && data.rank > 0 && data.total > 0) {
+        const percentage = window.formatTopPercentage(data.rank, data.total);
+        placeholder.innerHTML = `Top ${percentage} % - ${data.rank} / ${data.total}`;
+        if (badgeTop) {
+            badgeTop.innerHTML = `Top ${percentage} %`;
+            badgeTop.style.opacity = '1';
+        }
+        if (badgeRank) {
+            badgeRank.innerHTML = `${data.rank} / ${data.total}`;
+            badgeRank.style.opacity = '1';
+        }
+        if (link) {
+            const page = Math.max(1, Math.ceil(data.rank / 100));
+            link.href = `/leaderboards/${leaderboardId}?page=${page}`;
+        }
+    } else {
+        placeholder.innerHTML = `<span style="opacity: 0.5;">${t('ui.lb.unranked')}</span>`;
+        if (badgeTop) {
+            badgeTop.innerHTML = t('ui.lb.unranked');
+            badgeTop.style.opacity = '0.5';
+        }
+        if (badgeRank) badgeRank.innerHTML = ``;
+    }
+}
+
 async function updateLeaderboardRank(index) {
     const p = globalPersoData[index];
     if (!p) return;
@@ -2592,6 +2638,14 @@ async function updateLeaderboardRank(index) {
         return;
     }
 
+    const requestId = ++activeRankRequestId;
+
+    // Réutiliser le cache local déjà chargé via /api/ranks/:uid ou un appel précédent
+    if (window.userLeaderboardRanksUid === uid && window.userLeaderboardRanks && window.userLeaderboardRanks[leaderboardId]) {
+        applyLeaderboardRankUI(window.userLeaderboardRanks[leaderboardId], leaderboardId, placeholder, badgeTop, badgeRank, link);
+        return;
+    }
+
     placeholder.innerHTML = `<span style="opacity: 0.5;">...</span>`;
 
     if (badgeTop) {
@@ -2609,34 +2663,29 @@ async function updateLeaderboardRank(index) {
             await window.leaderboardUpdatePromise;
         }
 
-        const res = await fetch(`/api/rank/${leaderboardId}/${uid}`);
-        if (!res.ok) throw new Error("Rank API returned error");
-        const data = await res.json();
-
-        if (data.rank > 0 && data.total > 0) {
-            const percentage = window.formatTopPercentage(data.rank, data.total);
-            placeholder.innerHTML = `Top ${percentage} % - ${data.rank} / ${data.total}`;
-            if (badgeTop) {
-                badgeTop.innerHTML = `Top ${percentage} %`;
-                badgeTop.style.opacity = '1';
-            }
-            if (badgeRank) {
-                badgeRank.innerHTML = `${data.rank} / ${data.total}`;
-                badgeRank.style.opacity = '1';
-            }
-            if (link) {
-                const page = Math.max(1, Math.ceil(data.rank / 100));
-                link.href = `/leaderboards/${leaderboardId}?page=${page}`;
-            }
-        } else {
-            placeholder.innerHTML = `<span style="opacity: 0.5;">${t('ui.lb.unranked')}</span>`;
-            if (badgeTop) {
-                badgeTop.innerHTML = t('ui.lb.unranked');
-                badgeTop.style.opacity = '0.5';
-            }
-            if (badgeRank) badgeRank.innerHTML = ``;
+        const cacheKey = `${uid}:${leaderboardId}`;
+        let rankPromise = inflightRankPromises.get(cacheKey);
+        if (!rankPromise) {
+            rankPromise = (async () => {
+                const res = await fetch(`/api/rank/${leaderboardId}/${uid}`);
+                if (!res.ok) throw new Error("Rank API returned error");
+                return res.json();
+            })().finally(() => {
+                inflightRankPromises.delete(cacheKey);
+            });
+            inflightRankPromises.set(cacheKey, rankPromise);
         }
+
+        const data = await rankPromise;
+        if (window.userLeaderboardRanksUid === uid) {
+            window.userLeaderboardRanks = window.userLeaderboardRanks || {};
+            window.userLeaderboardRanks[leaderboardId] = data;
+        }
+        if (requestId !== activeRankRequestId) return;
+
+        applyLeaderboardRankUI(data, leaderboardId, placeholder, badgeTop, badgeRank, link);
     } catch (err) {
+        if (requestId !== activeRankRequestId) return;
         console.error(err);
         placeholder.innerHTML = `<span style="opacity: 0.5;">${t('ui.lb.error')}</span>`;
         if (badgeTop) {
@@ -2721,7 +2770,15 @@ function setupUidInputBinding() {
 }
 setupUidInputBinding();
 
+let hasInitializedCurrentPage = false;
+document.addEventListener('astro:after-swap', () => {
+    hasInitializedCurrentPage = false;
+});
+
 function initMainPageApp() {
+    if (hasInitializedCurrentPage) return;
+    hasInitializedCurrentPage = true;
+
     ensureAllTooltips();
     setupUidInputBinding();
     setupMenuHorizontalScroll();
@@ -2731,7 +2788,6 @@ function initMainPageApp() {
 
     const urlParams = new URLSearchParams(window.location.search);
     const urlUid = urlParams.get('uid');
-    const urlChar = urlParams.get('char');
 
     const urlPage = urlParams.get('page');
     if (urlPage && STATIC_PAGES.includes(urlPage)) {
@@ -2745,17 +2801,6 @@ function initMainPageApp() {
 
         fetchUserData(urlUid).then(() => {
             toggleSearchIcon(true);
-
-            const urlView = urlParams.get('view');
-            if ((urlView === 'account-review' || urlView === 'roadmap') && globalPersoData && globalPersoData.length > 0) {
-                showAccountRoadmap();
-            } else if (urlChar && globalPersoData && globalPersoData.length > 0) {
-                const targetIndex = findCharacterIndexByUrlName(globalPersoData, urlChar);
-
-                if (targetIndex !== -1) {
-                    renderShowcase(targetIndex);
-                }
-            }
         }).catch(err => {
             console.error("Erreur lors du chargement via URL :", err);
             const uidInput = document.getElementById('uidInput');
@@ -2806,7 +2851,9 @@ window.fetchSidebarRanks = async function (uid) {
         });
         if (res.ok) {
             const data = await res.json();
-            window.userLeaderboardRanks = data.ranks;
+            if (window.globalPersoUid !== uid) return;
+            window.userLeaderboardRanksUid = uid;
+            window.userLeaderboardRanks = { ...(window.userLeaderboardRanks || {}), ...(data.ranks || {}) };
             const activeCard = document.querySelector('#sidebar-list .char-card.active');
             const activeOriginalIndex = activeCard ? parseInt(activeCard.dataset.originalIndex) : -1;
             renderSidebar(activeOriginalIndex);

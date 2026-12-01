@@ -5,32 +5,20 @@ import SET_NAME_MAPPING from '../../data/set_name_mapping.json';
 import STRONGBOX_SETS from '../../data/strongbox_sets.json';
 import TEAMMATE_ASSETS from '../../data/teammate_assets.json';
 import { getNonVitrineCharactersForSet } from './allCharactersSetData.js';
+import {
+    TARGET_GRADE_OPTIONS,
+    DEFAULT_TARGET_GRADE,
+    TARGET_GRADE_STORAGE_KEY,
+    getRoadmapTargetGrade as getSavedTargetGrade
+} from '../../stores/appStore.js';
+
+export { TARGET_GRADE_OPTIONS, DEFAULT_TARGET_GRADE, TARGET_GRADE_STORAGE_KEY, getSavedTargetGrade };
 
 export const GRADE_RANKS = {
     "F": 0, "F+": 1, "D": 2, "D+": 3, "C": 4, "C+": 5,
     "B": 6, "B+": 7, "A": 8, "A+": 9, "S": 10, "S+": 11,
     "SS": 12, "SS+": 13, "SSS": 14, "SSS+": 15, "WTF": 16, "WTF+": 17, "ARCHON": 18
 };
-
-export const TARGET_GRADE_OPTIONS = [
-    "A", "A+", "S", "S+", "SS", "SS+", "SSS", "SSS+", "WTF", "WTF+", "ARCHON"
-];
-
-export const DEFAULT_TARGET_GRADE = "A+";
-export const TARGET_GRADE_STORAGE_KEY = "guoba_roadmap_target_grade";
-
-export function getSavedTargetGrade() {
-    if (typeof window !== 'undefined' && window.roadmapTargetGrade && TARGET_GRADE_OPTIONS.includes(window.roadmapTargetGrade)) {
-        return window.roadmapTargetGrade;
-    }
-    if (typeof localStorage !== 'undefined') {
-        const stored = localStorage.getItem(TARGET_GRADE_STORAGE_KEY);
-        if (stored && TARGET_GRADE_OPTIONS.includes(stored)) {
-            return stored;
-        }
-    }
-    return DEFAULT_TARGET_GRADE;
-}
 
 export const VARIABLE_PIECES = ["EQUIP_SHOES", "EQUIP_RING", "EQUIP_DRESS"];
 

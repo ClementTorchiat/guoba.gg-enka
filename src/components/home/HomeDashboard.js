@@ -3,6 +3,7 @@
 
 import { t, LANG } from '../../scripts/i18n.js';
 import { escapeHtml } from '../../scripts/utils/html.js';
+import { getRoadmapFocusChar } from '../../stores/appStore.js';
 import { getWeeklyFarmingSchedule, getLocalizedItemName, calculateCharacterAscensionCost } from '../roadmap/farmingEngine.js';
 import {
     getItemIconHtml,
@@ -680,7 +681,7 @@ function renderDashboardStygianSlide(topDomain, cycles, currentLang, isFallback 
  */
 function buildDailyFarmingSlides(characters = [], activeServer = 'EU', focusCharNom = null, cycles = null, targetUid = null) {
     const currentLang = (LANG === 'en') ? 'en' : 'fr';
-    const resolvedFocus = focusCharNom || (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_roadmap_focus_char') : null);
+    const resolvedFocus = focusCharNom || getRoadmapFocusChar();
     const resolvedCycles = cycles || getEndgameCyclesInfo(activeServer);
 
     // On passe null comme filtre de focus à getWeeklyFarmingSchedule afin de récupérer TOUS les besoins du jour,
@@ -976,7 +977,7 @@ export function renderHomeDashboardHtml(data) {
     // Profil actif pour les données contextuelles des widgets (Endgame, farming)
     const activeProfile = featuredProfile || profiles[0] || null;
 
-    const focusCharNom = data.focusCharNom || (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_roadmap_focus_char') : null);
+    const focusCharNom = data.focusCharNom || getRoadmapFocusChar();
     const slides = buildDailyFarmingSlides(characters, activeServer, focusCharNom, cycles, activeProfile?.uid);
 
     // Autres comptes récents (en excluant le compte mis en vedette s'il existe, tout en gardant le favori en tête)
