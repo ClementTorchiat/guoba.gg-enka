@@ -1,4 +1,5 @@
-import { getEnkaAvatars } from "./enkaParser";
+import { getEnkaAvatars, getIconToNameHash, fetchGithubEnkaJson } from "./enkaParser";
+import MIN_WEAPONS from "../data/enka_weapons_min.json";
 
 export const ENKA_TO_LOCAL_NAME: Record<string, string> = {
   Alhatham: "Alhaitham",
@@ -124,7 +125,8 @@ import locsData from "../../locs.json";
 
 let cachedLocs: any = null;
 let assetToLocalizedNames: Record<string, { fr: string, en: string }> | null = null;
-let cachedIconToHash: Record<string, string> | null = null;
+let cachedWeaponIconToHash: Record<string, string> | null = null;
+let weaponsFallbackFetched = false;
 
 export function getLocs() {
   if (!cachedLocs) {
@@ -133,39 +135,57 @@ export function getLocs() {
   return cachedLocs;
 }
 
+async function getWeaponIconToHash(forceFallback = false): Promise<Record<string, string>> {
+  if (!cachedWeaponIconToHash) {
+    cachedWeaponIconToHash = { ...(MIN_WEAPONS as Record<string, string>) };
+  }
+
+  if ((Object.keys(cachedWeaponIconToHash).length === 0 || forceFallback) && !weaponsFallbackFetched) {
+    weaponsFallbackFetched = true;
+    try {
+      const weapons = await fetchGithubEnkaJson('weapons.json');
+      for (const w of Object.values(weapons as any)) {
+        if ((w as any)?.Icon && (w as any)?.NameTextMapHash !== undefined) {
+          const iconClean = String((w as any).Icon).split('/').pop()?.replace('.png', '');
+          if (iconClean) {
+            cachedWeaponIconToHash[iconClean] = String((w as any).NameTextMapHash);
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('[characters] Fallback GitHub weapons.json échoué:', err);
+    }
+  }
+
+  return cachedWeaponIconToHash;
+}
+
+async function getMergedIconToHash(forceFallback = false): Promise<Record<string, string>> {
+  const [weaponsMap, relicsMap] = await Promise.all([
+    getWeaponIconToHash(forceFallback),
+    getIconToNameHash(forceFallback)
+  ]);
+  return { ...weaponsMap, ...relicsMap };
+}
+
 export async function getAssetTranslations(teammateAssets: Record<string, string>) {
   if (assetToLocalizedNames) return assetToLocalizedNames;
 
   const locs = getLocs();
+  let iconToHash = await getMergedIconToHash(false);
 
-  const weaponsRes = await fetch('https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi/weapons.json');
-  const weapons = await weaponsRes.json();
-
-  const relicsRes = await fetch('https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi/relics.json');
-  const relics = await relicsRes.json();
-
-  const iconToHash: Record<string, string> = {};
-  cachedIconToHash = iconToHash;
-  for (const w of Object.values(weapons as any)) {
-    if ((w as any).Icon) {
-      let iconClean = (w as any).Icon.split('/').pop().replace('.png', '');
-      iconToHash[iconClean] = (w as any).NameTextMapHash;
-    }
-  }
-  for (const r of Object.values(relics.Items as any)) {
-    if ((r as any).Icon && (r as any).SetId) {
-      let iconClean = (r as any).Icon.split('/').pop().replace('.png', '');
-      const set = relics.Sets[(r as any).SetId];
-      if (set && set.Name) {
-        iconToHash[iconClean] = set.Name;
-      }
-    }
+  const hasMissingAsset = Object.values(teammateAssets || {}).some(url => {
+    const icon = String(url || '').split('/').pop()?.replace('.png', '') || '';
+    return icon && !iconToHash[icon];
+  });
+  if (hasMissingAsset) {
+    iconToHash = await getMergedIconToHash(true);
   }
 
   const res: Record<string, { fr: string, en: string }> = {};
   for (const [key, url] of Object.entries(teammateAssets)) {
-    let icon = url.split('/').pop()?.replace('.png', '');
-    let hash = iconToHash[icon || ''];
+    const icon = url.split('/').pop()?.replace('.png', '');
+    const hash = iconToHash[icon || ''];
     if (hash) {
       res[key] = {
         fr: locs.fr[hash] || key,
@@ -180,12 +200,10 @@ export async function getAssetTranslations(teammateAssets: Record<string, string
 }
 
 export async function getIconTranslationMap() {
-  if (!cachedIconToHash) {
-    await getAssetTranslations({});
-  }
+  const iconToHash = await getMergedIconToHash(false);
   const locs = getLocs();
   const map: Record<string, { fr: string, en: string }> = {};
-  for (const [icon, hash] of Object.entries(cachedIconToHash || {})) {
+  for (const [icon, hash] of Object.entries(iconToHash)) {
     map[icon] = {
       fr: locs.fr[hash] || icon,
       en: locs.en[hash] || icon
