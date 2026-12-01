@@ -68,7 +68,7 @@ const onboardingImages = {
 
 <Layout titleKey="page.title.default">
     <!--<HalloweenDecorations /> -->
-    <!-- <ChristmasDecorations /> -->
+    <ChristmasDecorations />
     <!-- <LanternRiteDecorations /> -->
     <!-- <EasterDecorations /> -->
     <!-- <AnniversaryDecorations /> -->
@@ -110,12 +110,21 @@ const onboardingImages = {
                                 </div>
                             </div>
                             <a id="leaderboard-link" href="/leaderboards" class="leaderboard-link-btn" data-i18n-title="nav.leaderboards" data-i18n-aria-label="nav.leaderboards" aria-label="Classements" target="_blank" rel="noopener noreferrer">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                    <polyline points="15 3 21 3 21 9"></polyline>
+                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                </svg>
                             </a>
                         </div>
 
                         <div style="display: flex; flex-direction: row; align-items: center; gap: 8px; width: 240px; min-width: 240px; flex-shrink: 0;">
-                            <button class="main-content-menu-help" onclick="openOnboarding()" data-i18n-title="ui.helpBtn" data-i18n-aria-label="ui.helpBtn" style="
+                            <button
+                                class="main-content-menu-help"
+                                onclick="openOnboarding()"
+                                data-i18n-title="ui.helpBtn"
+                                data-i18n-aria-label="ui.helpBtn"
+                                style="
                             background: var(--bg-panel);
                             border: none;
                             border-radius: 8px;
@@ -127,7 +136,8 @@ const onboardingImages = {
                             height: 50px;
                             cursor: pointer;
                             flex-shrink: 0;
-                            ">
+                            "
+                            >
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 114.79 169.26" width="10px" fill="var(--text-always-white)" aria-hidden="true">
                                     <path d="M113.71,36.26c-2.52-12.66-9.66-21.76-20.98-27.62C81,2.55,68.21,.91,55.87,0,34.31,.39,17.41,8.48,5.63,26.12,2.66,30.57-.58,35.11,.09,40.98c.69,6.01,6.34,9.31,11.56,6.35,3.38-1.91,6.7-4.35,9.22-7.26,8.89-10.28,19.61-15.64,33.44-14.26,8.75,.88,17.01,7.47,18.34,15.03,1.56,8.9-2.79,16.06-12.47,19.89-4.27,1.69-8.82,2.66-13.17,4.18-8.27,2.89-13.74,8.23-15.74,17.15-3.37,15.03,1.76,27.47,10.99,38.79,2.59,3.17,6.17,4.66,10.24,3.81,4.04-.84,6.13-4.02,7.29-7.66,1.07-3.38,1.71-6.9,2.47-10.38,2.29-10.42,6.53-14.43,17.11-16.36,14.16-2.58,25.66-9.03,31.36-22.98,4.07-9.96,5.11-20.35,2.98-31.03Z"></path>
                                     <path d="M50.92,128.07c-12.29,.1-20.71,8.51-20.66,20.63,.05,12.19,8.44,20.48,20.79,20.55,12.19,.07,20.55-8.36,20.52-20.67-.04-12.37-8.33-20.62-20.65-20.52Z"></path>
@@ -163,7 +173,9 @@ const onboardingImages = {
     <div id="onboardingModal" class="ob-overlay">
         <div class="ob-card">
             <button class="ob-close-btn" onclick="closeOnboarding()" data-i18n-title="ob.close" data-i18n-aria-label="ob.close">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24px" fill="var(--text-always-white)" viewBox="0 0 640 640"><path d="M183.1 137.4C170.6 124.9 150.3 124.9 137.8 137.4C125.3 149.9 125.3 170.2 137.8 182.7L275.2 320L137.9 457.4C125.4 469.9 125.4 490.2 137.9 502.7C150.4 515.2 170.7 515.2 183.2 502.7L320.5 365.3L457.9 502.6C470.4 515.1 490.7 515.1 503.2 502.6C515.7 490.1 515.7 469.8 503.2 457.3L365.8 320L503.1 182.6C515.6 170.1 515.6 149.8 503.1 137.3C490.6 124.8 470.3 124.8 457.8 137.3L320.5 274.7L183.1 137.4z"></path></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24px" fill="var(--text-always-white)" viewBox="0 0 640 640">
+                    <path d="M183.1 137.4C170.6 124.9 150.3 124.9 137.8 137.4C125.3 149.9 125.3 170.2 137.8 182.7L275.2 320L137.9 457.4C125.4 469.9 125.4 490.2 137.9 502.7C150.4 515.2 170.7 515.2 183.2 502.7L320.5 365.3L457.9 502.6C470.4 515.1 490.7 515.1 503.2 502.6C515.7 490.1 515.7 469.8 503.2 457.3L365.8 320L503.1 182.6C515.6 170.1 515.6 149.8 503.1 137.3C490.6 124.8 470.3 124.8 457.8 137.3L320.5 274.7L183.1 137.4z"></path>
+                </svg>
             </button>
             <div class="ob-progress-bar">
                 <div class="ob-progress-fill" id="ob-progress-fill" style="width:14.3%"></div>

@@ -30,24 +30,24 @@ export function renderRerollSection(persoObj, config) {
                 <div style="margin-bottom:8px;">
                     <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-grey); margin-bottom: 4px;">
                         <p style="margin:0;">${t('analysis.s6.gainPotential')}</p>
-                        <p style="color:${metrics.potential > 60 ? 'var(--accent-green)' : '#ccc'}; margin:0;">${metrics.potential}%</p>
+                        <p style="color:${metrics.potential > 60 ? 'var(--status-success)' : 'var(--text-primary)'}; margin:0;">${metrics.potential}%</p>
                     </div>
-                    <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px;">
-                        <div style="width:${metrics.potential}%; height:100%; background:linear-gradient(90deg, #3b82f6, var(--accent-green)); border-radius:2px;"></div>
+                    <div style="width:100%; height:4px; background:var(--bg-track); border-radius:2px;">
+                        <div style="width:${metrics.potential}%; height:100%; background:linear-gradient(90deg, #3b82f6, var(--status-success)); border-radius:2px;"></div>
                     </div>
                 </div>
 
                 <div style="margin-bottom:12px;">
                     <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-grey); margin-bottom: 4px;">
                         <p style="margin:0;">${t('analysis.s6.lossRisk')}</p>
-                        <p style="color:${metrics.risk > 60 ? '#ff4d4d' : '#ccc'}; margin:0;">${metrics.risk}%</p>
+                        <p style="color:${metrics.risk > 60 ? 'var(--status-danger)' : 'var(--text-primary)'}; margin:0;">${metrics.risk}%</p>
                     </div>
-                    <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px;">
-                        <div style="width:${metrics.risk}%; height:100%; background:linear-gradient(90deg, #f59e0b, #ff4d4d); border-radius:2px;"></div>
+                    <div style="width:100%; height:4px; background:var(--bg-track); border-radius:2px;">
+                        <div style="width:${metrics.risk}%; height:100%; background:linear-gradient(90deg, var(--status-warning), var(--status-danger)); border-radius:2px;"></div>
                     </div>
                 </div>
 
-                <p style="text-align:center; background:${metrics.badge.color}20; color:${metrics.badge.color}; padding:4px; border-radius:4px; font-size:12px; border:1px solid ${metrics.badge.color}40; margin:0;">
+                <p style="text-align:center; background:${metrics.badge.bg || 'var(--status-neutral-bg)'}; color:${metrics.badge.color}; padding:4px; border-radius:4px; font-size:12px; border:1px solid color-mix(in srgb, ${metrics.badge.color} 30%, transparent); margin:0;">
                     ${metrics.badge.text}
                 </p>
             </div>

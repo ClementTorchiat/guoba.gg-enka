@@ -36,7 +36,7 @@ export function renderArtifactCard(art, weights = {}, charIndex = 0, artIndex = 
             ? ((typeof window !== 'undefined' && window.BASE_ROLLS_4) ? window.BASE_ROLLS_4 : BASE_ROLLS_4)
             : ((typeof window !== 'undefined' && window.BASE_ROLLS) ? window.BASE_ROLLS : BASE_ROLLS));
         const baseRolls = baseRollsRef?.[sub.key] || [];
-        const rollTierColors = ['#6CED75', '#00E497', '#00BFE9', '#EE72F7'];
+        const rollTierColors = ['var(--roll-weak)', 'var(--roll-mid)', 'var(--roll-strong)', 'var(--roll-perfect)'];
 
         const dotsHtml = rollsArray.map(rollVal => {
             let tierIndex = baseRolls.indexOf(rollVal);
@@ -50,7 +50,7 @@ export function renderArtifactCard(art, weights = {}, charIndex = 0, artIndex = 
                     }
                 });
             }
-            const dotColor = (tierIndex >= 0 && tierIndex < rollTierColors.length) ? rollTierColors[tierIndex] : '#6CED75';
+            const dotColor = (tierIndex >= 0 && tierIndex < rollTierColors.length) ? rollTierColors[tierIndex] : 'var(--roll-weak)';
             return `<div class="substat-roll-dot" style="--dot-color: ${dotColor};"></div>`;
         }).join('');
 
@@ -85,7 +85,7 @@ export function renderArtifactCard(art, weights = {}, charIndex = 0, artIndex = 
                 
                 <div class="item-header" style="height: 50px; display: flex; flex-direction: row; align-items: center; gap: 12px;">
                     <div style="position:relative; display:inline-block; flex-shrink: 0;">
-                        <img src="${art.icon}" class="item-img" style="border: 2px solid ${art.stars === 5 ? '#FFB13B' : art.stars === 4 ? '#a855f7' : '#6b7280'}; object-fit:cover;" alt="${pieceName || t('artifact.default')}" crossorigin="anonymous" decoding="async">
+                        <img src="${art.icon}" class="item-img" style="border: 2px solid ${art.stars === 5 ? 'var(--rarity-5)' : art.stars === 4 ? 'var(--rarity-4)' : 'var(--rarity-1)'}; object-fit:cover;" alt="${pieceName || t('artifact.default')}" crossorigin="anonymous" decoding="async">
                         <p style="position:absolute; bottom:7px; right:1px; background:rgba(0, 0, 0, 0.4); color:rgba(255, 255, 255, 0.8); font-size:11px; padding: 1px 5px 1px 4px; border-radius:8px;">+${art.level}</p>
                     </div>
                     <div style="overflow:hidden; display:flex; flex-direction:column; justify-content:center;">

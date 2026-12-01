@@ -33,7 +33,7 @@ export function renderRollDetailsSection(persoObj) {
 
             const baseRollsRef = (art.stars === 4 ? (typeof window !== 'undefined' && window.BASE_ROLLS_4 ? window.BASE_ROLLS_4 : BASE_ROLLS_4) : (typeof window !== 'undefined' && window.BASE_ROLLS ? window.BASE_ROLLS : BASE_ROLLS));
             const baseRolls = baseRollsRef?.[sub.key] || [];
-            const colors = ['#6CED75', '#00E497', '#00BFE9', '#EE72F7'];
+            const colors = ['var(--roll-weak)', 'var(--roll-mid)', 'var(--roll-strong)', 'var(--roll-perfect)'];
 
             const rollsHtml = (details && details.rolls ? details.rolls : [sub.value]).map((rollValue, index) => {
                 let tierIndex = baseRolls.indexOf(rollValue);
@@ -56,7 +56,7 @@ export function renderRollDetailsSection(persoObj) {
             }).join('');
 
             return `
-                <div style="padding: 4px 0; ${idx < art.subStats.length - 1 ? 'border-bottom: 1px dashed rgba(255,255,255,0.08);' : ''}">
+                <div style="padding: 4px 0; ${idx < art.subStats.length - 1 ? 'border-bottom: 1px dashed var(--divider-subtle);' : ''}">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2px;">
                         <p style="font-size:11px; color:var(--text-grey); display:flex; align-items:center; gap:4px; margin:0;">
                             <img src="${ICON_BASE_PATH}${ICON_MAP[sub.key] || ICON_MAP['unknown']}" style="width:13px; height:13px;" alt="">
@@ -73,7 +73,7 @@ export function renderRollDetailsSection(persoObj) {
 
         return `
             <div style="width: 100%; background:var(--bg-panel); padding:10px 12px; border-radius:8px;">
-                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; border-bottom: 1px dashed var(--divider-subtle); padding-bottom:8px;">
                     <img src="${art.icon}" style="width:38px; height:38px; border-radius:8px; background-color: var(--shadow-subtle)" alt="">
                     <div style="display:flex; flex-direction:column; justify-content:center; gap: 2px;">
                         <p style="font-size:12px; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; margin:0;">
@@ -119,10 +119,10 @@ export function renderRollDetailsSection(persoObj) {
             </div>
             
             <div style="display:flex; justify-content:center; gap:15px; margin-top:15px; font-size:11px; color:var(--text-grey); background:var(--bg-panel); padding: 8px; border-radius: 6px;">
-                <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#6CED75;"></span>${t('analysis.s5.rollWeak')}</span>
-                <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#00E497;"></span>${t('analysis.s5.rollMed')}</span>
-                <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#00BFE9;"></span>${t('analysis.s5.rollStrong')}</span>
-                <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#EE72F7;"></span>${t('analysis.s5.rollPerfect')}</span>
+                <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--roll-weak);"></span>${t('analysis.s5.rollWeak')}</span>
+                <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--roll-mid);"></span>${t('analysis.s5.rollMed')}</span>
+                <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--roll-strong);"></span>${t('analysis.s5.rollStrong')}</span>
+                <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--roll-perfect);"></span>${t('analysis.s5.rollPerfect')}</span>
             </div>
         </div>
     `;

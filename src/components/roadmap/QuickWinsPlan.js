@@ -2,6 +2,7 @@
 import { t } from '../../scripts/i18n.js';
 import { ICON_MAP } from '../../scripts/icons.js';
 import { getLocalizedSetName, getSetIcon, getSlotShortName } from './DomainPlanner.js';
+import { getCharacterAscension, getRecommendedCharacterAscension, hasOptimalArtifactSet } from './farmingEngine.js';
 
 export function getAccountBarometerDetails(characters, focusCharNom = null) {
     if (!characters || characters.length === 0) {
@@ -45,10 +46,14 @@ export function getAccountBarometerDetails(characters, focusCharNom = null) {
             }
         }
 
-        // 2. Niveaux de personnage (< 90 et non 80/90)
+        // 2. Niveaux de personnage (alignés sur l'élévation recommandée)
+        const targets = (config.talents && typeof config.talents.auto === 'number')
+            ? config.talents
+            : (config.talents?.target || config.talents || { auto: 1, skill: 8, burst: 8 });
         const pLvl = perso.level || 1;
-        const pAsc = perso.ascension || 0;
-        if (pLvl < 90 && !(pLvl >= 80 && pAsc >= 6)) {
+        const pAsc = getCharacterAscension(perso);
+        const { targetAsc, targetLvlLabel } = getRecommendedCharacterAscension(perso, config, targets);
+        if (pAsc < targetAsc) {
             const weights = config.weights || {};
             let reason = t('roadmap.breakdown.reason.base');
             if ((weights.hp_ || 0) >= 0.8) reason = t('roadmap.breakdown.reason.hp');
@@ -62,18 +67,14 @@ export function getAccountBarometerDetails(characters, focusCharNom = null) {
                 charName,
                 charAvatar,
                 current: t('ui.char.level', pLvl),
-                target: t('ui.char.level', 90),
+                target: t('ui.char.level', targetLvlLabel || '80/90'),
                 reason,
-                title: t('roadmap.action.charLevel', charName, pLvl, reason),
+                title: t('roadmap.action.charLevel', charName, pLvl, targetLvlLabel || '80/90', reason),
                 isFocus
             });
         }
 
         // 3. Aptitudes clés (< target)
-        const targets = (config.talents && typeof config.talents.auto === 'number')
-            ? config.talents
-            : (config.talents?.target || config.talents || { auto: 1, skill: 8, burst: 8 });
-
         const talentLabels = {
             auto: t('talents.auto'),
             skill: t('talents.skill'),
@@ -134,9 +135,8 @@ export function getAccountBarometerDetails(characters, focusCharNom = null) {
 
         // 5. Sets d'artéfacts optimaux
         const bestSets = (config.bestSets || []).map(s => s.split(':')[0]);
-        const goodSets = (config.goodSets || []).map(s => s.split(':')[0]);
         const activeSets = Object.keys(perso.setsCounter || {}).filter(k => perso.setsCounter[k] >= 2);
-        const hasOptimalSet = activeSets.some(k => bestSets.includes(k) || goodSets.includes(k)) || Object.values(perso.setsCounter || {}).some(count => count >= 4);
+        const hasOptimalSet = hasOptimalArtifactSet(perso, config);
 
         if (!hasOptimalSet && bestSets.length > 0) {
             const setName = getLocalizedSetName(bestSets[0], characters);
@@ -169,8 +169,8 @@ export function getAccountBarometerDetails(characters, focusCharNom = null) {
 
 function renderWeaponItem(item) {
     return `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box;" title="${item.title}">
-            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+        <div data-action="open-character-showcase" data-char-nom="${item.charName.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box; cursor:pointer;" title="${item.title}">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; pointer-events:none;">
                 <img src="${item.weaponIcon}" alt="${item.weaponName}" style="width:32px; height:32px; border-radius:6px; background:var(--shadow-subtle); flex-shrink:0; object-fit:contain;">
                 <div style="min-width:0; flex:1; display:flex; flex-direction:column; gap:2px;">
                     <div style="font-size:11px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
@@ -184,10 +184,10 @@ function renderWeaponItem(item) {
                 </div>
             </div>
 
-            <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0;">
+            <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0; pointer-events:none;">
                 <span style="color:var(--text-grey);">${item.current}</span>
                 <span style="color:var(--text-grey);">➔</span>
-                <span style="color:var(--accent-green);">${item.target}</span>
+                <span style="color:var(--status-success);">${item.target}</span>
             </div>
         </div>
     `;
@@ -195,8 +195,8 @@ function renderWeaponItem(item) {
 
 function renderLevelItem(item) {
     return `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box;" title="${item.title}">
-            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+        <div data-action="open-character-showcase" data-char-nom="${item.charName.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box; cursor:pointer;" title="${item.title}">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; pointer-events:none;">
                 <img src="${item.charAvatar}" alt="${item.charName}" style="width:32px; height:32px; border-radius:6px; background:var(--shadow-subtle); object-fit:cover; flex-shrink:0;">
                 <div style="min-width:0; flex:1;">
                     <div style="font-size:11px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
@@ -205,10 +205,10 @@ function renderLevelItem(item) {
                 </div>
             </div>
 
-            <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0;">
+            <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0; pointer-events:none;">
                 <span style="color:var(--text-grey);">${item.current}</span>
                 <span style="color:var(--text-grey);">➔</span>
-                <span style="color:var(--accent-green);">${item.target}</span>
+                <span style="color:var(--status-success);">${item.target}</span>
             </div>
         </div>
     `;
@@ -216,8 +216,8 @@ function renderLevelItem(item) {
 
 function renderTalentItem(item) {
     return `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box;" title="${item.title}">
-            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+        <div data-action="open-character-showcase" data-char-nom="${item.charName.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box; cursor:pointer;" title="${item.title}">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; pointer-events:none;">
                 <img src="${item.charAvatar}" alt="${item.charName}" style="width:32px; height:32px; border-radius:6px; background:var(--shadow-subtle); object-fit:cover; flex-shrink:0;">
                 <div style="min-width:0; flex:1; display:flex; flex-direction:column; gap:2px;">
                     <div style="font-size:11px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
@@ -230,10 +230,10 @@ function renderTalentItem(item) {
                 </div>
             </div>
 
-            <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0;">
+            <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0; pointer-events:none;">
                 <span style="color:var(--text-grey);">${item.current}</span>
                 <span style="color:var(--text-grey);">➔</span>
-                <span style="color:var(--accent-green);">${item.target}</span>
+                <span style="color:var(--status-success);">${item.target}</span>
             </div>
         </div>
     `;
@@ -241,8 +241,8 @@ function renderTalentItem(item) {
 
 function renderMainstatItem(item) {
     return `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box;" title="${item.title}">
-            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+        <div data-action="open-character-showcase" data-char-nom="${item.charName.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box; cursor:pointer;" title="${item.title}">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; pointer-events:none;">
                 <img src="${item.pieceIcon}" alt="${item.slotName}" style="width:32px; height:32px; border-radius:6px; background:var(--shadow-subtle); flex-shrink:0; object-fit:contain;">
                 <div style="min-width:0; flex:1; display:flex; flex-direction:column; gap:2px;">
                     <div style="font-size:11px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
@@ -255,10 +255,10 @@ function renderMainstatItem(item) {
                 </div>
             </div>
 
-            <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0;">
-                <span style="color:#f87171;">${item.current}</span>
+            <div style="display:flex; align-items:center; gap:4px; font-size:10px; flex-shrink:0; pointer-events:none;">
+                <span style="color:var(--status-danger);">${item.current}</span>
                 <span style="color:var(--text-grey);">➔</span>
-                <span style="color:var(--accent-green);">${item.target}</span>
+                <span style="color:var(--status-success);">${item.target}</span>
             </div>
         </div>
     `;
@@ -266,8 +266,8 @@ function renderMainstatItem(item) {
 
 function renderSetItem(item) {
     return `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box;" title="${item.title}">
-            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+        <div data-action="open-character-showcase" data-char-nom="${item.charName.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box; cursor:pointer;" title="${item.title}">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; pointer-events:none;">
                 <img src="${item.setIcon}" alt="${item.setName}" style="width:32px; height:32px; border-radius:6px; background:var(--shadow-subtle); flex-shrink:0; object-fit:contain;">
                 <div style="min-width:0; flex:1; display:flex; flex-direction:column; gap:2px;">
                     <div style="font-size:11px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
@@ -280,8 +280,8 @@ function renderSetItem(item) {
                 </div>
             </div>
 
-            <div style="display:flex; align-items:center; font-size:10px; color:var(--text-grey); flex-shrink:0;">
-                <span style="padding:2px 6px; background:rgba(255,255,255,0.05); border-radius:4px;">${item.current}</span>
+            <div style="display:flex; align-items:center; font-size:10px; color:var(--text-grey); flex-shrink:0; pointer-events:none;">
+                <span style="padding:2px 6px; background:var(--shadow-subtle); border-radius:4px;">${item.current}</span>
             </div>
         </div>
     `;
@@ -361,7 +361,7 @@ export function renderQuickWinsPlan(characters, focusCharNom = null, extraHeader
                         </div>
 
                         ${sec.items.length === 0 ? `
-                            <div style="padding:16px 12px; background:rgba(34,197,94,0.06); border:1px dashed rgba(34,197,94,0.25); border-radius:6px; color:var(--accent-green); font-size:11px; text-align:center; display:flex; align-items:center; justify-content:center; min-height:80px; box-sizing:border-box;">
+                            <div style="padding:16px 12px; background:var(--status-success-bg); border:1px dashed color-mix(in srgb, var(--status-success) 25%, transparent); border-radius:6px; color:var(--status-success); font-size:11px; text-align:center; display:flex; align-items:center; justify-content:center; min-height:80px; box-sizing:border-box;">
                                 ${sec.okText}
                             </div>
                         ` : `

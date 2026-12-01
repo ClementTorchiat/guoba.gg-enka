@@ -7,7 +7,7 @@ export function getSetForcingAdvice(persoObj, config) {
     if (equippedCount === 0) {
         return {
             type: "info",
-            color: "#3b82f6",
+            color: "var(--status-neutral)",
             title: t('advice.setForce.title.ok'),
             msg: t('advice.setForce.empty'),
             status: 'empty',
@@ -18,7 +18,7 @@ export function getSetForcingAdvice(persoObj, config) {
     if (equippedCount > 0 && equippedCount < 5) {
         return {
             type: "warning",
-            color: "#eab308",
+            color: "var(--status-neutral)",
             title: t('advice.setForce.title.ok'),
             msg: t('advice.setForce.incomplete'),
             status: 'incomplete',
@@ -46,7 +46,7 @@ export function getSetForcingAdvice(persoObj, config) {
         if (charLikes2p2p) {
             return {
                 type: "success",
-                color: "var(--accent-green)",
+                color: "var(--status-success)",
                 title: t('advice.setForce.title.ok'),
                 msg: t('advice.setForce.ok2p2p'),
                 status: '2p2p',
@@ -55,7 +55,7 @@ export function getSetForcingAdvice(persoObj, config) {
         }
         return {
             type: "success",
-            color: "var(--accent-green)",
+            color: "var(--status-success)",
             title: t('advice.setForce.title.ok'),
             msg: t('advice.setForce.okRainbow'),
             status: 'rainbow',
@@ -76,7 +76,7 @@ export function getSetForcingAdvice(persoObj, config) {
 
         return {
             type: "error",
-            color: "#ef4444",
+            color: "var(--status-danger)",
             title: t('advice.setForce.title.warning'),
             msg: warningMsg,
             status: 'forcing',
@@ -91,7 +91,7 @@ export function getSetForcingAdvice(persoObj, config) {
         if (!isRecommended) {
             return {
                 type: "info",
-                color: "#3b82f6",
+                color: "var(--status-info)",
                 title: t('advice.setForce.title.ok'),
                 msg: t('advice.setForce.okQualityOffMeta'),
                 status: 'offMeta4p',
@@ -101,7 +101,7 @@ export function getSetForcingAdvice(persoObj, config) {
 
         return {
             type: "success",
-            color: "var(--accent-green)",
+            color: "var(--status-success)",
             title: t('advice.setForce.title.ok'),
             msg: t('advice.setForce.okQuality'),
             status: 'good4p',
@@ -116,7 +116,7 @@ export function renderSetForcingAdvice(persoObj, config) {
 
     if (adv.status === 'empty' || adv.status === 'incomplete') {
         return `
-            <div style="background:var(--bg-panel); padding:15px; border-radius:8px; border-left:3px solid #6b7280; display:flex; flex-direction:column; min-height:165px; box-sizing:border-box;">
+            <div style="background:var(--bg-panel); padding:15px; border-radius:8px; border-left:3px solid var(--status-neutral); display:flex; flex-direction:column; min-height:165px; box-sizing:border-box;">
                 <div>
                     <p style="font-size: 12px; color: var(--text-grey); text-transform: uppercase; margin-bottom: 12px;">${adv.title}</p>
                     <p style="font-size: 14px; color:var(--text-primary); line-height:1.4; margin:0;">${adv.msg}</p>
@@ -124,10 +124,10 @@ export function renderSetForcingAdvice(persoObj, config) {
             </div>`;
     }
 
-    let color = '#ef4444';
-    if (adv.type === 'success') color = 'var(--accent-green)';
-    if (adv.type === 'warning') color = '#eab308';
-    if (adv.type === 'info') color = '#3b82f6';
+    let color = 'var(--status-danger)';
+    if (adv.type === 'success') color = 'var(--status-success)';
+    if (adv.type === 'warning') color = 'var(--status-warning)';
+    if (adv.type === 'info') color = 'var(--status-info)';
 
     const ICON_BASE_PATH = "/assets/simulator/icons/";
 
@@ -155,14 +155,14 @@ export function renderSetForcingAdvice(persoObj, config) {
             <div style="display:flex; align-items:center; gap: 12px; width: 100%;">
                 <div style="position:relative; flex-shrink:0; line-height:0;">
                     <img src="${setIconUrl}" style="width:60px; height:60px; border-radius:6px; background:var(--shadow-subtle); object-fit:cover; ${adv.status === 'forcing' ? 'filter: grayscale(100%) opacity(0.5);' : ''}" alt="">
-                    ${adv.status === 'forcing' ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); filter: drop-shadow(0 0 4px rgba(0,0,0,0.9));"><path d="M18.84 12.25l1.72-1.71a4.5 4.5 0 0 0-6.36-6.36l-1.72 1.71"></path><path d="M5.16 11.75l-1.72 1.71a4.5 4.5 0 0 0 6.36 6.36l1.72-1.71"></path><line x1="2" y1="2" x2="22" y2="22"></line></svg>` : ''}
+                    ${adv.status === 'forcing' ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--status-danger)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); filter: drop-shadow(0 0 4px rgba(0,0,0,0.9));"><path d="M18.84 12.25l1.72-1.71a4.5 4.5 0 0 0-6.36-6.36l-1.72 1.71"></path><path d="M5.16 11.75l-1.72 1.71a4.5 4.5 0 0 0 6.36 6.36l1.72-1.71"></path><line x1="2" y1="2" x2="22" y2="22"></line></svg>` : ''}
                 </div>
                 <div style="flex: 1; width: 100%; position: relative;">
                     <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-grey); margin-bottom: 6px;">
                         <span>${t('analysis.offPiece.setAvg')}</span>
                         <span style="color: ${color}; font-size: 12px;">${adv.targetSet.avgScore.toFixed(1)} <span style="font-size:10px; color:var(--text-grey);">/ 25.0</span></span>
                     </div>
-                    <div style="width: 100%; height: 16px; background: var(--shadow-subtle); border-radius: 4px; overflow: hidden; position: relative;">
+                    <div style="width: 100%; height: 16px; background: var(--bg-track); border-radius: 4px; overflow: hidden; position: relative;">
                         <div style="
                             width: ${scorePct}%;
                             height: 100%;

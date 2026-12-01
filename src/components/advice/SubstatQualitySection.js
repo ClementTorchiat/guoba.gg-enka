@@ -89,7 +89,7 @@ export function renderSubstatQualitySection(persoObj, config) {
             const replacement = replacementMap[sub.key];
             const isDead = !!replacement;
             const divider = idx < art.subStats.length - 1
-                ? 'border-bottom: 1px dashed rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 12px;'
+                ? 'border-bottom: 1px dashed var(--divider-subtle); padding-bottom: 12px; margin-bottom: 12px;'
                 : '';
 
             if (isDead) {
@@ -127,22 +127,22 @@ export function renderSubstatQualitySection(persoObj, config) {
 
         return `
             <div style="flex:1; min-width:0; background:var(--bg-panel); padding:10px 12px; border-radius:8px; box-sizing:border-box; display:flex; flex-direction:column; gap:0; ${!hasDead ? 'opacity:0.6;' : ''}">
-                <div style="display:flex; align-items:center; gap:10px; padding-bottom:8px; border-bottom:1px dashed rgba(255,255,255,0.1);">
+                <div style="display:flex; align-items:center; gap:10px; padding-bottom:8px; border-bottom:1px dashed var(--divider-subtle);">
                     <div style="position:relative; display:inline-block; flex-shrink:0;">
-                        <img src="${art.icon}" style="width:38px; height:38px; border-radius:8px; border:2px solid ${art.stars === 5 ? '#FFB13B' : art.stars === 4 ? '#a855f7' : '#6b7280'};" alt="">
+                        <img src="${art.icon}" style="width:38px; height:38px; border-radius:8px; border:2px solid ${art.stars === 5 ? 'var(--rarity-5)' : art.stars === 4 ? 'var(--rarity-4)' : 'var(--rarity-1)'};" alt="">
                         <p style="position:absolute; bottom:7px; right:1px; background:rgba(0,0,0,0.4); color:rgba(255,255,255,0.8); font-size:10px; padding:1px 4px; border-radius:8px; margin:0;">+${art.level}</p>
                     </div>
                     <div style="overflow:hidden; display:flex; flex-direction:column; justify-content:center; gap:1px; min-width:0;">
                         <p style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; margin:0;">${pieceName}</p>
                         <p style="font-size:11px; color:var(--accent-gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;">${art.setName}</p>
-                        <p style="font-size:10px; color:rgba(255,255,255,0.4); margin:0;">${art.stars}★</p>
+                        <p style="font-size:10px; color:var(--text-muted); margin:0;">${art.stars}★</p>
                     </div>
                 </div>
 
                 <div style="display:flex; flex-direction:column; padding-top:12px; gap:0;">
                     ${subsHtml}
                 </div>
-                ${!hasDead ? `<p style="margin-top:10px; text-align:center; background:rgba(34,197,94,0.12); color:var(--accent-green); padding:4px; border-radius:4px; font-size:12px; border:1px solid rgba(34,197,94,0.25);">${t('analysis.s4.optimal')}</p>` : ''}
+                ${!hasDead ? `<p style="margin-top:10px; text-align:center; background:var(--status-success-bg); color:var(--status-success); padding:4px; border-radius:4px; font-size:12px; border:1px solid color-mix(in srgb, var(--status-success) 25%, transparent);">${t('analysis.s4.optimal')}</p>` : ''}
             </div>
         `;
     }).join('');
@@ -207,7 +207,7 @@ export function renderSubstatQualitySection(persoObj, config) {
 
             if (!maxRollVal || rollCount === 0) {
                 return `
-                    <div style="padding: 4px 0; ${idx < art.subStats.length - 1 ? 'border-bottom: 1px dashed rgba(255,255,255,0.08);' : ''}">
+                    <div style="padding: 4px 0; ${idx < art.subStats.length - 1 ? 'border-bottom: 1px dashed var(--divider-subtle);' : ''}">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <p style="font-size:11px; color:var(--text-grey); display:flex; align-items:center; gap:4px; margin:0;">
                                 <img src="${ICON_BASE_PATH}${ICON_MAP[sub.key] || ICON_MAP['unknown']}" style="width:13px; height:13px;" alt="">
@@ -227,17 +227,17 @@ export function renderSubstatQualitySection(persoObj, config) {
             const singleDisplay = isFlat ? Math.round(maxRollVal) : maxRollVal.toFixed(1);
             const rollsHtml = Array(rollCount).fill(singleDisplay).map((v, i) => {
                 const plus = i < rollCount - 1 ? ' <span style="color:#555;">+</span> ' : '';
-                return `<span style="color:#EE72F7;">${v}</span>${plus}`;
+                return `<span style="color:var(--roll-perfect);">${v}</span>${plus}`;
             }).join('');
 
             const delta = maxTotal - sub.value;
             const deltaDisplay = isFlat ? Math.round(delta) : parseFloat(delta.toFixed(1));
             const deltaHtml = delta > 0.01
-                ? `<span style="color:var(--accent-green); font-size:10px; font-family:ShinShin, Inter, sans-serif;">(+${deltaDisplay}${suffix})</span>`
+                ? `<span style="color:var(--status-success); font-size:10px; font-family:ShinShin, Inter, sans-serif;">(+${deltaDisplay}${suffix})</span>`
                 : '';
 
             return `
-                <div style="padding: 4px 0; ${idx < art.subStats.length - 1 ? 'border-bottom: 1px dashed rgba(255,255,255,0.08);' : ''}">
+                <div style="padding: 4px 0; ${idx < art.subStats.length - 1 ? 'border-bottom: 1px dashed var(--divider-subtle);' : ''}">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2px;">
                         <p style="font-size:11px; color:var(--text-grey); display:flex; align-items:center; gap:4px; margin:0;">
                             <img src="${ICON_BASE_PATH}${ICON_MAP[sub.key] || ICON_MAP['unknown']}" style="width:13px; height:13px;" alt="">
@@ -255,7 +255,7 @@ export function renderSubstatQualitySection(persoObj, config) {
 
         return `
             <div style="width: 100%; background:var(--bg-panel); padding:10px 12px; border-radius:8px;">
-                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; border-bottom: 1px dashed var(--divider-subtle); padding-bottom:8px;">
                     <img src="${art.icon}" style="width:38px; height:38px; border-radius:8px; background-color: var(--shadow-subtle)" alt="">
                     <div>
                         <p style="font-size:12px; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; margin:0;">${pieceName}</p>

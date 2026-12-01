@@ -108,7 +108,7 @@ export function renderGlobalSwapAdvisor(characters, focusCharNom = null) {
             </div>
 
             ${swaps.length === 0 ? `
-                <div style="padding:16px; background:rgba(34,197,94,0.08); border:1px dashed rgba(34,197,94,0.3); border-radius:8px; color:var(--accent-green); font-size:13px; text-align:center;">
+                <div style="padding:16px; background:var(--status-success-bg); border:1px dashed color-mix(in srgb, var(--status-success) 30%, transparent); border-radius:8px; color:var(--status-success); font-size:13px; text-align:center;">
                     ${t('roadmap.swaps.noSwaps')}
                 </div>
             ` : `
@@ -143,7 +143,7 @@ export function renderGlobalSwapAdvisor(characters, focusCharNom = null) {
                                                 ${t('roadmap.swaps.focusGain', focusCharNom)}
                                             </span>
                                         ` : ''}
-                                        <span style="font-size:9px; font-weight:normal; color:var(--accent-green); background:rgba(34,197,94,0.12); padding:1px 6px; border-radius:4px; border:none; white-space:nowrap;">
+                                        <span style="font-size:9px; font-weight:normal; color:var(--status-success); background:var(--status-success-bg); padding:1px 6px; border-radius:4px; border:none; white-space:nowrap;">
                                             +${swap.netGain} pts net
                                         </span>
                                     </div>
@@ -152,13 +152,18 @@ export function renderGlobalSwapAdvisor(characters, focusCharNom = null) {
                                 <!-- Sous-carte : Personnages & Évolution de score -->
                                 <div style="background:var(--shadow-subtle); border-radius:6px; padding:8px 12px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; min-width:0;">
                                     <!-- Perso A -->
-                                    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-                                        <img src="${swap.charA.image}" alt="${swap.charA.nom}" style="width:38px; height:38px; border-radius:6px; object-fit:cover; flex-shrink:0; background:var(--bg-panel);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
-                                        <div style="min-width:0; overflow:hidden;">
+                                    <div data-action="open-character-showcase"
+                                         data-char-nom="${swap.charA.nom.replace(/"/g, '&quot;')}"
+                                         role="button"
+                                         tabindex="0"
+                                         title="${t('roadmap.rankings.cardTooltip', swap.charA.nom).replace(/"/g, '&quot;')}"
+                                         style="display:flex; align-items:center; gap:8px; min-width:0; cursor:pointer;">
+                                        <img src="${swap.charA.image}" alt="${swap.charA.nom}" style="width:38px; height:38px; border-radius:6px; object-fit:cover; flex-shrink:0; background:var(--bg-panel); pointer-events:none;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
+                                        <div style="min-width:0; overflow:hidden; pointer-events:none;">
                                             <div style="font-size:13px; font-weight:normal; color:${swap.charA.isFocus ? '#60a5fa' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                                 ${swap.charA.nom}
                                             </div>
-                                            <div style="font-size:11px; font-weight:normal; color:${swap.charA.delta >= 0 ? 'var(--accent-green)' : '#ef4444'}; white-space:nowrap;">
+                                            <div style="font-size:11px; font-weight:normal; color:${swap.charA.delta >= 0 ? 'var(--status-success)' : 'var(--status-danger)'}; white-space:nowrap;">
                                                 ${swap.charA.delta >= 0 ? '+' : ''}${swap.charA.delta} pts
                                             </div>
                                         </div>
@@ -172,16 +177,21 @@ export function renderGlobalSwapAdvisor(characters, focusCharNom = null) {
                                     </div>
 
                                     <!-- Perso B -->
-                                    <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:0; text-align:right;">
-                                        <div style="min-width:0; overflow:hidden;">
+                                    <div data-action="open-character-showcase"
+                                         data-char-nom="${swap.charB.nom.replace(/"/g, '&quot;')}"
+                                         role="button"
+                                         tabindex="0"
+                                         title="${t('roadmap.rankings.cardTooltip', swap.charB.nom).replace(/"/g, '&quot;')}"
+                                         style="display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:0; text-align:right; cursor:pointer;">
+                                        <div style="min-width:0; overflow:hidden; pointer-events:none;">
                                             <div style="font-size:13px; font-weight:normal; color:${swap.charB.isFocus ? '#60a5fa' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                                 ${swap.charB.nom}
                                             </div>
-                                            <div style="font-size:11px; font-weight:normal; color:${swap.charB.delta >= 0 ? 'var(--accent-green)' : '#ef4444'}; white-space:nowrap;">
+                                            <div style="font-size:11px; font-weight:normal; color:${swap.charB.delta >= 0 ? 'var(--status-success)' : 'var(--status-danger)'}; white-space:nowrap;">
                                                 ${swap.charB.delta >= 0 ? '+' : ''}${swap.charB.delta} pts
                                             </div>
                                         </div>
-                                        <img src="${swap.charB.image}" alt="${swap.charB.nom}" style="width:38px; height:38px; border-radius:6px; object-fit:cover; flex-shrink:0; background:var(--bg-panel);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
+                                        <img src="${swap.charB.image}" alt="${swap.charB.nom}" style="width:38px; height:38px; border-radius:6px; object-fit:cover; flex-shrink:0; background:var(--bg-panel); pointer-events:none;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                     </div>
                                 </div>
                             </div>

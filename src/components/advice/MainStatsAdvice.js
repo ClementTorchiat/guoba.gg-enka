@@ -6,18 +6,17 @@ import { ICON_MAP } from '../../scripts/icons.js';
 
 export function getFarmDifficulty(pieceType, mainStatKey) {
     if (pieceType === "EQUIP_BRACER" || pieceType === "EQUIP_NECKLACE") {
-        return { label: t('farm.easy'), color: "#3b82f6" };
+        return { label: t('farm.easy'), color: "var(--status-success)", bg: "var(--status-success-bg)" };
     }
 
     const rates = MAINSTAT_DROP_RATES[pieceType];
-    if (!rates || !rates[mainStatKey]) return { label: t('farm.hard'), color: "#eab308" };
+    if (!rates || !rates[mainStatKey]) return { label: t('farm.hard'), color: "var(--status-warning)", bg: "var(--status-warning-bg)" };
 
     const probability = rates[mainStatKey];
 
-    if (probability >= 19) return { label: t('farm.medium'), color: "var(--accent-green)" };
-    if (probability >= 10) return { label: t('farm.hard'), color: "#eab308" };
-    if (probability >= 5) return { label: t('farm.veryHard'), color: "#f97316" };
-    return { label: t('farm.extreme'), color: "#ef4444" };
+    if (probability >= 19) return { label: t('farm.medium'), color: "var(--status-success)", bg: "var(--status-success-bg)" };
+    if (probability >= 5) return { label: probability >= 10 ? t('farm.hard') : t('farm.veryHard'), color: "var(--status-warning)", bg: "var(--status-warning-bg)" };
+    return { label: t('farm.extreme'), color: "var(--status-danger)", bg: "var(--status-danger-bg)" };
 }
 
 export function getMainStatAdvice(persoObj, config) {
@@ -69,7 +68,7 @@ export function getMainStatAdvice(persoObj, config) {
     if (equippedCount === 0) {
         return {
             type: "info",
-            color: "#3b82f6",
+            color: "var(--status-neutral)",
             title: t('advice.mainStat.title.ok'),
             msg: t('advice.mainStat.empty'),
             slotsData: [],
@@ -80,7 +79,7 @@ export function getMainStatAdvice(persoObj, config) {
     if (warnings.length > 0) {
         return {
             type: "critical",
-            color: "#ef4444",
+            color: "var(--status-danger)",
             title: t('advice.mainStat.title.problem'),
             details: warnings,
             slotsData: slotsData
@@ -89,7 +88,7 @@ export function getMainStatAdvice(persoObj, config) {
 
     return {
         type: "success",
-        color: "var(--accent-green)",
+        color: "var(--status-success)",
         title: t('advice.mainStat.title.ok'),
         msg: t('advice.mainStat.ok'),
         slotsData: slotsData
@@ -104,7 +103,7 @@ export function renderMainStatsAdvice(persoObj, config) {
 
     if (adv.isEmpty) {
         return `
-            <div style="background:var(--bg-panel); padding:15px; border-radius:8px; border-left:3px solid #6b7280; display:flex; flex-direction:column; justify-content:space-between; min-height:165px; box-sizing:border-box;">
+            <div style="background:var(--bg-panel); padding:15px; border-radius:8px; border-left:3px solid var(--status-neutral); display:flex; flex-direction:column; justify-content:space-between; min-height:165px; box-sizing:border-box;">
                 <div>
                     <p style="font-size: 12px;color: var(--text-grey); text-transform: uppercase;margin-bottom: 12px;">${adv.title}</p>
                     <div style="display:flex; flex-direction:column; gap:6px;">
@@ -114,7 +113,7 @@ export function renderMainStatsAdvice(persoObj, config) {
             </div>`;
     }
 
-    const color = adv.type === 'success' ? 'var(--accent-green)' : '#ef4444';
+    const color = adv.type === 'success' ? 'var(--status-success)' : 'var(--status-danger)';
     let circlesHtml = '';
 
     if (adv.slotsData && adv.slotsData.length === 3) {
@@ -124,7 +123,7 @@ export function renderMainStatsAdvice(persoObj, config) {
             if (!slot.isEquipped) {
                 circlesHtml += `
                     <div style="display:flex; flex-direction:column; align-items:center; flex:1;">
-                        <div style="width: 60px; height: 60px; border-radius: 8px; background: conic-gradient(#4b5563 100%, rgba(255,255,255,0.1) 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-subtle); opacity: 0.4;">
+                        <div style="width: 60px; height: 60px; border-radius: 8px; background: conic-gradient(#4b5563 100%, var(--bg-track) 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-elevation); opacity: 0.4;">
                             <div style="position:relative; width: 54px; height: 54px; border-radius: 6px; background: var(--bg-panel); display: flex; align-items: center; justify-content: center; overflow: hidden;">
                                 <img src="${ICON_BASE_PATH}icon_unknown.webp" style="width: 28px; height: 28px; object-fit: contain; opacity: 0.3;" alt="?">
                             </div>
@@ -133,11 +132,11 @@ export function renderMainStatsAdvice(persoObj, config) {
                 return;
             }
 
-            const progressColor = slot.isOk ? 'var(--accent-green)' : '#ef4444';
+            const progressColor = slot.isOk ? 'var(--status-success)' : 'var(--status-danger)';
 
             circlesHtml += `
                 <div style="display:flex; flex-direction:column; align-items:center; flex:1;">
-                    <div style="width: 60px; height: 60px; border-radius: 8px; background: conic-gradient(${progressColor} 100%, rgba(255,255,255,0.1) 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-subtle);">
+                    <div style="width: 60px; height: 60px; border-radius: 8px; background: conic-gradient(${progressColor} 100%, var(--bg-track) 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-elevation);">
                         <div style="position:relative; width: 54px; height: 54px; border-radius: 6px; background: var(--bg-panel); display: flex; align-items: center; justify-content: center; overflow: hidden;">
                             <img src="${slot.icon}" style="width: 48px; height: 48px; object-fit: contain; border-radius: 4px;" alt="">
                             ${slot.isOk ? `

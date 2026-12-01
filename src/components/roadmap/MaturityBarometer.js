@@ -1,6 +1,7 @@
 // src/components/roadmap/MaturityBarometer.js
 import { t } from '../../scripts/i18n.js';
 import { calculateMaxTheoreticalScore, getGradeColor } from '../../scripts/scoring.js';
+import { getCharacterAscension, getRecommendedCharacterAscension, hasOptimalArtifactSet } from './farmingEngine.js';
 
 export function calculateAccountMaturity(characters) {
     if (!characters || characters.length === 0) {
@@ -53,15 +54,17 @@ export function calculateAccountMaturity(characters) {
             weaponMaxCount++;
         }
 
-        // 2. Perso Niv. 90 (ou 80/90)
-        if (perso.level >= 90 || (perso.level >= 80 && perso.ascension >= 6)) {
+        // 2. Niveau recommandé (basé sur aptitudes, scalings et rôle)
+        const targets = (config.talents && typeof config.talents.auto === 'number')
+            ? config.talents
+            : (config.talents?.target || config.talents || { auto: 1, skill: 8, burst: 8 });
+        const pAsc = getCharacterAscension(perso);
+        const { targetAsc } = getRecommendedCharacterAscension(perso, config, targets);
+        if (pAsc >= targetAsc) {
             charMaxLevelCount++;
         }
 
         // 3. Aptitudes
-        const targets = (config.talents && typeof config.talents.auto === 'number')
-            ? config.talents
-            : (config.talents?.target || config.talents || { auto: 1, skill: 8, burst: 8 });
         const keyMap = { auto: 0, skill: 1, burst: 2 };
         if (perso.talents && perso.talents.length >= 3) {
             Object.entries(keyMap).forEach(([k, idx]) => {
@@ -92,17 +95,8 @@ export function calculateAccountMaturity(characters) {
             });
         }
 
-        // 5. Sets
-        const bestSets = (config.bestSets || []).map(s => s.split(':')[0]);
-        const goodSets = (config.goodSets || []).map(s => s.split(':')[0]);
-        const activeSetKeys = Object.keys(perso.setsCounter || {}).filter(k => perso.setsCounter[k] >= 2);
-        let hasOptimalSet = false;
-        if (activeSetKeys.some(k => bestSets.includes(k) || goodSets.includes(k))) {
-            hasOptimalSet = true;
-        } else if (Object.values(perso.setsCounter || {}).some(count => count >= 4)) {
-            hasOptimalSet = true;
-        }
-        if (hasOptimalSet) {
+        // 5. Sets optimaux (4p ou 2p+2p dans bestSets/goodSets)
+        if (hasOptimalArtifactSet(perso, config)) {
             optimalSetsCount++;
         }
     });
@@ -163,10 +157,10 @@ export function calculateAccountMaturity(characters) {
         gradeColor = getGradeColor('F');
     }
 
-    let maturityColor = 'var(--accent-green)';
-    if (globalIndex >= 70) maturityColor = 'var(--accent-green)';
-    else if (globalIndex >= 40) maturityColor = '#fb923c';
-    else maturityColor = '#f87171';
+    let maturityColor = 'var(--status-success)';
+    if (globalIndex >= 70) maturityColor = 'var(--status-success)';
+    else if (globalIndex >= 40) maturityColor = 'var(--status-warning)';
+    else maturityColor = 'var(--status-danger)';
 
     return {
         globalIndex,
@@ -230,8 +224,8 @@ export function renderMaturityBarometer(characters) {
                             <span style="color:var(--text-grey); font-size:11px;">${item.cur}/${item.total}</span>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <div style="flex:1; height:6px; background: var(--shadow-subtle); border-radius:3px; overflow:hidden; position:relative;">
-                                <div style="position:absolute; top:0; left:0; bottom:0; width:${item.pct}%; background:linear-gradient(90deg, #3b82f6, ${item.pct >= 80 ? 'var(--accent-green)' : '#f59e0b'}); border-radius:3px; transition:width 0.6s ease;"></div>
+                            <div style="flex:1; height:6px; background: var(--bg-track); border-radius:3px; overflow:hidden; position:relative;">
+                                <div style="position:absolute; top:0; left:0; bottom:0; width:${item.pct}%; background:linear-gradient(90deg, #3b82f6, ${item.pct >= 80 ? 'var(--status-success)' : 'var(--status-warning)'}); border-radius:3px; transition:width 0.6s ease;"></div>
                             </div>
                             <span style="font-size:11px; color:var(--text-primary); min-width:32px; text-align:right;">${item.pct}%</span>
                         </div>

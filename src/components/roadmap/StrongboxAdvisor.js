@@ -2,10 +2,10 @@
 import { t, LANG } from '../../scripts/i18n.js';
 import STRONGBOX_SETS from '../../data/strongbox_sets.json';
 import ARTIFACT_DOMAINS from '../../data/artifact_domains.json';
-import { getSetIcon, getLocalizedSetName, evaluateCharacterNeedForSet, getSlotShortName, renderInlineSetBadge } from './DomainPlanner.js';
+import { getSetIcon, getLocalizedSetName, evaluateCharacterNeedForSet, getSlotShortName, renderInlineSetBadge, getSavedTargetGrade } from './DomainPlanner.js';
 import { getNonVitrineCharactersForSet } from './allCharactersSetData.js';
 
-export function getStrongboxRecommendations(characters, focusCharNom = null, scope = 'priorities') {
+export function getStrongboxRecommendations(characters, focusCharNom = null, scope = 'priorities', targetGrade = getSavedTargetGrade()) {
     if (!characters || characters.length === 0) return [];
 
     const allowOptimized = (scope !== 'priorities');
@@ -17,7 +17,7 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
         let totalWeakCount = 0;
 
         characters.forEach(perso => {
-            const need = evaluateCharacterNeedForSet(perso, setKey, allowOptimized);
+            const need = evaluateCharacterNeedForSet(perso, setKey, allowOptimized, targetGrade);
             if (need) {
                 const isFocus = focusCharNom && perso.nom === focusCharNom;
                 if (isFocus) isFocusTarget = true;
@@ -62,11 +62,11 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
         // Analyser si le 2ème set du donjon est utile pour le compte
         let otherSetHasBeneficiaries = false;
         if (otherSetKey) {
-            otherSetHasBeneficiaries = characters.some(p => evaluateCharacterNeedForSet(p, otherSetKey, false) !== null);
+            otherSetHasBeneficiaries = characters.some(p => evaluateCharacterNeedForSet(p, otherSetKey, false, targetGrade) !== null);
         }
 
-        // Le 2ème set indésirable est affiché en rouge #f87171, sinon en vert
-        const otherSetColor = otherSetHasBeneficiaries ? 'var(--accent-green)' : '#f87171';
+        // Le 2ème set indésirable est affiché en rouge, sinon en vert
+        const otherSetColor = otherSetHasBeneficiaries ? 'var(--status-success)' : 'var(--status-danger)';
         const otherSetBadge = otherSetKey ? renderInlineSetBadge(otherSetName, otherSetIcon, otherSetColor) : '';
 
         // Typologie et scoring d'opportunité de synthèse :
@@ -75,26 +75,30 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
         // 3. Donjon doublement rentable -> OPTIONNEL / ALTERNATIVE (le farm donjon est déjà excellent)
         let priorityType = 'recommended';
         let priorityBadgeText = t('roadmap.strongbox.badge.recommended');
-        let priorityColor = '#22c55e';
+        let priorityColor = 'var(--status-success)';
+        let priorityBg = 'var(--status-success-bg)';
         let explanationText = '';
         let boxScore = charsWithNeed.length * 10 + (totalWeakCount * 2);
 
         if (!associatedDomain) {
             priorityType = 'mustCraft';
             priorityBadgeText = t('roadmap.strongbox.badge.priority');
-            priorityColor = '#22c55e';
+            priorityColor = 'var(--status-success)';
+            priorityBg = 'var(--status-success-bg)';
             explanationText = t('roadmap.strongbox.reasonBoss', setBadge);
             boxScore += 35;
         } else if (!otherSetHasBeneficiaries) {
             priorityType = 'mustCraft';
             priorityBadgeText = t('roadmap.strongbox.badge.priority');
-            priorityColor = '#22c55e';
+            priorityColor = 'var(--status-success)';
+            priorityBg = 'var(--status-success-bg)';
             explanationText = t('roadmap.strongbox.reasonDeadDomain', otherSetBadge, domainName, setBadge);
             boxScore += 45; // Très forte incitation : évite 50% de perte en donjon
         } else {
             priorityType = 'alternative';
             priorityBadgeText = t('roadmap.strongbox.badge.alternative');
-            priorityColor = '#fb923c';
+            priorityColor = 'var(--status-warning)';
+            priorityBg = 'var(--status-warning-bg)';
             explanationText = t('roadmap.strongbox.reasonFarmableDomain', domainName, setBadge, otherSetBadge);
             boxScore -= 5;
         }
@@ -114,6 +118,7 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
             priorityType,
             priorityBadgeText,
             priorityColor,
+            priorityBg,
             explanationText,
             chars: charsWithNeed,
             isFocusTarget,
@@ -129,8 +134,13 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
     return recommendations;
 }
 
-export function renderStrongboxAdvisor(characters, focusCharNom = null, scope = (typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities')) {
-    const recs = getStrongboxRecommendations(characters, focusCharNom, scope);
+export function renderStrongboxAdvisor(
+    characters,
+    focusCharNom = null,
+    scope = (typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities'),
+    targetGrade = getSavedTargetGrade()
+) {
+    const recs = getStrongboxRecommendations(characters, focusCharNom, scope, targetGrade);
     const showAllChars = (scope === 'all');
 
     return `
@@ -166,8 +176,8 @@ export function renderStrongboxAdvisor(characters, focusCharNom = null, scope = 
             </div>
 
             ${recs.length === 0 ? `
-                <div style="padding:16px; background:var(--shadow-subtle); border:1px dashed rgba(255,255,255,0.1); border-radius:8px; color:var(--text-grey); font-size:13px; text-align:center; flex-grow: 1;">
-                    ${t('roadmap.strongbox.empty')}
+                <div style="padding:16px; background:var(--shadow-subtle); border:1px dashed var(--divider-subtle); border-radius:8px; color:var(--text-grey); font-size:13px; text-align:center; flex-grow: 1;">
+                    ${t('roadmap.strongbox.empty', targetGrade)}
                 </div>
             ` : `
                 <div style="display:flex; flex-direction:column; gap:12px; flex-grow: 1;">
@@ -189,7 +199,7 @@ export function renderStrongboxAdvisor(characters, focusCharNom = null, scope = 
                                                 ${t('roadmap.focus.strongboxPriority')}
                                             </span>
                                         ` : ''}
-                                        <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:${rec.priorityColor}18; color:${rec.priorityColor}; border:none; white-space:nowrap;">
+                                        <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:${rec.priorityBg}; color:${rec.priorityColor}; border:none; white-space:nowrap;">
                                             ${rec.priorityBadgeText}
                                         </span>
                                     </div>
@@ -204,20 +214,24 @@ export function renderStrongboxAdvisor(characters, focusCharNom = null, scope = 
                                     <div style="font-size:11px; color:var(--text-grey); margin-bottom:6px;">${t('roadmap.strongbox.targetChars')}</div>
                                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                         ${rec.chars.map(c => `
-                                            <div style="display:flex; align-items:center; gap:5px; background:${c.isFocus ? 'rgba(59,130,246,0.15)' : 'var(--shadow-subtle)'}; padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
+                                            <div data-action="open-character-showcase"
+                                                 data-char-nom="${c.nom.replace(/"/g, '&quot;')}"
+                                                 role="button"
+                                                 tabindex="0"
+                                                 style="display:flex; align-items:center; gap:5px; background:${c.isFocus ? 'rgba(59,130,246,0.15)' : 'var(--shadow-subtle)'}; padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
                                                  onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.nom.replace(/'/g, "\\'")}', '${rec.setKey}')"
                                                  onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                 <img src="${c.image}" alt="${c.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                                 <div style="display:flex; flex-direction:column; line-height:1.15;">
                                                     <span style="font-size:11px; color:${c.isFocus ? '#93c5fd' : 'var(--text-primary)'}; font-weight:normal;">${c.nom}</span>
-                                                    <span style="font-size:9px; color:${c.need?.status === 'optimized' ? '#22c55e' : (c.need?.status === 'incomplete' ? '#fbbf24' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
+                                                    <span style="font-size:9px; color:${c.need?.status === 'optimized' ? 'var(--status-success)' : (c.need?.status === 'incomplete' ? 'var(--status-info)' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
                                                 </div>
                                             </div>
                                         `).join('')}
                                         ${nonVitrine.map(c => {
             const cName = (LANG === 'fr' ? c.nom : (c.enName || c.nom));
             return `
-                                            <div style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:1px dashed rgba(255,255,255,0.15); opacity:0.6; filter:grayscale(20%); cursor:pointer; transition:transform 0.15s ease;"
+                                            <div style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:1px dashed var(--divider-subtle); opacity:0.6; filter:grayscale(20%); cursor:pointer; transition:transform 0.15s ease;"
                                                  onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.nom.replace(/'/g, "\\'")}', '${rec.setKey}')"
                                                  onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                 <img src="${c.image}" alt="${cName}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">

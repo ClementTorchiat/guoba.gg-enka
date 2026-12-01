@@ -146,7 +146,7 @@ const lanterns = Array.from({ length: 25 });
     :global(.knot) {
         position: absolute;
         top: -10px;
-        filter: drop-shadow(0 2px 5px var(--shadow-subtle));
+        filter: drop-shadow(0 2px 5px var(--shadow-elevation));
         animation: sway-knot 4s ease-in-out infinite alternate;
         transform-origin: top center;
     }
@@ -176,63 +176,22 @@ const lanterns = Array.from({ length: 25 });
         transform: rotate(15deg);
         pointer-events: none;
         z-index: 10;
-        filter: drop-shadow(0 2px 4px var(--shadow-subtle));
+        filter: drop-shadow(0 2px 4px var(--shadow-elevation));
     }
 </style>
 
 <script>
-    document.addEventListener("astro:page-load", () => {
-        const logoContainer = document.querySelector(".sidebar-title-container") as HTMLElement | null;
-        if (logoContainer && !document.querySelector(".lanternrite-logo-icon")) {
-            logoContainer.style.position = "relative";
-            const iconTemplate = document.getElementById("lanternrite-logo-template") as HTMLTemplateElement | null;
-            if (iconTemplate) {
-                logoContainer.appendChild(iconTemplate.content.cloneNode(true));
-            }
-        }
+    import { initSeasonalDecorations } from "../scripts/seasonalDecorations";
 
-        const mainContent = document.querySelector(".main-content") as HTMLElement | null;
-        if (mainContent && !document.querySelector(".chinese-knots-container")) {
-            mainContent.style.position = "relative";
-            const knotsTemplate = document.getElementById("lanternrite-knots-template") as HTMLTemplateElement | null;
-            if (knotsTemplate) {
-                mainContent.appendChild(knotsTemplate.content.cloneNode(true));
-            }
-        }
-
-        function updateVisibility() {
-            const profile = document.getElementById("player-profile");
-            const decorations = document.getElementById("lanternrite-decorations");
-            const icon = document.querySelector(".lanternrite-logo-icon") as HTMLElement | null;
-            const knots = document.querySelector(".chinese-knots-container") as HTMLElement | null;
-            const homeTitle = document.getElementById("home-title");
-
-            if (homeTitle && !document.getElementById("lanternrite-home-text")) {
-                const span = document.createElement("span");
-                span.id = "lanternrite-home-text";
-                span.textContent = (window as any).t ? (window as any)("home.event.lanternrite") : "Joyeux Festival des lanternes !";
-                span.style.fontSize = "14px";
-                span.style.color = "var(--text-grey)";
-                span.style.fontWeight = "normal";
-                span.style.marginLeft = "8px";
-                span.style.fontFamily = "ShinShin, sans-serif";
-                homeTitle.appendChild(span);
-            }
-
-            const textNode = document.getElementById("lanternrite-home-text");
-
-            if (profile) {
-                const isProfileActive = profile.innerHTML.trim().length > 0;
-                if (decorations) decorations.style.display = isProfileActive ? "none" : "block";
-                if (icon) icon.style.display = isProfileActive ? "none" : "block";
-                if (knots) knots.style.display = isProfileActive ? "none" : "block";
-                if (textNode) textNode.style.display = isProfileActive ? "none" : "block";
-            }
-        }
-
-        updateVisibility();
-
-        const observer = new MutationObserver(updateVisibility);
-        if (document.body) observer.observe(document.body, { childList: true, subtree: true });
+    initSeasonalDecorations({
+        decorationsId: "lanternrite-decorations",
+        logoSelector: ".lanternrite-logo-icon",
+        logoTemplateId: "lanternrite-logo-template",
+        contentSelector: ".chinese-knots-container",
+        contentTemplateId: "lanternrite-knots-template",
+        contentDisplay: "block",
+        homeTextId: "lanternrite-home-text",
+        homeTextI18nKey: "home.event.lanternrite",
+        homeTextFallback: "Joyeux Festival des lanternes !",
     });
 </script>

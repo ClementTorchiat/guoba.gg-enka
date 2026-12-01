@@ -373,15 +373,15 @@ export function getGlobalGrade(pts, maxPossibleRolls = 45.0) {
 }
 
 export function getGradeColor(grade) {
-    if (grade.includes("ARCHON")) return "#00FFFF";
-    if (grade.includes("WTF")) return "#FF0080";
-    if (grade.includes("SSS")) return "#FF4500";
-    if (grade.includes("SS")) return "#FFA500";
-    if (grade.includes("S")) return "#FFD700";
-    if (grade.includes("A")) return "#C66EFF";
-    if (grade.includes("B")) return "#4D94FF";
+    if (grade.includes("ARCHON")) return "var(--grade-archon)";
+    if (grade.includes("WTF")) return "var(--grade-wtf)";
+    if (grade.includes("SSS")) return "var(--grade-sss)";
+    if (grade.includes("SS")) return "var(--grade-ss)";
+    if (grade.includes("S")) return "var(--grade-s)";
+    if (grade.includes("A")) return "var(--grade-a)";
+    if (grade.includes("B")) return "var(--grade-b)";
 
-    return "#aaa";
+    return "var(--grade-default)";
 }
 
 export function generateScoreBar(totalRolls, currentGrade, maxPossibleRolls = 45) {
@@ -666,7 +666,7 @@ export function simulateDeadStatReplacements(persoObj, config) {
 
         if (replacements.length > 0) {
             const pieceName = t('artifact.' + art.type);
-            const deadText = replacements.map(r => `<span style="color:#ff6b6b">${r.dead}</span>`).join(t('ui.and'));
+            const deadText = replacements.map(r => `<span style="color:var(--status-danger)">${r.dead}</span>`).join(t('ui.and'));
             const targetText = replacements.map(r => `<span style="color:var(--accent-gold)">${r.target}</span>`).join(t('ui.and'));
             const gainText = replacements.map(r => `
                 <div style="display: flex; flex-direction: row; align-items: center; color: var(--accent-gold); ">
@@ -698,7 +698,7 @@ export function calculateRerollMetrics(artifact, config) {
             risk: 0,
             badge: {
                 text: t('reroll.na.stars', artifact.stars ?? '?'),
-                color: "#6b7280"
+                color: "var(--status-neutral)"
             }
         };
     }
@@ -709,7 +709,7 @@ export function calculateRerollMetrics(artifact, config) {
             risk: 0,
             badge: {
                 text: t('reroll.na.stars', 4),
-                color: "#6b7280"
+                color: "var(--status-neutral)"
             }
         };
     }
@@ -720,7 +720,7 @@ export function calculateRerollMetrics(artifact, config) {
             risk: 0,
             badge: {
                 text: t('reroll.na.level', artifact.level ?? 0),
-                color: "#6b7280"
+                color: "var(--status-neutral)"
             }
         };
     }
@@ -777,18 +777,18 @@ export function calculateRerollMetrics(artifact, config) {
     if (risk > 99) risk = 99;
     if (risk < 1) risk = 1;
 
-    let badge = { text: t('reroll.neutral'), color: "var(--text-muted)" };
+    let badge = { text: t('reroll.neutral'), color: "var(--status-neutral)" };
 
     if ((sortedTerrain[0] || 0) === 0 && (sortedTerrain[1] || 0) === 0) {
-        badge = { text: t("reroll.trash"), color: "#4b5563" };
+        badge = { text: t("reroll.trash"), color: "var(--status-neutral)" };
     } else if (risk > 75) {
-        badge = { text: t("reroll.tooRisky"), color: "#ef4444" };
+        badge = { text: t("reroll.tooRisky"), color: "var(--status-danger)" };
     } else if (potential > 40 && risk < 35) {
-        badge = { text: t("reroll.recommended"), color: "var(--accent-green)" };
+        badge = { text: t("reroll.recommended"), color: "var(--status-success)" };
     } else if (potential > 15) {
-        badge = { text: t("reroll.optimizable"), color: "#3b82f6" };
+        badge = { text: t("reroll.optimizable"), color: "var(--status-warning)" };
     } else {
-        badge = { text: t("reroll.notWorth"), color: "#f97316" };
+        badge = { text: t("reroll.notWorth"), color: "var(--status-danger)" };
     }
 
     return {

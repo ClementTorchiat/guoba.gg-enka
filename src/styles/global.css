@@ -106,10 +106,27 @@
     transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
+#theme-custom-menu {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
 .custom-select-menu.show {
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
+}
+
+#server-quick-menu {
+    bottom: auto !important;
+    top: calc(100% + 4px) !important;
+    margin-bottom: 0 !important;
+    transform: translateY(-8px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+}
+
+#server-quick-menu.show {
+    transform: translateY(0);
 }
 
 .custom-select-item {
@@ -137,8 +154,28 @@
     width: 16px;
     height: 16px;
     border-radius: 4px;
-    border: 1px solid rgb(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     flex-shrink: 0;
+}
+
+html[data-theme="abyssal"] #active-theme-dot {
+    border-color: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="sea"] #active-theme-dot {
+    border-color: rgba(75, 195, 247, 0.55);
+}
+
+html[data-theme="wish"] #active-theme-dot {
+    border-color: rgba(167, 139, 250, 0.55);
+}
+
+html[data-theme="celestia"] #active-theme-dot {
+    border-color: rgba(211, 188, 142, 0.75);
+}
+
+html[data-theme="frostmoon"] #active-theme-dot {
+    border-color: rgba(134, 213, 247, 0.72);
 }
 
 .data-select-container {
@@ -211,57 +248,129 @@
     border-radius: 3px;
 }
 
-:root,
-html[data-theme="dark"] {
-    --bg-base: #323338;
-    --bg-panel: #2C2D32;
-    --bg-hover: rgb(61, 62, 67);
-    --bg-active: rgb(52, 53, 58);
-    --bg-card: #1e2024;
+:root {
+    --bg-base: #181926;
+    --bg-panel: #242536;
+    --bg-hover: #32344A;
+    --bg-active: #3B3E5A;
+    --bg-card: #1c1e2d;
 
     --text-always-white: #ffffff;
     --text-primary: #ffffff;
     --text-secondary: rgba(255, 255, 255, 0.6);
-    --text-grey: #c2c2c2;
+    --text-grey: #adadad;
     --text-strong: #e8ecf4;
     --text-muted: #9ca3af;
     --border-subtle: rgba(255, 255, 255, 0.4);
-    --border-color: #2d3342;
+    --border-color: #35374e;
     --dotted-line: rgba(255, 255, 255, 0.25);
 
-    --ob-bg-button-dark: #1e2229;
+    --ob-bg-button-dark: #32344A;
 
     --accent-gold: #FFB13B;
     --accent-green: #22c55e;
 
+    --status-success: #22c55e;
+    --status-success-bg: rgba(34, 197, 94, 0.12);
+    --status-warning: #fb923c;
+    --status-warning-bg: rgba(251, 146, 60, 0.12);
+    --status-danger: #ef4444;
+    --status-danger-bg: rgba(239, 68, 68, 0.12);
+    --status-info: #fbbf24;
+    --status-info-bg: rgba(251, 191, 36, 0.12);
+    --status-neutral: #9ca3af;
+    --status-neutral-bg: rgba(156, 163, 175, 0.12);
+
+    --roll-weak: #6CED75;
+    --roll-mid: #00E497;
+    --roll-strong: #00BFE9;
+    --roll-perfect: #EE72F7;
+
+    --rarity-1: #6b7280;
+    --rarity-2: #4ade80;
+    --rarity-3: #60a5fa;
+    --rarity-4: #c084fc;
+    --rarity-5: #FFB13B;
+
     --shadow-very-subtle: rgba(0, 0, 0, 0.1);
-    --shadow-subtle: rgba(0, 0, 0, 0.2)
+    --shadow-subtle: rgba(0, 0, 0, 0.2);
+    --shadow-elevation: rgba(0, 0, 0, 0.2);
+
+    --bg-track: rgba(0, 0, 0, 0.25);
+    --divider-subtle: rgba(255, 255, 255, 0.08);
+    --border-inactive: rgba(255, 255, 255, 0.2);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #aaaaaa;
 }
 
 html[data-theme="abyssal"] {
     --bg-base: #000000;
-    --bg-panel: #181818;
-    --bg-hover: #1E1E1E;
-    --bg-active: #252525;
-    --bg-card: #111111;
+    --bg-body: #000000;
+    --bg-panel: #0A0A0D;
+    --bg-hover: #1D1D24;
+    --bg-active: #2B2B36;
+    --bg-card: #050507;
 
     --text-always-white: #ffffff;
     --text-primary: #ffffff;
-    --text-secondary: rgba(255, 255, 255, 0.6);
-    --text-grey: #aaaaaa;
-    --text-strong: #e8ecf4;
-    --text-muted: #9ca3af;
-    --border-subtle: rgba(255, 255, 255, 0.4);
-    --border-color: #2a2a2a;
-    --dotted-line: rgba(255, 255, 255, 0.25);
+    --text-secondary: rgba(255, 255, 255, 0.86);
+    --text-grey: #D8D8E0;
+    --text-strong: #ffffff;
+    --text-muted: #B6B6C4;
+    --border-subtle: rgba(255, 255, 255, 0.72);
+    --border-color: #5C5C68;
+    --dotted-line: rgba(255, 255, 255, 0.5);
 
-    --ob-bg-button-dark: #1E1E1E;
+    --ob-bg-button-dark: #16161B;
 
-    --accent-gold: #FFB13B;
-    --accent-green: #22c55e;
+    --accent-gold: #FFD147;
+    --accent-green: #4ADE80;
 
-    --shadow-very-subtle: rgba(0, 0, 0, 0.1);
-    --shadow-subtle: rgba(0, 0, 0, 0.2)
+    --status-success: #4ADE80;
+    --status-success-bg: rgba(74, 222, 128, 0.18);
+    --status-warning: #FFA94D;
+    --status-warning-bg: rgba(255, 169, 77, 0.18);
+    --status-danger: #FF6B6B;
+    --status-danger-bg: rgba(255, 107, 107, 0.18);
+    --status-info: #FFE066;
+    --status-info-bg: rgba(255, 224, 102, 0.16);
+    --status-neutral: #D4D4E0;
+    --status-neutral-bg: rgba(212, 212, 224, 0.18);
+
+    --roll-weak: #6CED75;
+    --roll-mid: #00E497;
+    --roll-strong: #00BFE9;
+    --roll-perfect: #EE72F7;
+
+    --rarity-1: #9ca3af;
+    --rarity-2: #4ade80;
+    --rarity-3: #60a5fa;
+    --rarity-4: #c084fc;
+    --rarity-5: #FFB13B;
+
+    --shadow-very-subtle: rgba(255, 255, 255, 0.08);
+    --shadow-subtle: rgba(255, 255, 255, 0.12);
+    --shadow-elevation: rgba(0, 0, 0, 0.85);
+
+    --bg-track: rgba(255, 255, 255, 0.14);
+    --divider-subtle: rgba(255, 255, 255, 0.24);
+    --border-inactive: rgba(255, 255, 255, 0.44);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #d4d4dc;
 }
 
 html[data-theme="sea"] {
@@ -286,8 +395,44 @@ html[data-theme="sea"] {
     --accent-gold: #FFB13B;
     --accent-green: #22c55e;
 
+    --status-success: #22c55e;
+    --status-success-bg: rgba(34, 197, 94, 0.12);
+    --status-warning: #fb923c;
+    --status-warning-bg: rgba(251, 146, 60, 0.12);
+    --status-danger: #ef4444;
+    --status-danger-bg: rgba(239, 68, 68, 0.12);
+    --status-info: #fbbf24;
+    --status-info-bg: rgba(251, 191, 36, 0.12);
+    --status-neutral: #9ca3af;
+    --status-neutral-bg: rgba(156, 163, 175, 0.12);
+
+    --roll-weak: #6CED75;
+    --roll-mid: #00E497;
+    --roll-strong: #00BFE9;
+    --roll-perfect: #EE72F7;
+
+    --rarity-1: #6b7280;
+    --rarity-2: #4ade80;
+    --rarity-3: #60a5fa;
+    --rarity-4: #c084fc;
+    --rarity-5: #FFB13B;
+
     --shadow-very-subtle: rgba(0, 0, 0, 0.1);
-    --shadow-subtle: rgba(0, 0, 0, 0.2)
+    --shadow-subtle: rgba(0, 0, 0, 0.2);
+    --shadow-elevation: rgba(0, 0, 0, 0.2);
+
+    --bg-track: rgba(0, 0, 0, 0.25);
+    --divider-subtle: rgba(255, 255, 255, 0.08);
+    --border-inactive: rgba(255, 255, 255, 0.2);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #aaaaaa;
 }
 
 html[data-theme="wish"] {
@@ -312,10 +457,47 @@ html[data-theme="wish"] {
     --accent-gold: #FFB13B;
     --accent-green: #22c55e;
 
+    --status-success: #22c55e;
+    --status-success-bg: rgba(34, 197, 94, 0.12);
+    --status-warning: #fb923c;
+    --status-warning-bg: rgba(251, 146, 60, 0.12);
+    --status-danger: #ef4444;
+    --status-danger-bg: rgba(239, 68, 68, 0.12);
+    --status-info: #fbbf24;
+    --status-info-bg: rgba(251, 191, 36, 0.12);
+    --status-neutral: #9ca3af;
+    --status-neutral-bg: rgba(156, 163, 175, 0.12);
+
+    --roll-weak: #6CED75;
+    --roll-mid: #00E497;
+    --roll-strong: #00BFE9;
+    --roll-perfect: #EE72F7;
+
+    --rarity-1: #6b7280;
+    --rarity-2: #4ade80;
+    --rarity-3: #60a5fa;
+    --rarity-4: #c084fc;
+    --rarity-5: #FFB13B;
+
     --shadow-very-subtle: rgba(0, 0, 0, 0.1);
-    --shadow-subtle: rgba(0, 0, 0, 0.2)
+    --shadow-subtle: rgba(0, 0, 0, 0.2);
+    --shadow-elevation: rgba(0, 0, 0, 0.2);
+
+    --bg-track: rgba(0, 0, 0, 0.25);
+    --divider-subtle: rgba(255, 255, 255, 0.08);
+    --border-inactive: rgba(255, 255, 255, 0.2);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #aaaaaa;
 }
 
+/*
 html[data-theme="guild"] {
     --bg-base: #2F2620;
     --bg-panel: #3D332C;
@@ -338,8 +520,232 @@ html[data-theme="guild"] {
     --accent-gold: #FFB13B;
     --accent-green: #22c55e;
 
+    --status-success: #22c55e;
+    --status-success-bg: rgba(34, 197, 94, 0.12);
+    --status-warning: #fb923c;
+    --status-warning-bg: rgba(251, 146, 60, 0.12);
+    --status-danger: #ef4444;
+    --status-danger-bg: rgba(239, 68, 68, 0.12);
+    --status-info: #fbbf24;
+    --status-info-bg: rgba(251, 191, 36, 0.12);
+    --status-neutral: #9ca3af;
+    --status-neutral-bg: rgba(156, 163, 175, 0.12);
+
+    --roll-weak: #6CED75;
+    --roll-mid: #00E497;
+    --roll-strong: #00BFE9;
+    --roll-perfect: #EE72F7;
+
+    --rarity-1: #6b7280;
+    --rarity-2: #4ade80;
+    --rarity-3: #60a5fa;
+    --rarity-4: #c084fc;
+    --rarity-5: #FFB13B;
+
     --shadow-very-subtle: rgba(0, 0, 0, 0.1);
-    --shadow-subtle: rgba(0, 0, 0, 0.2)
+    --shadow-subtle: rgba(0, 0, 0, 0.2);
+    --shadow-elevation: rgba(0, 0, 0, 0.2);
+
+    --bg-track: rgba(0, 0, 0, 0.25);
+    --divider-subtle: rgba(255, 255, 255, 0.08);
+    --border-inactive: rgba(255, 255, 255, 0.2);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #aaaaaa;
+}
+*/
+
+html[data-theme="celestia"] {
+    --bg-base: #131926;
+    --bg-body: #131926;
+    --bg-panel: #1B2232;
+    --bg-hover: #242E43;
+    --bg-active: #2D3952;
+    --bg-card: #161C2A;
+
+    --text-always-white: #F4EFE6;
+    --text-primary: #ECE5D8;
+    --text-secondary: rgba(236, 229, 216, 0.68);
+    --text-grey: #C7BFA9;
+    --text-strong: #F7F2E8;
+    --text-muted: #9D9685;
+    --border-subtle: rgba(211, 188, 142, 0.36);
+    --border-color: #323B4F;
+    --dotted-line: rgba(211, 188, 142, 0.28);
+
+    --ob-bg-button-dark: #242E43;
+
+    --accent-gold: #D3BC8E;
+    --accent-champagne: #D3BC8E;
+    --accent-champagne-bright: #E5D1A7;
+    --accent-champagne-border: rgba(211, 188, 142, 0.24);
+    --accent-green: #22c55e;
+
+    --theme-accent: #D3BC8E;
+    --theme-accent-bright: #E5D1A7;
+    --theme-accent-border: rgba(211, 188, 142, 0.24);
+    --theme-accent-border-soft: rgba(211, 188, 142, 0.18);
+    --theme-accent-border-hover: rgba(211, 188, 142, 0.50);
+    --theme-accent-border-strong: rgba(211, 188, 142, 0.65);
+    --theme-accent-hairline: rgba(211, 188, 142, 0.05);
+    --theme-accent-hairline-soft: rgba(211, 188, 142, 0.04);
+    --theme-accent-soft: rgba(211, 188, 142, 0.16);
+    --theme-accent-medium: rgba(211, 188, 142, 0.25);
+    --theme-accent-faint: rgba(168, 134, 72, 0.10);
+    --theme-accent-line: rgba(211, 188, 142, 0.40);
+    --theme-accent-line-subtle: rgba(211, 188, 142, 0.24);
+    --theme-accent-line-strong: rgba(211, 188, 142, 0.38);
+    --theme-accent-line-mid: rgba(211, 188, 142, 0.55);
+    --theme-accent-dot: rgba(211, 188, 142, 0.32);
+    --theme-accent-dot-active: rgba(211, 188, 142, 0.25);
+    --theme-accent-glow: rgba(211, 188, 142, 0.35);
+    --theme-accent-cta-border: rgba(211, 188, 142, 0.70);
+    --theme-sky-1: rgba(68, 94, 152, 0.22);
+    --theme-sky-2: rgba(211, 188, 142, 0.07);
+    --theme-hero-bg: linear-gradient(135deg, rgba(27, 34, 50, 0.96) 0%, rgba(16, 22, 34, 0.98) 100%);
+    --theme-active-bg: linear-gradient(90deg, rgba(211, 188, 142, 0.17) 0%, rgba(45, 57, 82, 0.85) 100%);
+    --theme-sidebar-cta-bg: linear-gradient(135deg, rgba(211, 188, 142, 0.15) 0%, rgba(27, 34, 50, 0.96) 65%);
+    --theme-segmented-bg: linear-gradient(180deg, rgba(211, 188, 142, 0.22) 0%, rgba(45, 57, 82, 0.9) 100%);
+    --theme-cta-text: #161C2A;
+    --theme-cta-hover-bg: #F6F1E7;
+
+    --status-success: #4ade80;
+    --status-success-bg: rgba(74, 222, 128, 0.12);
+    --status-warning: #fb923c;
+    --status-warning-bg: rgba(251, 146, 60, 0.12);
+    --status-danger: #f87171;
+    --status-danger-bg: rgba(248, 113, 113, 0.12);
+    --status-info: #D3BC8E;
+    --status-info-bg: rgba(211, 188, 142, 0.14);
+    --status-neutral: #9D9685;
+    --status-neutral-bg: rgba(157, 150, 133, 0.14);
+
+    --roll-weak: #6CED75;
+    --roll-mid: #00E497;
+    --roll-strong: #00BFE9;
+    --roll-perfect: #EE72F7;
+
+    --rarity-1: #6b7280;
+    --rarity-2: #4ade80;
+    --rarity-3: #60a5fa;
+    --rarity-4: #c084fc;
+    --rarity-5: #FFB13B;
+
+    --shadow-very-subtle: rgba(8, 12, 22, 0.32);
+    --shadow-subtle: rgba(8, 12, 22, 0.45);
+    --shadow-elevation: rgba(4, 7, 15, 0.6);
+
+    --bg-track: rgba(8, 12, 22, 0.45);
+    --divider-subtle: rgba(211, 188, 142, 0.16);
+    --border-inactive: rgba(211, 188, 142, 0.22);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #aaaaaa;
+}
+
+/* --- Thèmes expérimentaux Genshin Impact (facilement retirables individuellement) --- */
+
+html[data-theme="frostmoon"] {
+    --bg-base: #0E1622;
+    --bg-body: #0E1622;
+    --bg-panel: #162233;
+    --bg-hover: #1E2F47;
+    --bg-active: #263B59;
+    --bg-card: #111B29;
+
+    --text-always-white: #EEF5FC;
+    --text-primary: #E4EFFA;
+    --text-secondary: rgba(228, 239, 250, 0.68);
+    --text-grey: #B6C9DC;
+    --text-strong: #F4F9FF;
+    --text-muted: #879CB3;
+    --border-subtle: rgba(134, 213, 247, 0.36);
+    --border-color: #2B3E59;
+    --dotted-line: rgba(134, 213, 247, 0.28);
+
+    --ob-bg-button-dark: #1E2F47;
+
+    --accent-gold: #86D5F7;
+    --accent-green: #22c55e;
+
+    --theme-accent: #86D5F7;
+    --theme-accent-bright: #B3E5FC;
+    --theme-accent-border: rgba(134, 213, 247, 0.26);
+    --theme-accent-border-soft: rgba(134, 213, 247, 0.18);
+    --theme-accent-border-hover: rgba(134, 213, 247, 0.52);
+    --theme-accent-border-strong: rgba(134, 213, 247, 0.66);
+    --theme-accent-hairline: rgba(134, 213, 247, 0.05);
+    --theme-accent-hairline-soft: rgba(134, 213, 247, 0.04);
+    --theme-accent-soft: rgba(134, 213, 247, 0.16);
+    --theme-accent-medium: rgba(134, 213, 247, 0.25);
+    --theme-accent-faint: rgba(74, 144, 204, 0.12);
+    --theme-accent-line: rgba(134, 213, 247, 0.40);
+    --theme-accent-line-subtle: rgba(134, 213, 247, 0.24);
+    --theme-accent-line-strong: rgba(134, 213, 247, 0.38);
+    --theme-accent-line-mid: rgba(134, 213, 247, 0.55);
+    --theme-accent-dot: rgba(134, 213, 247, 0.34);
+    --theme-accent-dot-active: rgba(134, 213, 247, 0.25);
+    --theme-accent-glow: rgba(134, 213, 247, 0.36);
+    --theme-accent-cta-border: rgba(134, 213, 247, 0.70);
+    --theme-sky-1: rgba(74, 144, 204, 0.22);
+    --theme-sky-2: rgba(134, 213, 247, 0.08);
+    --theme-hero-bg: linear-gradient(135deg, rgba(22, 34, 51, 0.96) 0%, rgba(14, 22, 34, 0.98) 100%);
+    --theme-active-bg: linear-gradient(90deg, rgba(134, 213, 247, 0.18) 0%, rgba(38, 59, 89, 0.85) 100%);
+    --theme-sidebar-cta-bg: linear-gradient(135deg, rgba(134, 213, 247, 0.15) 0%, rgba(22, 34, 51, 0.96) 65%);
+    --theme-segmented-bg: linear-gradient(180deg, rgba(134, 213, 247, 0.22) 0%, rgba(38, 59, 89, 0.9) 100%);
+    --theme-cta-text: #0E1622;
+    --theme-cta-hover-bg: #F4F9FF;
+
+    --status-success: #4ade80;
+    --status-success-bg: rgba(74, 222, 128, 0.12);
+    --status-warning: #fb923c;
+    --status-warning-bg: rgba(251, 146, 60, 0.12);
+    --status-danger: #f87171;
+    --status-danger-bg: rgba(248, 113, 113, 0.12);
+    --status-info: #86D5F7;
+    --status-info-bg: rgba(134, 213, 247, 0.14);
+    --status-neutral: #879CB3;
+    --status-neutral-bg: rgba(135, 156, 179, 0.14);
+
+    --roll-weak: #6CED75;
+    --roll-mid: #00E497;
+    --roll-strong: #00BFE9;
+    --roll-perfect: #EE72F7;
+
+    --rarity-1: #6b7280;
+    --rarity-2: #4ade80;
+    --rarity-3: #60a5fa;
+    --rarity-4: #c084fc;
+    --rarity-5: #FFB13B;
+
+    --shadow-very-subtle: rgba(6, 11, 20, 0.34);
+    --shadow-subtle: rgba(6, 11, 20, 0.48);
+    --shadow-elevation: rgba(3, 6, 12, 0.62);
+
+    --bg-track: rgba(6, 11, 20, 0.45);
+    --divider-subtle: rgba(134, 213, 247, 0.16);
+    --border-inactive: rgba(134, 213, 247, 0.22);
+
+    --grade-archon: #00FFFF;
+    --grade-wtf: #FF0080;
+    --grade-sss: #FF4500;
+    --grade-ss: #FFA500;
+    --grade-s: #FFD700;
+    --grade-a: #C66EFF;
+    --grade-b: #4D94FF;
+    --grade-default: #aaaaaa;
 }
 
 /*
@@ -362,6 +768,46 @@ html[data-theme="light"] {
     --ob-bg-button-dark: #f3f4f6;
 
     --accent-gold: #FFB13B;
+    --accent-green: #22c55e;
+
+    --status-success: #16a34a;
+    --status-success-bg: rgba(22, 163, 74, 0.12);
+    --status-warning: #ea580c;
+    --status-warning-bg: rgba(234, 88, 12, 0.12);
+    --status-danger: #dc2626;
+    --status-danger-bg: rgba(220, 38, 38, 0.12);
+    --status-info: #d97706;
+    --status-info-bg: rgba(217, 119, 6, 0.12);
+    --status-neutral: #6b7280;
+    --status-neutral-bg: rgba(107, 114, 128, 0.12);
+
+    --roll-weak: #16a34a;
+    --roll-mid: #059669;
+    --roll-strong: #0284c7;
+    --roll-perfect: #c026d3;
+
+    --rarity-1: #6b7280;
+    --rarity-2: #16a34a;
+    --rarity-3: #2563eb;
+    --rarity-4: #9333ea;
+    --rarity-5: #d97706;
+
+    --shadow-very-subtle: rgba(0, 0, 0, 0.04);
+    --shadow-subtle: rgba(0, 0, 0, 0.06);
+    --shadow-elevation: rgba(0, 0, 0, 0.12);
+
+    --bg-track: rgba(0, 0, 0, 0.1);
+    --divider-subtle: rgba(0, 0, 0, 0.08);
+    --border-inactive: rgba(0, 0, 0, 0.22);
+
+    --grade-archon: #0284c7;
+    --grade-wtf: #db2777;
+    --grade-sss: #dc2626;
+    --grade-ss: #d97706;
+    --grade-s: #b45309;
+    --grade-a: #9333ea;
+    --grade-b: #2563eb;
+    --grade-default: #6b7280;
 }*/
 
 * {
@@ -469,11 +915,14 @@ main {
 
 .search-container {
     position: relative;
+    background: var(--bg-panel);
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
 }
 
 .search-input {
     width: 100%;
-    background: var(--bg-panel);
+    background: transparent;
     border: none;
     border-radius: 8px;
     font-family: 'ShinShin', sans-serif;
@@ -481,6 +930,7 @@ main {
     padding-left: 15px;
     padding-top: 17px;
     padding-bottom: 14px;
+    padding-right: 86px;
     color: var(--text-primary);
 }
 
@@ -501,8 +951,8 @@ main {
     position: absolute;
     top: 5px;
     right: 5px;
-    height: calc(100% - 10px);
-    aspect-ratio: 1 / 1;
+    height: 38px;
+    width: 38px;
     padding: 0;
     display: flex;
     align-items: center;
@@ -516,6 +966,81 @@ main {
 
 .search-btn:hover {
     background-color: var(--bg-hover);
+}
+
+.search-btn.refresh-btn {
+    right: 44px;
+    color: var(--text-primary);
+    opacity: 0.85;
+    transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.search-btn.refresh-btn:hover:not(:disabled) {
+    opacity: 1;
+}
+
+.search-btn.refresh-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.search-btn.refresh-btn:disabled:hover {
+    background-color: transparent;
+}
+
+.search-btn.refresh-btn.is-spinning svg {
+    animation: refresh-spin 0.8s linear infinite;
+}
+
+@keyframes refresh-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Cooldown expansion under search bar */
+.search-cooldown-bar {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+    pointer-events: none;
+}
+
+.search-cooldown-bar.is-active {
+    max-height: 40px;
+    opacity: 1;
+}
+
+.search-cooldown-line {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    margin: 0 12px;
+}
+
+.search-cooldown-info {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px 9px 14px;
+    font-size: 11px;
+    color: var(--text-muted, rgba(255, 255, 255, 0.55));
+    user-select: none;
+}
+
+.search-cooldown-icon {
+    flex-shrink: 0;
+    color: currentColor;
+    opacity: 0.85;
+    animation: cooldown-pulse 2s infinite ease-in-out;
+}
+
+@keyframes cooldown-pulse {
+    0%, 100% { opacity: 0.7; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
 }
 
 .sidebar-characters {
@@ -2221,6 +2746,7 @@ main {
 .recent-account-card-wrapper {
     width: calc(50% - 10px);
     height: 82px;
+    flex-shrink: 0;
     position: relative;
     cursor: pointer;
     transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease;
@@ -2243,7 +2769,7 @@ main {
 
 .recent-account-card-wrapper:hover {
     transform: scale(1.02) translateY(-2px);
-    box-shadow: 0 10px 20px var(--shadow-subtle);
+    box-shadow: 0 10px 20px var(--shadow-elevation);
 }
 
 .recent-account-card-wrapper:hover::after {
@@ -3968,7 +4494,7 @@ input:checked+.toggle-track .star-4 {
     border-radius: 16px;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 8px 32px var(--shadow-subtle);
+    box-shadow: 0 8px 32px var(--shadow-elevation);
 }
 
 .roadmap-header-hero::after {
@@ -4169,6 +4695,50 @@ input:checked+.toggle-track .star-4 {
 }
 
 .roadmap-segmented-item.active {
+    background: var(--bg-active);
+    color: var(--text-always-white);
+}
+
+.roadmap-subnav-group {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    background: var(--shadow-subtle);
+    border-radius: 8px;
+    padding: 4px;
+    gap: 4px;
+    box-sizing: border-box;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+
+.roadmap-subnav-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 140px;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: normal;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.roadmap-subnav-item:hover:not(.active) {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.roadmap-subnav-item.active {
     background: var(--bg-active);
     color: var(--text-always-white);
 }
@@ -4819,6 +5389,25 @@ input:checked+.toggle-track .star-4 {
     color: var(--text-muted, #94a3b8);
 }
 
+/* --- FICHE DU RÉSUMÉ DES CLASSEMENTS (ROADMAP) --- */
+.roadmap-ranking-card {
+    cursor: pointer;
+    user-select: none;
+}
+
+.roadmap-ranking-card:hover {
+    filter: brightness(1.06);
+}
+
+.roadmap-ranking-card:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px;
+}
+
+.roadmap-ranking-card:active {
+    transform: translateY(0);
+}
+
 /* Base Transitions for Morphing */
 .sidebar {
     transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -4984,6 +5573,11 @@ input:checked+.toggle-track .star-4 {
 
 .sidebar.sidebar-collapsed .search-input::placeholder {
     color: transparent;
+}
+
+.sidebar.sidebar-collapsed .search-cooldown-bar,
+.sidebar.sidebar-collapsed .refresh-btn {
+    display: none !important;
 }
 
 .sidebar.sidebar-collapsed .search-btn,
@@ -5261,7 +5855,7 @@ input:checked+.toggle-track .star-4 {
     background-color: var(--text-grey);
     transition: 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
     border-radius: 50%;
-    box-shadow: 0 2px 4px var(--shadow-subtle);
+    box-shadow: 0 2px 4px var(--shadow-elevation);
 }
 
 .toggle-switch input:checked+.toggle-slider {
@@ -5501,4 +6095,706 @@ html.reduce-transparency .modern-splash-tint {
 .link-button-404:hover {
     background-color: var(--bg-hover) !important;
     transform: translateY(-1px);
+}
+
+/* --- DASHBOARD ACCUEIL MODERNE --- */
+.dash-container {
+    display: flex;
+    gap: 28px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.dash-col-left {
+    min-height: 0;
+}
+
+.dash-left-top {
+    flex-shrink: 0;
+}
+
+.dash-left-bottom {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.dash-recent-header {
+    flex-shrink: 0;
+}
+
+.dash-recent-list-wrapper {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+}
+
+.dash-recent-list {
+    position: absolute;
+    top: -14px;
+    left: -18px;
+    right: -18px;
+    bottom: 0;
+    padding: 14px 18px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.dash-recent-list>.recent-account-card-wrapper {
+    flex-shrink: 0;
+}
+
+.dash-recent-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.dash-recent-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.dash-recent-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+.dash-recent-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.dash-widget {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stygian-tip-pill {
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.stygian-tip-pill.good {
+    background: rgba(37, 96, 89, 0.4) !important;
+}
+
+.stygian-tip-pill.bad {
+    background: rgba(88, 39, 31, 0.4) !important;
+}
+
+.dash-farming-slide {
+    animation: dashFadeIn 0.35s ease;
+}
+
+.dash-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    height: 10px;
+}
+
+.dash-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, border-radius 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.dash-dot:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.5);
+    transform: scale(1.2);
+}
+
+.dash-dot.active {
+    width: 24px;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: default;
+}
+
+.dash-dot-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--text-always-white, #ffffff);
+}
+
+.dash-dot.active .dash-dot-fill {
+    animation: dashDotProgress 5.5s linear forwards;
+}
+
+#dash-farming-carousel:hover .dash-dot.active .dash-dot-fill {
+    animation-play-state: paused;
+}
+
+@keyframes dashDotProgress {
+    from {
+        width: 0%;
+    }
+    to {
+        width: 100%;
+    }
+}
+
+@keyframes dashFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 960px) {
+    .dash-container {
+        flex-direction: column !important;
+    }
+
+    .dash-col-right {
+        min-width: 100% !important;
+    }
+
+    .dash-recent-list-wrapper {
+        position: static !important;
+        flex: none !important;
+    }
+
+    .dash-recent-list {
+        position: static !important;
+        max-height: 480px;
+        margin: -14px -18px 0 -18px !important;
+        padding: 14px 18px !important;
+    }
+}
+
+/* ==========================================================================
+   RÈGLES STRUCTURELLES GENSHIN IMPACT (PARTAGÉES POUR NUIT CÉLESTE & THÈMES EXPÉRIMENTAUX)
+   ========================================================================== */
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) body,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) main {
+    background:
+        radial-gradient(ellipse at 78% 10%, var(--theme-sky-1) 0%, transparent 52%),
+        radial-gradient(ellipse at 16% 88%, var(--theme-sky-2) 0%, transparent 48%),
+        var(--bg-base);
+}
+
+/* Titres principaux */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #home-title,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget h3,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-recent-header,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar-title h2,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .coaching-row h2,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #advice-section-container h3,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-main-title,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-header h2,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-main-wrapper h3,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-card-title,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .static-page-title,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .static-section-title,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #login-modal h3,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #settings-modal h3,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #settings-modal h4,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .custom-title,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .ob-logo-text,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .ob-title {
+    color: var(--theme-accent-bright) !important;
+}
+
+/* Filets fins & double bordure intérieure Hoyoverse */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar-characters,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar-static-nav,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .search-container,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #sidebar-collapse-btn,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .customization-bar,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .custom-select-menu,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .data-select-menu,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #login-modal,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #settings-modal,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .ob-card,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .modal-content,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .static-card,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .team-card,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .leaderboards-container,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #searchInput,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #sortDropdownBtn,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .lb-back-btn,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .pag-btn,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-help,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-export,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-team > .custom-dropdown-btn,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) span.main-content-menu-team,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #toolbar-controls > div[style*="var(--bg-panel)"],
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-er > div,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #user-account,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #user-account-login-btn,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-segmented-group,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-subnav-group,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-ranking-card,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .maturity-score-box,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .maturity-stat-item,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .quickwin-item,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-filter-btn,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-pill,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-main-wrapper .button-unlink,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) [data-action="toggle-roadmap-target-grade-dropdown"],
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) [data-action="toggle-roadmap-focus-dropdown"]:not([style*="59, 130, 246"]),
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #roadmap-target-grade-dropdown-menu,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #roadmap-focus-dropdown-menu,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .custom-select-container > .link-button,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #global-evaluation {
+    border: 1px solid var(--theme-accent-border) !important;
+    box-shadow: inset 0 0 0 1px var(--theme-accent-hairline), 0 4px 16px rgba(4, 7, 15, 0.36);
+}
+
+/* Modules du Bilan du compte (Roadmap) : cartes intérieures (hors cartes focus bleues) */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-main-wrapper div[style*="background:var(--bg-panel)"]:not([style*="59,130,246"]):not([style*="59, 130, 246"]),
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-main-wrapper div[style*="background: var(--bg-panel)"]:not([style*="59,130,246"]):not([style*="59, 130, 246"]),
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-main-wrapper .ob-grid-card:not([style*="59,130,246"]):not([style*="59, 130, 246"]) {
+    border: 1px solid var(--theme-accent-border) !important;
+    box-shadow: inset 0 0 0 1px var(--theme-accent-hairline-soft), 0 4px 14px rgba(4, 7, 15, 0.28);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) [data-action="toggle-roadmap-focus-dropdown"][style*="59, 130, 246"] {
+    border: 1px solid var(--theme-accent-border-strong) !important;
+    box-shadow: 0 0 12px var(--theme-accent-soft);
+}
+
+/* Modules d'Analyse & Conseils (préserve les border-left / border-top de statut inline) */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #advice-section-container div[style*="background:var(--bg-panel)"]:not([style*="width: 54px"]),
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #advice-section-container div[style*="background: var(--bg-panel)"]:not([style*="width: 54px"]),
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #advice-section-container .card.buffs-card {
+    border: 1px solid var(--theme-accent-border);
+    box-shadow: inset 0 0 0 1px var(--theme-accent-hairline-soft), 0 4px 14px rgba(4, 7, 15, 0.28);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #advice-section-container p[style*="border-left: 3px solid var(--text-grey)"] {
+    border-left-color: var(--theme-accent-line-mid) !important;
+}
+
+/* Évaluation globale : séparateurs verticaux */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #global-evaluation > div > div[style*="border-right"] {
+    border-right-color: var(--theme-accent-line-subtle) !important;
+}
+
+/* Sous-cartes du dashboard d'accueil & boutons pied de page */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget .stygian-boss-card,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget [onclick^="openRoadmapFromHome"],
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .links > .link-button,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .links > .link-button-coffee {
+    border: 1px solid var(--theme-accent-border-soft);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-help:hover,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-export:hover,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #sidebar-collapse-btn:hover,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-ranking-card:hover,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) [data-action="toggle-roadmap-target-grade-dropdown"]:hover,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) [data-action="toggle-roadmap-focus-dropdown"]:hover,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .custom-select-container > .link-button:hover {
+    border-color: var(--theme-accent-border-hover) !important;
+}
+
+/* Séparateurs & lignes d'accent */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .character-header {
+    border-bottom-color: var(--theme-accent-border);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .coaching-row h2,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-header > div:first-child {
+    border-bottom: 1px solid var(--theme-accent-line-strong) !important;
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-card-header {
+    border-bottom: 1px solid var(--theme-accent-line-subtle);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .static-divider,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .custom-divider,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .snav-separator,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .search-cooldown-line {
+    background: linear-gradient(90deg, transparent, var(--theme-accent-line), transparent);
+    opacity: 1;
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar-archive-divider::before,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar-archive-divider::after {
+    background-color: var(--theme-accent-line-mid);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar-archive-divider-text {
+    color: var(--theme-accent);
+}
+
+/* Navigation latérale & sélection active */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .snav-item--active,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .char-card.active {
+    background: var(--theme-active-bg);
+    box-shadow: inset 2px 0 0 var(--theme-accent);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-sidebar-btn {
+    background: var(--theme-sidebar-cta-bg);
+    border: 1px solid var(--theme-accent-border);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-sidebar-btn:hover,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-sidebar-btn.active {
+    border-color: var(--theme-accent-border-strong);
+    box-shadow: 0 0 14px var(--theme-accent-soft);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-btn-icon,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-card-icon {
+    border: 1px solid var(--theme-accent-dot-active);
+    color: var(--theme-accent-bright);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-subnav-item.active,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-segmented-item.active,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-filter-btn.active,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .custom-toggle-btn.active,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .custom-segmented-item.active {
+    background: var(--theme-segmented-bg);
+    color: var(--text-strong);
+    box-shadow: inset 0 0 0 1px var(--theme-accent-glow);
+}
+
+/* Boutons d'action clairs (style Hoyoverse) */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .ob-btn-next,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #verify-code-btn,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #generate-code-btn {
+    background: var(--text-primary);
+    color: var(--theme-cta-text);
+    border: 1px solid var(--theme-accent-cta-border);
+    border-radius: 999px;
+    box-shadow: 0 2px 10px var(--theme-accent-soft);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .ob-btn-next:hover,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #verify-code-btn:hover,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #generate-code-btn:hover {
+    background: var(--theme-cta-hover-bg) !important;
+    border-color: var(--theme-accent-bright);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .ob-btn-next.ob-final {
+    background: var(--accent-green);
+    color: #0b1610;
+    border-color: rgba(74, 222, 128, 0.6);
+}
+
+/* Indicateurs losanges du carrousel & timeline */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-dot {
+    border-radius: 1.5px;
+    transform: rotate(45deg);
+    background: var(--theme-accent-dot);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-dot:hover:not(.active) {
+    background: var(--theme-accent-border-strong);
+    transform: rotate(45deg) scale(1.2);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-dot.active {
+    transform: rotate(0deg);
+    border-radius: 3px;
+    background: var(--theme-accent-dot-active);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-dot-fill {
+    background: var(--theme-accent-bright);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .timeline-icon {
+    background: var(--theme-accent);
+    box-shadow: 0 0 8px var(--theme-accent-glow);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .timeline-step::before {
+    background: var(--theme-accent-dot-active);
+}
+
+/* Cartes de profil & bannières Enka */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .player-profile-card {
+    border: 1px solid var(--theme-accent-border);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .player-profile-avatar {
+    border: 1.5px solid var(--theme-accent-border-strong);
+    box-shadow: 0 0 10px var(--theme-accent-soft);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .recent-account-card-wrapper::after {
+    border-color: var(--theme-accent-border-soft);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .recent-account-card-wrapper:hover::after {
+    border-color: var(--theme-accent-border-hover);
+    box-shadow: inset 0 0 15px var(--theme-accent-hairline);
+}
+
+/* Hero Roadmap & Tooltips */
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-header-hero {
+    background: var(--theme-hero-bg);
+    border-color: var(--theme-accent-border);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-header-icon {
+    background: linear-gradient(135deg, var(--theme-accent-medium), var(--theme-accent-faint));
+    border-color: var(--theme-accent-line);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #teammate-tooltip,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #roadmap-target-piece-tooltip,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .guoba-color-popover {
+    border: 1px solid var(--theme-accent-border);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #active-theme-dot {
+    border-color: var(--theme-accent);
+    box-shadow: 0 0 6px var(--theme-accent-glow);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar.sidebar-collapsed #user-account,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar.sidebar-collapsed #user-account-login-btn {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar.sidebar-collapsed .user-account-login-icon,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar.sidebar-collapsed .user-account-settings {
+    border: 1px solid var(--theme-accent-border) !important;
+    box-shadow: inset 0 0 0 1px var(--theme-accent-hairline), 0 4px 16px rgba(4, 7, 15, 0.36);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .user-account-login-container {
+    color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   THÈME FOND ABYSSAL (HIGH CONTRAST : NOIR PUR OLED, BLANC VIF & BORDURES NETTES)
+   ========================================================================== */
+
+html[data-theme="abyssal"] body,
+html[data-theme="abyssal"] main {
+    background: #000000;
+}
+
+/* Bordures franches à haut contraste sur les panneaux, modales et contrôles */
+html[data-theme="abyssal"] .sidebar-characters,
+html[data-theme="abyssal"] .sidebar-static-nav,
+html[data-theme="abyssal"] .search-container,
+html[data-theme="abyssal"] #sidebar-collapse-btn,
+html[data-theme="abyssal"] .dash-widget,
+html[data-theme="abyssal"] .customization-bar,
+html[data-theme="abyssal"] .custom-select-menu,
+html[data-theme="abyssal"] .data-select-menu,
+html[data-theme="abyssal"] #login-modal,
+html[data-theme="abyssal"] #settings-modal,
+html[data-theme="abyssal"] .ob-card,
+html[data-theme="abyssal"] .modal-content,
+html[data-theme="abyssal"] .static-card,
+html[data-theme="abyssal"] .team-card,
+html[data-theme="abyssal"] .leaderboards-container,
+html[data-theme="abyssal"] #searchInput,
+html[data-theme="abyssal"] #sortDropdownBtn,
+html[data-theme="abyssal"] .lb-back-btn,
+html[data-theme="abyssal"] .pag-btn,
+html[data-theme="abyssal"] .main-content-menu-help,
+html[data-theme="abyssal"] .main-content-menu-export,
+html[data-theme="abyssal"] .main-content-menu-team > .custom-dropdown-btn,
+html[data-theme="abyssal"] span.main-content-menu-team,
+html[data-theme="abyssal"] #toolbar-controls > div[style*="var(--bg-panel)"],
+html[data-theme="abyssal"] .main-content-menu-er > div,
+html[data-theme="abyssal"] #user-account,
+html[data-theme="abyssal"] #user-account-login-btn,
+html[data-theme="abyssal"] .roadmap-segmented-group,
+html[data-theme="abyssal"] .roadmap-subnav-group,
+html[data-theme="abyssal"] .roadmap-ranking-card,
+html[data-theme="abyssal"] .maturity-score-box,
+html[data-theme="abyssal"] .maturity-stat-item,
+html[data-theme="abyssal"] .quickwin-item,
+html[data-theme="abyssal"] .roadmap-filter-btn,
+html[data-theme="abyssal"] .roadmap-pill,
+html[data-theme="abyssal"] .roadmap-main-wrapper .button-unlink,
+html[data-theme="abyssal"] [data-action="toggle-roadmap-target-grade-dropdown"],
+html[data-theme="abyssal"] [data-action="toggle-roadmap-focus-dropdown"]:not([style*="59, 130, 246"]),
+html[data-theme="abyssal"] #roadmap-target-grade-dropdown-menu,
+html[data-theme="abyssal"] #roadmap-focus-dropdown-menu,
+html[data-theme="abyssal"] .custom-select-container > .link-button,
+html[data-theme="abyssal"] #global-evaluation {
+    border: 1px solid rgba(255, 255, 255, 0.36) !important;
+    box-shadow: none;
+}
+
+/* Modules du Bilan du compte & Analyse/Conseils */
+html[data-theme="abyssal"] .roadmap-main-wrapper div[style*="background:var(--bg-panel)"]:not([style*="59,130,246"]):not([style*="59, 130, 246"]),
+html[data-theme="abyssal"] .roadmap-main-wrapper div[style*="background: var(--bg-panel)"]:not([style*="59,130,246"]):not([style*="59, 130, 246"]),
+html[data-theme="abyssal"] .roadmap-main-wrapper .ob-grid-card:not([style*="59,130,246"]):not([style*="59, 130, 246"]) {
+    border: 1px solid rgba(255, 255, 255, 0.34) !important;
+}
+
+html[data-theme="abyssal"] [data-action="toggle-roadmap-focus-dropdown"][style*="59, 130, 246"] {
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+}
+
+html[data-theme="abyssal"] #advice-section-container div[style*="background:var(--bg-panel)"]:not([style*="width: 54px"]),
+html[data-theme="abyssal"] #advice-section-container div[style*="background: var(--bg-panel)"]:not([style*="width: 54px"]),
+html[data-theme="abyssal"] #advice-section-container .card.buffs-card {
+    border: 1px solid rgba(255, 255, 255, 0.34);
+}
+
+html[data-theme="abyssal"] #advice-section-container p[style*="border-left: 3px solid var(--text-grey)"] {
+    border-left-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+html[data-theme="abyssal"] #global-evaluation > div > div[style*="border-right"] {
+    border-right-color: rgba(255, 255, 255, 0.36) !important;
+}
+
+html[data-theme="abyssal"] .dash-widget .stygian-boss-card,
+html[data-theme="abyssal"] .dash-widget [onclick^="openRoadmapFromHome"],
+html[data-theme="abyssal"] .links > .link-button,
+html[data-theme="abyssal"] .links > .link-button-coffee,
+html[data-theme="abyssal"] .player-profile-card,
+html[data-theme="abyssal"] #teammate-tooltip,
+html[data-theme="abyssal"] #roadmap-target-piece-tooltip,
+html[data-theme="abyssal"] .guoba-color-popover {
+    border: 1px solid rgba(255, 255, 255, 0.38);
+}
+
+html[data-theme="abyssal"] .recent-account-card-wrapper::after {
+    border-color: rgba(255, 255, 255, 0.34);
+}
+
+html[data-theme="abyssal"] .recent-account-card-wrapper:hover::after {
+    border-color: #ffffff;
+}
+
+html[data-theme="abyssal"] .main-content-menu-help:hover,
+html[data-theme="abyssal"] .main-content-menu-export:hover,
+html[data-theme="abyssal"] #sidebar-collapse-btn:hover,
+html[data-theme="abyssal"] .roadmap-ranking-card:hover,
+html[data-theme="abyssal"] [data-action="toggle-roadmap-target-grade-dropdown"]:hover,
+html[data-theme="abyssal"] [data-action="toggle-roadmap-focus-dropdown"]:hover,
+html[data-theme="abyssal"] .custom-select-container > .link-button:hover,
+html[data-theme="abyssal"] .links > .link-button:hover,
+html[data-theme="abyssal"] .links > .link-button-coffee:hover {
+    border-color: #ffffff !important;
+}
+
+/* Séparateurs & lignes visibles */
+html[data-theme="abyssal"] .character-header,
+html[data-theme="abyssal"] .roadmap-card-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.34);
+}
+
+html[data-theme="abyssal"] .coaching-row h2,
+html[data-theme="abyssal"] .roadmap-header > div:first-child {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+html[data-theme="abyssal"] .static-divider,
+html[data-theme="abyssal"] .custom-divider,
+html[data-theme="abyssal"] .snav-separator,
+html[data-theme="abyssal"] .search-cooldown-line,
+html[data-theme="abyssal"] .sidebar-archive-divider::before,
+html[data-theme="abyssal"] .sidebar-archive-divider::after {
+    background: rgba(255, 255, 255, 0.42);
+    opacity: 1;
+}
+
+html[data-theme="abyssal"] .sidebar-archive-divider-text {
+    color: #ffffff;
+}
+
+/* États actifs ultra-lisibles */
+html[data-theme="abyssal"] .snav-item--active,
+html[data-theme="abyssal"] .char-card.active {
+    background: #1C1C24;
+    box-shadow: inset 3px 0 0 #ffffff, inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+html[data-theme="abyssal"] .roadmap-sidebar-btn {
+    background: #14141A;
+    border: 1px solid rgba(255, 255, 255, 0.52);
+}
+
+html[data-theme="abyssal"] .roadmap-sidebar-btn:hover,
+html[data-theme="abyssal"] .roadmap-sidebar-btn.active {
+    border-color: #ffffff;
+    background: #22222C;
+}
+
+html[data-theme="abyssal"] .roadmap-subnav-item.active,
+html[data-theme="abyssal"] .roadmap-segmented-item.active,
+html[data-theme="abyssal"] .roadmap-filter-btn.active,
+html[data-theme="abyssal"] .custom-toggle-btn.active,
+html[data-theme="abyssal"] .custom-segmented-item.active {
+    background: #24242E;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px #ffffff;
+}
+
+/* Boutons d'action principaux Noir sur Blanc */
+html[data-theme="abyssal"] .ob-btn-next,
+html[data-theme="abyssal"] #verify-code-btn,
+html[data-theme="abyssal"] #generate-code-btn {
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #ffffff;
+    font-weight: 700;
+}
+
+html[data-theme="abyssal"] .ob-btn-next:hover,
+html[data-theme="abyssal"] #verify-code-btn:hover,
+html[data-theme="abyssal"] #generate-code-btn:hover {
+    background: #e4e4ec !important;
+}
+
+html[data-theme="abyssal"] .ob-btn-next.ob-final {
+    background: var(--accent-green);
+    color: #000000;
+    border-color: #86efac;
+}
+
+html[data-theme="abyssal"] .dash-dot {
+    background: rgba(255, 255, 255, 0.45);
+}
+
+html[data-theme="abyssal"] .dash-dot.active {
+    background: rgba(255, 255, 255, 0.35);
+}
+
+html[data-theme="abyssal"] .dash-dot-fill {
+    background: #ffffff;
+}
+
+html[data-theme="abyssal"] .roadmap-header-hero {
+    background: #0A0A0D;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+}
+
+html[data-theme="abyssal"] .sidebar.sidebar-collapsed #user-account,
+html[data-theme="abyssal"] .sidebar.sidebar-collapsed #user-account-login-btn {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="abyssal"] .sidebar.sidebar-collapsed .user-account-login-icon,
+html[data-theme="abyssal"] .sidebar.sidebar-collapsed .user-account-settings {
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+}
+
+html[data-theme="abyssal"] .user-account-login-container {
+    color: rgba(255, 255, 255, 0.88);
 }

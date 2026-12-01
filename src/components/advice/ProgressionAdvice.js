@@ -9,7 +9,7 @@ export function getLevelAdvice(persoObj) {
             title: t('advice.level.title'),
             msg: t('advice.level.legendary'),
             maxLevel: 100,
-            barColor: 'var(--accent-green)'
+            barColor: 'var(--status-success)'
         };
     }
     if (lvl >= 95) {
@@ -18,7 +18,7 @@ export function getLevelAdvice(persoObj) {
             title: t('advice.level.title'),
             msg: t('advice.level.ascended'),
             maxLevel: 95,
-            barColor: 'var(--accent-green)'
+            barColor: 'var(--status-success)'
         };
     }
     if (lvl >= 90) {
@@ -27,7 +27,7 @@ export function getLevelAdvice(persoObj) {
             title: t('advice.level.title'),
             msg: t('advice.level.ok'),
             maxLevel: 90,
-            barColor: 'var(--accent-green)'
+            barColor: 'var(--status-success)'
         };
     }
     return {
@@ -35,7 +35,7 @@ export function getLevelAdvice(persoObj) {
         title: t('advice.level.title'),
         msg: t('advice.level.low'),
         maxLevel: 90,
-        barColor: '#ef4444'
+        barColor: 'var(--status-danger)'
     };
 }
 
@@ -65,7 +65,7 @@ export function getWeaponAdvice(persoObj) {
 
 export function renderLevelAdvice(persoObj) {
     const adv = getLevelAdvice(persoObj);
-    const borderColor = adv.type === 'success' ? 'var(--accent-green)' : '#ef4444';
+    const borderColor = adv.type === 'success' ? 'var(--status-success)' : 'var(--status-danger)';
     const pctCurrent = Math.min(((persoObj.level || 1) / adv.maxLevel) * 100, 100);
     const pctTarget = 100;
 
@@ -83,7 +83,7 @@ export function renderLevelAdvice(persoObj) {
             </div>
             
             <div style="width: 100%; position: relative; margin-top:auto;">
-                <div style="width: 100%; height: 16px; background: var(--shadow-subtle); border-radius: 4px; overflow: hidden; position: relative;">
+                <div style="width: 100%; height: 16px; background: var(--bg-track); border-radius: 4px; overflow: hidden; position: relative;">
                     <div style="
                         width: ${pctCurrent}%; 
                         height: 100%; 
@@ -119,7 +119,7 @@ export function renderLevelAdvice(persoObj) {
 
 export function renderWeaponAdvice(persoObj) {
     const adv = getWeaponAdvice(persoObj);
-    const color = adv.type === 'success' ? 'var(--accent-green)' : '#ef4444';
+    const color = adv.type === 'success' ? 'var(--status-success)' : 'var(--status-danger)';
     const weaponLevel = persoObj.weapon ? persoObj.weapon.level : 1;
     const pctCurrent = (weaponLevel / 90) * 100;
     const pctTarget = 100;
@@ -139,7 +139,7 @@ export function renderWeaponAdvice(persoObj) {
             </div>
             
             <div style="width: 100%; position: relative; margin-top:auto;">
-                <div style="width: 100%; height: 16px; background: var(--shadow-subtle); border-radius: 4px; overflow: hidden; position: relative;">
+                <div style="width: 100%; height: 16px; background: var(--bg-track); border-radius: 4px; overflow: hidden; position: relative;">
                     <div style="
                         width: ${pctCurrent}%; 
                         height: 100%; 

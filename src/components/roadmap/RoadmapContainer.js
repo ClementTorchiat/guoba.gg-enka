@@ -4,10 +4,13 @@ import { renderRankingsSummary } from './RankingsSummary.js';
 import { renderMaturityBarometer } from './MaturityBarometer.js';
 import { renderQuickWinsPlan } from './QuickWinsPlan.js';
 import { renderGlobalSwapAdvisor } from './GlobalSwapAdvisor.js';
-import { renderDomainPlanner } from './DomainPlanner.js';
+import { renderDomainPlanner, TARGET_GRADE_OPTIONS, DEFAULT_TARGET_GRADE, TARGET_GRADE_STORAGE_KEY, getSavedTargetGrade } from './DomainPlanner.js';
+import { getGradeColor } from '../../scripts/scoring.js';
 import { renderStrongboxAdvisor } from './StrongboxAdvisor.js';
 import { renderWorstPiecesAudit } from './WorstPiecesAudit.js';
 import { renderElixirCraftAdvisor } from './ElixirCraftAdvisor.js';
+import { renderNextGradeAdvisor } from './NextGradeAdvisor.js';
+import { renderRerollAdvisor } from './RerollAdvisor.js';
 import { renderTeamAdvisor } from './TeamAdvisor.js';
 import { renderBestPiecesShowcase } from './BestPiecesShowcase.js';
 import { renderDailyFarmingRoadmap, renderFarmingAccountTotalBadge } from './DailyFarmingRoadmap.js';
@@ -15,9 +18,94 @@ import './TargetPieceTooltip.js';
 
 let cachedRoadmapCharacters = [];
 
+const ROADMAP_FAMILY_STORAGE_KEY = 'guoba_roadmap_active_family';
+const DEFAULT_ROADMAP_FAMILY = 'overview';
+const ROADMAP_FAMILIES = [
+    { key: 'overview', labelKey: 'roadmap.tabs.overview' },
+    { key: 'action-plan', labelKey: 'roadmap.tabs.actionPlan' },
+    { key: 'artifacts', labelKey: 'roadmap.tabs.artifacts' }
+];
+const VALID_ROADMAP_FAMILIES = ROADMAP_FAMILIES.map(f => f.key);
+
+function getActiveRoadmapFamily() {
+    if (typeof window !== 'undefined' && window.roadmapActiveFamily && VALID_ROADMAP_FAMILIES.includes(window.roadmapActiveFamily)) {
+        return window.roadmapActiveFamily;
+    }
+    if (typeof localStorage !== 'undefined') {
+        const saved = localStorage.getItem(ROADMAP_FAMILY_STORAGE_KEY);
+        if (saved && VALID_ROADMAP_FAMILIES.includes(saved)) {
+            return saved;
+        }
+    }
+    return DEFAULT_ROADMAP_FAMILY;
+}
+
+function rerenderCurrentRoadmap() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    const container = document.getElementById('main-container');
+    if (container && chars.length > 0) {
+        container.innerHTML = renderRoadmapContainer(
+            chars,
+            window.roadmapFocusCharNom,
+            getSavedTargetGrade(),
+            getActiveRoadmapFamily()
+        );
+    }
+}
+
 if (typeof window !== 'undefined') {
+    if (!window.roadmapActiveFamily) {
+        window.roadmapActiveFamily = getActiveRoadmapFamily();
+    }
+
+    if (!window.roadmapFocusCharNom && typeof localStorage !== 'undefined') {
+        window.roadmapFocusCharNom = localStorage.getItem('guoba_roadmap_focus_char') || null;
+    }
+
+    if (!window.roadmapTargetGrade) {
+        window.roadmapTargetGrade = getSavedTargetGrade();
+    }
+
+    window.setRoadmapFamily = function (family) {
+        const validFamily = VALID_ROADMAP_FAMILIES.includes(family) ? family : DEFAULT_ROADMAP_FAMILY;
+        if (window.roadmapActiveFamily === validFamily) return;
+        window.roadmapActiveFamily = validFamily;
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(ROADMAP_FAMILY_STORAGE_KEY, validFamily);
+        }
+        if (typeof window.hideTargetPieceTooltip === 'function') {
+            window.hideTargetPieceTooltip();
+        }
+        rerenderCurrentRoadmap();
+    };
+
+    window.setRoadmapTargetGrade = function (grade) {
+        const validGrade = TARGET_GRADE_OPTIONS.includes(grade) ? grade : DEFAULT_TARGET_GRADE;
+        window.roadmapTargetGrade = validGrade;
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(TARGET_GRADE_STORAGE_KEY, validGrade);
+        }
+        const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+            ? cachedRoadmapCharacters
+            : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+
+        const container = document.getElementById('main-container');
+        if (container && chars.length > 0) {
+            container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom, validGrade);
+        }
+    };
+
     window.setRoadmapFocusChar = function (charNom) {
         window.roadmapFocusCharNom = charNom || null;
+        if (typeof localStorage !== 'undefined') {
+            if (charNom) {
+                localStorage.setItem('guoba_roadmap_focus_char', charNom);
+            } else {
+                localStorage.removeItem('guoba_roadmap_focus_char');
+            }
+        }
         const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
             ? cachedRoadmapCharacters
             : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
@@ -45,10 +133,56 @@ if (typeof window !== 'undefined') {
                 }
             }
 
+            const targetGradeDropdown = document.getElementById('roadmap-target-grade-dropdown-menu');
+            if (targetGradeDropdown && targetGradeDropdown.style.display !== 'none') {
+                const wrapper = e.target.closest('.roadmap-target-grade-selector-wrapper');
+                if (!wrapper) {
+                    targetGradeDropdown.style.display = 'none';
+                    const toggleBtn = document.querySelector('[data-action="toggle-roadmap-target-grade-dropdown"]');
+                    if (toggleBtn) {
+                        const chevron = toggleBtn.querySelector('.target-grade-chevron');
+                        if (chevron) chevron.style.transform = 'rotate(0deg)';
+                    }
+                }
+            }
+
+            const toggleTargetGradeBtn = e.target.closest('[data-action="toggle-roadmap-target-grade-dropdown"]');
+            if (toggleTargetGradeBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (dropdown && dropdown.style.display !== 'none') {
+                    dropdown.style.display = 'none';
+                    const focusChevron = document.querySelector('[data-action="toggle-roadmap-focus-dropdown"] .focus-chevron');
+                    if (focusChevron) focusChevron.style.transform = 'rotate(0deg)';
+                }
+                const dropdownMenu = document.getElementById('roadmap-target-grade-dropdown-menu');
+                if (dropdownMenu) {
+                    const isHidden = dropdownMenu.style.display === 'none';
+                    dropdownMenu.style.display = isHidden ? 'flex' : 'none';
+                    const chevron = toggleTargetGradeBtn.querySelector('.target-grade-chevron');
+                    if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+                }
+                return;
+            }
+
+            const targetGradeBtn = e.target.closest('[data-action="set-roadmap-target-grade"]');
+            if (targetGradeBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const grade = targetGradeBtn.getAttribute('data-grade') || DEFAULT_TARGET_GRADE;
+                window.setRoadmapTargetGrade(grade);
+                return;
+            }
+
             const toggleDropdownBtn = e.target.closest('[data-action="toggle-roadmap-focus-dropdown"]');
             if (toggleDropdownBtn) {
                 e.preventDefault();
                 e.stopPropagation();
+                if (targetGradeDropdown && targetGradeDropdown.style.display !== 'none') {
+                    targetGradeDropdown.style.display = 'none';
+                    const gradeChevron = document.querySelector('[data-action="toggle-roadmap-target-grade-dropdown"] .target-grade-chevron');
+                    if (gradeChevron) gradeChevron.style.transform = 'rotate(0deg)';
+                }
                 const dropdownMenu = document.getElementById('roadmap-focus-dropdown-menu');
                 if (dropdownMenu) {
                     const isHidden = dropdownMenu.style.display === 'none';
@@ -204,6 +338,42 @@ if (typeof window !== 'undefined') {
                 return;
             }
 
+            const setNextGradeScopeBtn = e.target.closest('[data-action="set-next-grade-scope"]');
+            if (setNextGradeScopeBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const scope = setNextGradeScopeBtn.getAttribute('data-scope') || 'all';
+                if (window.roadmapNextGradeScope !== scope) {
+                    window.roadmapNextGradeScope = scope;
+                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+                        ? cachedRoadmapCharacters
+                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+                    const container = document.getElementById('main-container');
+                    if (container && chars.length > 0) {
+                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
+                    }
+                }
+                return;
+            }
+
+            const setRerollScopeBtn = e.target.closest('[data-action="set-reroll-scope"]');
+            if (setRerollScopeBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const scope = setRerollScopeBtn.getAttribute('data-scope') || 'all';
+                if (window.roadmapRerollScope !== scope) {
+                    window.roadmapRerollScope = scope;
+                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+                        ? cachedRoadmapCharacters
+                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+                    const container = document.getElementById('main-container');
+                    if (container && chars.length > 0) {
+                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
+                    }
+                }
+                return;
+            }
+
             const toggleRankingsBtn = e.target.closest('[data-action="toggle-rankings-summary-expand"]');
             if (toggleRankingsBtn) {
                 e.preventDefault();
@@ -215,6 +385,47 @@ if (typeof window !== 'undefined') {
                 const container = document.getElementById('main-container');
                 if (container && chars.length > 0) {
                     container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
+                }
+                return;
+            }
+
+            const charCardBtn = e.target.closest('[data-action="open-character-showcase"]');
+            if (charCardBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof window.hideTargetPieceTooltip === 'function') {
+                    window.hideTargetPieceTooltip();
+                }
+                const indexStr = charCardBtn.getAttribute('data-char-index');
+                const charNom = charCardBtn.getAttribute('data-char-nom');
+                let targetIdx = indexStr !== null ? parseInt(indexStr, 10) : -1;
+                const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+                    ? cachedRoadmapCharacters
+                    : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+
+                if (charNom && (!chars[targetIdx] || chars[targetIdx].nom !== charNom)) {
+                    targetIdx = chars.findIndex(p => p.nom === charNom);
+                }
+
+                if (targetIdx !== -1) {
+                    if (typeof window.renderShowcase === 'function') {
+                        window.renderShowcase(targetIdx);
+                    } else if (window.$guobaStore && typeof window.$guobaStore.selectCharacter === 'function') {
+                        window.$guobaStore.selectCharacter(targetIdx);
+                    }
+
+                    const scrollTarget = document.querySelector('.main-content') || document.querySelector('.main-content-showcase-wrapper') || window;
+                    if (scrollTarget && typeof scrollTarget.scrollTo === 'function') {
+                        scrollTarget.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                    if (typeof window.scrollTo === 'function') {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+
+                    const activeSidebarCard = document.querySelector('#sidebar-list .char-card.active');
+                    if (activeSidebarCard && typeof activeSidebarCard.scrollIntoView === 'function') {
+                        activeSidebarCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    }
                 }
                 return;
             }
@@ -289,21 +500,138 @@ if (typeof window !== 'undefined') {
                 const cat = setFarmingCategoryBtn.getAttribute('data-category') || 'all';
                 if (window.roadmapFarmingCategory !== cat) {
                     window.roadmapFarmingCategory = cat;
-                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                        ? cachedRoadmapCharacters
-                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                    const container = document.getElementById('main-container');
-                    if (container && chars.length > 0) {
-                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                    }
+                    rerenderCurrentRoadmap();
                 }
                 return;
+            }
+
+            const setFamilyBtn = e.target.closest('[data-action="set-roadmap-family"]');
+            if (setFamilyBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const family = setFamilyBtn.getAttribute('data-family') || DEFAULT_ROADMAP_FAMILY;
+                window.setRoadmapFamily(family);
+                return;
+            }
+        });
+    }
+
+    if (!window._roadmapKeyDownListenerBound) {
+        window._roadmapKeyDownListenerBound = true;
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                const targetCard = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-action="open-character-showcase"]');
+                if (targetCard) {
+                    e.preventDefault();
+                    targetCard.click();
+                }
             }
         });
     }
 }
 
-export function renderRoadmapContainer(characters, focusCharNom = (typeof window !== 'undefined' ? window.roadmapFocusCharNom : null)) {
+function renderRoadmapFamilyContent(characters, focusCharNom, targetGrade, activeFamily, dottedDivider) {
+    if (activeFamily === 'action-plan') {
+        return `
+            <!-- Plan d'action par paliers (Quick Wins) + Total Compte -->
+            ${renderQuickWinsPlan(
+            characters,
+            focusCharNom,
+            renderFarmingAccountTotalBadge(
+                characters,
+                focusCharNom,
+                typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
+            )
+        )}
+
+            <!-- Feuille de Route Quotidienne & Calendrier Hebdomadaire -->
+            ${renderDailyFarmingRoadmap(
+            characters,
+            focusCharNom,
+            typeof window !== 'undefined' ? (window.roadmapSelectedFarmingDay || 'today') : 'today',
+            typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
+        )}
+
+            ${dottedDivider}
+
+            <!-- Proche du Palier Suivant -->
+            ${renderNextGradeAdvisor(
+            characters,
+            focusCharNom,
+            typeof window !== 'undefined' ? (window.roadmapNextGradeScope || 'all') : 'all'
+        )}
+
+            ${dottedDivider}
+
+            <!-- Optimiseur de Swaps Croisés -->
+            ${renderGlobalSwapAdvisor(characters, focusCharNom)}
+        `;
+    }
+
+    if (activeFamily === 'artifacts') {
+        return `
+            <!-- Deux colonnes pour Donjons & Synthèse Mystique -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
+                <!-- Planificateur de Donjons -->
+                ${renderDomainPlanner(characters, focusCharNom, typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities', targetGrade)}
+
+                <!-- Conseiller de Synthèse Mystique -->
+                ${renderStrongboxAdvisor(characters, focusCharNom, typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities', targetGrade)}
+            </div>
+
+            <!-- Conseiller d'Élixir Sanctifiant (Transmutateur) -->
+            ${renderElixirCraftAdvisor(
+            characters,
+            focusCharNom,
+            typeof window !== 'undefined' ? (window.roadmapElixirBudget || 'all') : 'all',
+            typeof window !== 'undefined' ? (window.roadmapElixirScope || 'all') : 'all'
+        )}
+
+            ${dottedDivider}
+
+            <!-- Conseiller de Reroll Global -->
+            ${renderRerollAdvisor(
+            characters,
+            focusCharNom,
+            typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all'
+        )}
+        `;
+    }
+
+    // Vue d'ensemble (défaut)
+    return `
+        <!-- Résumé des classements -->
+        ${renderRankingsSummary(characters, focusCharNom)}
+
+        ${dottedDivider}
+
+        <!-- Baromètre de Maturité Globale -->
+        ${renderMaturityBarometer(characters, focusCharNom)}
+
+        ${dottedDivider}
+
+        <!-- Deux colonnes pour Meilleures & Pires Pièces -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
+            <!-- Hall of Fame (Meilleures Pièces) -->
+            ${renderBestPiecesShowcase(characters, focusCharNom)}
+
+            <!-- Audit des Maillons Faibles -->
+            ${renderWorstPiecesAudit(characters, focusCharNom)}
+        </div>
+
+        ${dottedDivider}
+
+        <!-- Equipes Recommandées -->
+        ${renderTeamAdvisor(characters, focusCharNom)}
+    `;
+}
+
+export function renderRoadmapContainer(
+    characters,
+    focusCharNom = (typeof window !== 'undefined' ? window.roadmapFocusCharNom : null),
+    targetGrade = getSavedTargetGrade(),
+    activeFamily = getActiveRoadmapFamily()
+) {
     if (characters && characters.length > 0) {
         cachedRoadmapCharacters = characters;
     }
@@ -316,15 +644,18 @@ export function renderRoadmapContainer(characters, focusCharNom = (typeof window
         `;
     }
 
+    const validActiveFamily = VALID_ROADMAP_FAMILIES.includes(activeFamily) ? activeFamily : DEFAULT_ROADMAP_FAMILY;
     const count = characters.length;
     const dottedDivider = `
         <div style="margin: auto 10px; flex-grow: 1; width: unset; min-width: unset; background: none; border-color: var(--dotted-line); border-style: dashed; border-width: 1px 0 0; display: flex; clear: both;"></div>
     `;
 
+    const activeGradeColor = getGradeColor(targetGrade);
+
     return `
         <div class="roadmap-main-wrapper" style="display:flex; flex-direction:column; gap:40px; width:100%; max-width:1400px; margin:0 auto; padding-bottom:8px;">          
             <div class="roadmap-header" style="padding:20px 20px 0 20px; display:flex; flex-direction:column; margin-bottom: -15px;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; border-bottom:2px solid var(--text-primary); padding-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--text-primary); padding-bottom:20px;">
                     <div>
                         <h2 style="color:var(--text-primary); font-size:32px; display:flex; align-items:center; gap:10px; font-weight:normal; margin:0 0 5px 0;">
                             ${t('roadmap.page.title')}
@@ -332,6 +663,41 @@ export function renderRoadmapContainer(characters, focusCharNom = (typeof window
                         <p style="font-size:14px; color:var(--text-grey); margin:0;">
                             ${t('roadmap.page.subtitle', count)}
                         </p>
+                    </div>
+
+                    <!-- Sélecteurs : Objectif de Grade + Focus Personnage -->
+                    <div style="display:flex; align-items:center; flex-wrap:wrap; gap:14px;">
+
+                    <!-- Sélecteur d'Objectif de Grade -->
+                    <div class="roadmap-target-grade-selector-wrapper" style="position:relative; display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:11px; color:var(--text-grey); margin-right:2px;">
+                            ${t('roadmap.targetGrade.label')}
+                        </span>
+
+                        <button data-action="toggle-roadmap-target-grade-dropdown"
+                                type="button"
+                                class="hover-bg-hover"
+                                style="display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 12px; box-sizing:border-box; border-radius:8px; font-size:12px; cursor:pointer; transition:all 0.2s ease; border:1px solid transparent; background:var(--bg-panel); color:var(--text-always-white); box-shadow:none;">
+                            <span style="color:${activeGradeColor}; pointer-events:none; white-space:nowrap;">≥ ${targetGrade}</span>
+                            <svg class="target-grade-chevron" style="width:14px; height:14px; transition:transform 0.2s ease; margin-left:2px; opacity:0.8; pointer-events:none;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+
+                        <div id="roadmap-target-grade-dropdown-menu" style="display:none; position:absolute; top:calc(100% + 8px); right:0; z-index:50; background:var(--bg-panel, #1a1a1a); border-radius:12px; padding:5px; box-shadow:0 10px 30px rgba(0,0,0,0.8); width:max-content; min-width:300px; backdrop-filter:blur(10px); transform: scale(0.85); transform-origin: top right;">
+                            <div style="display:grid; grid-template-columns:repeat(3, minmax(92px, 1fr)); gap:5px; width:100%;">
+                                ${TARGET_GRADE_OPTIONS.map(gradeOption => {
+        const isSelected = targetGrade === gradeOption;
+        const gColor = getGradeColor(gradeOption);
+        return `
+                                    <div class="char-card ${isSelected ? 'active' : ''}"
+                                         data-action="set-roadmap-target-grade"
+                                         data-grade="${gradeOption}"
+                                         style="margin:0; justify-content:center; padding:8px 10px; min-height:unset; white-space:nowrap;">
+                                        <span style="font-size:13px; color:${gColor}; font-weight:normal; pointer-events:none; white-space:nowrap;">≥ ${gradeOption}</span>
+                                    </div>
+                                    `;
+    }).join('')}
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Sélecteur de Focus Personnage -->
@@ -421,77 +787,28 @@ export function renderRoadmapContainer(characters, focusCharNom = (typeof window
         })()}
                         </div>
                     </div>
+                    </div>
+                </div>
+
+                <!-- Subheader de navigation par familles -->
+                <div class="roadmap-subnav-group" role="tablist" aria-label="${t('roadmap.page.title')}">
+                    ${ROADMAP_FAMILIES.map(f => {
+            const isSelected = validActiveFamily === f.key;
+            return `
+                        <button data-action="set-roadmap-family"
+                                data-family="${f.key}"
+                                type="button"
+                                role="tab"
+                                aria-selected="${isSelected ? 'true' : 'false'}"
+                                class="roadmap-subnav-item ${isSelected ? 'active' : ''}">
+                            <span>${t(f.labelKey)}</span>
+                        </button>
+                        `;
+        }).join('')}
                 </div>
             </div>
 
-            <!-- NOUVEAU : Résumé des classements -->
-            ${renderRankingsSummary(characters, focusCharNom)}
-            
-            ${dottedDivider}
-
-            <!-- Module 1 : Baromètre de Maturité Globale -->
-            ${renderMaturityBarometer(characters, focusCharNom)}
-
-            ${dottedDivider}
-
-            <!-- Module 2 : Plan d'action par paliers (Quick Wins) + Total Compte -->
-            ${renderQuickWinsPlan(
-                characters,
-                focusCharNom,
-                renderFarmingAccountTotalBadge(
-                    characters,
-                    focusCharNom,
-                    typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
-                )
-            )}
-
-            <!-- Feuille de Route Quotidienne & Calendrier Hebdomadaire -->
-            ${renderDailyFarmingRoadmap(
-                characters,
-                focusCharNom,
-                typeof window !== 'undefined' ? (window.roadmapSelectedFarmingDay || 'today') : 'today',
-                typeof window !== 'undefined' ? (window.roadmapFarmingCategory || 'all') : 'all'
-            )}
-
-            ${dottedDivider}
-
-            <!-- Module 3 : Optimiseur de Swaps Croisés -->
-            ${renderGlobalSwapAdvisor(characters, focusCharNom)}
-            
-            ${dottedDivider}
-
-            <!-- NOUVEAU : Equipes Recommandées -->
-            ${renderTeamAdvisor(characters, focusCharNom)}
-
-            ${dottedDivider}
-
-            <!-- Deux colonnes pour Meilleures & Pires Pièces -->
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
-                <!-- Module 6 : Hall of Fame (Meilleures Pièces) -->
-                ${renderBestPiecesShowcase(characters, focusCharNom)}
-
-                <!-- Module 7 : Audit des Maillons Faibles -->
-                ${renderWorstPiecesAudit(characters, focusCharNom)}
-            </div>
-
-            ${dottedDivider}
-
-            <!-- Deux colonnes pour Donjons & Synthèse Mystique -->
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
-                <!-- Module 4 : Planificateur de Donjons -->
-                ${renderDomainPlanner(characters, focusCharNom, typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities')}
-
-                <!-- Module 5 : Conseiller de Synthèse Mystique -->
-                ${renderStrongboxAdvisor(characters, focusCharNom, typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities')}
-            </div>
-
-            <!-- Module 6 : Conseiller d'Élixir Sanctifiant (Transmutateur) -->
-            ${renderElixirCraftAdvisor(
-                characters,
-                focusCharNom,
-                typeof window !== 'undefined' ? (window.roadmapElixirBudget || 'all') : 'all',
-                typeof window !== 'undefined' ? (window.roadmapElixirScope || 'all') : 'all'
-            )}
+            ${renderRoadmapFamilyContent(characters, focusCharNom, targetGrade, validActiveFamily, dottedDivider)}
             
         </div>
     `;

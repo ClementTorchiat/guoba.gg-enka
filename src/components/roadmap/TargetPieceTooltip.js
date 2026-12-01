@@ -1,7 +1,7 @@
 // src/components/roadmap/TargetPieceTooltip.js
 import { t, LANG } from '../../scripts/i18n.js';
 import { computeIdealCardsData } from '../advice/IdealPiecesAdvice.js';
-import { evaluateCharacterNeedForSet } from './DomainPlanner.js';
+import { evaluateCharacterNeedForSet, getSavedTargetGrade } from './DomainPlanner.js';
 import { ALL_GAME_CHARACTERS, getRawCharacterConfig, ENKA_ICON_MAP } from './allCharactersSetData.js';
 import { ICON_MAP } from '../../scripts/icons.js';
 import CONFIG_NAME_ALIASES_EN_TO_FR from '../../data/config_name_aliases_en_to_fr.json';
@@ -203,7 +203,7 @@ function renderMiniTargetCard(card, slotStatus) {
                     </div>
                     <div style="display:flex; align-items:center; gap:3px; margin-top:1px; opacity:0.6;">
                         <span style="color:var(--text-grey); font-size:8.5px; padding-left:1px;">↳ ${t('wtl.or')}</span>
-                        <div style="width:12px; height:12px; border-radius:2px; border:1px dashed rgba(255,255,255,0.3); flex-shrink:0;"></div>
+                        <div style="width:12px; height:12px; border-radius:2px; border:1px dashed var(--border-inactive); flex-shrink:0;"></div>
                         <span style="font-size:9px; font-style:italic;">${t('wtl.anyChoice')}</span>
                     </div>
                 </div>`;
@@ -215,9 +215,9 @@ function renderMiniTargetCard(card, slotStatus) {
                     <p style="font-size:9px; color:#c8a96e; margin:0 0 3px 0;">${t('wtl.chooseAmong', sub.count)}</p>
                     <div style="display:flex; flex-wrap:wrap; gap:3px; align-items:center;">
                         ${sub.keys.map(k => `
-                            <div style="display:flex; align-items:center; gap:2px; background:rgba(255,255,255,0.05); padding:1px 3px; border-radius:3px; border:1px solid rgba(255,255,255,0.08);">
+                            <div style="display:flex; align-items:center; gap:2px; background:var(--shadow-subtle); padding:1px 3px; border-radius:3px; border:1px solid var(--divider-subtle);">
                                 <img src="${ICON_BASE_PATH}${ICON_MAP[k.key] || ICON_MAP['unknown']}" style="width:10px; height:10px;" alt="">
-                                <span style="font-size:8.5px; color:#ddd;">${k.label}</span>
+                                <span style="font-size:8.5px; color:var(--text-primary);">${k.label}</span>
                             </div>
                         `).join('')}
                     </div>
@@ -228,7 +228,7 @@ function renderMiniTargetCard(card, slotStatus) {
             return `
                 <div style="${divider}">
                     <div style="display:flex; align-items:center; gap:4px; opacity:0.4;">
-                        <div style="width:12px; height:12px; border-radius:2px; border:1px solid rgba(255,255,255,0.3); flex-shrink:0;"></div>
+                        <div style="width:12px; height:12px; border-radius:2px; border:1px solid var(--border-inactive); flex-shrink:0;"></div>
                         <span style="font-size:9px; font-style:italic;">${t('wtl.anyChoice')}</span>
                     </div>
                 </div>`;
@@ -247,21 +247,21 @@ function renderMiniTargetCard(card, slotStatus) {
         <div style="flex:1 1 0px; min-width:135px; box-sizing:border-box; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:0; background:var(--shadow-subtle); border:none;">
             
             <!-- Entête pièce : icône + nom de slot + nom de set + 5★ -->
-            <div style="display:flex; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--divider-subtle);">
                 <div style="position:relative; display:inline-block; flex-shrink:0;">
-                    <img src="${card.iconUrl}" style="width:30px; height:30px; border-radius:6px; border:1.5px solid #FFB13B; object-fit:cover; display:block;" alt="">
+                    <img src="${card.iconUrl}" style="width:30px; height:30px; border-radius:6px; border:1.5px solid var(--rarity-5); object-fit:cover; display:block;" alt="">
                     <p style="position:absolute; bottom:1px; right:1px; background:rgba(0,0,0,0.6); color:rgba(255,255,255,0.9); font-size:8px; padding:0 3px; border-radius:3px; margin:0; line-height:1.2;">+20</p>
                 </div>
                 <div style="overflow:hidden; display:flex; flex-direction:column; justify-content:center; gap:0; min-width:0; line-height:1.15;">
                     <p style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:11px; margin:0; color:var(--text-primary); font-weight:normal;">${card.pieceName}</p>
                     <p style="font-size:10px; color:${isOffSet ? 'var(--accent-gold)' : 'var(--accent-gold)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; font-weight:normal;">${card.setNameFR}</p>
-                    <p style="font-size:8.5px; color:rgba(255,255,255,0.4); margin:0;">5★</p>
+                    <p style="font-size:8.5px; color:var(--text-muted); margin:0;">5★</p>
                 </div>
             </div>
 
             <!-- Stats : Principale + Secondaires -->
             <div style="display:flex; flex-direction:column; padding-top:8px; gap:0;">
-                <div style="border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:6px; margin-bottom:6px;">
+                <div style="border-bottom:1px solid var(--divider-subtle); padding-bottom:6px; margin-bottom:6px;">
                     ${mainHtml}
                 </div>
 
@@ -325,7 +325,7 @@ export function showTargetPieceTooltip(element, charNom, setKey, forceAll = fals
     const allCards = computeIdealCardsData(perso, mergedConfig);
 
     // Évaluer le besoin sur les pièces du personnage
-    const need = evaluateCharacterNeedForSet(perso, setKey, true);
+    const need = evaluateCharacterNeedForSet(perso, setKey, true, getSavedTargetGrade());
     const weakSlotTypes = need?.weakSlotTypes || [];
     const artefacts = perso.artefacts || [];
 
@@ -391,9 +391,9 @@ export function showTargetPieceTooltip(element, charNom, setKey, forceAll = fals
     // Badge de statut global du perso
     let statusPill = '';
     if (need?.status === 'optimized') {
-        statusPill = `<span style="font-size:10px; color:#22c55e; background:rgba(34,197,94,0.12); padding:2px 7px; border-radius:4px; font-weight:normal;">${t('roadmap.domains.optimized', 'Optimisé')}</span>`;
+        statusPill = `<span style="font-size:10px; color:var(--status-success); background:var(--status-success-bg); padding:2px 7px; border-radius:4px; font-weight:normal;">${t('roadmap.domains.optimized', 'Optimisé')}</span>`;
     } else if (need?.status === 'incomplete') {
-        statusPill = `<span style="font-size:10px; color:#fbbf24; background:rgba(251,191,36,0.12); padding:2px 7px; border-radius:4px; font-weight:normal;">${need.targetPieces === 2 ? t('roadmap.domains.need2p') : t('roadmap.domains.need4p')}</span>`;
+        statusPill = `<span style="font-size:10px; color:var(--status-info); background:var(--status-info-bg); padding:2px 7px; border-radius:4px; font-weight:normal;">${need.targetPieces === 2 ? t('roadmap.domains.need2p') : t('roadmap.domains.need4p')}</span>`;
     } else if (need?.status === 'upgrade') {
         statusPill = `<span style="font-size:10px; font-weight:normal; padding:2px 7px; border-radius:4px; background:var(--shadow-subtle); color:var(--text-always-white);">${t('roadmap.domains.needPiece', need.weakCount)}</span>`;
     }

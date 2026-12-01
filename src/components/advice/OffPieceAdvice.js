@@ -93,11 +93,11 @@ export function renderOffPieceAdvice(persoObj) {
     const offPieceAdvice = getOffPieceAdvice(persoObj);
     if (!offPieceAdvice) return '';
 
-    let borderColor = '#ef4444';
-    if (offPieceAdvice.type === 'success') borderColor = 'var(--accent-green)';
-    else if (offPieceAdvice.type === 'warning') borderColor = '#eab308';
-    else if (offPieceAdvice.type === 'info') borderColor = '#f97316';
-    else if (['empty', 'incomplete', 'rainbow'].includes(offPieceAdvice.type)) borderColor = '#6b7280';
+    let borderColor = 'var(--status-danger)';
+    if (offPieceAdvice.type === 'success') borderColor = 'var(--status-success)';
+    else if (offPieceAdvice.type === 'warning') borderColor = 'var(--status-warning)';
+    else if (offPieceAdvice.type === 'info') borderColor = 'var(--status-info)';
+    else if (['empty', 'incomplete', 'rainbow'].includes(offPieceAdvice.type)) borderColor = 'var(--status-neutral)';
 
     let innerHtml = '';
 
@@ -107,7 +107,11 @@ export function renderOffPieceAdvice(persoObj) {
         const offPct = Math.min(((offPieceScore || 0) / maxScale) * 100, 100);
         const avgPct = Math.min((avgScore / maxScale) * 100, 100);
 
-        const innerColor = offPieceAdvice.type === 'success' ? 'var(--accent-green)' : (offPieceAdvice.type === 'warning' ? '#eab308' : (offPieceAdvice.type === 'info' ? '#f97316' : '#ef4444'));
+        const innerColor = offPieceAdvice.type === 'success'
+            ? 'var(--status-success)'
+            : (offPieceAdvice.type === 'warning'
+                ? 'var(--status-warning)'
+                : (offPieceAdvice.type === 'info' ? 'var(--status-info)' : 'var(--status-danger)'));
         const labelText = is5of5 ? t('analysis.offPiece.replaceable') : t('analysis.offPiece.offSet');
         const iconFile = (offPiece.mainStat && ICON_MAP[offPiece.mainStat.key]) || ICON_MAP['unknown'] || 'icon_unknown.png';
 
@@ -115,7 +119,7 @@ export function renderOffPieceAdvice(persoObj) {
             <div style="background: var(--shadow-subtle); padding: 12px; border-radius: 8px;">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <div style="position: relative; flex-shrink: 0;">
-                        <img src="${offPiece.icon}" alt="${offPiece.name || 'Artéfact'}" crossorigin="anonymous" style=" display: block; width: 40px; height: 40px; border-radius: 6px; background: var(--shadow-subtle); border: 1px solid ${innerColor}80;">
+                        <img src="${offPiece.icon}" alt="${offPiece.name || 'Artéfact'}" crossorigin="anonymous" style=" display: block; width: 40px; height: 40px; border-radius: 6px; background: var(--shadow-subtle); border: 1px solid color-mix(in srgb, ${innerColor} 50%, transparent);">
                         <img src="/assets/simulator/icons/${iconFile}" alt="" style="position: absolute; bottom: 1px; right: 1px; width: 16px; height: 16px; background: var(--bg-panel); border-radius: 5px; padding: 2px; opacity: 0.8;">
                     </div>
                     
@@ -125,7 +129,7 @@ export function renderOffPieceAdvice(persoObj) {
                            <span>${t('analysis.offPiece.setAvg')} : <strong style="color: var(--text-always-white);">${avgScore.toFixed(1)}</strong></span>
                         </div>
                         
-                        <div style="width: 100%; height: 8px; background: #222; border-radius: 4px; position: relative;">
+                        <div style="width: 100%; height: 8px; background: var(--bg-track); border-radius: 4px; position: relative;">
                             <div style="position: absolute; left: 0; top: 0; bottom: 0; width: ${offPct}%; background: ${innerColor}; opacity: 0.85; border-radius: 4px; transition: width 0.5s ease-out;"></div>
                             
                             <div style="position: absolute; left: ${avgPct}%; top: -3px; bottom: -3px; width: 2px; background: var(--text-always-white); box-shadow: 0 0 4px rgba(0,0,0,0.8); z-index: 2;">

@@ -18,13 +18,15 @@ import { renderAdviceSection } from '../components/advice/AdviceSection.js';
 import { renderCombatStatsAdviceCards } from '../components/advice/CombatStatsSection.js';
 import { renderPlayerProfileCard } from '../components/profile/PlayerHeader.js';
 import { renderGlobalEvaluation as renderGlobalEvaluationComponent } from '../components/profile/GlobalEvaluation.js';
+import { renderHomeDashboardHtml, initHomeDashboardInteractions } from '../components/home/HomeDashboard.js';
+import { detectActiveServer } from './genshinTime.js';
 import { renderSidebarList } from '../components/profile/Sidebar.js';
 import { renderRoadmapContainer } from '../components/roadmap/RoadmapContainer.js';
 import { setUserData, setCharacterList, selectCharacter } from '../stores/appStore.js';
 import { preloadConfigsForShowcase, loadCharacterConfig } from './configLoader.js';
 import { idbGet, idbSet } from './db.js';
 import { loadRollTable } from './rollTableLoader.js';
-import { mergeShowcaseWithSnapshots, updateSnapshotCharacter } from './snapshotManager.js';
+import { mergeShowcaseWithSnapshots, updateSnapshotCharacter, getStoredSnapshots } from './snapshotManager.js';
 
 import { t } from './i18n.js';
 import { CACHE_KEY } from './version.js';
@@ -419,6 +421,7 @@ function showSkeletonCard() {
     }
 
     if (pp) {
+        pp.style.display = '';
         pp.innerHTML = `
             <div class="sk" style="width:400px; height:76px; border-radius:8px;"></div>
         `;
@@ -711,6 +714,7 @@ async function loadGameData(forceRefresh = false) {
 
 function toggleSearchIcon(isLoaded) {
     const searchBtn = document.getElementById('searchBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
     if (!searchBtn) return;
 
     if (isLoaded) {
@@ -718,15 +722,121 @@ function toggleSearchIcon(isLoaded) {
         searchBtn.type = 'button';
         searchBtn.onclick = (e) => { e.preventDefault(); clearSearch(); };
         searchBtn.classList.add('is-clear');
+
+        if (refreshBtn) {
+            refreshBtn.style.display = 'flex';
+            const currentUid = (document.getElementById('uidInput')?.value || window.globalPersoUid || '').trim();
+            const storedExpiry = currentUid ? sessionStorage.getItem(`guoba_cooldown_${currentUid}`) : null;
+            const remaining = storedExpiry ? Math.max(0, Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000)) : 0;
+            if (remaining > 0) {
+                refreshBtn.disabled = true;
+                refreshBtn.title = t('ui.search.cooldown', remaining);
+                refreshBtn.setAttribute('aria-label', t('ui.search.cooldown', remaining));
+            } else {
+                refreshBtn.disabled = false;
+                refreshBtn.title = t('ui.refreshBtn');
+                refreshBtn.setAttribute('aria-label', t('ui.refreshBtn'));
+            }
+        }
     } else {
         searchBtn.innerHTML = `<img src="/assets/simulator/icons/icon_search_white.svg" alt="${t('ui.searchBtn')}" style="width: 20px; height: 20px;">`;
         searchBtn.type = 'submit';
         searchBtn.onclick = null;
         searchBtn.classList.remove('is-clear');
+
+        if (refreshBtn) {
+            refreshBtn.style.display = 'none';
+            refreshBtn.classList.remove('is-spinning');
+            refreshBtn.disabled = false;
+        }
+    }
+}
+
+let searchCooldownInterval = null;
+
+function stopSearchCooldown() {
+    if (searchCooldownInterval) {
+        clearInterval(searchCooldownInterval);
+        searchCooldownInterval = null;
+    }
+    const bar = document.getElementById('searchCooldownBar');
+    if (bar) bar.classList.remove('is-active');
+
+    const refreshBtn = document.getElementById('refreshBtn');
+    if (refreshBtn) {
+        refreshBtn.disabled = false;
+        refreshBtn.title = t('ui.refreshBtn');
+        refreshBtn.setAttribute('aria-label', t('ui.refreshBtn'));
+    }
+}
+
+function startSearchCooldown(expiryTimestamp) {
+    stopSearchCooldown();
+
+    const bar = document.getElementById('searchCooldownBar');
+    const textEl = document.getElementById('searchCooldownText');
+    const refreshBtn = document.getElementById('refreshBtn');
+    if (!bar || !textEl) return;
+
+    const tick = () => {
+        const remaining = Math.max(0, Math.ceil((expiryTimestamp - Date.now()) / 1000));
+        if (remaining <= 0) {
+            stopSearchCooldown();
+            return;
+        }
+        textEl.textContent = t('ui.search.cooldown', remaining);
+        if (!bar.classList.contains('is-active')) {
+            bar.classList.add('is-active');
+        }
+        if (refreshBtn) {
+            refreshBtn.disabled = true;
+            refreshBtn.title = t('ui.search.cooldown', remaining);
+            refreshBtn.setAttribute('aria-label', t('ui.search.cooldown', remaining));
+        }
+    };
+
+    tick();
+    searchCooldownInterval = setInterval(tick, 1000);
+}
+
+async function refreshProfile() {
+    const refreshBtn = document.getElementById('refreshBtn');
+    if (refreshBtn && (refreshBtn.disabled || refreshBtn.classList.contains('is-spinning'))) return;
+
+    const uid = (document.getElementById('uidInput')?.value || window.globalPersoUid || '').trim();
+    if (!uid) return;
+
+    const storedExpiry = sessionStorage.getItem(`guoba_cooldown_${uid}`);
+    const cooldownRemaining = storedExpiry ? Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000) : 0;
+    if (cooldownRemaining > 0) {
+        startSearchCooldown(parseInt(storedExpiry, 10));
+        return;
+    }
+
+    if (refreshBtn) {
+        refreshBtn.classList.add('is-spinning');
+        refreshBtn.disabled = true;
+    }
+    try {
+        await fetchUserData(uid, true);
+    } catch (err) {
+        console.error("Erreur lors du rafraîchissement du profil :", err);
+    } finally {
+        if (refreshBtn) {
+            refreshBtn.classList.remove('is-spinning');
+            const currentExpiry = sessionStorage.getItem(`guoba_cooldown_${uid}`);
+            const rem = currentExpiry ? Math.max(0, Math.ceil((parseInt(currentExpiry, 10) - Date.now()) / 1000)) : 0;
+            if (rem <= 0) {
+                refreshBtn.disabled = false;
+                refreshBtn.title = t('ui.refreshBtn');
+                refreshBtn.setAttribute('aria-label', t('ui.refreshBtn'));
+            }
+        }
     }
 }
 
 function clearSearch() {
+    stopSearchCooldown();
     const uidInput = document.getElementById('uidInput');
     if (uidInput) uidInput.value = '';
     window.history.pushState({}, '', window.location.pathname);
@@ -734,6 +844,7 @@ function clearSearch() {
     window.currentPlayerNickname = null;
     globalPersoData = [];
     window.globalPersoData = [];
+    window.globalPersoUid = null;
     if (window.hideCombatStatTooltip) window.hideCombatStatTooltip();
     if (window.hideBaseStatTooltip) window.hideBaseStatTooltip();
     if (window.hideArtifactStatTooltip) window.hideArtifactStatTooltip();
@@ -833,7 +944,7 @@ function hasUnknownShowcaseData(data) {
     return false;
 }
 
-async function fetchUserData(optionalUid) {
+async function fetchUserData(optionalUid, forceRefresh = false) {
     const uid = (optionalUid || document.getElementById('uidInput')?.value || '').trim();
     if (!uid) return alert(t('error.noUid'));
 
@@ -860,7 +971,11 @@ async function fetchUserData(optionalUid) {
 
         const loader = document.getElementById('loading-msg');
 
-        if (apiSessionCache[uid] && (Date.now() - apiSessionCache[uid].timestamp < 180000)) {
+        const storedExpiry = sessionStorage.getItem(`guoba_cooldown_${uid}`);
+        const cooldownRemaining = storedExpiry ? Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000) : 0;
+
+        if (!forceRefresh && apiSessionCache[uid] && cooldownRemaining > 0) {
+            startSearchCooldown(parseInt(storedExpiry, 10));
             const cachedData = apiSessionCache[uid].data;
             window.currentPlayerNickname = cachedData.playerInfo.nickname || t('data.unknownPlayer');
             await preloadConfigsForShowcase(cachedData, charData, locData, window.HASH_TO_KEY);
@@ -892,6 +1007,7 @@ async function fetchUserData(optionalUid) {
             if (!res.ok) {
                 if (res.status === 404) throw new Error("404");
                 else if (res.status === 429) throw new Error("429");
+                else if (res.status === 424) throw new Error("424");
                 else throw new Error("SERVER");
             }
 
@@ -908,12 +1024,23 @@ async function fetchUserData(optionalUid) {
             }
 
             // Envoi des données en tâche de fond pour mettre à jour le leaderboard (Fire and Forget)
-            // On stocke la Promise dans une variable globale pour pouvoir l'attendre au moment d'afficher le classement
-            window.leaderboardUpdatePromise = fetch(`/api/player/${uid}`).catch(e => console.log('Mise à jour du leaderboard ignorée (ou erreur) :', e));
+            // On transmet enkaData en POST pour éviter que le backend ne refasse une 2ème requête vers Enka
+            window.leaderboardUpdatePromise = fetch(`/api/player/${uid}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enkaData: data })
+            }).catch(e => console.log('Mise à jour du leaderboard ignorée (ou erreur) :', e));
+
+            // Lecture du TTL dynamique Enka (en secondes) et démarrage du cooldown
+            const ttlSec = (typeof data.ttl === 'number' && data.ttl > 0) ? data.ttl : 60;
+            const expiry = Date.now() + (ttlSec * 1000);
+            sessionStorage.setItem(`guoba_cooldown_${uid}`, String(expiry));
+            startSearchCooldown(expiry);
 
             apiSessionCache[uid] = {
                 data: data,
-                timestamp: Date.now()
+                timestamp: Date.now(),
+                ttl: ttlSec
             };
 
             window.currentPlayerNickname = data.playerInfo.nickname || t('data.unknownPlayer');
@@ -946,6 +1073,8 @@ async function fetchUserData(optionalUid) {
                 alert(t('error.notFound'));
             } else if (e.message === '429') {
                 alert(t('error.rateLimit'));
+            } else if (e.message === '424') {
+                alert(t('error.gameMaintenance'));
             } else if (e.message === 'SERVER') {
                 alert(t('error.serverDown'));
             } else {
@@ -965,6 +1094,7 @@ async function fetchUserData(optionalUid) {
 function renderPlayerProfile(playerInfo, uid) {
     const container = document.getElementById('player-profile');
     if (!container || !playerInfo) return;
+    container.style.display = '';
 
     const namecardsData = window.namecardsData || {};
     const namecard = namecardsData[String(playerInfo.nameCardId)];
@@ -2309,18 +2439,18 @@ function calculateRerollMetrics(artifact, config) {
     if (risk > 99) risk = 99;
     if (risk < 1) risk = 1;
 
-    let badge = { text: t('reroll.neutral'), color: "var(--text-muted)" };
+    let badge = { text: t('reroll.neutral'), color: "var(--status-neutral)" };
 
     if (sortedTerrain[0] === 0 && sortedTerrain[1] === 0) {
-        badge = { text: t("reroll.trash"), color: "#4b5563" };
+        badge = { text: t("reroll.trash"), color: "var(--status-neutral)" };
     } else if (risk > 75) {
-        badge = { text: t("reroll.tooRisky"), color: "#ef4444" };
+        badge = { text: t("reroll.tooRisky"), color: "var(--status-danger)" };
     } else if (potential > 40 && risk < 35) {
-        badge = { text: t("reroll.recommended"), color: "var(--accent-green)" };
+        badge = { text: t("reroll.recommended"), color: "var(--status-success)" };
     } else if (potential > 15) {
-        badge = { text: t("reroll.optimizable"), color: "#3b82f6" };
+        badge = { text: t("reroll.optimizable"), color: "var(--status-warning)" };
     } else {
-        badge = { text: t("reroll.notWorth"), color: "#f97316" };
+        badge = { text: t("reroll.notWorth"), color: "var(--status-danger)" };
     }
 
     return {
@@ -2731,9 +2861,21 @@ async function processData(data, uid = null) {
         if (weapon && G_WEAPON_PASSIVES[weapon.key]) {
             const wConfig = G_WEAPON_PASSIVES[weapon.key];
             const isAdvanced = wConfig.buffs && Array.isArray(wConfig.buffs);
-            const wMode = isAdvanced ? (wConfig.selectMode || 'standard') : 'standard';
-            const wData = isAdvanced ? wConfig.buffs : wConfig;
-            addBuffs(weapon.key, `${weapon.name} ${t('ui.buff.weapon')}`, wData, wMode, weapon.rank);
+            const isGrouped = isAdvanced && wConfig.buffs.length > 0 && (wConfig.buffs[0].buffs || wConfig.buffs[0].data);
+            if (isGrouped) {
+                wConfig.buffs.forEach(group => {
+                    const list = group.data || group.buffs;
+                    if (list && list.length > 0) {
+                        const grpLabel = getLabel(group.category);
+                        const categoryName = grpLabel ? `${weapon.name} - ${grpLabel} ${t('ui.buff.weapon')}` : `${weapon.name} ${t('ui.buff.weapon')}`;
+                        addBuffs(weapon.key, categoryName, list, group.selectMode || 'standard', weapon.rank);
+                    }
+                });
+            } else {
+                const wMode = isAdvanced ? (wConfig.selectMode || 'standard') : 'standard';
+                const wData = isAdvanced ? wConfig.buffs : wConfig;
+                addBuffs(weapon.key, `${weapon.name} ${t('ui.buff.weapon')}`, wData, wMode, weapon.rank);
+            }
         }
 
         if (G_SET_PASSIVES) {
@@ -2798,6 +2940,12 @@ async function processData(data, uid = null) {
     setUserData(data, currentUidStr);
     setCharacterList(globalPersoData);
     window.globalPersoData = globalPersoData;
+    window.globalPersoUid = currentUidStr || null;
+    window.lastKnownCharacters = globalPersoData;
+    window.lastKnownCharactersUid = currentUidStr || null;
+    if (currentUidStr) {
+        idbSet(`guoba_cached_chars_${currentUidStr}`, globalPersoData).catch(() => {});
+    }
 
     if (typeof window.updateArchivedCountLabel === 'function') {
         window.updateArchivedCountLabel();
@@ -3226,7 +3374,7 @@ function updateSidebarNavActive(activePage) {
     });
 }
 
-function renderHome() {
+async function renderHome() {
     showSidebarNav();
     updateSidebarNavActive('home');
 
@@ -3250,6 +3398,18 @@ function renderHome() {
 
     if (!container) return;
 
+    const homeLayout = localStorage.getItem('guoba_home_layout') || 'dashboard';
+    const favUid = getFavoriteUid();
+    const discordUid = localStorage.getItem('guoba_discord_uid') || null;
+
+    let effectiveFavUid = favUid;
+    if (favUid && favUid === discordUid) {
+        effectiveFavUid = null;
+        localStorage.removeItem('guoba_favorite_uid');
+    }
+
+    const isDashboard = (profiles.length > 0 && homeLayout === 'dashboard');
+
     let profilesContentHtml = '';
 
     if (profiles.length === 0) {
@@ -3260,6 +3420,60 @@ function renderHome() {
                 <p style="color: var(--text-grey); font-size: 14px;">${t('home.emptyHint')}</p>
             </div>
         `;
+    } else if (isDashboard) {
+        const activeServer = detectActiveServer(discordUid || effectiveFavUid);
+
+        const targetUid = discordUid || effectiveFavUid || (profiles[0] && profiles[0].uid);
+
+        // Récupération des personnages du compte ciblé par le dashboard uniquement
+        let characters = [];
+        if (targetUid) {
+            if (window.globalPersoData && window.globalPersoData.length > 0 && String(window.globalPersoUid) === String(targetUid)) {
+                characters = window.globalPersoData;
+            } else if (window.lastKnownCharacters && window.lastKnownCharacters.length > 0 && String(window.lastKnownCharactersUid) === String(targetUid)) {
+                characters = window.lastKnownCharacters;
+            } else {
+                try {
+                    const cached = await idbGet(`guoba_cached_chars_${targetUid}`);
+                    if (cached && Array.isArray(cached) && cached.length > 0) {
+                        characters = cached;
+                        window.lastKnownCharacters = cached;
+                        window.lastKnownCharactersUid = targetUid;
+                    } else {
+                        const snapshots = await getStoredSnapshots(targetUid);
+                        const snapList = Object.values(snapshots || {}).filter(Boolean);
+                        if (snapList.length > 0) {
+                            characters = snapList;
+                            window.lastKnownCharacters = snapList;
+                            window.lastKnownCharactersUid = targetUid;
+                        }
+                    }
+                } catch (err) {
+                    console.warn('[Home] Erreur lecture personnages en cache:', err);
+                }
+            }
+        }
+
+        // Le dashboard ne comporte pas de global-evaluation en haut
+        if (topHeader) topHeader.style.display = 'none';
+        if (evalContainer) evalContainer.style.display = 'none';
+        if (playerProfile) {
+            playerProfile.innerHTML = '';
+            playerProfile.style.display = '';
+        }
+
+        const focusCharNom = (typeof window !== 'undefined' ? window.roadmapFocusCharNom : null)
+            || (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_roadmap_focus_char') : null);
+
+        profilesContentHtml = renderHomeDashboardHtml({
+            profiles,
+            linkedUid: discordUid,
+            favoriteUid: effectiveFavUid,
+            activeServer,
+            characters,
+            focusCharNom,
+            discordName: localStorage.getItem('guoba_discord_name') || ''
+        });
     } else {
         const serverMap = {
             '1': 'CN',
@@ -3273,15 +3487,6 @@ function renderHome() {
             '9': 'TW'
         };
         const ICON = '/assets/simulator/icons/';
-
-        const favUid = getFavoriteUid();
-        const discordUid = localStorage.getItem('guoba_discord_uid') || null;
-
-        let effectiveFavUid = favUid;
-        if (favUid && favUid === discordUid) {
-            effectiveFavUid = null;
-            localStorage.removeItem('guoba_favorite_uid');
-        }
 
         const favProfiles = profiles.filter(p => String(p.uid) === effectiveFavUid);
         const discordProfiles = profiles.filter(p => String(p.uid) === discordUid && String(p.uid) !== effectiveFavUid);
@@ -3386,18 +3591,21 @@ function renderHome() {
         `;
     }
 
-    const savedTheme = localStorage.getItem('guoba_theme') || 'wish';
+    const rawSavedTheme = localStorage.getItem('guoba_theme');
+    const savedTheme = ['abyssal', 'sea', 'wish', 'celestia', 'frostmoon'].includes(rawSavedTheme) ? rawSavedTheme : 'wish';
     const discordName = localStorage.getItem('guoba_discord_name');
     const displayTitle = discordName ? t('home.titleWelcome').replace('{name}', discordName) : t('home.title');
 
     container.innerHTML = `
         <div style="padding-left: 20px; padding-right: 20px; padding-top: 30px; display: flex; flex-direction: column; min-height: calc(100vh - 80px);">
             <div style="flex: 1;">
-                <h2 id="home-title" style="color: var(--text-primary); font-size: 28px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; font-weight: normal;">
-                    ${displayTitle}
-                </h2>
-                <p style="max-width:980px; color: var(--text-grey); font-size: 14px; margin-bottom: 30px;">${t('home.subtitle')}</p>
-                ${profilesContentHtml}
+                ${isDashboard ? profilesContentHtml : `
+                    <h2 id="home-title" style="color: var(--text-primary); font-size: 28px; margin-bottom: 10px; display: flex; align-items: safe center; flex-wrap: wrap; gap: 6px 12px; font-weight: normal;">
+                        ${displayTitle}
+                    </h2>
+                    <p style="max-width:980px; color: var(--text-grey); font-size: 14px; margin-bottom: 30px;">${t('home.subtitle')}</p>
+                    ${profilesContentHtml}
+                `}
             </div>
             <div style="border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 24px; margin-top: 40px;">
                 <p style="color: var(--text-grey); font-size: 12px; margin-bottom: 16px; margin-left: 12px;">
@@ -3423,21 +3631,27 @@ function renderHome() {
                         </button>
 
                         <div id="theme-custom-menu" class="custom-select-menu">
-                            <div class="custom-select-item" onclick="selectCustomTheme('dark', '${t('theme.dark')}')">
-                                <span class="theme-dot" style="background: #323338;"></span> ${t('theme.dark')}
+                            <div class="custom-select-item" onclick="selectCustomTheme('wish', '${t('theme.wish')}')">
+                                <span class="theme-dot" style="background: ${THEME_COLORS['wish']}; border-color: rgba(167, 139, 250, 0.55);"></span> ${t('theme.wish')}
+                            </div>
+                            <div class="custom-select-item" onclick="selectCustomTheme('celestia', '${t('theme.celestia')}')">
+                                <span class="theme-dot" style="background: ${THEME_COLORS['celestia']}; border-color: rgba(211, 188, 142, 0.75);"></span> ${t('theme.celestia')}
+                            </div>
+                            <div class="custom-select-item" onclick="selectCustomTheme('frostmoon', '${t('theme.frostmoon')}')">
+                                <span class="theme-dot" style="background: ${THEME_COLORS['frostmoon']}; border-color: rgba(134, 213, 247, 0.72);"></span> ${t('theme.frostmoon')}
                             </div>
                             <div class="custom-select-item" onclick="selectCustomTheme('abyssal', '${t('theme.abyssal')}')">
-                                <span class="theme-dot" style="background: #000000;"></span> ${t('theme.abyssal')}
+                                <span class="theme-dot" style="background: ${THEME_COLORS['abyssal']}; border-color: rgba(255, 255, 255, 0.85);"></span> ${t('theme.abyssal')}
                             </div>
                             <div class="custom-select-item" onclick="selectCustomTheme('sea', '${t('theme.sea')}')">
-                                <span class="theme-dot" style="background: #15223B;"></span> ${t('theme.sea')}
+                                <span class="theme-dot" style="background: ${THEME_COLORS['sea']}; border-color: rgba(75, 195, 247, 0.55);"></span> ${t('theme.sea')}
                             </div>
-                            <div class="custom-select-item" onclick="selectCustomTheme('wish', '${t('theme.wish')}')">
-                                <span class="theme-dot" style="background: #181926;"></span> ${t('theme.wish')}
-                            </div>
-                            <div class="custom-select-item" onclick="selectCustomTheme('guild', '${t('theme.guild')}')">
+                            <!-- <div class="custom-select-item" onclick="selectCustomTheme('dark', '${t('theme.dark')}')">
+                                <span class="theme-dot" style="background: #323338;"></span> ${t('theme.dark')}
+                            </div> -->
+                            <!-- <div class="custom-select-item" onclick="selectCustomTheme('guild', '${t('theme.guild')}')">
                                 <span class="theme-dot" style="background: #2F2620;"></span> ${t('theme.guild')}
-                            </div>
+                            </div> -->
                         </div>
                     </div>
 
@@ -3476,7 +3690,18 @@ function renderHome() {
             </div>
         </div>
     `;
+
+    if (isDashboard) {
+        initHomeDashboardInteractions();
+    }
 }
+
+window.addEventListener('homeLayoutChanged', () => {
+    const isHome = document.querySelector('.snav-item--active[href="/"]');
+    if (isHome) {
+        renderHome();
+    }
+});
 
 function getOrCreateTooltip(id) {
     let el = document.getElementById(id);
@@ -4126,7 +4351,7 @@ window.showArtifactStatTooltip = function (element, charIndex, artIndex, subInde
             ? ((typeof window !== 'undefined' && window.BASE_ROLLS_4) ? window.BASE_ROLLS_4 : BASE_ROLLS_4)
             : ((typeof window !== 'undefined' && window.BASE_ROLLS) ? window.BASE_ROLLS : BASE_ROLLS));
         const baseRolls = baseRollsRef?.[sub.key] || [];
-        const colors = ['#6CED75', '#00E497', '#00BFE9', '#EE72F7'];
+        const colors = ['var(--roll-weak)', 'var(--roll-mid)', 'var(--roll-strong)', 'var(--roll-perfect)'];
         const tierNames = [
             t('analysis.s5.rollWeak'),
             t('analysis.s5.rollMed'),
@@ -4983,6 +5208,8 @@ function renderGlobalEvaluation(playerInfo) {
         }
     }
     if (topHeader) topHeader.style.display = "flex";
+    const pp = document.getElementById("player-profile");
+    if (pp) pp.style.display = "";
 
     const currentUidStr = document.getElementById("uidInput") ? document.getElementById("uidInput").value.trim() : "";
     renderGlobalEvaluationComponent(playerInfo, globalPersoData, currentUidStr);
@@ -5146,6 +5373,13 @@ async function updateLeaderboardRank(index) {
 
 function showAccountRoadmap() {
     const container = document.getElementById("main-container");
+    if (!globalPersoData || globalPersoData.length === 0) {
+        if (window.lastKnownCharacters && window.lastKnownCharacters.length > 0) {
+            globalPersoData = window.lastKnownCharacters;
+            window.globalPersoData = window.lastKnownCharacters;
+            window.globalPersoUid = window.lastKnownCharactersUid || null;
+        }
+    }
     if (!container || !globalPersoData || globalPersoData.length === 0) return;
 
     if (window.currentPlayerNickname) {
@@ -5193,6 +5427,19 @@ function setupUidInputBinding() {
                 event.preventDefault();
                 fetchUserData();
             }
+        });
+
+        uidInput.addEventListener('input', function () {
+            const val = uidInput.value.trim();
+            if (/^\d{9,10}$/.test(val)) {
+                const stored = sessionStorage.getItem(`guoba_cooldown_${val}`);
+                const rem = stored ? Math.ceil((parseInt(stored, 10) - Date.now()) / 1000) : 0;
+                if (rem > 0) {
+                    startSearchCooldown(parseInt(stored, 10));
+                    return;
+                }
+            }
+            stopSearchCooldown();
         });
     }
 }
@@ -5780,6 +6027,7 @@ if (typeof window !== 'undefined') {
     window.loadGameData = loadGameData;
     window.toggleSearchIcon = toggleSearchIcon;
     window.clearSearch = clearSearch;
+    window.refreshProfile = refreshProfile;
     window.fetchUserData = fetchUserData;
     window.renderPlayerProfile = renderPlayerProfile;
     window.getText = getText;

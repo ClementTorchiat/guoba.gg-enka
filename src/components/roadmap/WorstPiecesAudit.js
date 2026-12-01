@@ -29,31 +29,31 @@ export function getAccountWorstPieces(characters, focusCharNom = null, mode = 's
 
             // Diagnostic tip
             let tip = t('roadmap.worst.tip.substats');
-            let tipColor = '#fb923c';
-            let tipBg = 'rgba(251, 146, 60, 0.12)';
+            let tipColor = 'var(--status-warning)';
+            let tipBg = 'var(--status-warning-bg)';
             let tipBorder = 'none';
 
             if (art.type === 'EQUIP_BRACER' || art.type === 'EQUIP_NECKLACE') {
                 if (curScoreRaw < 25) {
                     tip = t('roadmap.worst.tip.flowerPlume');
-                    tipColor = 'var(--accent-green)';
-                    tipBg = 'rgba(34, 197, 94, 0.12)';
+                    tipColor = 'var(--status-success)';
+                    tipBg = 'var(--status-success-bg)';
                     tipBorder = 'none';
                 }
             } else if (['EQUIP_SHOES', 'EQUIP_RING', 'EQUIP_DRESS'].includes(art.type)) {
                 const idealStats = config.idealMainStats?.[art.type] || config.mainStats?.[art.type] || [];
                 if (idealStats.length > 0 && !idealStats.includes(mainKey) && (config.weights?.[mainKey] || 0) < 0.5) {
                     tip = t('roadmap.worst.tip.badMainStat');
-                    tipColor = '#f87171';
-                    tipBg = 'rgba(248, 113, 113, 0.12)';
+                    tipColor = 'var(--status-danger)';
+                    tipBg = 'var(--status-danger-bg)';
                     tipBorder = 'none';
                 }
             }
 
             if (isOffPiece && curScoreRaw < 20) {
                 tip = t('roadmap.worst.tip.weakOffPiece');
-                tipColor = '#fb923c';
-                tipBg = 'rgba(251, 146, 60, 0.12)';
+                tipColor = 'var(--status-warning)';
+                tipBg = 'var(--status-warning-bg)';
                 tipBorder = 'none';
             }
 
@@ -148,20 +148,25 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
             </div>
 
             ${worstPieces.length === 0 ? `
-                <div style="padding:16px; background:rgba(34,197,94,0.08); border:1px dashed rgba(34,197,94,0.3); border-radius:8px; color:var(--accent-green); font-size:13px; text-align:center;">
+                <div style="padding:16px; background:var(--status-success-bg); border:1px dashed color-mix(in srgb, var(--status-success) 30%, transparent); border-radius:8px; color:var(--status-success); font-size:13px; text-align:center;">
                     ${t('roadmap.worst.empty')}
                 </div>
             ` : `
                 <div style="display:flex; flex-direction:column; gap:10px;">
                     ${worstPieces.map((p, index) => `
-                        <div style="background:${p.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid rgba(59,130,246,0.25)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:72px; box-sizing:border-box;">
+                        <div data-action="open-character-showcase"
+                             data-char-nom="${p.persoNom.replace(/"/g, '&quot;')}"
+                             role="button"
+                             tabindex="0"
+                             title="${t('roadmap.rankings.cardTooltip', p.persoNom).replace(/"/g, '&quot;')}"
+                             style="background:${p.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid rgba(59,130,246,0.25)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:72px; box-sizing:border-box; cursor:pointer;">
                             <!-- Gauche : Icône, Type, Set, Perso & Stat -->
                             <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
                                 ${p.icon ? `<img src="${p.icon}" alt="${p.typeName}" style="width:34px; height:34px; border-radius:4px; object-fit:contain; flex-shrink:0; background:var(--shadow-subtle);">` : ''}
                                 <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
                                     <div style="display:flex; align-items:center; gap:6px; min-width:0;">
                                         <span style="font-size:13px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.typeName}</span>
-                                        ${p.isOffPiece ? `<span style="font-size:9px; color:#fbbf24; background:rgba(251,191,36,0.12); padding:1px 6px; border-radius:4px; border:none; flex-shrink:0; white-space:nowrap;">${t('roadmap.worst.offPieceBadge')}</span>` : ''}
+                                        ${p.isOffPiece ? `<span style="font-size:9px; color:var(--status-info); background:var(--status-info-bg); padding:1px 6px; border-radius:4px; border:none; flex-shrink:0; white-space:nowrap;">${t('roadmap.worst.offPieceBadge')}</span>` : ''}
                                     </div>
                                     <div style="display:flex; align-items:center; gap:4px; margin-top:2px; min-width:0;">
                                         <span style="font-size:11px; color:var(--text-grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.setName}</span>

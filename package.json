@@ -1,7 +1,7 @@
 {
   "name": "guoba.gg",
   "type": "module",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "gameVersion": "7.2",
   "scripts": {
     "predev": "node scripts/generate_buckets.js",

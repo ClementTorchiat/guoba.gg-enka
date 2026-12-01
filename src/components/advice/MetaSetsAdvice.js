@@ -97,9 +97,9 @@ export function renderMetaSetsAdvice(persoObj, config) {
     const adv = getMetaSetAdvice(persoObj, config);
     if (!adv) return '';
 
-    let color = '#ef4444';
-    if (adv.type === 'success') color = 'var(--accent-green)';
-    if (adv.type === 'info') color = '#f97316';
+    let color = 'var(--status-danger)';
+    if (adv.type === 'success') color = 'var(--status-success)';
+    if (adv.type === 'info') color = 'var(--status-warning)';
 
     const ICON_BASE_PATH = "/assets/simulator/icons/";
 
@@ -118,7 +118,7 @@ export function renderMetaSetsAdvice(persoObj, config) {
         let piecesHtml = '';
         for (let i = 0; i < targetSet.required; i++) {
             const isEquipped = i < targetSet.current;
-            const pieceColor = isEquipped ? color : 'rgba(255,255,255,0.15)';
+            const pieceColor = isEquipped ? color : 'var(--border-inactive)';
             piecesHtml += `<div style="width: 14px; height: 14px; border-radius: 3px; background: ${pieceColor}; transform: rotate(45deg); margin: 0 6px;"></div>`;
         }
 

@@ -1,11 +1,12 @@
 // src/components/roadmap/DailyFarmingRoadmap.js
 import { t, LANG } from '../../scripts/i18n.js';
-import { getWeeklyFarmingSchedule, getLocalizedItemName, calculateCharacterAscensionCost } from './farmingEngine.js';
+import { getWeeklyFarmingSchedule, getLocalizedItemName, calculateCharacterAscensionCost, ASCENSION_LEVEL_LABELS } from './farmingEngine.js';
+import { getEndgameCyclesInfo, detectActiveServer } from '../../scripts/genshinTime.js';
 
 const ENKA_CDN = 'https://enka.network/ui/';
 const YATTA_CDN = 'https://gi.yatta.moe/assets/UI/';
 
-function formatMora(num) {
+export function formatMora(num) {
     if (!num) return '0';
     if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
     if (num >= 1000) return Math.round(num / 1000) + 'k';
@@ -15,7 +16,7 @@ function formatMora(num) {
 /**
  * Génère le tag HTML pour une icône de matériau avec fallback automatique vers yatta.moe si Enka renvoie 404.
  */
-function getItemIconHtml(iconOrObj, label = '', style = 'width:20px; height:20px; object-fit:contain; flex-shrink:0;') {
+export function getItemIconHtml(iconOrObj, label = '', style = 'width:20px; height:20px; object-fit:contain; flex-shrink:0;') {
     if (!iconOrObj) return '';
     const raw = typeof iconOrObj === 'object' ? (iconOrObj.icon || iconOrObj.id) : iconOrObj;
     if (!raw) return '';
@@ -33,7 +34,7 @@ function getItemIconHtml(iconOrObj, label = '', style = 'width:20px; height:20px
 /**
  * Rendu d'une pilule de matériau avec son icône officielle et son compte requis.
  */
-function renderMaterialPill(iconName, count, label = '', rarityColor = 'var(--text-primary)') {
+export function renderMaterialPill(iconName, count, label = '', rarityColor = 'var(--text-primary)') {
     if (count !== '' && count !== null && count !== undefined && count <= 0) return '';
     const imgHtml = getItemIconHtml(iconName, label, 'width:20px; height:20px; object-fit:contain; flex-shrink:0;');
 
@@ -48,7 +49,7 @@ function renderMaterialPill(iconName, count, label = '', rarityColor = 'var(--te
 /**
  * Rendu d'une carte de personnage avec l'ensemble de ses besoins d'aptitudes pour le jour sélectionné.
  */
-function renderCharacterFarmingCard(charData) {
+export function renderCharacterFarmingCard(charData) {
     const rot = charData.bookRotation;
     const items = rot?.items || {};
     const cost = charData.totalCost || {};
@@ -57,14 +58,19 @@ function renderCharacterFarmingCard(charData) {
     return `
         <div style="background:var(--shadow-subtle); border:none; border-radius:8px; padding:6px; display:flex; flex-direction:column; gap:10px; transition:all 0.2s ease;">
             <!-- Header Personnage -->
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div data-action="open-character-showcase"
+                 data-char-nom="${charData.charNom.replace(/"/g, '&quot;')}"
+                 role="button"
+                 tabindex="0"
+                 title="${t('roadmap.rankings.cardTooltip', charData.charNom).replace(/"/g, '&quot;')}"
+                 style="display:flex; justify-content:space-between; align-items:center; gap:10px; cursor:pointer;">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; pointer-events:none;">
                     <img src="${charData.charAvatar}" alt="${charData.charNom}" style="width:40px; height:40px; border-radius:8px; background:var(--shadow-subtle); object-fit:cover; flex-shrink:0; border:none;">
                     <div style="min-width:0;">
                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                             <span style="font-size:13px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${charData.charNom}</span>
                             ${charData.isFocus ? `<span style="font-size:9px; background:var(--accent-blue); color:#fff; padding:1px 5px; border-radius:4px; font-weight:normal; text-transform:uppercase;">Focus</span>` : ''}
-                            ${hasLocked ? `<span style="font-size:9px; background:rgba(245, 158, 11, 0.18); color:#fbbf24; padding:1px 6px; border-radius:4px; font-weight:normal; display:inline-flex; align-items:center; gap:3px;" title="${t('roadmap.farming.preFarmingTooltip')}">${t('roadmap.farming.preFarmingBadge')}</span>` : ''}
+                            ${hasLocked ? `<span style="font-size:9px; background:var(--status-info-bg); color:var(--status-info); padding:1px 6px; border-radius:4px; font-weight:normal; display:inline-flex; align-items:center; gap:3px;" title="${t('roadmap.farming.preFarmingTooltip')}">${t('roadmap.farming.preFarmingBadge')}</span>` : ''}
                         </div>
                         <div style="font-size:11px; color:var(--text-grey); display:flex; align-items:center; gap:5px; margin-top:2px;">
                             <div style="display:inline-flex; align-items:center; gap:4px;">
@@ -72,7 +78,7 @@ function renderCharacterFarmingCard(charData) {
                                 <span>${getLocalizedItemName(rot?.name)}</span>
                             </div>
                             <span>•</span>
-                            <span style="color:var(--accent-green); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
+                            <span style="color:var(--status-success); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
                         </div>
                     </div>
                 </div>
@@ -86,15 +92,15 @@ function renderCharacterFarmingCard(charData) {
                             ${gap.talentIcon ? `<img src="${gap.talentIcon}" alt="" style="width:16px; height:16px; object-fit:contain; flex-shrink:0; border-radius:3px; background:var(--shadow-subtle);">` : ''}
                             <span style="color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${gap.talentLabel}</span>
                             ${gap.isLocked ? `
-                                <span style="font-size:9px; font-family:sans-serif; background:rgba(245, 158, 11, 0.15); color:#fbbf24; padding:1px 5px; border-radius:4px; display:inline-flex; align-items:center; gap:3px; flex-shrink:0;" title="${t('roadmap.farming.ascensionRequiredTooltip', gap.requiredAsc, gap.requiredCharLvlLabel)}">
+                                <span style="font-size:9px; font-family:sans-serif; background:var(--status-info-bg); color:var(--status-info); padding:1px 5px; border-radius:4px; display:inline-flex; align-items:center; gap:3px; flex-shrink:0;" title="${t('roadmap.farming.ascensionRequiredTooltip', gap.requiredAsc, gap.requiredCharLvlLabel)}">
                                     ${t('roadmap.farming.ascensionRequiredShort', gap.requiredAsc)}
                                 </span>
                             ` : ''}
                         </div>
-                        <div style="display:flex; align-items:center; gap:4px; flex-shrink:0; font-family:monospace;">
+                        <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
                             <span style="color:var(--text-grey);">${t('ui.char.level', gap.currentLvl)}</span>
                             <span style="color:var(--text-grey);">➔</span>
-                            <span style="color:var(--accent-green); font-weight:normal;">${t('ui.char.level', gap.targetLvl)}</span>
+                            <span style="color:var(--status-success); font-weight:normal;">${t('ui.char.level', gap.targetLvl)}</span>
                         </div>
                     </div>
                 `).join('')}
@@ -102,12 +108,12 @@ function renderCharacterFarmingCard(charData) {
 
             <!-- Encadré Pré-farming si des talents sont bloqués par l'élévation -->
             ${hasLocked ? `
-                <div style="background:rgba(245, 158, 11, 0.08); border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
+                <div style="background:var(--status-info-bg); border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
                     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:11px;">
-                        <div style="display:flex; align-items:center; gap:5px; color:#fbbf24;">
+                        <div style="display:flex; align-items:center; gap:5px; color:var(--status-info);">
                             <span>${t('roadmap.farming.ascensionNotice', charData.charNom, charData.currentLvl, charData.currentAsc)}</span>
                         </div>
-                        <span style="color:var(--text-grey); font-size:10px;">${t('roadmap.farming.ascensionTargetInfo', charData.maxRequiredAsc)}</span>
+                        <span style="color:var(--text-grey); font-size:10px;">${t('roadmap.farming.ascensionTargetInfo', charData.maxRequiredAsc, charData.maxRequiredAscLabel || ASCENSION_LEVEL_LABELS[charData.maxRequiredAsc] || '80/90')}</span>
                     </div>
                     ${(charData.worldBoss || charData.specialty) ? `
                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-top:2px;">
@@ -135,12 +141,12 @@ function renderCharacterFarmingCard(charData) {
 
             <!-- Matériaux réels requis avec icônes officielles -->
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-top:2px;">
-                ${renderMaterialPill(items.teachings?.icon, cost.teachings, getLocalizedItemName(items.teachings?.name), '#4ade80')}
-                ${renderMaterialPill(items.guide?.icon, cost.guides, getLocalizedItemName(items.guide?.name), '#60a5fa')}
-                ${renderMaterialPill(items.philosophy?.icon, cost.philosophies, getLocalizedItemName(items.philosophy?.name), '#c084fc')}
-                ${renderMaterialPill(charData.weeklyBoss?.icon, cost.weeklyBoss, getLocalizedItemName(charData.weeklyBoss?.name), '#f59e0b')}
-                ${cost.crown > 0 ? renderMaterialPill('UI_ItemIcon_104319', cost.crown, t('roadmap.farming.crownOfInsight'), '#f59e0b') : ''}
-                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), '#fbbf24') : ''}
+                ${renderMaterialPill(items.teachings?.icon, cost.teachings, getLocalizedItemName(items.teachings?.name), 'var(--rarity-2)')}
+                ${renderMaterialPill(items.guide?.icon, cost.guides, getLocalizedItemName(items.guide?.name), 'var(--rarity-3)')}
+                ${renderMaterialPill(items.philosophy?.icon, cost.philosophies, getLocalizedItemName(items.philosophy?.name), 'var(--rarity-4)')}
+                ${renderMaterialPill(charData.weeklyBoss?.icon, cost.weeklyBoss, getLocalizedItemName(charData.weeklyBoss?.name), 'var(--rarity-5)')}
+                ${cost.crown > 0 ? renderMaterialPill('UI_ItemIcon_104319', cost.crown, t('roadmap.farming.crownOfInsight'), 'var(--rarity-5)') : ''}
+                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), 'var(--status-info)') : ''}
             </div>
         </div>
     `;
@@ -149,7 +155,7 @@ function renderCharacterFarmingCard(charData) {
 /**
  * Rendu d'une carte d'arme avec l'ensemble de ses besoins d'élévation pour le jour sélectionné.
  */
-function renderWeaponFarmingCard(weaponData) {
+export function renderWeaponFarmingCard(weaponData) {
     const rot = weaponData.weaponRotation;
     const items = rot?.items || {};
     const cost = weaponData.totalCost || {};
@@ -159,13 +165,18 @@ function renderWeaponFarmingCard(weaponData) {
     return `
         <div style="background:var(--shadow-subtle); border:none; border-radius:8px; padding:6px; display:flex; flex-direction:column; gap:10px; transition:all 0.2s ease;">
             <!-- Header Arme -->
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div data-action="open-character-showcase"
+                 data-char-nom="${weaponData.charNom.replace(/"/g, '&quot;')}"
+                 role="button"
+                 tabindex="0"
+                 title="${t('roadmap.rankings.cardTooltip', weaponData.charNom).replace(/"/g, '&quot;')}"
+                 style="display:flex; justify-content:space-between; align-items:center; gap:10px; cursor:pointer;">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; pointer-events:none;">
                     <img src="${weaponData.weaponIcon}" alt="${weaponData.weaponName}" style="width:40px; height:40px; border-radius:8px; background:var(--shadow-subtle); object-fit:contain; flex-shrink:0; border:none;">
                     <div style="min-width:0;">
                         <div style="display:flex; align-items:center; gap:6px;">
                             <span style="font-size:13px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${weaponData.weaponName}</span>
-                            <span style="font-size:10px; color:#eab308; font-weight:normal;">${weaponData.rarity}★</span>
+                            <span style="font-size:10px; color:var(--rarity-5); font-weight:normal;">${weaponData.rarity}★</span>
                             ${weaponData.isFocus ? `<span style="font-size:9px; background:var(--accent-blue); color:#fff; padding:1px 5px; border-radius:4px; font-weight:normal; text-transform:uppercase;">Focus</span>` : ''}
                         </div>
                         <div style="font-size:11px; color:var(--text-grey); display:flex; align-items:center; gap:5px; margin-top:2px; flex-wrap:wrap;">
@@ -179,7 +190,7 @@ function renderWeaponFarmingCard(weaponData) {
                                 <span>${getLocalizedItemName(rot?.name)}</span>
                             </div>
                             <span>•</span>
-                            <span style="color:var(--accent-green); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
+                            <span style="color:var(--status-success); font-weight:normal;">${t('roadmap.farming.resinCount', cost.estimatedResin || 0)}</span>
                         </div>
                     </div>
                 </div>
@@ -188,20 +199,20 @@ function renderWeaponFarmingCard(weaponData) {
             <!-- Niveau en retard -->
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px; background:var(--shadow-subtle); padding:8px 10px; border-radius:6px; border:none;">
                 <span style="color:var(--text-grey);">${t('roadmap.farming.weaponElevation')}</span>
-                <div style="display:flex; align-items:center; gap:4px; font-family:monospace;">
+                <div style="display:flex; align-items:center; gap:4px;">
                     <span style="color:var(--text-grey);">${t('ui.char.level', weaponData.currentLvl)} (${weaponData.currentAsc}★)</span>
                     <span style="color:var(--text-grey);">➔</span>
-                    <span style="color:var(--accent-green); font-weight:normal;">${t('ui.char.level', weaponData.targetLvl)} (${weaponData.targetAsc}★)</span>
+                    <span style="color:var(--status-success); font-weight:normal;">${t('ui.char.level', weaponData.targetLvl)} (${weaponData.targetAsc}★)</span>
                 </div>
             </div>
 
             <!-- Matériaux réels requis avec icônes officielles -->
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-top:2px;">
-                ${renderMaterialPill(items.green?.icon, cost.green, getLocalizedItemName(items.green?.name), '#4ade80')}
-                ${renderMaterialPill(items.blue?.icon, cost.blue, getLocalizedItemName(items.blue?.name), '#60a5fa')}
-                ${renderMaterialPill(items.purple?.icon, cost.purple, getLocalizedItemName(items.purple?.name), '#c084fc')}
-                ${renderMaterialPill(items.gold?.icon, cost.gold, getLocalizedItemName(items.gold?.name), '#f59e0b')}
-                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), '#fbbf24') : ''}
+                ${renderMaterialPill(items.green?.icon, cost.green, getLocalizedItemName(items.green?.name), 'var(--rarity-2)')}
+                ${renderMaterialPill(items.blue?.icon, cost.blue, getLocalizedItemName(items.blue?.name), 'var(--rarity-3)')}
+                ${renderMaterialPill(items.purple?.icon, cost.purple, getLocalizedItemName(items.purple?.name), 'var(--rarity-4)')}
+                ${renderMaterialPill(items.gold?.icon, cost.gold, getLocalizedItemName(items.gold?.name), 'var(--rarity-5)')}
+                ${cost.mora > 0 ? renderMaterialPill('UI_ItemIcon_202', formatMora(cost.mora), t('roadmap.farming.mora'), 'var(--status-info)') : ''}
             </div>
         </div>
     `;
@@ -210,12 +221,12 @@ function renderWeaponFarmingCard(weaponData) {
 /**
  * Rendu d'une journée spécifique (par exemple Lundi, Mardi, ou Dimanche).
  */
-function renderSingleDaySchedule(daySchedule, allCharactersWithNeeds = [], allWeaponsWithNeeds = []) {
+function renderSingleDaySchedule(daySchedule, allCharactersWithNeeds = [], allWeaponsWithNeeds = [], schedule = null, cycles = null) {
     const domains = daySchedule.domains || [];
     const isSunday = daySchedule.isSunday;
 
     if (domains.length === 0) {
-        const charactersNeedingAscension = allCharactersWithNeeds.filter(p => p.needsAscension);
+        const charactersNeedingAscension = schedule?.charactersNeedingAscension || allCharactersWithNeeds.filter(p => p.needsAscension);
 
         return `
             <div style="background:var(--bg-panel); border:none; border-radius:8px; padding:16px; display:flex; flex-direction:column; gap:14px;">
@@ -225,6 +236,18 @@ function renderSingleDaySchedule(daySchedule, allCharactersWithNeeds = [], allWe
                         <span style="font-size:13px; font-weight:normal; color:var(--text-primary);">${t('roadmap.farming.freeDayTitle')}</span>
                     </div>
                 </div>
+
+                ${cycles?.stygian?.isBonusActive ? `
+                    <div style="background: rgba(139, 45, 139, 0.4); border-radius: 6px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;width: fit-content;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <img src="/assets/endgame/disturbance_outbreak.png" alt="" style="width:32px; height:32px; object-fit:contain; flex-shrink:0;">
+                            <span style="font-size:12px; color:#fef08a;">${t('home.stygianBonusDesc')}</span>
+                        </div>
+                        <span style="font-size:10px; color: var(--text-always-white); background: rgba(139, 45, 139, 0.6); border: 1px solid var(--border-subtle); padding:1px 6px; border-radius:4px; white-space:nowrap;">
+                            ${t('home.remainingTime', cycles.stygian.bonusDaysLeft, cycles.stygian.bonusHoursLeft)}
+                        </span>
+                    </div>
+                ` : ''}
 
                 <p style="font-size:12px; color:var(--text-grey); margin:0; line-height:1.5;">
                     ${charactersNeedingAscension.length > 0
@@ -241,21 +264,26 @@ function renderSingleDaySchedule(daySchedule, allCharactersWithNeeds = [], allWe
                         </span>
                         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap:12px;">
                             ${charactersNeedingAscension.map(c => {
-        const ascCost = c.fullAscensionCost || c.ascensionCost || (typeof calculateCharacterAscensionCost === 'function' ? calculateCharacterAscensionCost(c.currentAsc, 6) : null);
-        const bossCount = ascCost?.boss || 0;
-        const specCount = ascCost?.specialty || 0;
+                const ascCost = c.recommendedAscensionCost || c.fullAscensionCost || c.ascensionCost || (typeof calculateCharacterAscensionCost === 'function' ? calculateCharacterAscensionCost(c.currentAsc, c.targetAsc || 6) : null);
+                const bossCount = ascCost?.boss || 0;
+                const specCount = ascCost?.specialty || 0;
 
-        return `
+                return `
                                 <div style="background:var(--shadow-subtle); border:none; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
-                                    <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                                        <img src="${c.charAvatar}" alt="" style="width:36px; height:36px; border-radius:8px; background:var(--shadow-subtle); object-fit:cover; border:none; flex-shrink:0;">
-                                        <div style="min-width:0;">
+                                    <div data-action="open-character-showcase"
+                                         data-char-nom="${c.charNom.replace(/"/g, '&quot;')}"
+                                         role="button"
+                                         tabindex="0"
+                                         title="${t('roadmap.rankings.cardTooltip', c.charNom).replace(/"/g, '&quot;')}"
+                                         style="display:flex; align-items:center; gap:10px; min-width:0; cursor:pointer;">
+                                        <img src="${c.charAvatar}" alt="" style="width:36px; height:36px; border-radius:8px; background:var(--shadow-subtle); object-fit:cover; border:none; flex-shrink:0; pointer-events:none;">
+                                        <div style="min-width:0; pointer-events:none;">
                                             <div style="font-size:13px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.charNom}</div>
                                             <div style="font-size:11px; color:var(--text-grey); margin-top:2px;">${t('roadmap.farming.ascensionMaterialsBadge')}</div>
                                             <div style="display:flex; align-items:center; gap:4px; font-size:10px; margin-top:3px; white-space:nowrap;">
                                                 <span style="color:var(--text-grey);">${t('ui.char.level', c.currentLvl || 1)} (${t('roadmap.farming.ascShort', c.currentAsc || 0)})</span>
                                                 <span style="color:var(--text-grey); font-size:9px;">➔</span>
-                                                <span style="color:var(--accent-green); font-weight:normal;">${t('ui.char.level', '80/90')} (${t('roadmap.farming.ascShort', 6)})</span>
+                                                <span style="color:var(--status-success); font-weight:normal;">${t('ui.char.level', c.targetLvlLabel || '80/90')} (${t('roadmap.farming.ascShort', c.targetAsc || 6)})</span>
                                             </div>
                                         </div>
                                     </div>
@@ -279,7 +307,7 @@ function renderSingleDaySchedule(daySchedule, allCharactersWithNeeds = [], allWe
                                     </div>
                                 </div>
                             `;
-    }).join('')}
+            }).join('')}
                         </div>
                     </div>
                 ` : ''}
@@ -292,7 +320,7 @@ function renderSingleDaySchedule(daySchedule, allCharactersWithNeeds = [], allWe
             ${isSunday ? `
                 <div style="background:linear-gradient(135deg, rgba(234, 179, 8, 0.12) 0%, rgba(245, 158, 11, 0.04) 100%); border:none; border-radius:8px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
                     <div>
-                        <div style="font-size:13px; font-weight:normal; color:#fbbf24;">${t('roadmap.farming.sundayAllDomainsTitle')}</div>
+                        <div style="font-size:13px; font-weight:normal; color:var(--status-info);">${t('roadmap.farming.sundayAllDomainsTitle')}</div>
                         <div style="font-size:11px; color:var(--text-grey); margin-top:2px;">${t('roadmap.farming.sundayAllDomainsDesc')}</div>
                     </div>
                 </div>
@@ -361,11 +389,11 @@ function renderFullWeekSchedule(weekSchedule) {
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
                         <div style="display:flex; align-items:center; gap:8px;">
                             <span style="font-size:14px; font-weight:normal; color:var(--text-primary);">${day.dayName}</span>
-                            ${day.isToday ? `<span style="width:6px; height:6px; border-radius:50%; background:#22c55e; display:inline-block; flex-shrink:0;" title="${t('roadmap.farming.today')}"></span>` : ''}
+                            ${day.isToday ? `<span style="width:6px; height:6px; border-radius:50%; background:var(--status-success); display:inline-block; flex-shrink:0;" title="${t('roadmap.farming.today')}"></span>` : ''}
                         </div>
 
                         <div style="font-size:11px; color:var(--text-grey);">
-                            ${day.totalResin > 0 ? `<span style="color:var(--accent-green); font-weight:normal;">${t('roadmap.farming.resinCount', day.totalResin)}</span>` : t('roadmap.farming.freeDayBadge')}
+                            ${day.totalResin > 0 ? `<span style="color:var(--status-success); font-weight:normal;">${t('roadmap.farming.resinCount', day.totalResin)}</span>` : t('roadmap.farming.freeDayBadge')}
                         </div>
                     </div>
 
@@ -382,14 +410,14 @@ function renderFullWeekSchedule(weekSchedule) {
                                     </div>
                                     <div style="display:flex; flex-wrap:wrap; gap:6px;">
                                         ${isWep ? (dom.weapons || []).map(w => `
-                                            <div style="display:flex; align-items:center; gap:6px; background:var(--shadow-subtle); padding:3px 7px 3px 4px; border-radius:6px; border:none;" title="${w.weaponName} (${t('roadmap.farming.resinCount', w.totalCost.estimatedResin)})">
-                                                <img src="${w.weaponIcon}" alt="" style="width:20px; height:20px; border-radius:4px; background:var(--shadow-subtle); object-fit:contain; border:none;">
-                                                <span style="font-size:11px; color:var(--text-primary);">${w.weaponName}</span>
+                                            <div data-action="open-character-showcase" data-char-nom="${w.charNom.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; align-items:center; gap:6px; background:var(--shadow-subtle); padding:3px 7px 3px 4px; border-radius:6px; border:none; cursor:pointer;" title="${w.weaponName} (${t('roadmap.farming.resinCount', w.totalCost.estimatedResin)})">
+                                                <img src="${w.weaponIcon}" alt="" style="width:20px; height:20px; border-radius:4px; background:var(--shadow-subtle); object-fit:contain; border:none; pointer-events:none;">
+                                                <span style="font-size:11px; color:var(--text-primary); pointer-events:none;">${w.weaponName}</span>
                                             </div>
                                         `).join('') : (dom.characters || []).map(c => `
-                                            <div style="display:flex; align-items:center; gap:6px; background:var(--shadow-subtle); padding:3px 7px 3px 4px; border-radius:6px; border:none;" title="${c.charNom} (${t('roadmap.farming.resinCount', c.totalCost.estimatedResin)})">
-                                                <img src="${c.charAvatar}" alt="" style="width:20px; height:20px; border-radius:4px; background:var(--shadow-subtle); object-fit:cover; border:none;">
-                                                <span style="font-size:11px; color:var(--text-primary);">${c.charNom}</span>
+                                            <div data-action="open-character-showcase" data-char-nom="${c.charNom.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; align-items:center; gap:6px; background:var(--shadow-subtle); padding:3px 7px 3px 4px; border-radius:6px; border:none; cursor:pointer;" title="${c.charNom} (${t('roadmap.farming.resinCount', c.totalCost.estimatedResin)})">
+                                                <img src="${c.charAvatar}" alt="" style="width:20px; height:20px; border-radius:4px; background:var(--shadow-subtle); object-fit:cover; border:none; pointer-events:none;">
+                                                <span style="font-size:11px; color:var(--text-primary); pointer-events:none;">${c.charNom}</span>
                                             </div>
                                         `).join('')}
                                     </div>
@@ -421,7 +449,7 @@ export function renderFarmingAccountTotalBadge(characters = [], focusCharNom = n
                 <span style="color:var(--text-grey);">•</span>
                 <div style="display:inline-flex; align-items:center; gap:4px;" title="${t('roadmap.farming.moraRequired')}">
                     ${getItemIconHtml('UI_ItemIcon_202', t('roadmap.farming.mora'), 'width:16px; height:16px; object-fit:contain;')}
-                    <span style="color:#fbbf24; font-weight:normal;">${formatMora(schedule.totalAccountMora)}</span>
+                    <span style="color:var(--status-info); font-weight:normal;">${formatMora(schedule.totalAccountMora)}</span>
                 </div>
             ` : ''}
         </div>
@@ -478,10 +506,30 @@ export function renderDailyFarmingRoadmap(characters = [], focusCharNom = null, 
         { key: 'all', label: t('roadmap.farming.fullWeek') }
     ];
 
-    const hasAnyNeeds = (schedule.allCharactersWithNeeds.length > 0 || schedule.allWeaponsWithNeeds.length > 0);
+    const hasAnyNeeds = (schedule.allCharactersWithNeeds.length > 0 || schedule.allWeaponsWithNeeds.length > 0 || (schedule.charactersNeedingAscension && schedule.charactersNeedingAscension.length > 0));
+
+    const activeServer = detectActiveServer();
+    const cycles = getEndgameCyclesInfo(activeServer);
+    const stygianBannerHtml = cycles.stygian.isBonusActive ? `
+        <div style="background: rgba(139, 45, 139, 0.4); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: fit-content;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <img src="/assets/endgame/disturbance_outbreak.png" alt="" style="width: 32px; height: 32px; object-fit: contain; flex-shrink: 0;">
+                <div>
+                    <div style="color: var(--text-always-white); font-size: 13px; font-weight: normal; display: flex; align-items: center; gap: 8px;">
+                        <span>${t('home.stygianBonusActive')}</span>
+                        <span style="font-size: 11px; color: var(--text-always-white); background: rgba(139, 45, 139, 0.6); border: 1px solid var(--border-subtle); padding: 1px 6px; border-radius: 4px;">${t('home.remainingTime', cycles.stygian.bonusDaysLeft, cycles.stygian.bonusHoursLeft)}</span>
+                    </div>
+                    <div style="color: var(--text-grey); font-size: 12px; margin-top: 2px;">
+                        ${t('home.stygianBonusDesc')}
+                    </div>
+                </div>
+            </div>
+        </div>
+    ` : '';
 
     return `
         <div style="display:flex; flex-direction:column; gap:16px; padding-bottom:40px;">
+            ${stygianBannerHtml}
 
             <!-- Barre de contrôle : Catégorie (Tout / Aptitudes / Armes) & Jours de la semaine -->
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -498,7 +546,7 @@ export function renderDailyFarmingRoadmap(characters = [], focusCharNom = null, 
                                 type="button"
                                 class="roadmap-segmented-item ${isTabActive ? 'active' : ''}"
                             >
-                                ${isTodayBtn && tab.key === 'today' ? `<span style="width:6px; height:6px; border-radius:50%; background:#22c55e; display:inline-block;"></span>` : ''}
+                                ${isTodayBtn && tab.key === 'today' ? `<span style="width:6px; height:6px; border-radius:50%; background:var(--status-success); display:inline-block;"></span>` : ''}
                                 <span>${tab.label}</span>
                             </button>
                         `;
@@ -539,7 +587,7 @@ export function renderDailyFarmingRoadmap(characters = [], focusCharNom = null, 
             ` : (
             isFullWeekMode
                 ? renderFullWeekSchedule(schedule.weekSchedule)
-                : renderSingleDaySchedule(currentDaySchedule, schedule.allCharactersWithNeeds, schedule.allWeaponsWithNeeds)
+                : renderSingleDaySchedule(currentDaySchedule, schedule.allCharactersWithNeeds, schedule.allWeaponsWithNeeds, schedule, cycles)
         )}
         </div>
     `;

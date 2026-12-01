@@ -11,14 +11,14 @@ export function renderRollDistributionAdvice(persoObj, config) {
                 <div style="color:var(--text-grey); text-transform:uppercase; margin-bottom:8px; display:flex; justify-content:space-between; align-items:flex-end;">
                     <p style="font-size:12px;">${t('analysis.s2.rollDist')}</p>
                     <div style="font-size:11px; text-align: right;">
-                        <span style="color:var(--accent-green);">${t('analysis.s2.usefulRolls', rollStats.usefulCount)}</span> / 
-                        <span style="color:#ff4d4d;">${t('analysis.s2.deadRolls', rollStats.deadCount)}</span>
+                        <span style="color:var(--status-success);">${t('analysis.s2.usefulRolls', rollStats.usefulCount)}</span> / 
+                        <span style="color:var(--status-danger);">${t('analysis.s2.deadRolls', rollStats.deadCount)}</span>
                     </div>
                 </div>
                 
-                <div style="display:flex; width:100%; height:8px; background:#333; border-radius:4px; overflow:hidden;">
-                    <div style="width:${rollStats.total > 0 ? (rollStats.usefulCount / rollStats.total) * 100 : 0}%; background:var(--accent-green);"></div>
-                    <div style="width:${rollStats.total > 0 ? (rollStats.deadCount / rollStats.total) * 100 : 0}%; background:#ff4d4d;"></div>
+                <div style="display:flex; width:100%; height:8px; background:var(--bg-track); border-radius:4px; overflow:hidden;">
+                    <div style="width:${rollStats.total > 0 ? (rollStats.usefulCount / rollStats.total) * 100 : 0}%; background:var(--status-success);"></div>
+                    <div style="width:${rollStats.total > 0 ? (rollStats.deadCount / rollStats.total) * 100 : 0}%; background:var(--status-danger);"></div>
                 </div>
             </div>
         
@@ -26,7 +26,7 @@ export function renderRollDistributionAdvice(persoObj, config) {
                 <p style="font-size:11px; color:var(--text-grey); margin-bottom:4px;">${t('analysis.s2.usefulStats')}</p>
                 <div style="display:flex; flex-wrap:wrap; gap:5px;">
                     ${rollStats.usefulDetails.map(d =>
-                        `<span style="background:rgba(34, 197, 94, 0.15); color:#86efac; font-size:0.75rem; padding:2px 6px; border-radius:4px; border:1px solid rgba(34, 197, 94, 0.2);">
+                        `<span style="background:var(--status-success-bg); color:var(--status-success); font-size:0.75rem; padding:2px 6px; border-radius:4px; border:1px solid color-mix(in srgb, var(--status-success) 25%, transparent);">
                             ${d.label} (${d.count})
                         </span>`
                     ).join('')}
@@ -37,10 +37,10 @@ export function renderRollDistributionAdvice(persoObj, config) {
                 <p style="font-size:11px; color:var(--text-grey); margin-bottom:4px;">${t('analysis.s2.deadStats')}</p>
                 <div style="display:flex; flex-wrap:wrap; gap:5px;">
                     ${rollStats.deadDetails.length > 0 ? rollStats.deadDetails.map(d =>
-                        `<span style="background:rgba(255, 77, 77, 0.15); color:#ff9999; font-size:0.75rem; padding:2px 6px; border-radius:4px; border:1px solid rgba(255, 77, 77, 0.2);">
+                        `<span style="background:var(--status-danger-bg); color:var(--status-danger); font-size:0.75rem; padding:2px 6px; border-radius:4px; border:1px solid color-mix(in srgb, var(--status-danger) 25%, transparent);">
                             ${d.label} (${d.count})
                         </span>`
-                    ).join('') : `<span style="color:var(--accent-green); font-size:0.75rem;">${t('analysis.s2.noDeadStats')}</span>`}
+                    ).join('') : `<span style="color:var(--status-success); font-size:0.75rem;">${t('analysis.s2.noDeadStats')}</span>`}
                 </div>
             </div>
         </div>

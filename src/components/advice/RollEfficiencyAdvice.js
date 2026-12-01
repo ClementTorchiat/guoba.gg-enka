@@ -32,18 +32,18 @@ export function calculateRNGQuality(persoObj, config) {
 
 export function renderRollEfficiencyAdvice(persoObj, config) {
     const quality = calculateRNGQuality(persoObj, config);
-    let color = "#ef4444";
+    let color = "var(--status-danger)";
     let title = t('advice.rng.title');
     let msg = t('advice.rng.low', quality.toFixed(1));
 
     if (quality >= 90) {
-        color = "var(--accent-green)";
+        color = "var(--status-success)";
         msg = t('advice.rng.high', quality.toFixed(1));
     } else if (quality >= 80) {
-        color = "#3b82f6";
+        color = "var(--status-success)";
         msg = t('advice.rng.good', quality.toFixed(1));
     } else if (quality >= 70) {
-        color = "#eab308";
+        color = "var(--status-warning)";
         msg = t('advice.rng.medium', quality.toFixed(1));
     }
 
@@ -58,7 +58,7 @@ export function renderRollEfficiencyAdvice(persoObj, config) {
                     <span>${t('advice.rng.efficiency')}</span>
                     <span style="color:${color};">${quality.toFixed(1)}%</span>
                 </div>
-                <div style="width:100%; height:6px; background:var(--shadow-subtle); border-radius:3px;">
+                <div style="width:100%; height:6px; background:var(--bg-track); border-radius:3px;">
                     <div style="width:${Math.min(quality, 100)}%; height:100%; background:${color}; opacity:0.85; border-radius:3px;"></div>
                 </div>
             </div>

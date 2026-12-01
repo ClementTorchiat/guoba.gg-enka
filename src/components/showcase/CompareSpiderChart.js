@@ -128,7 +128,7 @@ export function renderCompareCard(hostPersoObj, guestCombatStats, guestExtraData
         const delta = axis.guestValue - axis.hostValue;
 
         const isPositive = delta > 0;
-        const color = isPositive ? 'var(--accent-green)' : (delta < 0 ? '#ef4444' : 'rgba(255,255,255,0.4)');
+        const color = isPositive ? 'var(--status-success)' : (delta < 0 ? 'var(--status-danger)' : 'rgba(255,255,255,0.4)');
         const sign = isPositive ? '+' : '';
         const formattedDelta = delta === 0 ? '-' : formatSpiderValue(axis.key, delta);
 

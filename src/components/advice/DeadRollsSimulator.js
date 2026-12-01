@@ -68,10 +68,10 @@ export function simulateDeadStatReplacements(persoObj, config) {
 
         if (replacements.length > 0) {
             const pieceName = t('artifact.' + art.type);
-            const deadText = replacements.map(r => `<span style="color:#ff6b6b">${r.dead}</span>`).join(t('ui.and'));
-            const targetText = replacements.map(r => `<span style="color:var(--accent-gold)">${r.target}</span>`).join(t('ui.and'));
+            const deadText = replacements.map(r => `<span style="color:var(--status-danger)">${r.dead}</span>`).join(t('ui.and'));
+            const targetText = replacements.map(r => `<span style="color:var(--status-info)">${r.target}</span>`).join(t('ui.and'));
             const gainText = replacements.map(r => `
-                <div style="display: flex; flex-direction: row; align-items: center; color: var(--accent-gold);">
+                <div style="display: flex; flex-direction: row; align-items: center; color: var(--status-info);">
                     <p style="color: var(--text-primary); margin-right: 6px;">•</p>
                     <p>${r.gain}</p>
                 </div>
@@ -95,11 +95,11 @@ export function renderDeadRollsSimulator(persoObj, config) {
     if (!suggestions || suggestions.length === 0) return '';
 
     return `
-        <div class="advice-card advice-simulator" style="background:var(--bg-panel); padding:15px; border-radius:8px; border-left:3px solid var(--accent-gold); grid-column: 1 / -1; box-sizing:border-box;">
+        <div class="advice-card advice-simulator" style="background:var(--bg-panel); padding:15px; border-radius:8px; border-left:3px solid var(--status-info); grid-column: 1 / -1; box-sizing:border-box;">
             <p style="font-size:12px; color:var(--text-grey); text-transform:uppercase; margin-bottom:12px;">${t('sim.title')}</p>
             <div style="display:flex; flex-direction:column; gap:12px;">
                 ${suggestions.map(s => `
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px dashed rgba(255,255,255,0.05);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px dashed var(--divider-subtle);">
                         <div>
                             <span style=" color:var(--text-primary);">${s.pieceName}</span> : ${s.text}
                         </div>
