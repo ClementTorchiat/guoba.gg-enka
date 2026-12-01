@@ -1,7 +1,8 @@
 // src/scripts/artifactProbability.js
 // Moteur probabiliste exact pour le remodelage (Dust of Enlightenment) et la création (Sanctifying Elixir)
 import { MAX_ROLLS, MAX_ROLLS_4 } from './data.js';
-import { SCORING_NORMS, getRollDetails } from './scoring.js';
+import { SCORING_NORMS, getRollDetails, MAINSTAT_ROLL_VALUE } from './scoring.js';
+import MAINSTAT_DROP_RATES from '../data/mainstat_drop_rates.json';
 
 export const ROLL_QUALITY_FACTORS = [0.7, 0.8, 0.9, 1.0];
 export const REROLL_GUARANTEED_TIERS = [2, 3, 4];
@@ -273,5 +274,179 @@ export function decomposeArtifactForReroll(artifact, weights) {
         baseSubScore,
         upgradeSubScore,
         isFourLiner: totalUpgrades >= 5
+    };
+}
+
+/**
+ * Calcule la probabilité exacte que deux substats données (sub1, sub2) apparaissent
+ * toutes deux parmi les 4 substats d'un artéfact 5★ (tirage sans remise pondéré).
+ */
+export function probabilityBothSubstatsPresent(mainStatKey, sub1Key, sub2Key) {
+    if (!sub1Key || !sub2Key || sub1Key === sub2Key) return 0;
+    const pool = Object.entries(SUBSTAT_SPAWN_WEIGHTS).filter(([k]) => k !== mainStatKey);
+    if (!pool.some(([k]) => k === sub1Key) || !pool.some(([k]) => k === sub2Key)) return 0;
+
+    // Énumération récursive exacte sur 4 tirages sans remise (<= 28 paires complémentaires)
+    // On calcule P(contient sub1 et sub2 en 4 tirages) par complément :
+    // 1 - P(pas sub1) - P(pas sub2) + P(ni sub1 ni sub2)
+    function probFourDrawsAvoiding(excludedSet) {
+        const filtered = pool.filter(([k]) => !excludedSet.has(k));
+        if (filtered.length < 4) return 0;
+        const totalW = pool.reduce((s, [, w]) => s + w, 0);
+
+        let prob = 0;
+        const n = filtered.length;
+        for (let i = 0; i < n; i++) {
+            const wi = filtered[i][1];
+            const pi = wi / totalW;
+            const rem1 = totalW - wi;
+            for (let j = 0; j < n; j++) {
+                if (j === i) continue;
+                const wj = filtered[j][1];
+                const pj = wj / rem1;
+                const rem2 = rem1 - wj;
+                for (let k = 0; k < n; k++) {
+                    if (k === i || k === j) continue;
+                    const wk = filtered[k][1];
+                    const pk = wk / rem2;
+                    const rem3 = rem2 - wk;
+                    let sumWl = 0;
+                    for (let l = 0; l < n; l++) {
+                        if (l === i || l === j || l === k) continue;
+                        sumWl += filtered[l][1];
+                    }
+                    prob += pi * pj * pk * (sumWl / rem3);
+                }
+            }
+        }
+        return prob;
+    }
+
+    const pNo1 = probFourDrawsAvoiding(new Set([sub1Key]));
+    const pNo2 = probFourDrawsAvoiding(new Set([sub2Key]));
+    const pNeither = probFourDrawsAvoiding(new Set([sub1Key, sub2Key]));
+    return Math.max(0, Math.min(1, 1 - pNo1 - pNo2 + pNeither));
+}
+
+/**
+ * Calcule la distribution exacte des scores d'une pièce créée via Élixir Sanctifiant :
+ *  - Stat principale + 2 substats choisies (100% garanties à +0)
+ *  - 2 autres substats aléatoires pondérées selon SUBSTAT_SPAWN_WEIGHTS
+ *  - Mix 80% 3-liner (4 upgrades) / 20% 4-liner (5 upgrades), G = 2 améliorations combinées garanties
+ *  - Résine économisée issue de mainstat_drop_rates.json et SUBSTAT_SPAWN_WEIGHTS
+ */
+export function computeElixirCraftMetrics({
+    slotType,
+    mainStatKey,
+    chosenSub1Key,
+    chosenSub2Key,
+    weights,
+    curRawScore = 0
+}) {
+    const cost = ELIXIR_COSTS[slotType] || 1;
+    const pts1 = getSubstatPointPerMaxRoll(chosenSub1Key, weights, 5);
+    const pts2 = getSubstatPointPerMaxRoll(chosenSub2Key, weights, 5);
+
+    const mainW = getSubstatWeight(mainStatKey, weights);
+    const baseMainScore = mainW > 0
+        ? MAINSTAT_ROLL_VALUE * (SCORING_NORMS[mainStatKey] || 1) * mainW
+        : 0;
+
+    // Pool des autres substats possibles (hors mainStat & les 2 substats choisies)
+    const remPool = Object.entries(SUBSTAT_SPAWN_WEIGHTS)
+        .filter(([k]) => k !== mainStatKey && k !== chosenSub1Key && k !== chosenSub2Key);
+
+    const remTotalW = remPool.reduce((s, [, w]) => s + w, 0);
+
+    // Regroupement par valeur en points (toutes les substats mortes à 0 pt fusionnent)
+    const pairBuckets = new Map();
+    if (remPool.length >= 2 && remTotalW > 0) {
+        for (let i = 0; i < remPool.length; i++) {
+            const [kA, wA] = remPool[i];
+            const ptsA = getSubstatPointPerMaxRoll(kA, weights, 5);
+            const remAfterA = remTotalW - wA;
+            for (let j = i + 1; j < remPool.length; j++) {
+                const [kB, wB] = remPool[j];
+                const ptsB = getSubstatPointPerMaxRoll(kB, weights, 5);
+                const orderedProb =
+                    (wA / remTotalW) * (wB / remAfterA) +
+                    (wB / remTotalW) * (wA / (remTotalW - wB));
+
+                const aBin = Math.round(ptsA * 100);
+                const bBin = Math.round(ptsB * 100);
+                const key = aBin >= bBin ? `${aBin}:${bBin}` : `${bBin}:${aBin}`;
+                const existing = pairBuckets.get(key);
+                if (existing) {
+                    existing.prob += orderedProb;
+                } else {
+                    pairBuckets.set(key, {
+                        ptsA: Math.max(ptsA, ptsB),
+                        ptsB: Math.min(ptsA, ptsB),
+                        prob: orderedProb
+                    });
+                }
+            }
+        }
+    } else {
+        pairBuckets.set('0:0', { ptsA: 0, ptsB: 0, prob: 1 });
+    }
+
+    const avgRollFactor = 0.85; // Moyenne exacte de [0.7, 0.8, 0.9, 1.0]
+    const LINER_ODDS = [
+        { totalUpgrades: 4, prob: 0.80 },
+        { totalUpgrades: 5, prob: 0.20 }
+    ];
+
+    let expectedScoreRaw = 0;
+    let upgradeChance = 0;
+
+    for (const bucket of pairBuckets.values()) {
+        const baseSubsRaw = (pts1 + pts2 + bucket.ptsA + bucket.ptsB) * avgRollFactor;
+        const fixedRaw = baseMainScore + baseSubsRaw;
+        const neededUpgradeRaw = curRawScore - fixedRaw;
+
+        for (const liner of LINER_ODDS) {
+            const branchProb = bucket.prob * liner.prob;
+            const dist = computeExactUpgradeOutcomeDistribution(
+                [pts1, pts2, bucket.ptsA, bucket.ptsB],
+                liner.totalUpgrades,
+                2
+            );
+            const summary = summarizeUpgradeDistribution(dist, neededUpgradeRaw);
+            expectedScoreRaw += branchProb * (fixedRaw + summary.expectedUpgradeScore);
+            upgradeChance += branchProb * summary.probImprove;
+        }
+    }
+
+    // Probabilité naturelle de drop dans le bon donjon (1/2 bon set * 1/5 bon slot * P(main) * P(2 subs))
+    const slotRates = MAINSTAT_DROP_RATES[slotType];
+    const pMain = slotRates ? ((slotRates[mainStatKey] || 0) / 100) : 1.0;
+    const pBothSubs = probabilityBothSubstatsPresent(mainStatKey, chosenSub1Key, chosenSub2Key);
+    const pDropInRun = 0.1 * Math.max(0.005, pMain) * Math.max(0.01, pBothSubs);
+
+    // ~18.78 résines par artéfact 5★ moyen en donjon (20 résine / ~1.065 drops)
+    // Facteur ~0.35 pour refléter l'équivalent avec >=2 rolls utiles garantis
+    const rawEquivalentResin = (18.78 / pDropInRun) / 0.35;
+    const savedResin = Math.min(60000, Math.max(800, Math.round(rawEquivalentResin / 100) * 100));
+
+    // Facteur de rareté dérivé directement des taux réels (1 = Fleur/Plume -> ~5.5 = Coupe Élem)
+    const naturalRarityFactor = Math.max(1, Math.min(6.5, Math.pow(0.01 / Math.max(0.00015, pDropInRun), 0.38)));
+
+    const deltaScoreRaw = expectedScoreRaw - curRawScore;
+    const upgradeChancePct = Math.round(Math.max(0, Math.min(1, upgradeChance)) * 100);
+    const rawRoi = cost > 0 ? (deltaScoreRaw / cost) : 0;
+    const roiComposite = parseFloat((rawRoi * (0.5 + 0.5 * (upgradeChancePct / 100)) * naturalRarityFactor).toFixed(1));
+
+    return {
+        cost,
+        expectedScoreRaw: parseFloat(expectedScoreRaw.toFixed(1)),
+        deltaScoreRaw: parseFloat(deltaScoreRaw.toFixed(1)),
+        upgradeChance: upgradeChancePct,
+        savedResin,
+        pMain,
+        pBothSubs,
+        naturalRarityFactor: parseFloat(naturalRarityFactor.toFixed(2)),
+        rawRoi: parseFloat(rawRoi.toFixed(2)),
+        roiComposite
     };
 }
