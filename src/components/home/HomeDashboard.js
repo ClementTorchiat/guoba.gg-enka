@@ -2,6 +2,7 @@
 // Rendu modulaire de la page d'accueil moderne (Tableau de bord 2 colonnes)
 
 import { t, LANG } from '../../scripts/i18n.js';
+import { escapeHtml } from '../../scripts/utils/html.js';
 import { getWeeklyFarmingSchedule, getLocalizedItemName, calculateCharacterAscensionCost } from '../roadmap/farmingEngine.js';
 import {
     getItemIconHtml,
@@ -996,7 +997,7 @@ export function renderHomeDashboardHtml(data) {
     );
 
     const greetingTitle = discordName
-        ? t('home.titleWelcome').replace('{name}', discordName)
+        ? t('home.titleWelcome').replace('{name}', escapeHtml(discordName))
         : t('home.title');
 
     // ─────────────────────────────────────────────────────────────
@@ -1268,10 +1269,10 @@ export function renderHomeDashboardHtml(data) {
                         <img class="player-profile-avatar" src="${p.pic}" alt="${t('ui.alt.avatar')}" crossorigin="anonymous" onerror="this.src='https://enka.network/ui/UI_AvatarIcon_PlayerBoy_Circle.png'" decoding="async">
                         <div class="player-profile-identity">
                             <div class="player-profile-name-row">
-                                <span class="player-profile-name">${p.nickname}</span>
+                                <span class="player-profile-name">${escapeHtml(p.nickname)}</span>
                             </div>
-                            ${p.signature ? `<span class="player-profile-sig">${p.signature}</span>` : ''}
-                            <span class="player-profile-sig" style="opacity: 0.5;">UID: ${p.uid}</span>
+                            ${p.signature ? `<span class="player-profile-sig">${escapeHtml(p.signature)}</span>` : ''}
+                            <span class="player-profile-sig" style="opacity: 0.5;">UID: ${escapeHtml(p.uid)}</span>
                         </div>
                         <div class="player-profile-stats">
                             <div class="pp-row">${row1}</div>

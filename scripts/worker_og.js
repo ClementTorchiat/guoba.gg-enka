@@ -20,6 +20,16 @@ const BOT_USER_AGENTS = [
     'embedly'
 ];
 
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function isBot(userAgent) {
     if (!userAgent) return false;
     const ua = userAgent.toLowerCase();
@@ -165,26 +175,35 @@ export default {
                     const enkaData = await enkaRes.json();
                     const meta = extractEmbedMetadata(enkaData, char, lang);
 
+                    const safeTitle = escapeHtml(meta.title);
+                    const safeDesc = escapeHtml(meta.description);
+                    const safeImage = escapeHtml(meta.image);
+                    const safeUrl = escapeHtml(url.href);
+                    const safeLang = escapeHtml(lang);
+                    const safeUid = encodeURIComponent(uid);
+                    const safeChar = encodeURIComponent(char || '');
+                    const safeLangParam = encodeURIComponent(lang);
+
                     const html = `<!DOCTYPE html>
-<html lang="${lang}">
+<html lang="${safeLang}">
 <head>
     <meta charset="UTF-8">
-    <title>${meta.title}</title>
+    <title>${safeTitle}</title>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="guoba.gg">
-    <meta property="og:title" content="${meta.title}">
-    <meta property="og:description" content="${meta.description}">
-    <meta property="og:image" content="${meta.image}">
-    <meta property="og:url" content="${url.href}">
+    <meta property="og:title" content="${safeTitle}">
+    <meta property="og:description" content="${safeDesc}">
+    <meta property="og:image" content="${safeImage}">
+    <meta property="og:url" content="${safeUrl}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${meta.title}">
-    <meta name="twitter:description" content="${meta.description}">
-    <meta name="twitter:image" content="${meta.image}">
+    <meta name="twitter:title" content="${safeTitle}">
+    <meta name="twitter:description" content="${safeDesc}">
+    <meta name="twitter:image" content="${safeImage}">
     <meta name="theme-color" content="#FF7700">
-    <meta http-equiv="refresh" content="0;url=https://guoba.clement-torchiat.fr/?uid=${uid}&char=${encodeURIComponent(char || '')}&lang=${lang}">
+    <meta http-equiv="refresh" content="0;url=https://guoba.clement-torchiat.fr/?uid=${safeUid}&char=${safeChar}&lang=${safeLangParam}">
 </head>
 <body>
-    <p>Redirection vers <a href="https://guoba.clement-torchiat.fr/?uid=${uid}">guoba.gg</a>...</p>
+    <p>Redirection vers <a href="https://guoba.clement-torchiat.fr/?uid=${safeUid}">guoba.gg</a>...</p>
 </body>
 </html>`;
 

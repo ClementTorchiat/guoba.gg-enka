@@ -1,5 +1,6 @@
 // src/components/profile/PlayerHeader.js
 import { t } from '../../scripts/i18n.js';
+import { escapeHtml } from '../../scripts/utils/html.js';
 
 export function renderPlayerProfileCard(playerInfo, uid, charData = {}) {
     if (!playerInfo) return '';
@@ -34,8 +35,9 @@ export function renderPlayerProfileCard(playerInfo, uid, charData = {}) {
     };
     const server = serverMap[String(uid)[0]] || 'CN';
 
-    const nickname = playerInfo.nickname || t('data.unknownPlayer');
-    const signature = playerInfo.signature || '';
+    const nickname = escapeHtml(playerInfo.nickname || t('data.unknownPlayer'));
+    const signature = escapeHtml(playerInfo.signature || '');
+    const safeUid = escapeHtml(uid);
     const ar = playerInfo.level || 0;
     const achievements = playerInfo.finishAchievementNum ?? null;
     const abyssStars = playerInfo.towerStarIndex ?? null;
@@ -90,7 +92,7 @@ export function renderPlayerProfileCard(playerInfo, uid, charData = {}) {
                         <span class="player-profile-name">${nickname}</span>
                     </div>
                     ${signature ? `<span class="player-profile-sig">${signature}</span>` : ''}
-                    <span class="player-profile-sig" style="opacity: 0.5;">UID: ${uid}</span>
+                    <span class="player-profile-sig" style="opacity: 0.5;">UID: ${safeUid}</span>
                 </div>
                 <div class="player-profile-stats">
                     <div class="pp-row">${row1}</div>

@@ -542,7 +542,7 @@ window.TEAMMATE_BUFFS = {
             {
                 label: { fr: "C6 : La force de percer les lignes ennemies (DGTs Électro uniquement - Taux Crit)", en: "C6: The Strength to Breach Enemy Lines (Electro DMG only - Crit Rate)" },
                 cons: 6,
-                active: true,
+                active: false,
                 stats: { critRate_: 0.10 }
             },
             {

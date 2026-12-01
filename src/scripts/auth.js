@@ -580,11 +580,15 @@ export async function toggleLeaderboardOptOut(isOptOut) {
             console.log("Préférence d'opt-out mise à jour :", isOptOut);
 
             if (isOptOut) {
-                // Il faut récupérer le genshin_uid pour appeler le clean
+                // Il faut récupérer le genshin_uid pour appeler le clean (avec le JWT utilisateur)
                 const { data } = await supabase.from('profiles').select('genshin_uid').eq('id', session.user.id).single();
                 if (data && data.genshin_uid) {
-                    await fetch(`/api/player/${data.genshin_uid}/optout-clean`, { method: 'POST' })
-                        .catch(err => console.error("Erreur appel optout-clean:", err));
+                    await fetch(`/api/player/${data.genshin_uid}/optout-clean`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${session.access_token}`
+                        }
+                    }).catch(err => console.error("Erreur appel optout-clean:", err));
                 }
             }
         }

@@ -13,6 +13,7 @@ interface Props {
 const { title = "guoba.gg - Simulateur Genshin Impact", titleKey, description = "guoba.gg est un outil d'analyse de builds et de statistiques pour Genshin Impact. Évaluez vos artéfacts, optimisez vos personnages et générez des vitrines à partir de votre UID.", schema } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://guoba.clement-torchiat.fr").href;
+const isBetaNoIndex = (import.meta.env.PUBLIC_IS_BETA ?? "true") !== "false";
 
 const defaultSchema = {
     "@context": "https://schema.org",
@@ -82,7 +83,7 @@ const finalSchema = schema || defaultSchema;
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="tdm-reservation" content="1" />
         <meta property="og:locale" content="fr_FR" />
-        <meta name="robots" content="noindex, nofollow" />
+        {isBetaNoIndex && <meta name="robots" content="noindex, nofollow" />}
 
         <meta name="description" content={description} />
         <meta name="keywords" content="Genshin Impact, build, simulateur, artéfacts, enka network, UID, statistiques, optimisation" />

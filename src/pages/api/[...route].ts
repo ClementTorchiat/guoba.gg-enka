@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import type { APIRoute } from 'astro';
 import { createClient } from '@supabase/supabase-js';
 import { parseEnkaData } from '../../server/enkaParser';
+import { ENKA_TO_LOCAL_NAME } from '../../server/characters';
 import { calculateCharacterScore, calculateMaxTheoreticalScore } from '../../scripts/scoring.js';
 
 import _ER_BUCKETS_BY_LEADERBOARD from '../../data/er_buckets.json';
@@ -63,17 +64,7 @@ function getSimulatedCritRateBuff(perso: any, charConfig: any) {
   return extraCR * 100; // En format pourcentage
 }
 
-const ENKA_TO_LOCAL_NAME: Record<string, string> = {
-  "Alhatham": "Alhaitham", "Ambor": "Amber", "Itto": "Arataki_Itto", "Baizhuer": "Baizhu",
-  "Freminet": "Fréminet", "Hutao": "Hu_Tao", "Qin": "Jean", "Kazuha": "Kaedehara_Kazuha",
-  "Ayaka": "Kamisato_Ayaka", "Ayato": "Kamisato_Ayato", "Momoka": "Kirara", "Sara": "Kujou_Sara",
-  "Shinobu": "Kuki_Shinobu", "Lanyan": "Lan_Yan", "Liney": "Lyney", "Wanderer": "Nomade",
-  "Noel": "Noëlle", "Olorun": "Ororon", "Rosaria": "Rosalia", "MarionetteNew": "Sandrone",
-  "Kokomi": "Sangonomiya_Kokomi", "Heizo": "Shikanoin_Heizou", "Shougun": "Shogun_Raiden",
-  "Tohma": "Thomas", "Liuyun": "Xianyun", "Yae": "Yae_Miko", "Feiyan": "Yanfei",
-  "Mizuki": "Yumemizuki_Mizuki", "Yunjin": "Yun_Jin", "Linette": "Lynette", "SkirkNew": "Skirk",
-  "Emilie": "Émilie"
-};
+const UID_REGEX = /^\d{9,10}$/;
 
 export const prerender = false;
 
@@ -104,68 +95,67 @@ app.get('/hello', (c) => {
   });
 });
 
-app.get('/test-db', async (c) => {
-  const supabase = getSupabase(c);
-  // On insère un joueur factice pour vérifier que la connexion et l'écriture fonctionnent
-  const { data, error } = await supabase
-    .from('players')
-    .upsert({
-      uid: "test-777",
-      nickname: "Guoba_Tester",
-      profile_picture: "guoba.png"
-    }, { onConflict: 'uid' })
-    .select();
-
-  if (error) {
-    return c.json({ status: 'erreur', detail: error }, 500);
-  }
-
-  return c.json({
-    status: 'succès',
-    message: 'Test DB réussi, regarde ton Supabase !',
-    data: data
-  });
-});
-
 const handlePlayer = async (c: any) => {
   const uid = c.req.param('uid');
-  const supabase = getSupabase(c);
+  if (!uid || !UID_REGEX.test(uid)) {
+    return c.json({
+      status: 'invalid_uid',
+      message: 'UID invalide (9 à 10 chiffres requis).'
+    }, 400);
+  }
 
-  // --- 1. Vérification anti-spam (Rate Limiting via Supabase) ---
-  const { data: player } = await supabase
-    .from('players')
-    .select('last_updated')
-    .eq('uid', uid)
-    .maybeSingle(); // maybeSingle évite de lever une erreur si le joueur n'existe pas encore
+  const includeEnka = c.req.query('includeEnka') === '1' || c.req.query('includeEnka') === 'true';
 
-  if (player && player.last_updated) {
-    const lastUpdated = new Date(player.last_updated).getTime();
-    const now = Date.now();
-    const diffMinutes = (now - lastUpdated) / (1000 * 60);
+  let supabase: any = null;
+  try {
+    supabase = getSupabase(c);
+  } catch (err) {
+    if (!includeEnka) throw err;
+  }
 
-    // Si mis à jour il y a moins de 2 minutes, on bloque
-    if (diffMinutes < 2) {
-      return c.json({
-        status: 'rate_limited',
-        message: 'Ce profil a été mis à jour trop récemment. Veuillez patienter 2 minutes.'
-      }, 429);
+  // --- 1. Vérification anti-spam DB (Rate Limiting via Supabase) ---
+  let isDbRateLimited = false;
+  if (supabase) {
+    const { data: player } = await supabase
+      .from('players')
+      .select('last_updated')
+      .eq('uid', uid)
+      .maybeSingle();
+
+    if (player && player.last_updated) {
+      const lastUpdated = new Date(player.last_updated).getTime();
+      const now = Date.now();
+      const diffMinutes = (now - lastUpdated) / (1000 * 60);
+
+      if (diffMinutes < 2) {
+        isDbRateLimited = true;
+        if (!includeEnka) {
+          return c.json({
+            status: 'rate_limited',
+            message: 'Ce profil a été mis à jour trop récemment. Veuillez patienter 2 minutes.'
+          }, 429);
+        }
+      }
     }
   }
 
-  // --- 2. Récupération des données Enka (soit transmises en POST pour éviter le double fetch, soit fetch direct) ---
+  // --- 2. Récupération des données Enka exclusivement côté serveur (avec Cache Edge Cloudflare) ---
   try {
     let enkaData: any = null;
-    if (c.req.method === 'POST') {
+    const edgeCache = (typeof caches !== 'undefined' && (caches as any).default) ? (caches as any).default : null;
+    const cacheKey = new Request(`https://enka.network/api/uid/${uid}/`);
+
+    if (edgeCache) {
       try {
-        const body = await c.req.json();
-        if (body && body.enkaData && body.enkaData.avatarInfoList) {
-          enkaData = body.enkaData;
+        const cachedRes = await edgeCache.match(cacheKey);
+        if (cachedRes) {
+          enkaData = await cachedRes.json();
         }
       } catch (_) { }
     }
 
     if (!enkaData) {
-      const enkaRes = await fetch(`https://enka.network/api/uid/${uid}`, {
+      const enkaRes = await fetch(`https://enka.network/api/uid/${uid}/`, {
         headers: {
           'User-Agent': 'guoba.gg-backend/1.0 (https://guoba.gg)'
         }
@@ -179,6 +169,32 @@ const handlePlayer = async (c: any) => {
       }
 
       enkaData = await enkaRes.json();
+
+      if (edgeCache && enkaData) {
+        const ttlSec = (typeof enkaData.ttl === 'number' && enkaData.ttl > 0) ? enkaData.ttl : 60;
+        const responseToCache = new Response(JSON.stringify(enkaData), {
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': `public, max-age=${ttlSec}`
+          }
+        });
+        const putPromise = edgeCache.put(cacheKey, responseToCache).catch(() => { });
+        if (c.executionCtx && typeof c.executionCtx.waitUntil === 'function') {
+          c.executionCtx.waitUntil(putPromise);
+        }
+      }
+    }
+
+    // Si mis à jour en DB il y a moins de 2 min et que le client demande juste la vitrine
+    if (isDbRateLimited && includeEnka) {
+      return c.json({
+        status: 'rate_limited',
+        leaderboardUpdated: false,
+        message: 'Ce profil a été mis à jour trop récemment. Vitrine servie depuis le cache.',
+        uid: uid,
+        enkaData: enkaData,
+        scores: []
+      });
     }
 
     // 1. Parsing brut -> Objet Guoba
@@ -260,180 +276,186 @@ const handlePlayer = async (c: any) => {
     const results = nestedResults.flat();
 
     // --- 3. Sauvegarde dans Supabase ---
-
-    // Vérification de l'opt-out
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('leaderboard_opt_out')
-      .eq('genshin_uid', uid)
-      .maybeSingle();
-
-    const isOptOut = profile?.leaderboard_opt_out === true;
-
     let debugBuildsError = null;
+    let leaderboardUpdated = false;
 
-    if (!isOptOut) {
-      // Upsert du joueur
-      const playerInfo = enkaData.playerInfo || {};
-      const nickname = playerInfo.nickname || "Traveler";
-      const profilePictureId = playerInfo.profilePicture?.avatarId || playerInfo.profilePicture?.id || "default";
+    if (supabase) {
+      // Vérification de l'opt-out
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('leaderboard_opt_out')
+        .eq('genshin_uid', uid)
+        .maybeSingle();
 
-      const { error: playerError } = await supabase
-        .from('players')
-        .upsert({
-          uid: uid,
-          nickname: nickname,
-          profile_picture: String(profilePictureId),
-          last_updated: new Date().toISOString()
-        }, { onConflict: 'uid' });
+      const isOptOut = profile?.leaderboard_opt_out === true;
 
-      if (playerError) {
-        console.error("Supabase Player Upsert Error:", playerError);
-      }
+      if (!isOptOut) {
+        // Upsert du joueur
+        const playerInfo = enkaData.playerInfo || {};
+        const nickname = playerInfo.nickname || "Traveler";
+        const profilePictureId = playerInfo.profilePicture?.avatarId || playerInfo.profilePicture?.id || "default";
 
-      // Upsert des builds et des scores
-      const uniqueBuildsMap = new Map();
-      const scoresToInsert: any[] = [];
+        const { error: playerError } = await supabase
+          .from('players')
+          .upsert({
+            uid: uid,
+            nickname: nickname,
+            profile_picture: String(profilePictureId),
+            last_updated: new Date().toISOString()
+          }, { onConflict: 'uid' });
 
-      results.filter((r: any) => !r.error).forEach((res: any) => {
-        // Filtrage des builds incomplets
-        const hasWeapon = res.persoData && res.persoData.weapon;
-        const has5Artifacts = res.persoData && res.persoData.artefacts && res.persoData.artefacts.length >= 5;
-
-        if (!hasWeapon || !has5Artifacts) {
-          return;
+        if (playerError) {
+          console.error("Supabase Player Upsert Error:", playerError);
         }
-        // 1. On ne prépare le 'build' qu'une seule fois par personnage
-        const buildKey = `${uid}_${res.id}`;
-        if (!uniqueBuildsMap.has(buildKey)) {
-          let totalCV = 0;
-          const setsCounter: { [key: string]: number } = {};
 
-          if (res.persoData && res.persoData.artefacts) {
-            res.persoData.artefacts.forEach((art: any) => {
-              if (art.setKey) setsCounter[art.setKey] = (setsCounter[art.setKey] || 0) + 1;
+        // Upsert des builds et des scores
+        const uniqueBuildsMap = new Map();
+        const scoresToInsert: any[] = [];
 
-              if (art.mainStat) {
-                if (art.mainStat.key === "critRate_") totalCV += art.mainStat.value * 2;
-                if (art.mainStat.key === "critDMG_") totalCV += art.mainStat.value;
-              }
+        results.filter((r: any) => !r.error).forEach((res: any) => {
+          // Filtrage des builds incomplets
+          const hasWeapon = res.persoData && res.persoData.weapon;
+          const has5Artifacts = res.persoData && res.persoData.artefacts && res.persoData.artefacts.length >= 5;
 
-              if (art.subStats) {
-                art.subStats.forEach((sub: any) => {
-                  if (sub.key === "critRate_") totalCV += sub.value * 2;
-                  if (sub.key === "critDMG_") totalCV += sub.value;
-                });
-              }
+          if (!hasWeapon || !has5Artifacts) {
+            return;
+          }
+          // 1. On ne prépare le 'build' qu'une seule fois par personnage
+          const buildKey = `${uid}_${res.id}`;
+          if (!uniqueBuildsMap.has(buildKey)) {
+            let totalCV = 0;
+            const setsCounter: { [key: string]: number } = {};
+
+            if (res.persoData && res.persoData.artefacts) {
+              res.persoData.artefacts.forEach((art: any) => {
+                if (art.setKey) setsCounter[art.setKey] = (setsCounter[art.setKey] || 0) + 1;
+
+                if (art.mainStat) {
+                  if (art.mainStat.key === "critRate_") totalCV += art.mainStat.value * 2;
+                  if (art.mainStat.key === "critDMG_") totalCV += art.mainStat.value;
+                }
+
+                if (art.subStats) {
+                  art.subStats.forEach((sub: any) => {
+                    if (sub.key === "critRate_") totalCV += sub.value * 2;
+                    if (sub.key === "critDMG_") totalCV += sub.value;
+                  });
+                }
+              });
+            }
+
+            const sortedSets = Object.entries(setsCounter).sort((a, b) => b[1] - a[1]);
+            const bestSetName = sortedSets.length > 0 ? sortedSets[0][0] : null;
+            const bestSetCount = sortedSets.length > 0 ? sortedSets[0][1] : 0;
+            const secondBestSetName = sortedSets.length > 1 ? sortedSets[1][0] : null;
+            const secondBestSetCount = sortedSets.length > 1 ? sortedSets[1][1] : 0;
+
+            const rawStats = res.persoData.stats || {};
+            const cleanStats = {
+              hp: Math.round(rawStats.maxHp || rawStats.hp || 0),
+              atk: Math.round(rawStats.curAttack || rawStats.atk || 0),
+              def: Math.round(rawStats.curDefense || rawStats.def || 0),
+              eleMas: Math.round(rawStats.eleMas || rawStats.em || 0),
+              critRate_: parseFloat(((rawStats.critRate !== undefined ? rawStats.critRate * 100 : rawStats.critRate_) || 0).toFixed(1)),
+              critDMG_: parseFloat(((rawStats.critDMG !== undefined ? rawStats.critDMG * 100 : rawStats.critDMG_) || 0).toFixed(1)),
+              enerRech_: parseFloat(((rawStats.enerRech !== undefined ? rawStats.enerRech * 100 : rawStats.enerRech_) || 100).toFixed(1)),
+              dmgBonus_: parseFloat(((rawStats.dmgBonus !== undefined ? rawStats.dmgBonus * 100 : rawStats.dmgBonus_) || 0).toFixed(1))
+            };
+
+            const cleanWeapon = res.persoData.weapon ? {
+              icon: res.persoData.weapon.icon || "",
+              level: Number(res.persoData.weapon.level) || 1,
+              refinement: Number(res.persoData.weapon.refinement) || 1
+            } : null;
+
+            const cleanArtefacts = (res.persoData.artefacts || []).map((art: any) => ({
+              type: art.type,
+              setKey: art.setKey,
+              icon: art.icon,
+              stars: Number(art.stars) || 5,
+              mainStat: {
+                key: art.mainStat?.key,
+                value: Number(art.mainStat?.value)
+              },
+              subStats: (art.subStats || []).map((sub: any) => ({
+                key: sub.key,
+                value: Number(sub.value)
+              }))
+            }));
+
+            const dataToSave = {
+              level: Number(res.persoData.level) || 90,
+              cons: Number(res.persoData.cons) || 0,
+              stats: cleanStats,
+              weapon: cleanWeapon,
+              computed: {
+                totalCV: parseFloat(totalCV.toFixed(1)),
+                bestSetName,
+                bestSetCount,
+                secondBestSetName,
+                secondBestSetCount
+              },
+              artefacts: cleanArtefacts
+            };
+
+            uniqueBuildsMap.set(buildKey, {
+              uid: uid,
+              avatar_id: String(res.id),
+              data: dataToSave
             });
           }
 
-          const sortedSets = Object.entries(setsCounter).sort((a, b) => b[1] - a[1]);
-          const bestSetName = sortedSets.length > 0 ? sortedSets[0][0] : null;
-          const bestSetCount = sortedSets.length > 0 ? sortedSets[0][1] : 0;
-          const secondBestSetName = sortedSets.length > 1 ? sortedSets[1][0] : null;
-          const secondBestSetCount = sortedSets.length > 1 ? sortedSets[1][1] : 0;
-
-          const rawStats = res.persoData.stats || {};
-          const cleanStats = {
-            hp: Math.round(rawStats.maxHp || rawStats.hp || 0),
-            atk: Math.round(rawStats.curAttack || rawStats.atk || 0),
-            def: Math.round(rawStats.curDefense || rawStats.def || 0),
-            eleMas: Math.round(rawStats.eleMas || rawStats.em || 0),
-            critRate_: parseFloat(((rawStats.critRate !== undefined ? rawStats.critRate * 100 : rawStats.critRate_) || 0).toFixed(1)),
-            critDMG_: parseFloat(((rawStats.critDMG !== undefined ? rawStats.critDMG * 100 : rawStats.critDMG_) || 0).toFixed(1)),
-            enerRech_: parseFloat(((rawStats.enerRech !== undefined ? rawStats.enerRech * 100 : rawStats.enerRech_) || 100).toFixed(1)),
-            dmgBonus_: parseFloat(((rawStats.dmgBonus !== undefined ? rawStats.dmgBonus * 100 : rawStats.dmgBonus_) || 0).toFixed(1))
-          };
-
-          const cleanWeapon = res.persoData.weapon ? {
-            icon: res.persoData.weapon.icon || "",
-            level: Number(res.persoData.weapon.level) || 1,
-            refinement: Number(res.persoData.weapon.refinement) || 1
-          } : null;
-
-          const cleanArtefacts = (res.persoData.artefacts || []).map((art: any) => ({
-            type: art.type,
-            setKey: art.setKey,
-            icon: art.icon,
-            stars: Number(art.stars) || 5,
-            mainStat: {
-              key: art.mainStat?.key,
-              value: Number(art.mainStat?.value)
-            },
-            subStats: (art.subStats || []).map((sub: any) => ({
-              key: sub.key,
-              value: Number(sub.value)
-            }))
-          }));
-
-          const dataToSave = {
-            level: Number(res.persoData.level) || 90,
-            cons: Number(res.persoData.cons) || 0,
-            stats: cleanStats,
-            weapon: cleanWeapon,
-            computed: {
-              totalCV: parseFloat(totalCV.toFixed(1)),
-              bestSetName,
-              bestSetCount,
-              secondBestSetName,
-              secondBestSetCount
-            },
-            artefacts: cleanArtefacts
-          };
-
-          uniqueBuildsMap.set(buildKey, {
+          // 2. On ajoute l'entrée de score pour le leaderboard_scores
+          scoresToInsert.push({
             uid: uid,
             avatar_id: String(res.id),
-            data: dataToSave
+            leaderboard_id: res.archetype,
+            score: res.score,
+            grade: res.grade,
+            er: res.er
           });
+        });
+
+        const buildsToInsert = Array.from(uniqueBuildsMap.values());
+
+        const buildsPromise = buildsToInsert.length > 0
+          ? supabase.from('builds').upsert(buildsToInsert, { onConflict: 'uid, avatar_id' })
+          : Promise.resolve({ error: null });
+
+        const scoresPromise = scoresToInsert.length > 0
+          ? supabase.from('leaderboard_scores').upsert(scoresToInsert, { onConflict: 'uid, avatar_id, leaderboard_id' })
+          : Promise.resolve({ error: null });
+
+        const [buildsRes, scoresRes] = await Promise.all([buildsPromise, scoresPromise]);
+
+        if (buildsRes.error) {
+          console.error("Supabase Builds Upsert Error:", buildsRes.error);
+          debugBuildsError = buildsRes.error;
         }
 
-        // 2. On ajoute l'entrée de score pour le leaderboard_scores
-        scoresToInsert.push({
-          uid: uid,
-          avatar_id: String(res.id),
-          leaderboard_id: res.archetype,
-          score: res.score,
-          grade: res.grade,
-          er: res.er
-        });
-      });
+        if (scoresRes.error) {
+          console.error("Supabase Scores Upsert Error:", scoresRes.error);
+        }
 
-      const buildsToInsert = Array.from(uniqueBuildsMap.values());
-
-      const buildsPromise = buildsToInsert.length > 0
-        ? supabase.from('builds').upsert(buildsToInsert, { onConflict: 'uid, avatar_id' })
-        : Promise.resolve({ error: null });
-
-      const scoresPromise = scoresToInsert.length > 0
-        ? supabase.from('leaderboard_scores').upsert(scoresToInsert, { onConflict: 'uid, avatar_id, leaderboard_id' })
-        : Promise.resolve({ error: null });
-
-      const [buildsRes, scoresRes] = await Promise.all([buildsPromise, scoresPromise]);
-
-      if (buildsRes.error) {
-        console.error("Supabase Builds Upsert Error:", buildsRes.error);
-        debugBuildsError = buildsRes.error;
+        leaderboardUpdated = !buildsRes.error && !scoresRes.error;
+      } else {
+        // Nettoyage au cas où des données résiduelles existeraient
+        await Promise.all([
+          supabase.from('builds').delete().eq('uid', uid),
+          supabase.from('leaderboard_scores').delete().eq('uid', uid)
+        ]);
+        await supabase.from('players').delete().eq('uid', uid);
       }
-
-      if (scoresRes.error) {
-        console.error("Supabase Scores Upsert Error:", scoresRes.error);
-      }
-    } else {
-      // Nettoyage au cas où des données résiduelles existeraient
-      await Promise.all([
-        supabase.from('builds').delete().eq('uid', uid),
-        supabase.from('leaderboard_scores').delete().eq('uid', uid)
-      ]);
-      await supabase.from('players').delete().eq('uid', uid);
     }
 
-    // On renvoie fièrement le résultat (sans envoyer persoData pour éviter de polluer l'API si le front n'en a pas besoin, ou tu peux le laisser)
+    // On renvoie fièrement le résultat
     return c.json({
       status: 'succès',
       message: 'Scores calculés et sauvegardés avec succès !',
+      leaderboardUpdated,
       uid: uid,
       debugBuildsError: debugBuildsError,
+      ...(includeEnka ? { enkaData } : {}),
       scores: results.map((r: any) => ({
         id: r.id,
         name: r.name,
@@ -453,19 +475,32 @@ const handlePlayer = async (c: any) => {
 };
 
 app.get('/player/:uid', handlePlayer);
-app.post('/player/:uid', handlePlayer);
 
 app.post('/player/:uid/optout-clean', async (c) => {
   const uid = c.req.param('uid');
+  if (!uid || !UID_REGEX.test(uid)) {
+    return c.json({ success: false, message: 'UID invalide' }, 400);
+  }
+
+  const authHeader = c.req.header('Authorization') || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (!token) {
+    return c.json({ success: false, message: 'Authentification requise' }, 401);
+  }
+
   const supabase = getSupabase(c);
+  const { data: userData, error: authError } = await supabase.auth.getUser(token);
+  if (authError || !userData?.user) {
+    return c.json({ success: false, message: 'Session invalide ou expirée' }, 401);
+  }
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('leaderboard_opt_out')
-    .eq('genshin_uid', uid)
+    .select('id, genshin_uid, leaderboard_opt_out')
+    .eq('id', userData.user.id)
     .maybeSingle();
 
-  if (profile?.leaderboard_opt_out === true) {
+  if (profile && String(profile.genshin_uid) === String(uid) && profile.leaderboard_opt_out === true) {
     await supabase.from('builds').delete().eq('uid', uid);
     await supabase.from('leaderboard_scores').delete().eq('uid', uid);
     await supabase.from('players').delete().eq('uid', uid);
@@ -478,6 +513,9 @@ app.post('/player/:uid/optout-clean', async (c) => {
 app.get('/rank/:leaderboard_id/:uid', async (c) => {
   const leaderboard_id = c.req.param('leaderboard_id');
   const uid = c.req.param('uid');
+  if (!uid || !UID_REGEX.test(uid)) {
+    return c.json({ rank: 0, total: 0, error: 'UID invalide' }, 400);
+  }
   const supabase = getSupabase(c);
 
   const { data: userScore, error: scoreError } = await supabase
@@ -553,6 +591,9 @@ app.get('/rank/:leaderboard_id/:uid', async (c) => {
 
 app.post('/ranks/:uid', async (c) => {
   const uid = c.req.param('uid');
+  if (!uid || !UID_REGEX.test(uid)) {
+    return c.json({ ranks: {}, error: 'UID invalide' }, 400);
+  }
   const body = await c.req.json().catch(() => ({}));
   const queries = body.queries || [];
 

@@ -30,6 +30,7 @@ import { mergeShowcaseWithSnapshots, updateSnapshotCharacter, getStoredSnapshots
 
 import { t } from './i18n.js';
 import { CACHE_KEY } from './version.js';
+import { escapeHtml } from './utils/html.js';
 import TEAMMATE_NAME_ALIASES from '../data/teammate_name_aliases.json';
 
 const ICON_BASE_PATH = "/assets/simulator/icons/";
@@ -992,17 +993,13 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
 
         if (loader) loader.innerText = t('export.processing');
 
-        // Ancien proxy
-        // const urlCible = `https://enka.network/api/uid/${uid}?t=${Date.now()}`;
-        // const proxy = `https://corsproxy.io/?${encodeURIComponent(urlCible)}`;
-
-        // Nouveau proxy
-        const proxy = `https://guobagg.clement-torchiat.workers.dev/?uid=${uid}`;
+        // Récupération sécurisée via le backend Hono (1 seule requête Enka côté serveur + mise à jour leaderboard)
+        const apiUrl = `/api/player/${uid}?includeEnka=1`;
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 30000);
 
         try {
-            const res = await fetch(proxy, { signal: controller.signal });
+            const res = await fetch(apiUrl, { signal: controller.signal });
             clearTimeout(timeoutId);
             if (!res.ok) {
                 if (res.status === 404) throw new Error("404");
@@ -1011,7 +1008,8 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
                 else throw new Error("SERVER");
             }
 
-            const data = await res.json();
+            const payload = await res.json();
+            const data = payload?.enkaData || payload;
 
             if (!data.avatarInfoList || data.avatarInfoList.length === 0) {
                 alert(t('error.emptyShowcase'));
@@ -1023,13 +1021,8 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
                 return;
             }
 
-            // Envoi des données en tâche de fond pour mettre à jour le leaderboard (Fire and Forget)
-            // On transmet enkaData en POST pour éviter que le backend ne refasse une 2ème requête vers Enka
-            window.leaderboardUpdatePromise = fetch(`/api/player/${uid}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ enkaData: data })
-            }).catch(e => console.log('Mise à jour du leaderboard ignorée (ou erreur) :', e));
+            // Le leaderboard est déjà synchronisé par GET /api/player/:uid côté serveur
+            window.leaderboardUpdatePromise = Promise.resolve();
 
             // Lecture du TTL dynamique Enka (en secondes) et démarrage du cooldown
             const ttlSec = (typeof data.ttl === 'number' && data.ttl > 0) ? data.ttl : 60;
@@ -3569,10 +3562,10 @@ async function renderHome() {
                     <img class="player-profile-avatar" src="${p.pic}" alt="${t('ui.alt.avatar')}" crossorigin="anonymous" onerror="this.src='https://enka.network/ui/UI_AvatarIcon_PlayerBoy_Circle.png'" decoding="async">
                     <div class="player-profile-identity">
                         <div class="player-profile-name-row">
-                            <span class="player-profile-name">${p.nickname}</span>
+                            <span class="player-profile-name">${escapeHtml(p.nickname)}</span>
                         </div>
-                        ${p.signature ? `<span class="player-profile-sig">${p.signature}</span>` : ''}
-                        <span class="player-profile-sig" style="opacity: 0.5;">UID: ${p.uid}</span>
+                        ${p.signature ? `<span class="player-profile-sig">${escapeHtml(p.signature)}</span>` : ''}
+                        <span class="player-profile-sig" style="opacity: 0.5;">UID: ${escapeHtml(p.uid)}</span>
                     </div>
                     <div class="player-profile-stats">
                         <div class="pp-row">${row1}</div>
@@ -3594,7 +3587,7 @@ async function renderHome() {
     const rawSavedTheme = localStorage.getItem('guoba_theme');
     const savedTheme = ['abyssal', 'sea', 'wish', 'celestia', 'frostmoon'].includes(rawSavedTheme) ? rawSavedTheme : 'wish';
     const discordName = localStorage.getItem('guoba_discord_name');
-    const displayTitle = discordName ? t('home.titleWelcome').replace('{name}', discordName) : t('home.title');
+    const displayTitle = discordName ? t('home.titleWelcome').replace('{name}', escapeHtml(discordName)) : t('home.title');
 
     container.innerHTML = `
         <div style="padding-left: 20px; padding-right: 20px; padding-top: 30px; display: flex; flex-direction: column; min-height: calc(100vh - 80px);">

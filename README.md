@@ -17,16 +17,16 @@ Le projet est né d'une frustration récurrente chez les joueurs :
 
 > 
 > **Ce que guoba.gg n'est pas :**  
-> Ce n'est ni un outil officiel HoYoverse, ni un classement de dégâts speedrun, ni une base de données de tier-lists. L'outil se concentre sur la **qualité mathématique de votre investissement** et l'**orientation concrète de votre farm**.
+> Ce n'est ni un outil officiel HoYoverse, ni un classement de dégâts speedrun, ni une base de données de tier-lists. L'outil se concentre sur la **qualité mathématique de votre investissement**, des **classements mondiaux basés sur vos artéfacts et paliers de Recharge d'Énergie**, et l'**orientation concrète de votre farm**.
 
 ---
 
 ## Fonctionnalités Principales
 
 ### 1. Importation instantanée via UID (Enka.Network)
-* Récupération automatique et instantanée des données publiques de votre vitrine de personnages en jeu.
-* **100% sécurisé et transparent** : aucun mot de passe ni identifiant de connexion requis.
-* Données stockées localement sur votre navigateur (via IndexedDB).
+* Récupération automatique et sécurisée via notre backend Edge (**Hono**) des données publiques de votre vitrine de personnages en jeu.
+* **100% sécurisé et transparent** : aucun mot de passe ni identifiant de jeu requis.
+* Données de jeu et cache mis en mémoire localement sur votre navigateur (via **IndexedDB**), avec archivage local des personnages hors-vitrine si vous liez votre compte Discord.
 
 ### 2. Système de Notation (Scoring) & Grades
 * **Précision mathématique** : Évaluation de chaque artéfact et du build global croisant les valeurs réelles avec les tables de rolls officielles du jeu (`rollTable.json`).
@@ -50,29 +50,40 @@ Le projet est né d'une frustration récurrente chez les joueurs :
 * **Distribution des Rolls & Pièces Idéales** : Identification des pièces les plus faibles et projection des gains potentiels de statistiques.
 * **Recommandations d'Investissement** : Conseils sur les niveaux d'élévation, d'armes et d'aptitudes prioritaires.
 
-### 5. Export & Partage
-* **Génération de cartes de build en haute définition (PNG)** intégrant le splash art officiel du personnage, ses statistiques de combat, son score et ses artéfacts.
-* Contournement transparent des blocages CORS sur les images distantes via un proxy d'optimisation d'images.
-* Liens de partage de profil pour comparer ses builds avec ses amis ou sur Discord.
+### 5. Bilan du Compte & Feuille de Route de Farm
+* **Planificateur de Domaines & Conseiller Synthèse Mystique** : identifie les donjons les plus rentables pour votre compte et repère les « donjons pièges » dont le set est déjà en Boîte Mystique.
+* **Conseiller d'Élixir Sanctifiant & Reroll Global** : évalue le ROI d'un craft à l'Élixir et identifie les pièces `+20` les plus rentables à remodeler.
+* **Optimiseur de Swaps Croisés & Synergies d'équipes** : détecte les échanges 1-pour-1 bénéfiques entre vos personnages et suggère vos meilleures équipes.
+* **Planning hebdomadaire** : calendrier de farm d'aptitudes et d'armes calé automatiquement sur le fuseau horaire de votre serveur (reset 4h00).
 
-### 6. Internationalisation (i18n)
+### 6. Classements Mondiaux & Profil Discord
+* **Classements par personnage et palier d'ER** : comparez la qualité mathématique de vos builds sur les pages `/leaderboards`, avec calcul et validation côté serveur.
+* **Connexion Discord optionnelle (OAuth)** : permet de lier votre UID (vérification via signature en jeu), d'archiver en local les personnages retirés de votre vitrine, de comparer vos graphiques radar face aux autres joueurs, ou d'activer l'opt-out pour retirer vos builds des classements publics.
+
+### 7. Export & Partage
+* **Génération de cartes de build en haute définition (PNG)** (modes Classique & Moderne) intégrant le splash art officiel du personnage, ses statistiques de combat, son score et ses artéfacts.
+* Contournement transparent des blocages CORS sur les images distantes via un proxy d'optimisation d'images.
+* Liens de partage de profil avec aperçus Discord/OpenGraph dynamiques.
+
+### 8. Internationalisation (i18n)
 * Interface et données entièrement bilingues : **Français** et **Anglais** avec détection automatique de la langue du navigateur et bascule manuelle instantanée.
 
 ---
 
 ## Stack Technique & Architecture
 
-Le projet a évolué d'une architecture monolithique en Vanilla JS vers une stack moderne et ultra-performante propulsée par **Astro 5** :
+Le projet est propulsé par **Astro 5** sur **Cloudflare Pages / Workers** :
 
-* **Framework & Build** : [Astro 5](https://astro.build/) avec **Vite** pour un bundling ultra-rapide, du préchargement de pages (*prefetching*) et une génération optimisée.
-* **Gestion d'état** : [Nanostores](https://github.com/nanostores/nanostores) pour une réactivité légère et découplée entre composants.
+* **Framework & Build** : [Astro 5](https://astro.build/) avec **Vite** et l'adaptateur `@astrojs/cloudflare` (SSR pour `/leaderboards` et API Edge).
+* **Backend & Persistance** : Routeur **Hono** (`src/pages/api/[...route].ts`) et **Supabase** (PostgreSQL hébergé en UE + Authentification Discord OAuth).
+* **Gestion d'état** : [Nanostores](https://github.com/nanostores/nanostores) pour la réactivité entre composants.
 * **Composants modulaires** :
   * Layouts statiques et dynamiques (`src/layouts/`).
   * Composants d'affichage de profil et vitrine (`src/components/showcase/`, `src/components/profile/`).
-  * Modules de coaching indépendants (`src/components/advice/`).
-* **Micro-chunks de données dynamiques** : Les configurations de personnages (`data/characters/*.json`), armes (`data/weapons/*.json`) et sets (`data/sets/*.json`) sont découpées et chargées à la demande via `import.meta.glob`, évitant le chargement de mégabytes inutiles.
-* **Persistance & Performance** : Moteur de cache local natif basé sur **IndexedDB** (`src/scripts/db.js`) garantissant zéro dépendance externe pour la base locale et des temps de chargement quasi-instantanés.
-* **Export Image** : Intégration de `dom-to-image-more` optimisée pour le rendu canvas.
+  * Modules de coaching et bilan de compte (`src/components/advice/`, `src/components/roadmap/`).
+* **Micro-chunks de données dynamiques** : Les configurations de personnages (`data/characters/*.json`, 130+ fiches), armes (`data/weapons/*.json`, 130+ fiches) et sets (`data/sets/*.json`) sont découpées et chargées à la demande via `import.meta.glob`, évitant le chargement de mégabytes inutiles.
+* **Persistance locale & Performance** : Moteur de cache local natif basé sur **IndexedDB** (`src/scripts/db.js`) garantissant des temps de chargement quasi-instantanés.
+* **Export Image & Graphiques** : `dom-to-image-more` et `Chart.js`.
 * **Compression & SEO** : `vite-plugin-compression` (Brotli & Gzip), `@astrojs/sitemap`, métadonnées enrichies (OpenGraph, Schema.org).
 
 ---
@@ -242,4 +253,4 @@ Une suggestion, un bug à signaler ou envie de participer aux tests ?
 
 *Ce projet est un outil communautaire indépendant et n'est affilié d'aucune manière à **HoYoverse** (COGNOSPHERE PTE. LTD.).*  
 *Genshin Impact™ et l'ensemble des éléments graphiques, noms de personnages et marques associées sont la propriété exclusive de HoYoverse.*  
-*Aucune donnée personnelle ou identifiant de compte de jeu n'est collecté ni stocké sur un serveur distant.*
+*Les données publiques de builds affichées dans les classements et les métadonnées de connexion Discord optionnelles sont hébergées via Supabase (UE) conformément à la [Charte de confidentialité](/privacy), avec option de suppression/opt-out disponible à tout moment.*
