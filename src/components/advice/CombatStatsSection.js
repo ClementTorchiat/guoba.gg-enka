@@ -8,7 +8,7 @@ import { renderOffPieceAdvice } from './OffPieceAdvice.js';
 export function renderCombatStatsAdviceCards(p, config) {
     const b = p.buffedStats || p.stats || { cr: 5, cd: 50, er: 100 };
     return `
-        ${renderCritAdvice(b, config)}
+        ${renderCritAdvice(b, config, p)}
         ${renderERAdvice(p, b)}
         ${renderRollDistributionAdvice(p, config)}
         ${renderOffPieceAdvice(p)}
