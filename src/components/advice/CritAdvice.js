@@ -194,20 +194,40 @@ function renderMarginalPillsHtml(marginal, isPerfectOrOvercap) {
     if (!marginal || !marginal.usesCrit) return '';
 
     const items = [
-        { label: t('advice.crit.shortCR'), gain: marginal.crGainPct, approx: false },
-        { label: t('advice.crit.shortCD'), gain: marginal.cdGainPct, approx: false }
+        { key: 'critRate_', label: t('advice.crit.shortCR'), fullLabel: t('stat.critRate_'), gain: marginal.crGainPct, approx: false, order: 0 },
+        { key: 'critDMG_', label: t('advice.crit.shortCD'), fullLabel: t('stat.critDMG_'), gain: marginal.cdGainPct, approx: false, order: 1 }
     ];
     if (marginal.scalingStat) {
         items.push({
+            key: marginal.scalingStat.key,
             label: marginal.scalingStat.label,
+            fullLabel: marginal.scalingStat.fullLabel,
             gain: marginal.scalingStat.gainPct,
-            approx: marginal.scalingStat.approximate
+            approx: marginal.scalingStat.approximate,
+            order: 2
         });
     }
 
-    const maxGain = Math.max(...items.map(i => i.gain));
+    // Tri décroissant par gain marginal réel pour afficher un ordre de priorité visuel clair
+    items.sort((a, b) => {
+        if (Math.abs(b.gain - a.gain) >= 0.05) return b.gain - a.gain;
+        return a.order - b.order;
+    });
 
-    const parts = [t('advice.crit.marginalTooltip')];
+    let currentRank = 1;
+    items.forEach((item, idx) => {
+        if (idx > 0 && Math.abs(items[idx - 1].gain - item.gain) >= 0.05) {
+            currentRank = idx + 1;
+        }
+        item.rank = item.gain > 0 ? currentRank : null;
+    });
+
+    const maxGain = Math.max(...items.map(i => i.gain));
+    const summaryText = items
+        .map(i => `${i.label} ${i.approx ? '~+' : '+'}${i.gain.toFixed(1)}%`)
+        .join(' · ');
+
+    const parts = [t('advice.crit.marginalTooltip', summaryText)];
     if (marginal.hasSplit) parts.push(t('advice.crit.marginalSplitHint'));
     if (marginal.isPureEmScaler) parts.push(t('advice.crit.marginalPureEmHint'));
     else if (marginal.hasEm) parts.push(t('advice.crit.marginalEmHint'));
@@ -233,17 +253,32 @@ function renderMarginalPillsHtml(marginal, isPerfectOrOvercap) {
                       onmouseenter="showGlobalTooltip(this, '${tooltipJs}', '${tooltipColor}')"
                       onmouseleave="hideGlobalTooltip()">${triggerContent}</span>
             </div>
-            <div style="display:flex; align-items:center; gap:5px; width:100%;">
+            <div style="display:flex; align-items:stretch; gap:5px; width:100%;">
                 ${items.map(item => {
-        const isBest = maxGain > 0 && Math.abs(item.gain - maxGain) < 0.05 && !(isPerfectOrOvercap && item.gain === 0);
+        const isCapped = isPerfectOrOvercap && item.key === 'critRate_' && item.gain === 0;
+        const isBest = maxGain > 0 && item.rank === 1 && !isCapped;
         const bg = isBest ? 'var(--status-success-bg)' : 'var(--shadow-subtle)';
-        const fg = isBest ? 'var(--status-success)' : 'var(--text-primary)';
+        const fg = isBest ? 'var(--status-success)' : (isCapped ? 'var(--text-grey)' : 'var(--text-primary)');
+        const rankColor = isBest ? 'var(--status-success)' : 'var(--text-grey)';
         const border = isBest ? '1px solid color-mix(in srgb, var(--status-success) 35%, transparent)' : '1px solid transparent';
-        const prefix = item.approx ? '~' : '+';
+        const barPct = maxGain > 0 && item.gain > 0 ? Math.max(8, Math.round((item.gain / maxGain) * 100)) : 0;
+        const barColor = isBest ? 'var(--status-success)' : 'var(--text-grey)';
+        const rankLabel = isCapped ? t('advice.crit.rankMax') : (item.rank ? `#${item.rank}` : '—');
+        const pillTooltip = isCapped
+            ? t('advice.crit.pillTooltipCapped', item.fullLabel)
+            : t('advice.crit.pillTooltip', item.fullLabel, item.approx ? '~+' : '+', item.gain.toFixed(1));
+        const pillTooltipJs = escapeTooltipAttr(pillTooltip);
         return `
-                    <div style="flex:1; min-width:0; background:${bg}; border:${border}; border-radius:4px; padding:3px 5px; display:flex; justify-content:space-between; align-items:center; gap:3px;">
-                        <span style="font-size:10px; color:var(--text-grey); white-space:nowrap;">${item.label}</span>
-                        <span style="font-size:10px; color:${fg}; white-space:nowrap;">${prefix}${item.gain.toFixed(1)}%</span>
+                    <div style="flex:1; min-width:0; background:${bg}; border:${border}; border-radius:4px; padding:4px 6px; display:flex; flex-direction:column; gap:3px; cursor:pointer;"
+                         onmouseenter="showGlobalTooltip(this, '${pillTooltipJs}', '${tooltipColor}')"
+                         onmouseleave="hideGlobalTooltip()">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:3px;">
+                            <span style="font-size:10px; font-weight:${isBest ? '600' : '500'}; color:${fg}; white-space:nowrap;">${item.label}</span>
+                            <span style="font-size:9px; color:${rankColor}; white-space:nowrap;">${rankLabel}</span>
+                        </div>
+                        <div style="width:100%; height:3px; background:var(--divider-subtle); border-radius:999px; overflow:hidden;">
+                            <div style="width:${barPct}%; height:100%; background:${barColor}; opacity:${isBest ? '1' : '0.45'}; border-radius:999px;"></div>
+                        </div>
                     </div>`;
     }).join('')}
             </div>
