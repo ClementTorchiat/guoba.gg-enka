@@ -12,6 +12,7 @@ import {
     computeElixirCraftMetrics
 } from '../src/scripts/artifactProbability.js';
 import { calculateRerollMetrics } from '../src/components/advice/RerollAdvice.js';
+import { getGlobalRerollRecommendations } from '../src/components/roadmap/RerollAdvisor.js';
 
 const CRIT_DPS_CONFIG = {
     weights: {
@@ -219,5 +220,48 @@ describe('RerollAdvice — calculateRerollMetrics', () => {
         expect(tier2.expectedDeltaRaw).toBeLessThanOrEqual(tier3.expectedDeltaRaw);
         expect(tier3.expectedDeltaRaw).toBeLessThanOrEqual(tier4.expectedDeltaRaw);
         expect(tier4.upgradeChance).toBeGreaterThanOrEqual(99);
+    });
+
+    it('sorts global reroll recommendations by roi, expected gain, or safety', () => {
+        const brickedSands = {
+            type: 'EQUIP_SHOES',
+            stars: 5,
+            level: 20,
+            setKey: 'EmblemOfSeveredFate',
+            mainStat: { key: 'atk_', value: 46.6 },
+            subStats: [
+                { key: 'critRate_', value: 3.9 },
+                { key: 'critDMG_', value: 7.8 },
+                { key: 'hp', value: 1196 },
+                { key: 'def', value: 63 }
+            ]
+        };
+        const okayFlower = {
+            type: 'EQUIP_BRACER',
+            stars: 5,
+            level: 20,
+            setKey: 'EmblemOfSeveredFate',
+            mainStat: { key: 'hp', value: 4780 },
+            subStats: [
+                { key: 'critRate_', value: 7.8 },
+                { key: 'critDMG_', value: 15.5 },
+                { key: 'atk_', value: 5.8 },
+                { key: 'hp', value: 508 }
+            ]
+        };
+        const chars = [{
+            nom: 'Tester',
+            charConfig: CRIT_DPS_CONFIG,
+            artefacts: [brickedSands, okayFlower]
+        }];
+
+        const byRoi = getGlobalRerollRecommendations(chars, null, 'all', 2, 'roi');
+        const byGain = getGlobalRerollRecommendations(chars, null, 'all', 2, 'gain');
+        const bySafety = getGlobalRerollRecommendations(chars, null, 'all', 2, 'safety');
+
+        expect(byRoi.length).toBeGreaterThanOrEqual(2);
+        expect(byRoi[0].rerollScore).toBeGreaterThanOrEqual(byRoi[1].rerollScore);
+        expect(byGain[0].expectedDeltaScore100).toBeGreaterThanOrEqual(byGain[1].expectedDeltaScore100);
+        expect(bySafety[0].upgradeChance).toBeGreaterThanOrEqual(bySafety[1].upgradeChance);
     });
 });

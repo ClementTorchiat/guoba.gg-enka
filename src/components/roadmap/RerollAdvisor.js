@@ -3,13 +3,14 @@ import { t, LANG } from '../../scripts/i18n.js';
 import { calculateRerollMetrics, getDustSvg, renderRerollTierSelector } from '../advice/RerollAdvice.js';
 import { getLocalizedSetName, isBadMainStat } from './DomainPlanner.js';
 import { ICON_MAP, ICON_BASE_PATH } from '../../scripts/icons.js';
-import { getRerollGuaranteedTier, getRoadmapRerollBudget } from '../../stores/appStore.js';
+import { getRerollGuaranteedTier, getRoadmapRerollBudget, getRoadmapRerollSort } from '../../stores/appStore.js';
 
 export function getGlobalRerollRecommendations(
     characters,
     focusCharNom = null,
     budgetFilter = getRoadmapRerollBudget(),
-    tier = getRerollGuaranteedTier()
+    tier = getRerollGuaranteedTier(),
+    sortBy = getRoadmapRerollSort()
 ) {
     if (!characters || characters.length === 0) return [];
 
@@ -84,6 +85,21 @@ export function getGlobalRerollRecommendations(
             const focusB = b.isFocus ? 1 : 0;
             if (focusA !== focusB) return focusB - focusA;
         }
+        if (sortBy === 'gain') {
+            if (b.expectedDeltaScore100 !== a.expectedDeltaScore100) {
+                return b.expectedDeltaScore100 - a.expectedDeltaScore100;
+            }
+            return b.rerollScore - a.rerollScore;
+        }
+        if (sortBy === 'safety') {
+            if (b.upgradeChance !== a.upgradeChance) {
+                return b.upgradeChance - a.upgradeChance;
+            }
+            if (a.regressionRisk !== b.regressionRisk) {
+                return a.regressionRisk - b.regressionRisk;
+            }
+            return b.rerollScore - a.rerollScore;
+        }
         return b.rerollScore - a.rerollScore;
     });
 
@@ -95,7 +111,8 @@ export function renderRerollAdvisor(
     focusCharNom = null,
     scopeFilter = (typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all'),
     budgetFilter = getRoadmapRerollBudget(),
-    tier = getRerollGuaranteedTier()
+    tier = getRerollGuaranteedTier(),
+    sortBy = getRoadmapRerollSort()
 ) {
     let targetCharacters = characters || [];
     if (scopeFilter === 'showcase') {
@@ -104,7 +121,7 @@ export function renderRerollAdvisor(
         targetCharacters = targetCharacters.filter(c => c.isArchived);
     }
 
-    const recs = getGlobalRerollRecommendations(targetCharacters, focusCharNom, budgetFilter, tier);
+    const recs = getGlobalRerollRecommendations(targetCharacters, focusCharNom, budgetFilter, tier, sortBy);
 
     const scopes = [
         { key: 'all', label: t('roadmap.scope.all') },
@@ -116,6 +133,12 @@ export function renderRerollAdvisor(
         { key: 'all', label: t('roadmap.reroll.budget.all'), count: null },
         { key: '1', label: '1', fullLabel: t('roadmap.reroll.budget.1'), count: 1 },
         { key: '2', label: '2', fullLabel: t('roadmap.reroll.budget.2'), count: 2 }
+    ];
+
+    const sortOptions = [
+        { key: 'roi', label: t('roadmap.reroll.sort.roi'), hint: t('roadmap.reroll.sort.roiHint') },
+        { key: 'gain', label: t('roadmap.reroll.sort.gain'), hint: t('roadmap.reroll.sort.gainHint') },
+        { key: 'safety', label: t('roadmap.reroll.sort.safety'), hint: t('roadmap.reroll.sort.safetyHint') }
     ];
 
     return `
@@ -132,7 +155,7 @@ export function renderRerollAdvisor(
                     </p>
                 </div>
 
-                <!-- Filtres : Portée + Coût en poussières + Palier garanti -->
+                <!-- Filtres : Portée + Tri + Coût en poussières + Palier garanti -->
                 <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                     <div class="roadmap-segmented-group">
                         ${scopes.map(s => {
@@ -143,6 +166,23 @@ export function renderRerollAdvisor(
                                     type="button"
                                     class="roadmap-segmented-item ${isSelected ? 'active' : ''}">
                                 <span>${s.label}</span>
+                            </button>
+                        `;
+    }).join('')}
+                    </div>
+
+                    <div style="width:1px; height:20px; background:var(--border-color);"></div>
+
+                    <div class="roadmap-segmented-group">
+                        ${sortOptions.map(opt => {
+        const isSelected = String(sortBy) === String(opt.key);
+        return `
+                            <button data-action="set-reroll-sort"
+                                    data-sort="${opt.key}"
+                                    type="button"
+                                    class="roadmap-segmented-item ${isSelected ? 'active' : ''}"
+                                    title="${opt.hint}">
+                                <span>${opt.label}</span>
                             </button>
                         `;
     }).join('')}

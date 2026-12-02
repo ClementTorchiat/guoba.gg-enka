@@ -371,6 +371,9 @@ export const DEFAULT_REROLL_TIER = 2;
 export const ROADMAP_REROLL_BUDGET_KEY = 'guoba_roadmap_reroll_budget';
 export const VALID_REROLL_BUDGETS = ['all', '1', '2'];
 
+export const ROADMAP_REROLL_SORT_KEY = 'guoba_roadmap_reroll_sort';
+export const VALID_REROLL_SORTS = ['roi', 'gain', 'safety'];
+
 function readInitialRerollTier() {
     const stored = parseInt(readStorage(REROLL_TIER_STORAGE_KEY), 10);
     return VALID_REROLL_TIERS.includes(stored) ? stored : DEFAULT_REROLL_TIER;
@@ -379,6 +382,9 @@ function readInitialRerollTier() {
 export const $rerollGuaranteedTier = atom(readInitialRerollTier());
 export const $roadmapRerollBudget = atom(
     VALID_REROLL_BUDGETS.includes(readStorage(ROADMAP_REROLL_BUDGET_KEY)) ? readStorage(ROADMAP_REROLL_BUDGET_KEY) : 'all'
+);
+export const $roadmapRerollSort = atom(
+    VALID_REROLL_SORTS.includes(readStorage(ROADMAP_REROLL_SORT_KEY)) ? readStorage(ROADMAP_REROLL_SORT_KEY) : 'roi'
 );
 
 export function getRerollGuaranteedTier() {
@@ -409,8 +415,25 @@ export function setRoadmapRerollBudget(budget) {
     return valid;
 }
 
+export function getRoadmapRerollSort() {
+    if (typeof window !== 'undefined' && window.roadmapRerollSort && VALID_REROLL_SORTS.includes(String(window.roadmapRerollSort))) {
+        return String(window.roadmapRerollSort);
+    }
+    return $roadmapRerollSort.get();
+}
+
+export function setRoadmapRerollSort(sort) {
+    const str = String(sort);
+    const valid = VALID_REROLL_SORTS.includes(str) ? str : 'roi';
+    $roadmapRerollSort.set(valid);
+    if (typeof window !== 'undefined') window.roadmapRerollSort = valid;
+    writeStorage(ROADMAP_REROLL_SORT_KEY, valid);
+    return valid;
+}
+
 if (typeof window !== 'undefined') {
     window.roadmapRerollBudget = $roadmapRerollBudget.get();
+    window.roadmapRerollSort = $roadmapRerollSort.get();
 }
 
 // ── Actions de mise à jour ───────────────────────────────────

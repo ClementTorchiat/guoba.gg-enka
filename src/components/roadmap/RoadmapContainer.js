@@ -25,7 +25,8 @@ import {
     getRoadmapFocusChar,
     getRoadmapTargetGrade,
     setRerollGuaranteedTier,
-    setRoadmapRerollBudget
+    setRoadmapRerollBudget,
+    setRoadmapRerollSort
 } from '../../stores/appStore.js';
 
 let cachedRoadmapCharacters = [];
@@ -354,6 +355,16 @@ if (typeof window !== 'undefined') {
                 e.stopPropagation();
                 const tier = parseInt(setRerollTierBtn.getAttribute('data-tier') || '2', 10);
                 setRerollGuaranteedTier(tier);
+                rerenderCurrentRoadmap();
+                return;
+            }
+
+            const setRerollSortBtn = e.target.closest('[data-action="set-reroll-sort"]');
+            if (setRerollSortBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const sort = setRerollSortBtn.getAttribute('data-sort') || 'roi';
+                setRoadmapRerollSort(sort);
                 rerenderCurrentRoadmap();
                 return;
             }
