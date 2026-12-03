@@ -357,14 +357,14 @@ function showSkeletonCard() {
         evalContainer.style.display = 'flex';
         evalContainer.style.flex = '1';
         evalContainer.innerHTML = `
-            <div class="sk" style="width:100%; height:76px; border-radius:8px;"></div>
+            <div class="sk sk-eval-box" style="width:100%; height:76px; border-radius:8px;"></div>
         `;
     }
 
     if (pp) {
         pp.style.display = '';
         pp.innerHTML = `
-            <div class="sk" style="width:min(400px, 100%); height:76px; border-radius:8px;"></div>
+            <div class="sk sk-player-profile" style="width:min(400px, 100%); height:76px; border-radius:8px;"></div>
         `;
     }
 
@@ -373,13 +373,13 @@ function showSkeletonCard() {
     if (menu) menu.style.display = 'flex';
     if (toolbar) {
         toolbar.innerHTML = `
-            <div class="sk" style="width:min(350px, 100%); height:50px; border-radius:8px;"></div>
-            <div style="display:flex; gap:5px; padding:5px; background:var(--bg-panel); border-radius:8px;">
+            <div class="sk sk-toolbar-select" style="width:min(350px, 100%); height:50px; border-radius:8px;"></div>
+            <div class="main-content-menu-team-icons sk-toolbar-team" style="display:flex; gap:5px; padding:5px; background:var(--bg-panel); border-radius:8px;">
                 ${Array(4).fill(0).map(() =>
             `<div class="sk" style="width:40px; height:40px; border-radius:5px;"></div>`
         ).join('')}
             </div>
-            <div class="sk" style="width:106px; height:50px; border-radius:8px;"></div>
+            <div class="sk sk-toolbar-er" style="width:106px; height:50px; border-radius:8px;"></div>
         `;
     }
 

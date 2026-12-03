@@ -3742,6 +3742,12 @@ main {
         min-height: 0;
     }
 
+    .sidebar-static-nav {
+        overflow: visible !important;
+        transition: none;
+        background-clip: border-box;
+    }
+
     /* ── Étape 4.2.2 : Header joueur (#top-header-area) & Bilan de compte (Roadmap) ── */
     #top-header-area {
         flex-direction: column !important;
@@ -3768,6 +3774,18 @@ main {
         min-height: 0;
         padding: 7px 10px;
         box-sizing: border-box;
+    }
+
+    #global-evaluation:has(> .sk-eval-box) {
+        padding: 0 !important;
+    }
+
+    .sk-eval-box {
+        height: 120px !important;
+    }
+
+    .sk-player-profile {
+        width: 100% !important;
     }
 
     .player-profile-inner {
@@ -3953,6 +3971,18 @@ main {
         border-right: none !important;
         height: 50px;
         box-sizing: border-box;
+    }
+
+    .sk-toolbar-select {
+        flex: 1 1 240px !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+
+    .sk-toolbar-er {
+        flex: 1 1 105px !important;
+        width: auto !important;
+        min-width: 0 !important;
     }
 
     .main-content-menu>.leaderboards-container {
@@ -4329,6 +4359,20 @@ main {
     .main-content-menu-er>div {
         padding: 4px 8px !important;
         font-size: 13px !important;
+        min-width: 0 !important;
+    }
+
+    .sk-toolbar-select {
+        order: 1;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        height: 38px !important;
+    }
+
+    .sk-toolbar-er {
+        order: 3;
+        flex: 1 1 78px !important;
+        height: 42px !important;
         min-width: 0 !important;
     }
 

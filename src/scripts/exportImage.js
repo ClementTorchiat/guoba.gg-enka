@@ -2,6 +2,259 @@
 import { t } from './i18n.js';
 import { getShowcaseCustomization, getShowcaseModeFlags } from '../stores/appStore.js';
 
+let lastExportObjectUrl = null;
+let lastExportRevokeTimer = null;
+
+/** Convert a base64 data URL into a Blob without relying on fetch(data:). */
+function dataUrlToBlob(dataUrl) {
+    const commaIdx = dataUrl.indexOf(',');
+    if (commaIdx === -1) {
+        throw new Error('Invalid data URL');
+    }
+    const header = dataUrl.slice(0, commaIdx);
+    const base64 = dataUrl.slice(commaIdx + 1);
+    const mimeMatch = header.match(/data:([^;]+)/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mime });
+}
+
+/** Convert a CSS hex/rgb color to rgba() for reliable SVG foreignObject shadows. */
+function toRgba(color, alpha) {
+    if (!color) return `rgba(255, 215, 0, ${alpha})`;
+    const trimmed = color.trim();
+    const shortMatch = trimmed.match(/^#([0-9a-f]{3})$/i);
+    if (shortMatch) {
+        const [r, g, b] = shortMatch[1].split('').map(c => parseInt(c + c, 16));
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    const longMatch = trimmed.match(/^#([0-9a-f]{6})$/i);
+    if (longMatch) {
+        const v = longMatch[1];
+        return `rgba(${parseInt(v.slice(0, 2), 16)}, ${parseInt(v.slice(2, 4), 16)}, ${parseInt(v.slice(4, 6), 16)}, ${alpha})`;
+    }
+    const rgbMatch = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (rgbMatch) {
+        return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+    }
+    return `color-mix(in srgb, ${color} ${Math.round(alpha * 100)}%, transparent)`;
+}
+
+function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result || null);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+    });
+}
+
+function decodeDataUrl(dataUrl) {
+    return new Promise((resolve) => {
+        if (!dataUrl) return resolve(null);
+        const img = new Image();
+        img.decoding = 'sync';
+        img.onload = () => {
+            if (typeof img.decode === 'function') {
+                img.decode().then(() => resolve(img), () => resolve(img));
+            } else {
+                resolve(img);
+            }
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+    });
+}
+
+async function fetchAsDataUrl(rawUrl, cache) {
+    if (!rawUrl || rawUrl.startsWith('data:') || rawUrl.startsWith('blob:')) {
+        return rawUrl || null;
+    }
+    let resolvedUrl = rawUrl;
+    try {
+        resolvedUrl = new URL(rawUrl, window.location.href).href;
+    } catch { }
+
+    if (cache.has(resolvedUrl)) {
+        return cache.get(resolvedUrl);
+    }
+
+    const promise = (async () => {
+        const sameOrigin = resolvedUrl.startsWith(window.location.origin + '/');
+        if (sameOrigin) {
+            try {
+                const res = await fetch(resolvedUrl);
+                if (res.ok) {
+                    const dataUrl = await blobToDataUrl(await res.blob());
+                    if (dataUrl) return dataUrl;
+                }
+            } catch { }
+        } else {
+            try {
+                const res = await fetch(resolvedUrl, { mode: 'cors', cache: 'no-cache' });
+                if (res.ok) {
+                    const dataUrl = await blobToDataUrl(await res.blob());
+                    if (dataUrl) return dataUrl;
+                }
+            } catch { }
+            try {
+                const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(resolvedUrl) + '&output=webp';
+                const res = await fetch(proxyUrl);
+                if (res.ok) {
+                    const dataUrl = await blobToDataUrl(await res.blob());
+                    if (dataUrl) return dataUrl;
+                }
+            } catch { }
+        }
+        return null;
+    })();
+
+    cache.set(resolvedUrl, promise);
+    return promise;
+}
+
+function boxBlurRgba(data, width, height, radius, passes = 3) {
+    if (radius < 1) return;
+    const tmp = new Uint8ClampedArray(data.length);
+    for (let pass = 0; pass < passes; pass++) {
+        // Horizontal pass: data -> tmp
+        for (let y = 0; y < height; y++) {
+            const rowOffset = y * width;
+            for (let x = 0; x < width; x++) {
+                let r = 0, g = 0, b = 0, a = 0, count = 0;
+                for (let k = -radius; k <= radius; k++) {
+                    const sx = x + k < 0 ? 0 : x + k >= width ? width - 1 : x + k;
+                    const idx = (rowOffset + sx) * 4;
+                    r += data[idx];
+                    g += data[idx + 1];
+                    b += data[idx + 2];
+                    a += data[idx + 3];
+                    count++;
+                }
+                const outIdx = (rowOffset + x) * 4;
+                tmp[outIdx] = r / count;
+                tmp[outIdx + 1] = g / count;
+                tmp[outIdx + 2] = b / count;
+                tmp[outIdx + 3] = a / count;
+            }
+        }
+        // Vertical pass: tmp -> data
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                let r = 0, g = 0, b = 0, a = 0, count = 0;
+                for (let k = -radius; k <= radius; k++) {
+                    const sy = y + k < 0 ? 0 : y + k >= height ? height - 1 : y + k;
+                    const idx = (sy * width + x) * 4;
+                    r += tmp[idx];
+                    g += tmp[idx + 1];
+                    b += tmp[idx + 2];
+                    a += tmp[idx + 3];
+                    count++;
+                }
+                const outIdx = (y * width + x) * 4;
+                data[outIdx] = r / count;
+                data[outIdx + 1] = g / count;
+                data[outIdx + 2] = b / count;
+                data[outIdx + 3] = a / count;
+            }
+        }
+    }
+}
+
+/**
+ * Pre-bake the blurred + blended backdrop layer on pure 2D Canvas pixels so iOS Safari's
+ * SVG foreignObject rasterizer doesn't need ctx.filter, CSS blur(40px), or mix-blend-mode.
+ */
+async function bakeBackdropLayer({ splashDataUrl, baseBgColor, isModern, isDark, charHex, width, height }) {
+    if (!splashDataUrl || typeof document === 'undefined') return null;
+
+    const splashImg = await decodeDataUrl(splashDataUrl);
+    if (!splashImg || !splashImg.naturalWidth || !splashImg.naturalHeight) return null;
+
+    // Work on a 1/8th-resolution canvas for ultra-fast smooth Gaussian-equivalent blur.
+    const bw = 144;
+    const bh = 107;
+    const blurCanvas = document.createElement('canvas');
+    blurCanvas.width = bw;
+    blurCanvas.height = bh;
+    const bctx = blurCanvas.getContext('2d');
+    if (!bctx) return null;
+
+    const bDrawW = bw * 3;
+    const bDrawH = bDrawW * (splashImg.naturalHeight / splashImg.naturalWidth);
+    const bDrawX = (bw - bDrawW) / 2;
+    const bDrawY = (bh - bDrawH) / 2;
+    bctx.drawImage(splashImg, bDrawX, bDrawY, bDrawW, bDrawH);
+
+    const imgData = bctx.getImageData(0, 0, bw, bh);
+    const data = imgData.data;
+
+    const blurRadius = isModern ? 5 : 2;
+    boxBlurRgba(data, bw, bh, blurRadius, 3);
+
+    const brightness = isModern ? (isDark ? 0.25 : 0.35) : (isDark ? 0.6 : 0.7);
+    const saturate = isModern ? 1.5 : 0.8;
+    const contrast = isModern ? 1.25 : 1.0;
+
+    for (let i = 0; i < data.length; i += 4) {
+        let r = data[i] * brightness;
+        let g = data[i + 1] * brightness;
+        let b = data[i + 2] * brightness;
+        if (saturate !== 1) {
+            const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            r = lum + (r - lum) * saturate;
+            g = lum + (g - lum) * saturate;
+            b = lum + (b - lum) * saturate;
+        }
+        if (contrast !== 1) {
+            r = (r - 127.5) * contrast + 127.5;
+            g = (g - 127.5) * contrast + 127.5;
+            b = (b - 127.5) * contrast + 127.5;
+        }
+        data[i] = r < 0 ? 0 : r > 255 ? 255 : r;
+        data[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+        data[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+    }
+    bctx.putImageData(imgData, 0, 0);
+
+    const cw = Math.round(width * 0.5);
+    const ch = Math.round(height * 0.5);
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = cw;
+    outCanvas.height = ch;
+    const ctx = outCanvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.fillStyle = baseBgColor || '#181926';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    if (isModern) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.drawImage(blurCanvas, 0, 0, cw, ch);
+        ctx.restore();
+
+        if (charHex) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'soft-light';
+            ctx.globalAlpha = 0.4;
+            ctx.fillStyle = charHex;
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.restore();
+        }
+    } else {
+        ctx.drawImage(blurCanvas, 0, 0, cw, ch);
+    }
+
+    return outCanvas.toDataURL('image/jpeg', 0.92);
+}
+
 export async function exportBuildAsImage() {
     const element = document.querySelector('.top-row');
     if (!element) return alert(t('error.noBuild'));
@@ -42,32 +295,24 @@ export async function exportBuildAsImage() {
 
     const bgDiv = element.querySelector('.background-splash-art');
     let originalBgImage = "";
+    const fetchCache = new Map();
+    let splashDataUrl = null;
 
     if (bgDiv) {
         try {
             const computedStyle = window.getComputedStyle(bgDiv);
             const bgUrlMatch = computedStyle.backgroundImage.match(/url\(["']?([^"']*)["']?\)/);
 
-            if (bgUrlMatch && bgUrlMatch[1] && !bgUrlMatch[1].startsWith('data:') && !bgUrlMatch[1].startsWith('blob:')) {
+            if (bgUrlMatch && bgUrlMatch[1]) {
                 const imgUrl = bgUrlMatch[1];
-                originalBgImage = bgDiv.style.backgroundImage;
-
-                const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(imgUrl) + '&output=png';
-
-                const res = await fetch(proxyUrl);
-                if (!res.ok) throw new Error("Erreur wsrv : " + res.status);
-
-                const blob = await res.blob();
-                const reader = new FileReader();
-
-                await new Promise((resolve, reject) => {
-                    reader.onloadend = resolve;
-                    reader.onerror = reject;
-                    reader.readAsDataURL(blob);
-                });
-
-                if (reader.result) {
-                    bgDiv.style.backgroundImage = `url('${reader.result}')`;
+                if (imgUrl.startsWith('data:')) {
+                    splashDataUrl = imgUrl;
+                } else if (!imgUrl.startsWith('blob:')) {
+                    originalBgImage = bgDiv.style.backgroundImage;
+                    splashDataUrl = await fetchAsDataUrl(imgUrl, fetchCache);
+                    if (splashDataUrl) {
+                        bgDiv.style.backgroundImage = `url('${splashDataUrl}')`;
+                    }
                 }
             }
         } catch (e) {
@@ -76,12 +321,51 @@ export async function exportBuildAsImage() {
     }
 
     const isModernExport = element.classList.contains('mode-modern') || storeFlags.isModern;
+    const isDarkExport = element.classList.contains('mode-dark') || storeFlags.isDark;
+    const hasNoBgSplashExport = element.classList.contains('mode-no-bg-splash') || storeFlags.hasNoBgSplash;
+    const exportWidth = 1153;
+    const exportHeight = 856;
+
+    // Pre-inline & decode all visible <img> elements so Safari iOS doesn't drop decoding="async" icons inside SVG foreignObject.
+    const imgElements = Array.from(element.querySelectorAll('img')).filter(img => {
+        if (img.style.display === 'none') return false;
+        return window.getComputedStyle(img).display !== 'none';
+    });
+    const inlinedImageMap = new Map();
+    const uniqueImgSrcs = new Set();
+    imgElements.forEach(img => {
+        const src = img.currentSrc || img.src;
+        if (src && !src.startsWith('data:') && !src.startsWith('blob:')) {
+            uniqueImgSrcs.add(src);
+        }
+    });
+    await Promise.all(Array.from(uniqueImgSrcs).map(async (src) => {
+        const dataUrl = await fetchAsDataUrl(src, fetchCache);
+        if (dataUrl) {
+            inlinedImageMap.set(src, dataUrl);
+            await decodeDataUrl(dataUrl);
+        }
+    }));
+
+    const resolvedCharHex = element.style.getPropertyValue('--char-hex') || storeState.activeHex || '';
+    const baseBgColor = window.getComputedStyle(element).backgroundColor || '#181926';
+    const bakedBackdropUrl = (!hasNoBgSplashExport && bgDiv && splashDataUrl)
+        ? await bakeBackdropLayer({
+            splashDataUrl,
+            baseBgColor,
+            isModern: isModernExport,
+            isDark: isDarkExport,
+            charHex: resolvedCharHex,
+            width: exportWidth,
+            height: exportHeight
+        })
+        : null;
+
     let originalBgFilter = "";
     let originalBgBlend = "";
-    if (bgDiv && isModernExport) {
+    if (bgDiv && isModernExport && !bakedBackdropUrl) {
         originalBgFilter = bgDiv.style.filter;
         originalBgBlend = bgDiv.style.mixBlendMode;
-        const isDarkExport = element.classList.contains('mode-dark') || storeFlags.isDark;
         const brightness = isDarkExport ? '0.25' : '0.35';
         bgDiv.style.setProperty('filter', `blur(40px) brightness(${brightness}) saturate(1.5) contrast(1.25)`, 'important');
         bgDiv.style.setProperty('mix-blend-mode', 'screen', 'important');
@@ -90,8 +374,6 @@ export async function exportBuildAsImage() {
     try {
         await new Promise(r => setTimeout(r, 50));
         element.classList.add('export-mode');
-        const exportWidth = 1153;
-        const exportHeight = 856;
 
         let domtoimage = window.domtoimage;
         if (!domtoimage) {
@@ -110,6 +392,18 @@ export async function exportBuildAsImage() {
             overflow: 'visible',
             margin: '0',
             padding: '0'
+        },
+        adjustClonedNode: (originalNode, clonedNode, after) => {
+            if (after && clonedNode && clonedNode.tagName === 'IMG') {
+                clonedNode.removeAttribute('decoding');
+                clonedNode.decoding = 'sync';
+                clonedNode.removeAttribute('loading');
+                const origSrc = (originalNode && (originalNode.currentSrc || originalNode.src)) || clonedNode.getAttribute('src');
+                if (origSrc && inlinedImageMap.has(origSrc)) {
+                    clonedNode.setAttribute('src', inlinedImageMap.get(origSrc));
+                    clonedNode.removeAttribute('crossorigin');
+                }
+            }
         },
         filter: (node) => {
             if (node.nodeType === 1) {
@@ -142,7 +436,7 @@ export async function exportBuildAsImage() {
                 clonedElement.querySelectorAll(
                     '.card, .character-portrait-container, .showcase-area-base-stats, .showcase-area-score, .showcase-area-skills, .showcase-area-combat-stats, .buff-category-card, .artifact-card, .weapon-card, .buffs-card'
                 ).forEach(el => {
-                    el.style.setProperty('box-shadow', `0 0 14px 0 color-mix(in srgb, ${charHex} 30%, transparent), rgba(255, 255, 255, 0.3) 0px 0px 2px inset`, 'important');
+                    el.style.setProperty('box-shadow', `0 0 14px 0 ${toRgba(charHex, 0.3)}, rgba(255, 255, 255, 0.3) 0px 0px 2px inset`, 'important');
                 });
             }
 
@@ -224,17 +518,31 @@ export async function exportBuildAsImage() {
                 });
             }
 
-            // 6. MODE MODERNE : Filter & blend-mode sur background-splash-art et modern-splash-tint
-            if (isModernExport) {
-                const bgSplash = clonedElement.querySelector('.background-splash-art');
+            // 6. BACKDROP SPLASH + MODE MODERNE
+            const bgSplash = clonedElement.querySelector('.background-splash-art');
+            const modernTint = clonedElement.querySelector('.modern-splash-tint');
+            if (bakedBackdropUrl && bgSplash && !hasNoBgSplashExport) {
+                bgSplash.style.setProperty('background-image', 'none', 'important');
+                bgSplash.style.setProperty('filter', 'none', 'important');
+                bgSplash.style.setProperty('mix-blend-mode', 'normal', 'important');
+                bgSplash.style.setProperty('clip-path', 'none', 'important');
+                const backdropImg = document.createElement('img');
+                backdropImg.src = bakedBackdropUrl;
+                backdropImg.decoding = 'sync';
+                backdropImg.alt = '';
+                backdropImg.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; object-fit:fill; display:block; pointer-events:none;';
+                bgSplash.replaceChildren(backdropImg);
+                if (modernTint) {
+                    modernTint.style.setProperty('display', 'none', 'important');
+                    modernTint.style.setProperty('opacity', '0', 'important');
+                }
+            } else if (isModern) {
                 if (bgSplash) {
-                    const isDarkExport = clonedElement.classList.contains('mode-dark') || storeFlags.isDark;
                     const brightness = isDarkExport ? '0.25' : '0.35';
                     bgSplash.style.setProperty('filter', `blur(40px) brightness(${brightness}) saturate(1.5) contrast(1.25)`, 'important');
                     bgSplash.style.setProperty('mix-blend-mode', 'screen', 'important');
                 }
 
-                const modernTint = clonedElement.querySelector('.modern-splash-tint');
                 if (modernTint) {
                     modernTint.style.setProperty('opacity', '0.4', 'important');
                     modernTint.style.setProperty('visibility', 'visible', 'important');
@@ -244,7 +552,12 @@ export async function exportBuildAsImage() {
                         modernTint.style.setProperty('background', charHex, 'important');
                     }
                 }
+            } else if (modernTint) {
+                modernTint.style.setProperty('opacity', '0', 'important');
+                modernTint.style.setProperty('visibility', 'hidden', 'important');
+            }
 
+            if (isModern) {
                 // Arrondis adoucis (10px) si non angles carrés
                 if (!hasSquareCorners) {
                     clonedElement.style.setProperty('border-radius', '10px', 'important');
@@ -264,41 +577,52 @@ export async function exportBuildAsImage() {
                     if (hasNoShadow) {
                         el.style.setProperty('box-shadow', 'inset 0 1px 0 0 rgba(255, 255, 255, 0.15)', 'important');
                     } else if (isGlowShadow) {
-                        el.style.setProperty('box-shadow', `0 0 14px 0 color-mix(in srgb, ${charHex} 30%, transparent), inset 0 1px 0 0 rgba(255, 255, 255, 0.15)`, 'important');
+                        el.style.setProperty('box-shadow', `0 0 14px 0 ${toRgba(charHex, 0.3)}, inset 0 1px 0 0 rgba(255, 255, 255, 0.15)`, 'important');
                     } else {
                         el.style.setProperty('box-shadow', 'rgb(0, 0, 0) 1px 1px 6px, inset 0 1px 0 0 rgba(255, 255, 255, 0.15)', 'important');
                     }
                 });
 
-                // Lueur diffuse sur le badge de score
+                // Lueur diffuse sur le badge de score (sans spread négatif qui bave sur iOS Safari)
                 const scoreBox = clonedElement.querySelector('.showcase-area-score');
                 if (scoreBox) {
                     if (!hasNoRarity) {
                         const gradeColor = scoreBox.style.getPropertyValue('--grade-color') || scoreBox.style.borderColor || '#ffd700';
+                        const gradeGlow = toRgba(gradeColor, 0.24);
                         if (hasNoShadow) {
-                            scoreBox.style.setProperty('box-shadow', `0 0 16px -2px color-mix(in srgb, ${gradeColor} 35%, transparent), inset 0 1px 0 0 rgba(255, 255, 255, 0.2)`, 'important');
+                            scoreBox.style.setProperty('box-shadow', `0 0 8px 0 ${gradeGlow}, inset 0 1px 0 0 rgba(255, 255, 255, 0.2)`, 'important');
                         } else if (isGlowShadow) {
-                            scoreBox.style.setProperty('box-shadow', `0 0 14px 0 color-mix(in srgb, ${charHex} 30%, transparent), 0 0 16px -2px color-mix(in srgb, ${gradeColor} 35%, transparent), inset 0 1px 0 0 rgba(255, 255, 255, 0.2)`, 'important');
+                            scoreBox.style.setProperty('box-shadow', `0 0 12px 0 ${toRgba(charHex, 0.28)}, 0 0 8px 0 ${gradeGlow}, inset 0 1px 0 0 rgba(255, 255, 255, 0.2)`, 'important');
                         } else {
-                            scoreBox.style.setProperty('box-shadow', `rgb(0, 0, 0) 1px 1px 6px, 0 0 16px -2px color-mix(in srgb, ${gradeColor} 35%, transparent), inset 0 1px 0 0 rgba(255, 255, 255, 0.2)`, 'important');
+                            scoreBox.style.setProperty('box-shadow', `rgb(0, 0, 0) 1px 1px 6px, 0 0 8px 0 ${gradeGlow}, inset 0 1px 0 0 rgba(255, 255, 255, 0.2)`, 'important');
                         }
                     } else {
                         if (hasNoShadow) {
                             scoreBox.style.setProperty('box-shadow', 'inset 0 1px 0 0 rgba(255, 255, 255, 0.15)', 'important');
                         } else if (isGlowShadow) {
-                            scoreBox.style.setProperty('box-shadow', `0 0 14px 0 color-mix(in srgb, ${charHex} 30%, transparent), inset 0 1px 0 0 rgba(255, 255, 255, 0.15)`, 'important');
+                            scoreBox.style.setProperty('box-shadow', `0 0 12px 0 ${toRgba(charHex, 0.28)}, inset 0 1px 0 0 rgba(255, 255, 255, 0.15)`, 'important');
                         } else {
                             scoreBox.style.setProperty('box-shadow', 'rgb(0, 0, 0) 1px 1px 6px, inset 0 1px 0 0 rgba(255, 255, 255, 0.15)', 'important');
                         }
                     }
                 }
-            } else {
-                const modernTint = clonedElement.querySelector('.modern-splash-tint');
-                if (modernTint) {
-                    modernTint.style.setProperty('opacity', '0', 'important');
-                    modernTint.style.setProperty('visibility', 'hidden', 'important');
-                }
             }
+
+            // Ensure every <img> inside clonedElement is decoded before SVG serialization.
+            const clonedImgs = Array.from(clonedElement.querySelectorAll('img'));
+            return Promise.race([
+                Promise.all(clonedImgs.map(img => {
+                    if (typeof img.decode === 'function') {
+                        return img.decode().catch(() => { });
+                    }
+                    if (img.complete) return Promise.resolve();
+                    return new Promise(res => {
+                        img.onload = res;
+                        img.onerror = res;
+                    });
+                })),
+                new Promise(res => setTimeout(res, 2000))
+            ]);
         }
         });
 
@@ -310,10 +634,30 @@ export async function exportBuildAsImage() {
 
         const fileName = uid ? `Build_${charName}_${uid}.png` : `Build_${charName}.png`;
 
+        // Use a Blob URL instead of a multi-MB data: URI so iOS Safari's download sheet works reliably.
+        const blob = dataUrlToBlob(dataUrl);
+        const objectUrl = URL.createObjectURL(blob);
+        if (lastExportRevokeTimer) {
+            clearTimeout(lastExportRevokeTimer);
+        }
+        if (lastExportObjectUrl) {
+            URL.revokeObjectURL(lastExportObjectUrl);
+        }
+        lastExportObjectUrl = objectUrl;
+        lastExportRevokeTimer = setTimeout(() => {
+            if (lastExportObjectUrl === objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+                lastExportObjectUrl = null;
+            }
+        }, 300000);
+
         const link = document.createElement('a');
         link.download = fileName;
-        link.href = dataUrl;
+        link.href = objectUrl;
+        link.style.display = 'none';
+        document.body.appendChild(link);
         link.click();
+        link.remove();
     } catch (error) {
         console.error('Erreur export dom-to-image :', error);
         alert(t('error.exportFail'));
@@ -330,7 +674,7 @@ export async function exportBuildAsImage() {
         if (bgDiv && originalBgImage) {
             bgDiv.style.backgroundImage = originalBgImage;
         }
-        if (bgDiv && isModernExport) {
+        if (bgDiv && isModernExport && !bakedBackdropUrl) {
             if (originalBgFilter) {
                 bgDiv.style.filter = originalBgFilter;
             } else {
