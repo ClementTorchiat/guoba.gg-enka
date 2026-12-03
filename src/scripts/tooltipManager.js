@@ -230,8 +230,12 @@ window.showTeammateTooltip = function (element) {
         ? `${data.resolvedName}${data.secondaryResolvedName ? ' / ' + data.secondaryResolvedName : ''}`
         : (data.resolvedName || data.role);
 
-    const elemBadges = (data.elements || [primaryElem]).filter(Boolean).map(e => {
-        const elKey = String(e).toLowerCase();
+    const uniqueElemKeys = [...new Set(
+        (data.elements || [primaryElem])
+            .filter(Boolean)
+            .map(e => String(e).toLowerCase())
+    )];
+    const elemBadges = uniqueElemKeys.map(elKey => {
         const c = ELEMENT_COLORS_MAP[elKey] || '#888';
         const label = (window.t && window.t(`ui.char.spider.stat.${elKey}`)) || elKey.charAt(0).toUpperCase() + elKey.slice(1);
         return `

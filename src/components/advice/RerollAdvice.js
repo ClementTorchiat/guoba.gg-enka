@@ -157,7 +157,7 @@ export function calculateRerollMetrics(artifact, config, guaranteedRolls = 2) {
     } else if (regressionRisk >= 68) {
         badge = { text: t('reroll.tooRisky'), color: 'var(--status-danger)', bg: 'var(--status-danger-bg)' };
     } else {
-        badge = { text: t('reroll.notWorth'), color: 'var(--status-danger)', bg: 'var(--status-danger-bg)' };
+        badge = { text: t('reroll.notWorth'), color: 'var(--status-warning)', bg: 'var(--status-warning-bg)' };
     }
 
     const result = {

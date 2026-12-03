@@ -40,15 +40,8 @@ export function getGlobalRerollRecommendations(
             const rerollScore = parseFloat(roiPerDust.toFixed(2));
             const mainKey = art.mainStat?.key || 'unknown';
 
-            let badgeColor = 'var(--status-warning)';
-            let badgeBg = 'var(--status-warning-bg)';
-            if (metrics.upgradeChance >= 55 && metrics.regressionRisk <= 40 && metrics.expectedDeltaRaw > 1.0) {
-                badgeColor = 'var(--status-success)';
-                badgeBg = 'var(--status-success-bg)';
-            } else if (metrics.regressionRisk >= 68 || metrics.expectedDeltaRaw <= 0) {
-                badgeColor = 'var(--status-danger)';
-                badgeBg = 'var(--status-danger-bg)';
-            }
+            const badgeColor = metrics.badge?.color || 'var(--status-warning)';
+            const badgeBg = metrics.badge?.bg || 'var(--status-warning-bg)';
 
             recommendations.push({
                 persoNom: perso.nom,

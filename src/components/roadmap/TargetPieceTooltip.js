@@ -19,8 +19,9 @@ const resolveTeammate = (name, element = null) => {
         if (res && res !== name) return res;
     }
     if (name === "PlayerBoy" || name === "PlayerGirl" || name === "Traveler" || name === "Voyageur") {
-        if (element) {
-            const capElem = element.charAt(0).toUpperCase() + element.slice(1).toLowerCase();
+        const elemStr = Array.isArray(element) ? element[0] : element;
+        if (typeof elemStr === 'string' && elemStr) {
+            const capElem = elemStr.charAt(0).toUpperCase() + elemStr.slice(1).toLowerCase();
             name = `Traveler ${capElem}`;
         }
     }

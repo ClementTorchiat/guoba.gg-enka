@@ -1889,13 +1889,20 @@ function updateResonanceBuffs(p, teamData) {
     if (charElement) guaranteed[charElement] = 1;
 
     teamData.forEach(mate => {
-        if (typeof mate.element === 'string') {
-            guaranteed[mate.element] = (guaranteed[mate.element] || 0) + 1;
+        if (typeof mate.element === 'string' && mate.element) {
+            const el = mate.element.toLowerCase();
+            guaranteed[el] = (guaranteed[el] || 0) + 1;
         }
         else if (Array.isArray(mate.element)) {
-            mate.element.forEach(el => {
-                potential[el] = (potential[el] || 0) + 1;
-            });
+            const uniqueElems = [...new Set(mate.element.filter(Boolean).map(el => String(el).toLowerCase()))];
+            if (uniqueElems.length === 1) {
+                const el = uniqueElems[0];
+                guaranteed[el] = (guaranteed[el] || 0) + 1;
+            } else if (uniqueElems.length > 1) {
+                uniqueElems.forEach(el => {
+                    potential[el] = (potential[el] || 0) + 1;
+                });
+            }
         }
     });
 

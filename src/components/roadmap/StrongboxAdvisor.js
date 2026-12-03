@@ -134,7 +134,7 @@ export function getStrongboxRecommendations(characters, focusCharNom = null, sco
     return recommendations;
 }
 
-export function renderStrongboxAdvisor(
+export function renderStrongboxAdvisorInner(
     characters,
     focusCharNom = null,
     scope = (typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities'),
@@ -144,7 +144,6 @@ export function renderStrongboxAdvisor(
     const showAllChars = (scope === 'all');
 
     return `
-        <div class="roadmap-card" style="display:flex; flex-direction:column; gap:16px; height: 100%; box-sizing: border-box;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
                 <div>
                     <div style="display:flex; align-items:center; gap:8px;">
@@ -249,6 +248,18 @@ export function renderStrongboxAdvisor(
     }).join('')}
                 </div>
             `}
+    `;
+}
+
+export function renderStrongboxAdvisor(
+    characters,
+    focusCharNom = null,
+    scope = (typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities'),
+    targetGrade = getSavedTargetGrade()
+) {
+    return `
+        <div id="roadmap-strongbox-advisor" class="roadmap-card" style="display:flex; flex-direction:column; gap:16px; height: 100%; box-sizing: border-box;">
+            ${renderStrongboxAdvisorInner(characters, focusCharNom, scope, targetGrade)}
         </div>
     `;
 }

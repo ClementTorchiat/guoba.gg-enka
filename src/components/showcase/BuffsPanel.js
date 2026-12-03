@@ -60,7 +60,9 @@ export function renderActiveBuffsSection(persoObj, charIndex) {
             charImg = `https://enka.network/ui/UI_AvatarIcon_${internalName}.png`;
             charSplash = `https://enka.network/ui/UI_Gacha_AvatarImg_${internalName}.webp`;
 
-            const mate = persoObj.activeBuild?.team?.find(m => m.name === internalName);
+            const mate = persoObj.activeBuild?.team?.find(m =>
+                Array.isArray(m.name) ? m.name.includes(internalName) : m.name === internalName
+            );
             charRole = (mate && mate.role) || '';
 
             let queryName = internalName;
@@ -73,8 +75,9 @@ export function renderActiveBuffsSection(persoObj, charIndex) {
                         break;
                     }
                 }
-                if (!elemSuffix && mate && mate.element) {
-                    elemSuffix = mate.element.charAt(0).toUpperCase() + mate.element.slice(1).toLowerCase();
+                const mateElem = Array.isArray(mate?.element) ? mate.element[0] : mate?.element;
+                if (!elemSuffix && typeof mateElem === 'string' && mateElem) {
+                    elemSuffix = mateElem.charAt(0).toUpperCase() + mateElem.slice(1).toLowerCase();
                 }
                 if (elemSuffix) queryName = `Traveler ${elemSuffix}`;
             }

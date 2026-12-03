@@ -6,7 +6,7 @@ import { renderQuickWinsPlan } from './QuickWinsPlan.js';
 import { renderGlobalSwapAdvisor } from './GlobalSwapAdvisor.js';
 import { renderDomainPlanner, renderDomainPlannerInner, TARGET_GRADE_OPTIONS, DEFAULT_TARGET_GRADE, TARGET_GRADE_STORAGE_KEY, getSavedTargetGrade } from './DomainPlanner.js';
 import { getGradeColor } from '../../scripts/scoring.js';
-import { renderStrongboxAdvisor } from './StrongboxAdvisor.js';
+import { renderStrongboxAdvisor, renderStrongboxAdvisorInner } from './StrongboxAdvisor.js';
 import { renderWorstPiecesAudit } from './WorstPiecesAudit.js';
 import { renderElixirCraftAdvisor, renderElixirCraftAdvisorInner } from './ElixirCraftAdvisor.js';
 import { renderNextGradeAdvisor, renderNextGradeAdvisorInner } from './NextGradeAdvisor.js';
@@ -55,6 +55,26 @@ function rerenderCurrentRoadmap() {
             getActiveRoadmapFamily()
         );
     }
+}
+
+function rerenderStrongboxAdvisorSection() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    if (chars.length === 0) return;
+
+    const strongboxRoot = document.getElementById('roadmap-strongbox-advisor');
+    if (strongboxRoot) {
+        strongboxRoot.innerHTML = renderStrongboxAdvisorInner(
+            chars,
+            getRoadmapFocusChar(),
+            typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities',
+            getRoadmapTargetGrade()
+        );
+        return;
+    }
+
+    rerenderCurrentRoadmap();
 }
 
 function rerenderDomainPlannerSection() {
@@ -329,15 +349,9 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const scope = setStrongboxScopeBtn.getAttribute('data-scope') || 'priorities';
-                if (window.roadmapStrongboxScope !== scope) {
+                if ((window.roadmapStrongboxScope || 'priorities') !== scope) {
                     window.roadmapStrongboxScope = scope;
-                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                        ? cachedRoadmapCharacters
-                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                    const container = document.getElementById('main-container');
-                    if (container && chars.length > 0) {
-                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                    }
+                    rerenderStrongboxAdvisorSection();
                 }
                 return;
             }
@@ -347,13 +361,7 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 window.roadmapShowAllStrongboxChars = !window.roadmapShowAllStrongboxChars;
-                const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                    ? cachedRoadmapCharacters
-                    : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                const container = document.getElementById('main-container');
-                if (container && chars.length > 0) {
-                    container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                }
+                rerenderStrongboxAdvisorSection();
                 return;
             }
 

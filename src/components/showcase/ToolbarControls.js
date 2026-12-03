@@ -156,9 +156,18 @@ export function renderToolbarControls(persoObj, charIndex) {
                 ? `<span style="position:absolute; top:1px; right:2px; font-size:9px; font-weight:normal; color:var(--text-always-white); text-shadow:0 0 3px #000; z-index:10; pointer-events:none;">C${mate.cons}</span>`
                 : '';
 
-            const elemName = elems[0] ? (typeof t === 'function' ? t(`ui.char.spider.stat.${elems[0]}`) || elems[0] : elems[0]) : '';
+            const formatElemLabel = (el) => {
+                if (!el) return '';
+                const key = String(el).toLowerCase();
+                const translated = typeof t === 'function' ? t(`ui.char.spider.stat.${key}`) : '';
+                return (translated && translated !== `ui.char.spider.stat.${key}`)
+                    ? translated
+                    : key.charAt(0).toUpperCase() + key.slice(1);
+            };
+            const elemName = formatElemLabel(elems[0]);
+            const secondaryElemName = !names[0] && elems[1] ? formatElemLabel(elems[1]) : null;
             const resolvedName = names[0] ? resolveTeammateNameFn(names[0]) : (elemName ? `${mate.role} ${elemName}` : mate.role);
-            const secondaryResolvedName = names[1] ? resolveTeammateNameFn(names[1]) : null;
+            const secondaryResolvedName = names[1] ? resolveTeammateNameFn(names[1]) : secondaryElemName;
 
             const matePayload = {
                 names: names,

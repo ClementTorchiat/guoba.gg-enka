@@ -13,8 +13,9 @@ const resolveTeammate = (name, element = null) => {
         if (res && res !== name) return res;
     }
     if (name === "PlayerBoy" || name === "PlayerGirl" || name === "Traveler" || name === "Voyageur") {
-        if (element) {
-            const capElem = element.charAt(0).toUpperCase() + element.slice(1).toLowerCase();
+        const elemStr = Array.isArray(element) ? element[0] : element;
+        if (typeof elemStr === 'string' && elemStr) {
+            const capElem = elemStr.charAt(0).toUpperCase() + elemStr.slice(1).toLowerCase();
             name = `Traveler ${capElem}`;
         }
     }
@@ -131,11 +132,19 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
             currentTeamInternals.add('__TRAVELER__');
         }
 
-        const rawSlots = (buildConfig.team || []).filter(slot => slot && slot.name);
+        const rawSlots = (buildConfig.team || []).filter(slot => {
+            if (!slot || !slot.name) return false;
+            if (Array.isArray(slot.name)) {
+                return slot.name.some(n => typeof n === 'string' && n.trim().length > 0);
+            }
+            return typeof slot.name === 'string' && slot.name.trim().length > 0;
+        });
         const resolvedSlots = [];
 
         for (const slot of rawSlots) {
-            const names = Array.isArray(slot.name) ? slot.name : [slot.name];
+            const names = Array.isArray(slot.name)
+                ? slot.name.filter(n => typeof n === 'string' && n.trim().length > 0)
+                : [slot.name];
             const elems = slot.element ? (Array.isArray(slot.element) ? slot.element : [slot.element]) : [];
 
             const availableCandidates = [];
