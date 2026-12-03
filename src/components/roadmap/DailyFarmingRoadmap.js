@@ -238,8 +238,8 @@ function renderSingleDaySchedule(daySchedule, allCharactersWithNeeds = [], allWe
                 </div>
 
                 ${cycles?.stygian?.isBonusActive ? `
-                    <div style="background: rgba(139, 45, 139, 0.4); border-radius: 6px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;width: fit-content;">
-                        <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="background: rgba(139, 45, 139, 0.4); border-radius: 6px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; width: fit-content; max-width: 100%; box-sizing: border-box;">
+                        <div style="display:flex; align-items:center; gap:8px; min-width: 0;">
                             <img src="/assets/endgame/disturbance_outbreak.png" alt="" style="width:32px; height:32px; object-fit:contain; flex-shrink:0;">
                             <span style="font-size:12px; color:#fef08a;">${t('home.stygianBonusDesc')}</span>
                         </div>
@@ -511,11 +511,11 @@ export function renderDailyFarmingRoadmap(characters = [], focusCharNom = null, 
     const activeServer = detectActiveServer();
     const cycles = getEndgameCyclesInfo(activeServer);
     const stygianBannerHtml = cycles.stygian.isBonusActive ? `
-        <div style="background: rgba(139, 45, 139, 0.4); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: fit-content;">
-            <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="background: rgba(139, 45, 139, 0.4); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; width: fit-content; max-width: 100%; box-sizing: border-box;">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
                 <img src="/assets/endgame/disturbance_outbreak.png" alt="" style="width: 32px; height: 32px; object-fit: contain; flex-shrink: 0;">
-                <div>
-                    <div style="color: var(--text-always-white); font-size: 13px; font-weight: normal; display: flex; align-items: center; gap: 8px;">
+                <div style="min-width: 0;">
+                    <div style="color: var(--text-always-white); font-size: 13px; font-weight: normal; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
                         <span>${t('home.stygianBonusActive')}</span>
                         <span style="font-size: 11px; color: var(--text-always-white); background: rgba(139, 45, 139, 0.6); border: 1px solid var(--border-subtle); padding: 1px 6px; border-radius: 4px;">${t('home.remainingTime', cycles.stygian.bonusDaysLeft, cycles.stygian.bonusHoursLeft)}</span>
                     </div>
@@ -534,7 +534,7 @@ export function renderDailyFarmingRoadmap(characters = [], focusCharNom = null, 
             <!-- Barre de contrôle : Catégorie (Tout / Aptitudes / Armes) & Jours de la semaine -->
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                 <!-- Sélecteur des jours de la semaine -->
-                <div class="roadmap-segmented-group">
+                <div class="roadmap-segmented-group farming-days-group">
                     ${tabsOrder.map(tab => {
         const isTabActive = (selectedDay === tab.key) || (selectedDay === 'today' && tab.key === 'today');
         const isTodayBtn = tab.key === 'today' || tab.key === String(todayIdx);

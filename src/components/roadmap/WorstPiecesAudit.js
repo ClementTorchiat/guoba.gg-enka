@@ -159,9 +159,10 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
                              role="button"
                              tabindex="0"
                              title="${t('roadmap.rankings.cardTooltip', p.persoNom).replace(/"/g, '&quot;')}"
+                             class="roadmap-piece-row"
                              style="background:${p.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid rgba(59,130,246,0.25)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:72px; box-sizing:border-box; cursor:pointer;">
                             <!-- Gauche : Icône, Type, Set, Perso & Stat -->
-                            <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                            <div class="roadmap-piece-left" style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
                                 ${p.icon ? `<img src="${p.icon}" alt="${p.typeName}" style="width:34px; height:34px; border-radius:4px; object-fit:contain; flex-shrink:0; background:var(--shadow-subtle);">` : ''}
                                 <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
                                     <div style="display:flex; align-items:center; gap:6px; min-width:0;">
@@ -171,7 +172,7 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
                                     <div style="display:flex; align-items:center; gap:4px; margin-top:2px; min-width:0;">
                                         <span style="font-size:11px; color:var(--text-grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.setName}</span>
                                     </div>
-                                    <div style="display:flex; align-items:center; gap:6px; margin-top:3px; min-width:0; font-size:11px;">
+                                    <div class="roadmap-piece-meta" style="display:flex; align-items:center; gap:6px; margin-top:3px; min-width:0; font-size:11px;">
                                         <img src="${p.persoImage}" style="width:16px; height:16px; border-radius:2px; background:var(--shadow-subtle); flex-shrink:0;">
                                         <span style="font-weight:normal; color:${p.isFocus ? '#60a5fa' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:115px; flex-shrink:0;" title="${p.persoNom}">${p.persoNom}</span>
                                         <span style="color:var(--text-grey); flex-shrink:0;">•</span>
@@ -184,7 +185,7 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
                             </div>
 
                             <!-- Droite : Score/CV, Résine & Badge Conseil -->
-                            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:3px; flex-shrink:0;">
+                            <div class="roadmap-piece-right" style="display:flex; flex-direction:column; align-items:flex-end; gap:3px; flex-shrink:0;">
                                 ${mode === 'cv' ? `
                                     <div style="display:flex; align-items:baseline; gap:8px;">
                                         <div style="font-size:10px; color:var(--text-grey); display:flex; gap:6px; white-space:nowrap;">
@@ -204,7 +205,7 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
                                         </div>
                                     </div>
                                 `}
-                                <div style="font-size:9px; color:${p.tipColor}; background:${p.tipBg}; border:none; padding:1px 6px; border-radius:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px; text-align:right;" title="${p.tip}">
+                                <div class="roadmap-piece-tip" style="font-size:9px; color:${p.tipColor}; background:${p.tipBg}; border:none; padding:1px 6px; border-radius:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px; text-align:right;" title="${p.tip}">
                                     ${p.tip}
                                 </div>
                             </div>

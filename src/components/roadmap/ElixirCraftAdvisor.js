@@ -344,7 +344,7 @@ export function renderElixirCraftAdvisorInner(
     }).join('')}
                     </div>
 
-                    <div style="width:1px; height:20px; background:var(--border-color);"></div>
+                    <div class="roadmap-filter-divider" style="width:1px; height:20px; background:var(--border-color);"></div>
 
                     <div class="roadmap-segmented-group">
                         ${sortOptions.map(opt => {
@@ -361,7 +361,7 @@ export function renderElixirCraftAdvisorInner(
     }).join('')}
                     </div>
 
-                    <div style="width:1px; height:20px; background:var(--border-color);"></div>
+                    <div class="roadmap-filter-divider" style="width:1px; height:20px; background:var(--border-color);"></div>
 
                     <div class="roadmap-segmented-group">
                         ${budgets.map(b => {

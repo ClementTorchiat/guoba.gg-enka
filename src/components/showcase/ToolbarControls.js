@@ -253,7 +253,7 @@ export function renderToolbarControls(persoObj, charIndex) {
         }
 
         const teamSlotsHtml = orderedItems.map(item => item.html).join('');
-        teamHtml = `<div style="display:flex; color: var(--text-primary); border: none; border-radius: 8px; padding: 5px; flex-direction: row; align-items:center; gap: 5px; background: var(--bg-panel);">${teamSlotsHtml}</div>`;
+        teamHtml = `<div class="main-content-menu-team-icons" style="display:flex; color: var(--text-primary); border: none; border-radius: 8px; padding: 5px; flex-direction: row; align-items:center; gap: 5px; background: var(--bg-panel);">${teamSlotsHtml}</div>`;
     }
 
     const lbId = builds[currentBuildKey].leaderboard_id || currentBuildKey;

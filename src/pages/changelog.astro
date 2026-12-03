@@ -508,6 +508,24 @@ const enLogs = await Promise.all(
                 max-height: 280px;
             }
         }
+
+        @media (max-width: 680px) {
+            .changelog-version-bar {
+                padding: 10px 12px;
+                gap: 10px;
+            }
+
+            .changelog-card {
+                padding: 16px;
+            }
+
+            .changelog-card code,
+            .changelog-card pre {
+                overflow-wrap: anywhere;
+                max-width: 100%;
+                overflow-x: auto;
+            }
+        }
     </style>
 
     <StaticLayout currentPage="changelog">

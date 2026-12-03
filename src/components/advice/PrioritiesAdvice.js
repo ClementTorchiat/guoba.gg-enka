@@ -96,7 +96,7 @@ export function renderPrioritiesAdvice(persoObj) {
             const avgPct = Math.min((avgScore / maxScale) * 100, 100);
 
             return `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:14px; border-bottom:1px dashed var(--divider-subtle); width:100%;">
+                <div class="advice-priority-row" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:14px; border-bottom:1px dashed var(--divider-subtle); width:100%;">
                     
                     <div style="display:flex; flex-direction:column; flex:1; min-width:0; gap:4px;">
                         
@@ -124,7 +124,7 @@ export function renderPrioritiesAdvice(persoObj) {
                         </div>
                     </div>
                     
-                    <div style="flex:0 0 240px; margin: 0 24px; display:flex; flex-direction:column; gap:4px;">
+                    <div class="advice-priority-bar" style="flex:0 0 240px; margin: 0 24px; display:flex; flex-direction:column; gap:4px;">
                         <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-grey);">
                             <span>${t('analysis.top3.thisPiece')} : <strong style="color: ${prio.color};">${prio.score}</strong></span>
                             <span>${t('analysis.top3.globalAvg')} : <strong style="color: var(--text-always-white);">${avgScore.toFixed(1)}</strong></span>
@@ -137,7 +137,7 @@ export function renderPrioritiesAdvice(persoObj) {
                         </div>
                     </div>
                     
-                    <div style="text-align:right; min-width:90px; flex-shrink:0; display:flex; flex-direction:column; justify-content:center; align-items:flex-end;">
+                    <div class="advice-priority-score" style="text-align:right; min-width:90px; flex-shrink:0; display:flex; flex-direction:column; justify-content:center; align-items:flex-end;">
                         <p style="color:${prio.color}; font-size:16px; line-height:1.2; margin:0;">
                             ${prio.score} <span style="font-size:12px; opacity:0.8;">(${prio.grade})</span>
                         </p>

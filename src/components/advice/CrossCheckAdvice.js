@@ -117,7 +117,7 @@ export function renderCrossCheckAdvice(charIndex) {
     const cards = crossChecks.map((swap, idx) => {
         if (!swap) {
             return `
-                <div style="flex: 1; min-width: 200px; background:var(--bg-panel); border-radius:8px; padding:11px; display:flex; flex-direction:column; gap:9px; border-top:2px solid #3a3b42; box-sizing:border-box; opacity:0.4; align-items:center; justify-content:center; min-height:160px;">
+                <div class="advice-crosscheck-card" style="flex: 1; min-width: 200px; background:var(--bg-panel); border-radius:8px; padding:11px; display:flex; flex-direction:column; gap:9px; border-top:2px solid #3a3b42; box-sizing:border-box; opacity:0.4; align-items:center; justify-content:center; min-height:160px;">
                     <div style="font-size:22px; color:#444;">✗</div>
                     <p style="font-size:11px; color:#888; text-align:center; line-height:1.5; margin:0;">${t('analysis.s3.noSwapOn', SLOT_NAMES[idx])}</p>
                 </div>`;
@@ -132,7 +132,7 @@ export function renderCrossCheckAdvice(charIndex) {
         const scoreDiff = Math.round(swap.currEvalNew.score - swap.currEvalOld.score);
 
         return `
-            <div style="flex: 1; min-width: 200px; background:var(--bg-panel); border-radius:8px; padding:11px; display:flex; flex-direction:column; gap:9px; border-top:2px solid var(--status-info); box-sizing:border-box;">
+            <div class="advice-crosscheck-card" style="flex: 1; min-width: 200px; background:var(--bg-panel); border-radius:8px; padding:11px; display:flex; flex-direction:column; gap:9px; border-top:2px solid var(--status-info); box-sizing:border-box;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
                     <div style="position:relative; flex-shrink:0;">
                         <img src="${swap.currArt.icon}" style="width:52px; height:52px; border-radius: 8px; background-color: var(--shadow-subtle);">
@@ -160,7 +160,7 @@ export function renderCrossCheckAdvice(charIndex) {
             <p style="font-size:12px; color:var(--text-grey); text-transform:uppercase; letter-spacing:0.05em; margin:0;">${t('analysis.s3.p3.title')}</p>
             <p style="font-size: 14px; color:#ccc; line-height: 1.5; margin:0;">${t('analysis.s3.swap.desc')}</p>
         </div>
-        <div style="grid-column:1/-1; width:100%; box-sizing:border-box; display:flex; flex-wrap:nowrap; gap:20px; overflow-x:auto;">
+        <div class="advice-crosscheck-row" style="grid-column:1/-1; width:100%; box-sizing:border-box; display:flex; flex-wrap:nowrap; gap:20px; overflow-x:auto;">
             ${cards.join('')}
         </div>
     `;

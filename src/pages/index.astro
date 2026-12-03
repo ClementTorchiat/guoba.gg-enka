@@ -1,5 +1,6 @@
 ---
 import Sidebar from "../components/Sidebar.astro";
+import MobileTopbar from "../components/MobileTopbar.astro";
 // src/pages/index.astro
 import Layout from "../layouts/Layout.astro";
 import HalloweenDecorations from "../components/HalloweenDecorations.astro";
@@ -75,17 +76,10 @@ const onboardingImages = {
     <script is:inline define:vars={{ onboardingImages }}>
         window.OB_OPTIMIZED_IMAGES = onboardingImages;
     </script>
-    <div id="mobile-block-overlay">
-        <div class="mobile-block-content">
-            <h2 style="margin: 0 0 10px 0;" data-i18n="mobile.title"></h2>
-            <p style="color: #a0a5b1; margin-bottom: 20px;" data-i18n="mobile.body"></p>
-            <p style="font-weight: normal; color: var(--text-primary);" data-i18n="mobile.wip"></p>
-            <p style="font-weight: normal; color: var(--text-primary); margin-top: 24px;" data-i18n="mobile.hint"></p>
-        </div>
-    </div>
     <main>
         <div class="layout-flex">
             <div class="layout-content">
+                <MobileTopbar />
                 <Sidebar currentPage="home" />
                 <div class="main-content">
                     <div id="player-profile"></div>
@@ -118,7 +112,7 @@ const onboardingImages = {
                             </a>
                         </div>
 
-                        <div style="display: flex; flex-direction: row; align-items: center; gap: 8px; width: 240px; min-width: 240px; flex-shrink: 0;">
+                        <div class="main-content-menu-actions-right" style="display: flex; flex-direction: row; align-items: center; gap: 8px; width: 240px; min-width: 240px; flex-shrink: 0;">
                             <button
                                 class="main-content-menu-help"
                                 onclick="openOnboarding()"

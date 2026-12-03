@@ -3,6 +3,7 @@ import { t } from '../../scripts/i18n.js';
 import { formatValueDisplay, BASE_ROLLS, BASE_ROLLS_4 } from '../../scripts/data.js';
 import { getRollDetails } from '../../scripts/scoring.js';
 import { ICON_BASE_PATH, ICON_MAP } from '../../scripts/icons.js';
+import { isMobileSectionOpen, getMobileAccordionClass, renderMobileAccordionHeader } from '../../scripts/mobileAccordion.js';
 
 export function renderRollDetailsSection(persoObj) {
     if (!persoObj || !persoObj.artefacts) return '';
@@ -90,9 +91,11 @@ export function renderRollDetailsSection(persoObj) {
         `;
     }).join('');
 
+    const isOpen = isMobileSectionOpen('s4');
+
     return `
-        <div>
-            <h3 style="color:var(--text-primary); font-size:24px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-weight: normal;">
+        <div class="${getMobileAccordionClass('s4')}" data-accordion-key="s4">
+            ${renderMobileAccordionHeader(`<h3 style="color:var(--text-primary); font-size:24px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-weight: normal;">
                 <svg width="1em" height="1em" fill="var(--text-always-white)" aria-hidden="true" style="margin-bottom: 4px;" viewBox="0 0 575 754" xmlns="http://www.w3.org/2000/svg">
                                     <g clip-path="url(#clip0_976_885)">
                                         <path d="M125.071 372.717C124.831 372.724 124.614 372.614 124.473 372.438C124.574 372.564 124.713 372.656 124.873 372.695C124.937 372.711 125.004 372.718 125.072 372.716L125.071 372.717ZM130.075 370.989H130.076H130.075ZM226.203 197.79C243.023 209.163 265.451 223.427 274.471 229.129C257.721 276.408 224.044 309.537 192.34 331.582C167.801 348.644 144.675 358.902 132.068 363.817C132.845 359.091 133.523 353.791 134.178 348.208C135.34 338.293 136.448 327.366 137.935 316.153C140.937 293.504 145.293 271.548 153.537 258.106L153.536 258.105C156.344 253.531 161.866 247.652 169.155 241.107C176.336 234.66 184.83 227.917 193.195 221.61C201.549 215.312 209.701 209.504 216.184 204.917C220.157 202.105 223.686 199.626 226.203 197.79ZM130.44 327.905C129.891 332.644 129.382 337.272 128.884 341.696C129.382 337.272 129.891 332.645 130.44 327.906V327.905ZM216.128 320.904V320.903V320.904ZM133.505 304.792L133.506 304.791L133.505 304.792ZM136.558 288.196C135.972 290.89 135.43 293.632 134.923 296.403L134.549 298.488C135.038 295.703 135.561 292.942 136.126 290.226L136.558 288.196ZM246.196 290.59V290.591V290.59ZM142.825 266.522C140.948 271.361 139.342 276.652 137.95 282.223L137.469 284.193C138.969 277.899 140.727 271.928 142.825 266.522ZM155.257 246.276C152.407 249.362 150.067 252.291 148.423 254.97C146.369 258.319 144.552 262.113 142.935 266.241C144.551 262.113 146.369 258.319 148.423 254.97C150.067 252.291 152.407 249.362 155.257 246.276ZM165.147 236.643C162.847 238.708 160.672 240.749 158.669 242.743C160.672 240.749 162.847 238.708 165.147 236.643ZM166.542 235.401C168.891 233.327 171.356 231.233 173.892 229.142C171.863 230.814 169.88 232.489 167.965 234.154L166.542 235.401ZM186.416 219.226C190.646 215.991 194.869 212.859 198.896 209.923C194.869 212.859 190.646 215.991 186.416 219.226ZM226.1 190.577C226.18 190.584 226.259 190.605 226.334 190.639C226.259 190.605 226.18 190.584 226.1 190.577Z"/>
@@ -109,18 +112,20 @@ export function renderRollDetailsSection(persoObj) {
                                     </defs>
                                 </svg>
                 ${t('analysis.s5.title')}
-            </h3>
-            <p style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin-bottom: 24px;">${t('analysis.s5.desc')}</p>
+            </h3>`, isOpen)}
+            <div class="mobile-accordion-body">
+            <p class="mobile-accordion-desc" style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin-bottom: 24px;">${t('analysis.s5.desc')}</p>
             
-            <div style="display:flex; flex-direction: row; justify-content: space-between; gap:15px;">
+            <div class="advice-grid-5" style="display:flex; flex-direction: row; justify-content: space-between; gap:15px;">
                 ${cardsHtml}
             </div>
             
-            <div style="display:flex; justify-content:center; gap:15px; margin-top:15px; font-size:11px; color:var(--text-grey); background:var(--bg-panel); padding: 8px; border-radius: 6px;">
+            <div class="roll-details-legend" style="display:flex; justify-content:center; gap:15px; margin-top:15px; font-size:11px; color:var(--text-grey); background:var(--bg-panel); padding: 8px; border-radius: 6px;">
                 <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--roll-weak);"></span>${t('analysis.s5.rollWeak')}</span>
                 <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--roll-mid);"></span>${t('analysis.s5.rollMed')}</span>
                 <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--roll-strong);"></span>${t('analysis.s5.rollStrong')}</span>
                 <span style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--roll-perfect);"></span>${t('analysis.s5.rollPerfect')}</span>
+            </div>
             </div>
         </div>
     `;

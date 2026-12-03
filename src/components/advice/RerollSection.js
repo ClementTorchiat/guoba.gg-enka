@@ -2,6 +2,7 @@
 import { t } from '../../scripts/i18n.js';
 import { calculateRerollMetrics, getDustSvg, renderRerollTierSelector, renderMathInfoTooltipIcon, renderLockedSubstatsBadges } from './RerollAdvice.js';
 import { $selectedCharacter, getRerollGuaranteedTier, setRerollGuaranteedTier } from '../../stores/appStore.js';
+import { isMobileSectionOpen, getMobileAccordionClass, renderMobileAccordionHeader } from '../../scripts/mobileAccordion.js';
 
 function renderRerollCardsHtml(persoObj, config, tier) {
     if (!persoObj || !persoObj.artefacts) return '';
@@ -75,9 +76,8 @@ function renderRerollCardsHtml(persoObj, config, tier) {
 
 function renderRerollInnerHtml(persoObj, config, tier) {
     const rerollCards = renderRerollCardsHtml(persoObj, config, tier);
-    return `
-        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom: 20px;">
-            <div>
+    const isOpen = isMobileSectionOpen('s6');
+    const headingHtml = `
                 <h3 style="color:var(--text-primary); font-size:24px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-weight: normal;">
                     <svg width="1em" height="1em" fill="var(--text-always-white)" aria-hidden="true" style="margin-bottom: 4px;" viewBox="0 0 182 171" xmlns="http://www.w3.org/2000/svg">
                         <g clip-path="url(#clip0_976_912)">
@@ -92,17 +92,24 @@ function renderRerollInnerHtml(persoObj, config, tier) {
                     </svg>
                     ${t('analysis.s6.title')}
                     ${renderMathInfoTooltipIcon('analysis.s6.mathTooltip')}
-                </h3>
-                <p style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin: 0;">${t('analysis.s6.desc')}</p>
+                </h3>`;
+
+    return `
+        <div class="reroll-header-row" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom: 20px;">
+            <div class="reroll-header-left">
+                ${renderMobileAccordionHeader(headingHtml, isOpen)}
+                <p class="mobile-accordion-desc" style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin: 0;">${t('analysis.s6.desc')}</p>
             </div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="mobile-accordion-extra" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span style="font-size:12px; color:var(--text-grey);">${t('analysis.s6.tierLabel')}</span>
                 ${renderRerollTierSelector(tier, 'set-showcase-reroll-tier')}
             </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:15px; width:100%; box-sizing:border-box;">
-            ${rerollCards}
+        <div class="mobile-accordion-body">
+            <div class="advice-grid-5" style="display:grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:15px; width:100%; box-sizing:border-box;">
+                ${rerollCards}
+            </div>
         </div>
     `;
 }
@@ -133,7 +140,7 @@ export function renderRerollSection(persoObj, config) {
     if (!persoObj || !persoObj.artefacts) return '';
     const activeTier = getRerollGuaranteedTier();
     return `
-        <div id="showcase-reroll-section">
+        <div id="showcase-reroll-section" class="${getMobileAccordionClass('s6')}" data-accordion-key="s6">
             ${renderRerollInnerHtml(persoObj, config, activeTier)}
         </div>
     `;

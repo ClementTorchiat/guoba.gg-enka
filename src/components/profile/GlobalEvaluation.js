@@ -300,22 +300,22 @@ export function renderGlobalEvaluation(playerInfo, globalPersoData, uidStr = '')
     evalContainer.innerHTML = `
         ${bannerUrl ? `<img class="player-profile-bg" src="${bannerUrl}" alt="" crossorigin="anonymous">` : `<div class="player-profile-bg"></div>`}
         
-        <div style="position: relative; z-index: 2; display: flex; width: 100%; height: 100%; align-items: center; gap: 15px;">
-            <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding-right: 15px; padding-left: 15px; gap: 4px; border-right: 1px solid rgba(255,255,255,0.2); height: 100%;">
+        <div class="player-profile-inner" style="position: relative; z-index: 2; display: flex; width: 100%; height: 100%; align-items: center; gap: 15px;">
+            <div class="player-profile-grade-col" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding-right: 15px; padding-left: 15px; gap: 4px; border-right: 1px solid rgba(255,255,255,0.2); height: 100%;">
                 <p style="font-size: 9px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin: 0;">${t('ui.eval.globalGrade')}</p>
-                <p style="font-size: 42px; font-weight: normal; color: ${globalGrade.color}; line-height: 1; text-shadow: 0 0 10px ${globalGrade.color}40; margin:0;">${globalGrade.letter}</p>
+                <p class="player-profile-grade-val" style="font-size: 42px; font-weight: normal; color: ${globalGrade.color}; line-height: 1; text-shadow: 0 0 10px ${globalGrade.color}40; margin:0;">${globalGrade.letter}</p>
             </div>
-            <div style="display: flex; flex-direction: column; text-align: center; justify-content: center; gap: 2px; padding-right: 15px; border-right: 1px solid rgba(255,255,255,0.2); height: 100%;">
-                <div>
+            <div class="player-profile-stats-col" style="display: flex; flex-direction: column; text-align: center; justify-content: center; gap: 2px; padding-right: 15px; border-right: 1px solid rgba(255,255,255,0.2); height: 100%;">
+                <div class="player-profile-stat-box">
                     <p style="font-size: 9px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin:0;">${t('ui.eval.efficiency')}</p>
-                    <p style="font-size: 14px; color: var(--text-always-white); margin:0;">${avgEff.toFixed(1)}%</p>
+                    <p class="player-profile-stat-val" style="font-size: 14px; color: var(--text-always-white); margin:0;">${avgEff.toFixed(1)}%</p>
                 </div>
-                <div>
+                <div class="player-profile-stat-box">
                     <p style="font-size: 9px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin:0;">${t('ui.eval.score')}</p>
-                    <p style="font-size: 14px; color: var(--text-always-white); margin:0;">${avgScore.toFixed(1)}</p>
+                    <p class="player-profile-stat-val" style="font-size: 14px; color: var(--text-always-white); margin:0;">${avgScore.toFixed(1)}</p>
                 </div>
             </div>
-            <div style="flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; padding: 2px 12px 2px 0;">
+            <div class="player-profile-badges-col" style="flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; padding: 2px 12px 2px 0;">
                 <p style="font-size: 9px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 2px; flex-shrink: 0; margin-top: 4px;">${t('ui.eval.badges')}</p>
                 <div class="card-buff-list-container badges-scroll" style="display: flex; flex-wrap: wrap; gap: 4px; overflow-y: auto; overflow-x: hidden; padding-right: 8px; max-height: 100%; padding-bottom: 4px;">
                     ${badges.length > 0 ? badges.join('') : `<p style="color: rgba(255,255,255,0.5); font-size: 11px; font-style: italic;">${t('ui.eval.noBadge')}</p>`}

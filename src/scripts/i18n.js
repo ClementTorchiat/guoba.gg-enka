@@ -69,6 +69,8 @@ export const T = {
         "ui.setPieces": (n) => `${n} pièces`,
         // ── Sidebar & navigation ──────────────────────────
         "ui.sidebar.collapse": "Réduire la barre latérale",
+        "ui.mobile.menu": "Ouvrir le menu",
+        "ui.mobile.closeMenu": "Fermer le menu",
         "ui.version": (ver, gi) => `Ver. ${ver} - Astro Build (GI Ver. ${gi})`,
         "ui.search.placeholder": "Entrez votre UID...",
         "ui.search.loading": "Chargement des données…",
@@ -288,6 +290,8 @@ export const T = {
 
         // ── Section Analyse & Conseils — Titres ──────────
         "analysis.title": (nom) => `${nom} - Analyse & conseils`,
+        "ui.expandAll": "Tout ouvrir",
+        "ui.collapseAll": "Tout fermer",
         "analysis.s1.title": "Vue d'ensemble",
         "analysis.s1.desc": "Évaluez la qualité de vos sous-stats et ayez un aperçu réel du potentiel de vos artéfacts actuels.",
         "analysis.s1.buildEff": "Efficacité du Build",
@@ -1465,6 +1469,8 @@ export const T = {
         "ui.setPieces": (n) => `${n}-piece`,
         // ── Sidebar & navigation ──────────────────────────
         "ui.sidebar.collapse": "Collapse sidebar",
+        "ui.mobile.menu": "Open menu",
+        "ui.mobile.closeMenu": "Close menu",
         "ui.version": (ver, gi) => `Ver. ${ver} - Astro Build (GI Ver. ${gi})`,
         "ui.search.placeholder": "Enter your UID...",
         "ui.search.loading": "Loading data…",
@@ -1684,6 +1690,8 @@ export const T = {
 
         // ── Analysis & Tips — Titles ──────────────────────
         "analysis.title": (nom) => `${nom} - Analysis & Tips`,
+        "ui.expandAll": "Expand all",
+        "ui.collapseAll": "Collapse all",
         "analysis.s1.title": "Overview",
         "analysis.s1.desc": "Evaluate the quality of your sub-stats and get a real picture of your current artifacts' potential.",
         "analysis.s1.buildEff": "Build Efficiency",

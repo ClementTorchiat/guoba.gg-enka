@@ -103,8 +103,9 @@ export function renderBestPiecesShowcase(characters, focusCharNom = null, mode =
                              role="button"
                              tabindex="0"
                              title="${t('roadmap.rankings.cardTooltip', p.persoNom).replace(/"/g, '&quot;')}"
+                             class="roadmap-piece-row"
                              style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:${p.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid rgba(59,130,246,0.25)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; gap:12px; min-height:72px; box-sizing:border-box; cursor:pointer;">
-                            <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                            <div class="roadmap-piece-left" style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
                                 ${p.icon ? `<img src="${p.icon}" alt="${p.typeName}" style="width:34px; height:34px; border-radius:4px; object-fit:contain; flex-shrink:0; background:var(--shadow-subtle);">` : ''}
                                 <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
                                     <div style="display:flex; align-items:center; gap:6px; min-width:0;">
@@ -113,7 +114,7 @@ export function renderBestPiecesShowcase(characters, focusCharNom = null, mode =
                                     <div style="display:flex; align-items:center; gap:4px; margin-top:2px; min-width:0;">
                                         <span style="font-size:11px; color:var(--text-grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.setName}</span>
                                     </div>
-                                    <div style="display:flex; align-items:center; gap:6px; margin-top:3px; min-width:0; font-size:11px;">
+                                    <div class="roadmap-piece-meta" style="display:flex; align-items:center; gap:6px; margin-top:3px; min-width:0; font-size:11px;">
                                         <img src="${p.persoImage}" style="width:16px; height:16px; border-radius:2px; background:var(--shadow-subtle); flex-shrink:0;">
                                         <span style="font-weight:normal; color:${p.isFocus ? '#60a5fa' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:130px;" title="${p.persoNom}">${p.persoNom}</span>
                                         <span style="color:var(--text-grey); flex-shrink:0;">•</span>
@@ -126,7 +127,7 @@ export function renderBestPiecesShowcase(characters, focusCharNom = null, mode =
                             </div>
 
                             <!-- Value (Score or CV) -->
-                            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px; flex-shrink:0;">
+                            <div class="roadmap-piece-right" style="display:flex; flex-direction:column; align-items:flex-end; gap:2px; flex-shrink:0;">
                                 ${mode === 'cv' ? `
                                     <div style="font-size:16px; font-weight:normal; color:#f59e0b; text-align:right; white-space:nowrap;">
                                         ${p.cv} <span style="font-size:11px; color:#fbbf24; font-weight:normal;">CV</span>

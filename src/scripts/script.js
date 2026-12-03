@@ -18,6 +18,7 @@ import {
 } from './scoring.js';
 import { calculateRerollMetrics } from '../components/advice/RerollAdvice.js';
 import { BASE_ROLLS, MAX_ROLLS, BASE_ROLLS_4, MAX_ROLLS_4 } from './data.js';
+import './mobileAccordion.js';
 import { renderShowcaseComponent } from '../components/showcase/ShowcaseContainer.js';
 import { renderToolbarControls } from '../components/showcase/ToolbarControls.js';
 import { renderCombatStatsList, updateCombatStatsDOM, getStatBuffBreakdown } from '../components/showcase/CombatStatsList.js';
@@ -363,7 +364,7 @@ function showSkeletonCard() {
     if (pp) {
         pp.style.display = '';
         pp.innerHTML = `
-            <div class="sk" style="width:400px; height:76px; border-radius:8px;"></div>
+            <div class="sk" style="width:min(400px, 100%); height:76px; border-radius:8px;"></div>
         `;
     }
 
@@ -372,7 +373,7 @@ function showSkeletonCard() {
     if (menu) menu.style.display = 'flex';
     if (toolbar) {
         toolbar.innerHTML = `
-            <div class="sk" style="width:350px; height:50px; border-radius:8px;"></div>
+            <div class="sk" style="width:min(350px, 100%); height:50px; border-radius:8px;"></div>
             <div style="display:flex; gap:5px; padding:5px; background:var(--bg-panel); border-radius:8px;">
                 ${Array(4).fill(0).map(() =>
             `<div class="sk" style="width:40px; height:40px; border-radius:5px;"></div>`
@@ -2387,7 +2388,7 @@ async function renderHome() {
     const displayTitle = discordName ? t('home.titleWelcome').replace('{name}', escapeHtml(discordName)) : t('home.title');
 
     container.innerHTML = `
-        <div style="padding-left: 20px; padding-right: 20px; padding-top: 30px; display: flex; flex-direction: column; min-height: calc(100vh - 80px);">
+        <div class="home-root" style="padding-left: 20px; padding-right: 20px; padding-top: 30px; display: flex; flex-direction: column; min-height: calc(100vh - 80px);">
             <div style="flex: 1;">
                 ${isDashboard ? profilesContentHtml : `
                     <h2 id="home-title" style="color: var(--text-primary); font-size: 28px; margin-bottom: 10px; display: flex; align-items: safe center; flex-wrap: wrap; gap: 6px 12px; font-weight: normal;">
@@ -2397,8 +2398,8 @@ async function renderHome() {
                     ${profilesContentHtml}
                 `}
             </div>
-            <div style="border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 24px; margin-top: 40px;">
-                <p style="color: var(--text-grey); font-size: 12px; margin-bottom: 16px; margin-left: 12px;">
+            <div class="home-footer-divider" style="border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 24px; margin-top: 40px;">
+                <p class="home-legal-text" style="color: var(--text-grey); font-size: 12px; margin-bottom: 16px; margin-left: 12px;">
                 ${t('home.legal')} <br><br>
                 ${t('home.enkaCredit')} <br>
                 ${t('home.designCredit')}
@@ -2409,7 +2410,7 @@ async function renderHome() {
                 <a class="link-button-coffee" href="https://ko-fi.com/guobagg" target="_blank" rel="noopener noreferrer">
                   <img src="/assets/global/kofi.webp" alt="${t('ui.alt.kofi')}" width="20" height="20">${t('ui.coffee')}
                 </a>    
-                <div style="margin-left: auto; display: flex; gap: 8px;">
+                <div class="home-footer-controls" style="margin-left: auto; display: flex; gap: 8px;">
                     
                     <div class="custom-select-container">
                         <button onclick="toggleThemeMenu(event)" class="link-button hover-bg-hover" style="width: 100%; justify-content: space-between; border:none; background: var(--bg-panel); color: var(--text-primary); padding: 0 16px 0 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: normal; outline: none; height: 38px; display: flex; align-items: center;">
@@ -2464,7 +2465,7 @@ async function renderHome() {
                 </div>
             </div>
             
-            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 48px; margin-right: 2px;">
+            <div class="home-footer-tech" style="display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 48px; margin-right: 2px;">
                 <a class="tech-logo" href="https://astro.build" target="_blank" rel="noopener noreferrer" title="Astro">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z"/></svg>
                 </a>

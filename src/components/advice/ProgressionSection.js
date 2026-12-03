@@ -1,6 +1,7 @@
 // src/components/advice/ProgressionSection.js
 import { t } from '../../scripts/i18n.js';
 import { renderLevelAdvice, renderWeaponAdvice } from './ProgressionAdvice.js';
+import { isMobileSectionOpen, getMobileAccordionClass, renderMobileAccordionHeader } from '../../scripts/mobileAccordion.js';
 import { renderTalentAdvice } from './TalentAdvice.js';
 import { renderMainStatsAdvice } from './MainStatsAdvice.js';
 import { renderMetaSetsAdvice } from './MetaSetsAdvice.js';
@@ -22,17 +23,22 @@ export function renderProgressionSection(persoObj, config, charIndex = 0) {
         </svg>
     `;
 
-    return `
-        <div class="advice-section-container" style="margin-bottom: 40px;">
+    const isOpen = isMobileSectionOpen('s3');
+    const headingHtml = `
             <h3 style="color:var(--text-primary); font-size:24px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-weight: normal;">
                 ${sectionSvg}
                 ${t('analysis.s3.title')}
-            </h3>
-            <p style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin-bottom: 24px;">
+            </h3>`;
+
+    return `
+        <div class="advice-section-container ${getMobileAccordionClass('s3')}" data-accordion-key="s3" style="margin-bottom: 40px;">
+            ${renderMobileAccordionHeader(headingHtml, isOpen)}
+            <div class="mobile-accordion-body">
+            <p class="mobile-accordion-desc" style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin-bottom: 24px;">
                 ${t('analysis.s3.desc')}
             </p>
             
-            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px;">
+            <div class="advice-grid-3" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px;">
                 <div style="grid-column: 1 / -1; margin-top: 10px; margin-bottom: -5px;">
                     <p style="font-size:12px; color:var(--text-grey); text-transform:uppercase; letter-spacing:0.05em; margin:0;">${t('analysis.s3.p1.title')}</p>
                 </div>
@@ -49,6 +55,7 @@ export function renderProgressionSection(persoObj, config, charIndex = 0) {
             </div>
             
             ${renderIdealPiecesAdvice(persoObj, config)}
+            </div>
         </div>
     `;
 }

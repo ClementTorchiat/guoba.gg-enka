@@ -98,7 +98,7 @@ export function renderDeadRollsSimulator(persoObj, config) {
             <p style="font-size:12px; color:var(--text-grey); text-transform:uppercase; margin-bottom:12px;">${t('sim.title')}</p>
             <div style="display:flex; flex-direction:column; gap:12px;">
                 ${suggestions.map(s => `
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px dashed var(--divider-subtle);">
+                    <div class="advice-sim-row" style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px dashed var(--divider-subtle);">
                         <div>
                             <span style=" color:var(--text-primary);">${s.pieceName}</span> : ${s.text}
                         </div>

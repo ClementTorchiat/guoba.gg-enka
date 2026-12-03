@@ -150,7 +150,7 @@ export function renderGlobalSwapAdvisor(characters, focusCharNom = null) {
                                 </div>
 
                                 <!-- Sous-carte : Personnages & Évolution de score -->
-                                <div style="background:var(--shadow-subtle); border-radius:6px; padding:8px 12px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; min-width:0;">
+                                <div class="roadmap-swap-compare" style="background:var(--shadow-subtle); border-radius:6px; padding:8px 12px; display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; gap:8px; min-width:0;">
                                     <!-- Perso A -->
                                     <div data-action="open-character-showcase"
                                          data-char-nom="${swap.charA.nom.replace(/"/g, '&quot;')}"

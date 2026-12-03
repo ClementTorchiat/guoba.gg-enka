@@ -2,6 +2,7 @@
 import { t } from '../../scripts/i18n.js';
 import { getLabel } from '../../scripts/data.js';
 import { renderSpiderChartContent, updateSpiderChartDOM } from './SpiderChart.js';
+import { isMobileSectionOpen, getMobileAccordionClass, renderMobileAccordionHeader } from '../../scripts/mobileAccordion.js';
 
 export function renderBuffsPanel(persoObj, charIndex) {
     return `
@@ -154,6 +155,11 @@ export function renderActiveBuffsSection(persoObj, charIndex) {
     const resonanceData = characters[resonanceKey];
     delete characters[resonanceKey];
 
+    const isBuffsOpen = isMobileSectionOpen('buffs');
+    const buffsHeaderHtml = `<h2 style="color: var(--text-primary); font-size: 24px; margin-top: 0; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-weight: normal;">
+                ${t('ui.char.buffsTitle') || 'Buffs Actifs'}
+            </h2>`;
+
     let html = `
         <style>
             .buff-category-body::-webkit-scrollbar { width: 4px; }
@@ -161,10 +167,9 @@ export function renderActiveBuffsSection(persoObj, charIndex) {
             .buff-category-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
             .buff-category-body::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
         </style>
-        <div id="active-buffs-section" style="margin-top: 16px; padding: 20px;">
-            <h2 style="color: var(--text-primary); font-size: 24px; margin-top: 0; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-weight: normal;">
-                ${t('ui.char.buffsTitle') || 'Buffs Actifs'}
-            </h2>
+        <div id="active-buffs-section" class="${getMobileAccordionClass('buffs')}" data-accordion-key="buffs" style="margin-top: 16px; padding: 20px;">
+            ${renderMobileAccordionHeader(buffsHeaderHtml, isBuffsOpen)}
+            <div class="mobile-accordion-body">
             <p style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin-top: 0; margin-bottom: 24px;">
                 ${t('ui.char.buffsHint') || "Vérifiez vos effets de set ou de personnage"}
             </p>
@@ -219,7 +224,7 @@ export function renderActiveBuffsSection(persoObj, charIndex) {
     }
 
     html += `
-            <div style="display: flex; gap: 12px; align-items: stretch; width: 100%;">
+            <div class="active-buffs-grid" style="display: flex; gap: 12px; align-items: stretch; width: 100%;">
     `;
 
     Object.entries(characters).forEach(([charName, charData]) => {
@@ -300,6 +305,7 @@ export function renderActiveBuffsSection(persoObj, charIndex) {
     });
 
     html += `
+            </div>
             </div>
         </div>
     `;

@@ -359,7 +359,7 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
     return `
         <div class="roadmap-card" style="display:flex; flex-direction:column; gap:16px;">
             ${headerHtml}
-            <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:12px;">
+            <div class="roadmap-teams-grid" style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:12px;">
                 ${topTeams.map((teamData, index) => {
         const dps = teamData.dps;
         const build = teamData.build;

@@ -169,6 +169,15 @@ if (typeof window !== 'undefined') {
             window.hideTargetPieceTooltip();
         }
         rerenderCurrentRoadmap();
+        if (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1024px)').matches) {
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const scrollBehavior = reduceMotion ? 'auto' : 'smooth';
+            const showcaseWrapper = document.querySelector('.main-content-showcase-wrapper');
+            if (showcaseWrapper && showcaseWrapper.scrollTop > 0) {
+                showcaseWrapper.scrollTo({ top: 0, behavior: scrollBehavior });
+            }
+            window.scrollTo({ top: 0, behavior: scrollBehavior });
+        }
     };
 
     window.setRoadmapTargetGrade = function (grade) {
@@ -670,7 +679,7 @@ function renderRoadmapFamilyContent(characters, focusCharNom, targetGrade, activ
     if (activeFamily === 'artifacts') {
         return `
             <!-- Deux colonnes pour Donjons & Synthèse Mystique -->
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
+            <div class="roadmap-split-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap:40px;">
                 <!-- Planificateur de Donjons -->
                 ${renderDomainPlanner(characters, focusCharNom, typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities', targetGrade)}
 
@@ -710,7 +719,7 @@ function renderRoadmapFamilyContent(characters, focusCharNom, targetGrade, activ
         ${dottedDivider}
 
         <!-- Deux colonnes pour Meilleures & Pires Pièces -->
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
+        <div class="roadmap-split-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap:40px;">
             <!-- Hall of Fame (Meilleures Pièces) -->
             ${renderBestPiecesShowcase(characters, focusCharNom)}
 
@@ -765,7 +774,7 @@ export function renderRoadmapContainer(
                     </div>
 
                     <!-- Sélecteurs : Objectif de Grade + Focus Personnage -->
-                    <div style="display:flex; align-items:center; flex-wrap:wrap; gap:14px;">
+                    <div class="roadmap-header-controls" style="display:flex; align-items:center; flex-wrap:wrap; gap:14px;">
 
                     <!-- Sélecteur d'Objectif de Grade -->
                     <div class="roadmap-target-grade-selector-wrapper" style="position:relative; display:flex; align-items:center; gap:8px;">

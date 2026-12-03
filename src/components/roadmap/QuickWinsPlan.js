@@ -348,9 +348,9 @@ export function renderQuickWinsPlan(characters, focusCharNom = null, extraHeader
                 ${extraHeaderRight ? extraHeaderRight : ''}
             </div>
 
-            <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:14px;">
+            <div class="roadmap-quickwins-grid" style="display:grid; grid-template-columns: repeat(6, 1fr); gap:14px;">
                 ${sections.map((sec, index) => `
-                    <div style="grid-column: span ${index < 3 ? 2 : 3}; background:var(--bg-panel); border-radius:8px; padding:14px; display:flex; flex-direction:column; gap:12px;">
+                    <div class="roadmap-quickwins-card" style="grid-column: span ${index < 3 ? 2 : 3}; background:var(--bg-panel); border-radius:8px; padding:14px; display:flex; flex-direction:column; gap:12px;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span style="font-size:13px; font-weight:normal; color:var(--text-primary);">${sec.title}</span>
                             ${sec.items.length > 0 ? `

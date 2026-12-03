@@ -1,6 +1,7 @@
 // src/components/advice/ScoreSection.js
 import { t } from '../../scripts/i18n.js';
 import { generateScoreBar, calculateMaxTheoreticalScore, calculateRNGQuality } from '../../scripts/scoring.js';
+import { isMobileSectionOpen, getMobileAccordionClass, renderMobileAccordionHeader } from '../../scripts/mobileAccordion.js';
 
 export function renderScoreSection(p, config, charIndex = 0) {
     const ev = p.evaluation || { score: 0, grade: { letter: "?", color: "#888" }, totalRolls: 0, maxScore: 100 };
@@ -15,8 +16,8 @@ export function renderScoreSection(p, config, charIndex = 0) {
     const gain = (potential.score - ev.score).toFixed(1);
     const rngQuality = calculateRNGQuality(p, config).toFixed(1);
 
-    return `
-        <div style="">
+    const isOpen = isMobileSectionOpen('s1');
+    const headingHtml = `
             <h3 style="color:var(--text-primary); font-size:24px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-weight: normal;">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 754.56 635.09" width="1em" height="1em" fill="var(--text-always-white)" aria-hidden="true" style="margin-bottom: 4px;">
                   <g>
@@ -27,21 +28,26 @@ export function renderScoreSection(p, config, charIndex = 0) {
                   <path d="M747.44,466.99c-7.9-2.44-14.52-4.31-20.17-5.93-13.4-3.84-20.77-5.93-23.92-9.09-3.15-3.15-5.25-10.52-9.09-23.92-1.62-5.62-3.53-12.27-5.93-20.17-1.31-4.25-5.21-7.12-9.65-7.12s-8.34,2.9-9.65,7.12c-2.44,7.9-4.31,14.52-5.93,20.17-3.84,13.4-5.93,20.77-9.09,23.92-3.15,3.15-10.52,5.25-23.92,9.09-5.62,1.59-12.27,3.5-20.17,5.93-4.25,1.31-7.12,5.21-7.12,9.65s2.87,8.34,7.12,9.65c7.9,2.44,14.52,4.34,20.17,5.93,13.4,3.84,20.77,5.93,23.92,9.09,3.15,3.15,5.25,10.52,9.09,23.92,1.62,5.62,3.5,12.27,5.93,20.17,1.31,4.22,5.21,7.12,9.65,7.12h0c4.43,0,8.34-2.87,9.65-7.12,2.44-7.9,4.34-14.52,5.93-20.14,3.84-13.4,5.96-20.77,9.09-23.92,3.12-3.15,10.52-5.25,23.92-9.09,5.62-1.62,12.27-3.53,20.17-5.93,4.25-1.31,7.12-5.21,7.12-9.65s-2.9-8.34-7.12-9.65v-.03Z"/>
                 </svg>
                 ${t('analysis.s1.title')}
-            </h3>
-            <p style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin-bottom: 24px;">${t('analysis.s1.desc')}</p>
+            </h3>`;
+
+    return `
+        <div class="${getMobileAccordionClass('s1')}" data-accordion-key="s1" style="">
+            ${renderMobileAccordionHeader(headingHtml, isOpen)}
+            <div class="mobile-accordion-body">
+            <p class="mobile-accordion-desc" style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin-bottom: 24px;">${t('analysis.s1.desc')}</p>
             ${generateScoreBar(ev.totalRolls, ev.grade.letter, potential.totalRolls)}
             
             <div style="background:var(--bg-panel); padding:16px; border-radius:8px;">   
-                <div style="display:flex; justify-content:space-around; align-items:center; flex-wrap:wrap; gap:32px;">
-                    <div style="text-align:left;">
+                <div class="score-overview-box" style="display:flex; justify-content:space-around; align-items:center; flex-wrap:wrap; gap:32px;">
+                    <div>
                         <p style="font-size:12px; text-transform: uppercase; color:var(--text-grey); margin-bottom: 8px;">${t('analysis.s1.buildEff')}</p>
                         <p style="font-size:40px; line-height: 1; color:${effColor};">${efficiency}%</p>
                     </div>
-                    <div style="text-align:left;">
+                    <div>
                         <p style="font-size:12px; text-transform: uppercase; color:var(--text-grey); margin-bottom: 8px;">${t('analysis.s1.rngFactor')}</p>
                         <p style="font-size:40px; line-height: 1; color:${rngQuality > 85 ? 'var(--status-success)' : (rngQuality > 75 ? 'var(--status-warning)' : 'var(--status-danger)')}">${rngQuality}%</p>
                     </div>
-                    <div style="flex:1; min-width:200px;">
+                    <div class="score-overview-progress" style="flex:1; min-width:200px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:0.8rem;">
                             <span style="color:var(--text-grey); font-size: 12px; text-transform: uppercase;">${t('analysis.s1.maxScore')}</span>
                             <span style="color:var(--accent-gold);">${potential.score} <span style="color:var(--status-success); font-size:0.7rem;">(+${gain})</span></span>
@@ -56,6 +62,7 @@ export function renderScoreSection(p, config, charIndex = 0) {
             
             <!-- Compare Module Container -->
             <div id="compare-module-container-${charIndex}" style="display: flex; justify-content: center; width: 100%;"></div>
+            </div>
         </div>
     `;
 }

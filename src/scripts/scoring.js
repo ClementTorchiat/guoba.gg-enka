@@ -408,12 +408,16 @@ export function generateScoreBar(totalRolls, currentGrade, maxPossibleRolls = 45
         markersHtml += `<div class="score-marker" style="left: ${left}%;">${m.label}</div>`;
     });
 
+    const cursorLabelTransform = percent < 14
+        ? 'translateX(-15%)'
+        : (percent > 84 ? 'translateX(-85%)' : 'translateX(-50%)');
+
     return `
         <div class="score-bar-container">
             <div class="score-bar-track">
                 ${markersHtml}
                 <div class="score-cursor" style="left: ${percent}%;">
-                    <div class="score-cursor-label" style="background:none; padding:0; border:none; box-shadow:none; display:flex; align-items:baseline; gap:6px; white-space:nowrap; transform: translateX(-50%); bottom: 25px;">
+                    <div class="score-cursor-label" style="background:none; padding:0; border:none; box-shadow:none; display:flex; align-items:baseline; gap:6px; white-space:nowrap; transform: ${cursorLabelTransform}; bottom: 25px;">
                         <span style="font-size:1.2rem; font-weight:normal; color:var(--accent-gold); line-height:1;">${currentGrade}</span>
                         <span style="font-size:0.85rem; color:#ddd;">(${totalRolls} Rolls)</span>
                     </div>

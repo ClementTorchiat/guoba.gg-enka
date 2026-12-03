@@ -1503,4 +1503,20 @@ if (typeof window !== 'undefined') {
     window.showShowcaseTooltip = window.showCombatStatTooltip;
 }
 
+if (typeof document !== 'undefined' && !window._tooltipTouchDismissBound) {
+    window._tooltipTouchDismissBound = true;
+    document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch') return;
+        const trigger = e.target.closest && e.target.closest('[onmouseenter]');
+        if (!trigger) {
+            window.hideGlobalTooltip && window.hideGlobalTooltip();
+            window.hideTeammateTooltip && window.hideTeammateTooltip();
+            window.hideCombatStatTooltip && window.hideCombatStatTooltip();
+            window.hideArtifactStatTooltip && window.hideArtifactStatTooltip();
+            window.hideBaseStatTooltip && window.hideBaseStatTooltip();
+            window.hideSpiderStatTooltip && window.hideSpiderStatTooltip();
+        }
+    }, { passive: true });
+}
+
 export { ensureAllTooltips, resolveIconFromKey, getLocalizedItemName };
