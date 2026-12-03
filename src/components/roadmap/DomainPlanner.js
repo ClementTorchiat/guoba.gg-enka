@@ -11,6 +11,7 @@ import {
     TARGET_GRADE_STORAGE_KEY,
     getRoadmapTargetGrade as getSavedTargetGrade
 } from '../../stores/appStore.js';
+import { computeDomainResinHorizon } from '../../scripts/artifactProbability.js';
 
 export { TARGET_GRADE_OPTIONS, DEFAULT_TARGET_GRADE, TARGET_GRADE_STORAGE_KEY, getSavedTargetGrade };
 
@@ -551,7 +552,7 @@ export function calculateDomainRankings(characters, focusCharNom = null, scope =
     return domainResults;
 }
 
-export function renderDomainPlanner(
+export function renderDomainPlannerInner(
     characters,
     focusCharNom = null,
     scope = (typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities'),
@@ -561,7 +562,6 @@ export function renderDomainPlanner(
     const showAllChars = (scope === 'all');
 
     return `
-        <div class="roadmap-card" style="display:flex; flex-direction:column; gap:16px; height: 100%; box-sizing: border-box;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
                 <div>
                     <div style="display:flex; align-items:center; gap:8px;">
@@ -601,6 +601,16 @@ export function renderDomainPlanner(
                     ${domains.slice(0, 3).map(d => {
         const nonVitrine1 = showAllChars ? getNonVitrineCharactersForSet(d.set1.key, characters) : [];
         const nonVitrine2 = showAllChars ? getNonVitrineCharactersForSet(d.set2.key, characters) : [];
+        const horizon = computeDomainResinHorizon([
+            { setKey: d.set1.key, chars: d.set1.chars },
+            { setKey: d.set2.key, chars: d.set2.chars }
+        ]);
+        const horizonColor = horizon.statusKey === 'high'
+            ? 'var(--status-success)'
+            : (horizon.statusKey === 'moderate' ? 'var(--status-warning)' : 'var(--status-danger)');
+        const horizonBg = horizon.statusKey === 'high'
+            ? 'var(--status-success-bg)'
+            : (horizon.statusKey === 'moderate' ? 'var(--status-warning-bg)' : 'var(--status-danger-bg)');
 
         return `
                             <div style="background:${d.isFocusTarget ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${d.isFocusTarget ? '1px solid rgba(59,130,246,0.4)' : 'none'}; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:12px; position:relative; flex-grow: 1;">
@@ -636,6 +646,18 @@ export function renderDomainPlanner(
                                 ${d.isResinTrap ? `
                                     <div style="font-size:11px; font-weight:normal; color:var(--text-grey); background:var(--shadow-subtle); padding:6px 10px; border-radius:6px; line-height:1.4;">
                                         ${t('roadmap.domains.trapWarning', d.trapTargetSetBadge || d.trapTargetSetName)}
+                                    </div>
+                                ` : ''}
+
+                                ${horizon.hasHorizon ? `
+                                    <div title="${String(t('roadmap.domains.horizonHint', horizon)).replace(/"/g, '&quot;')}"
+                                         style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:6px 9px; border-radius:6px; background:var(--shadow-subtle); font-size:10.5px;">
+                                        <span style="color:var(--text-grey);">
+                                            ${t('roadmap.domains.horizonLabel')} <span style="color:var(--text-primary);">${t('roadmap.domains.horizonValue', horizon.medianResin, horizon.medianDays)}</span>
+                                        </span>
+                                        <span style="font-size:9.5px; padding:2px 7px; border-radius:4px; background:${horizonBg}; color:${horizonColor}; white-space:nowrap;">
+                                            ${t('roadmap.domains.horizonStatus.' + horizon.statusKey)}
+                                        </span>
                                     </div>
                                 ` : ''}
 
@@ -728,6 +750,18 @@ export function renderDomainPlanner(
     }).join('')}
                 </div>
             `}
+    `;
+}
+
+export function renderDomainPlanner(
+    characters,
+    focusCharNom = null,
+    scope = (typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities'),
+    targetGrade = getSavedTargetGrade()
+) {
+    return `
+        <div id="roadmap-domain-planner" class="roadmap-card" style="display:flex; flex-direction:column; gap:16px; height: 100%; box-sizing: border-box;">
+            ${renderDomainPlannerInner(characters, focusCharNom, scope, targetGrade)}
         </div>
     `;
 }

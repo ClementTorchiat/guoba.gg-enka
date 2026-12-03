@@ -2,6 +2,7 @@
 import { t } from '../../scripts/i18n.js';
 import { calculateMaxTheoreticalScore, getGradeColor } from '../../scripts/scoring.js';
 import { getCharacterAscension, getRecommendedCharacterAscension, hasOptimalArtifactSet } from './farmingEngine.js';
+import { computeAccountRngAudit } from '../../scripts/artifactProbability.js';
 
 export function calculateAccountMaturity(characters) {
     if (!characters || characters.length === 0) {
@@ -180,7 +181,16 @@ export function calculateAccountMaturity(characters) {
 
 export function renderMaturityBarometer(characters) {
     const data = calculateAccountMaturity(characters);
+    const rng = computeAccountRngAudit(characters);
     const m = data.metrics;
+
+    const rngColor = rng.zQuality >= 0.75
+        ? 'var(--status-success)'
+        : (rng.zQuality <= -0.75 ? 'var(--status-danger)' : 'var(--text-primary)');
+    const rngDeltaStr = `${rng.qualityDeltaPct >= 0 ? '+' : ''}${rng.qualityDeltaPct}%`;
+    const rngTooltipText = rng.hasData
+        ? String(t('roadmap.maturity.rngTooltip', rng)).replace(/"/g, '&quot;')
+        : '';
 
     const metricItems = [
         { label: t('roadmap.maturity.weapons'), cur: m.weapons.cur, total: m.weapons.total, pct: m.weapons.pct },
@@ -200,16 +210,26 @@ export function renderMaturityBarometer(characters) {
                     <p style="font-size:12px; color:var(--text-grey); margin:4px 0 0 0;">${t('roadmap.maturity.desc')}</p>
                 </div>
                 
-                <div style="display:flex; align-items:center; gap:16px;">
-                    <div style="padding:8px 14px; text-align:center; min-width:80px;">
-                        <div style="font-size:11px; color:var(--text-grey); text-transform:uppercase;">${t('roadmap.maturity.avgScore')}</div>
-                        <div style="font-size:22px; color:var(--text-primary);">${data.avgScore} <span style="font-size:13px; font-weight:normal; color:${data.gradeColor};">(${data.avgGrade})</span></div>
+                <div style="display:flex; align-items:stretch; gap:16px; flex-wrap:wrap;">
+                    <div style="padding:8px 14px; text-align:center; min-width:80px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px;">
+                        <div style="font-size:11px; line-height:14px; min-height:14px; color:var(--text-grey); text-transform:uppercase; display:inline-flex; align-items:center; justify-content:center;">${t('roadmap.maturity.avgScore')}</div>
+                        <div style="font-size:22px; line-height:1.15; color:var(--text-primary);">${data.avgScore} <span style="font-size:13px; font-weight:normal; color:${data.gradeColor};">(${data.avgGrade})</span></div>
                     </div>
                     
-                    <div style="padding:8px 14px; text-align:center; min-width:80px;">
-                        <div style="font-size:11px; color:var(--text-grey); text-transform:uppercase;">${t('roadmap.maturity.globalIndex')}</div>
-                        <div style="font-size:22px; color:${data.maturityColor};">${data.globalIndex}%</div>
+                    <div style="padding:8px 14px; text-align:center; min-width:80px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px;">
+                        <div style="font-size:11px; line-height:14px; min-height:14px; color:var(--text-grey); text-transform:uppercase; display:inline-flex; align-items:center; justify-content:center;">${t('roadmap.maturity.globalIndex')}</div>
+                        <div style="font-size:22px; line-height:1.15; color:${data.maturityColor};">${data.globalIndex}%</div>
                     </div>
+
+                    ${rng.hasData ? `
+                        <div style="padding:8px 14px; text-align:center; min-width:80px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px;">
+                            <div style="font-size:11px; line-height:14px; min-height:14px; color:var(--text-grey); text-transform:uppercase; display:inline-flex; align-items:center; justify-content:center; gap:5px;">
+                                <span>${t('roadmap.maturity.rngIndex')}</span>
+                                <svg data-tooltip="${rngTooltipText}" onmouseenter="if(window.showGlobalTooltip)window.showGlobalTooltip(this,this.getAttribute('data-tooltip'),'rgba(255,255,255,0.4)')" onmouseleave="if(window.hideGlobalTooltip)window.hideGlobalTooltip()" onfocus="if(window.showGlobalTooltip)window.showGlobalTooltip(this,this.getAttribute('data-tooltip'),'rgba(255,255,255,0.4)')" onblur="if(window.hideGlobalTooltip)window.hideGlobalTooltip()" role="button" tabindex="0" aria-label="?" style="cursor:pointer; flex-shrink:0; opacity:0.75; display:block;" width="13" height="13" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14V15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15V14C11.0899 14 14 11.0899 14 7.5Z" fill="var(--text-primary)" /><path d="M9.95301 5.49967C9.84324 4.97607 9.53223 4.5997 9.03915 4.35734C8.52821 4.10547 7.97109 4.03764 7.43358 4C6.49445 4.01613 5.75831 4.35072 5.24519 5.08029C5.11582 5.26434 4.97469 5.45211 5.00387 5.69488C5.03393 5.94345 5.28004 6.07994 5.50741 5.95751C5.65464 5.87852 5.79926 5.7776 5.90902 5.65725C6.29626 5.23208 6.76321 5.0104 7.36563 5.06747C7.74676 5.10387 8.10656 5.37642 8.16449 5.68909C8.23244 6.05719 8.04296 6.35332 7.62131 6.51172C7.43532 6.58162 7.23713 6.62174 7.04765 6.6846C6.68742 6.80413 6.44915 7.02498 6.36203 7.39391C6.21524 8.01553 6.4387 8.53003 6.84074 8.99821C6.95356 9.12932 7.1095 9.19095 7.28678 9.15579C7.46276 9.12105 7.5538 8.98953 7.60433 8.83898C7.65093 8.69919 7.67881 8.55361 7.71192 8.40968C7.81167 7.97872 7.99635 7.81287 8.45721 7.73305C9.074 7.62634 9.57492 7.35958 9.82321 6.78262C10.0005 6.37069 10.0458 5.94138 9.95301 5.49967Z" fill="var(--text-primary)" /><path d="M7.21796 9.29683C6.68263 9.30096 6.31586 9.64879 6.31804 10.1501C6.32022 10.6542 6.68567 10.9971 7.22362 11C7.7546 11.0029 8.11875 10.6542 8.11745 10.1451C8.11571 9.63349 7.7546 9.29269 7.21796 9.29683Z" fill="var(--text-primary)" /></svg>
+                            </div>
+                            <div style="font-size:22px; line-height:1.15; color:${rngColor};">${rng.avgRollQualityPct}% <span style="font-size:13px; font-weight:normal; color:var(--text-grey);">(${rngDeltaStr})</span></div>
+                        </div>
+                    ` : ''}
                 </div>
             </div>
 

@@ -34,11 +34,106 @@ const resolveTeammate = (name, element = null) => {
 };
 
 const getTeammateIconUrl = (name, elem, role) => {
-    if (name) return `https://enka.network/ui/UI_AvatarIcon_${name}.png`;
-    if (elem) return `${ICON_BASE_PATH}icon_${elem}.webp`;
+    if (name && typeof name === 'string') return `https://enka.network/ui/UI_AvatarIcon_${name}.png`;
+    if (elem && typeof elem === 'string') return `${ICON_BASE_PATH}icon_${elem.toLowerCase()}.webp`;
     if (ARCHETYPE_ROLES.has(role)) return `${ICON_BASE_PATH}icon_role_${role.toLowerCase()}.svg`;
     return `${ICON_BASE_PATH}icon_empty_slot.svg`;
 };
+
+const resolveElementLabel = (elem) => {
+    if (!elem || typeof elem !== 'string') return '';
+    const key = elem.toLowerCase();
+    const translated = t(`ui.char.spider.stat.${key}`);
+    if (translated && translated !== `ui.char.spider.stat.${key}`) return translated;
+    return key.charAt(0).toUpperCase() + key.slice(1);
+};
+
+export function renderTooltipTeammateAvatar(mate) {
+    if (!mate) return '';
+    const rawNames = Array.isArray(mate.name)
+        ? mate.name.filter(n => typeof n === 'string' && n.trim().length > 0)
+        : (typeof mate.name === 'string' && mate.name.trim().length > 0 ? [mate.name.trim()] : []);
+    const rawElems = Array.isArray(mate.element)
+        ? mate.element.filter(e => typeof e === 'string' && e.trim().length > 0).map(e => e.toLowerCase())
+        : (typeof mate.element === 'string' && mate.element.trim().length > 0 ? [mate.element.toLowerCase()] : []);
+
+    const isDualChars = rawNames.length >= 2;
+    const isDualElems = rawNames.length === 0 && rawElems.length >= 2;
+    const isDual = isDualChars || isDualElems;
+
+    let bgStyle = '';
+    if (rawElems.length >= 2) {
+        const c1 = ELEMENT_COLORS[rawElems[0]] || '#333';
+        const c2 = ELEMENT_COLORS[rawElems[1]] || '#333';
+        bgStyle = `background: linear-gradient(135deg, ${c1} 50%, ${c2} 50%);`;
+    } else {
+        bgStyle = `background: ${ELEMENT_COLORS[rawElems[0]] || '#333'};`;
+    }
+
+    let labelText = '';
+    if (isDualChars) {
+        const n1 = resolveTeammate(rawNames[0], rawElems[0] || null);
+        const n2 = resolveTeammate(rawNames[1], rawElems[1] || rawElems[0] || null);
+        labelText = `${n1} / ${n2}`;
+    } else if (rawNames.length === 1) {
+        labelText = resolveTeammate(rawNames[0], rawElems[0] || null);
+    } else if (isDualElems) {
+        labelText = `${resolveElementLabel(rawElems[0])} / ${resolveElementLabel(rawElems[1])}`;
+    } else if (rawElems.length === 1) {
+        labelText = resolveElementLabel(rawElems[0]);
+    } else {
+        labelText = mate.role || 'Flex';
+    }
+
+    const titleText = (mate.role && labelText !== mate.role)
+        ? `${labelText} (${mate.role})`
+        : labelText;
+    const safeTitle = String(titleText).replace(/"/g, '&quot;');
+    const safeAlt = String(labelText).replace(/"/g, '&quot;');
+
+    let innerHtml = '';
+    if (isDualChars) {
+        const url1 = getTeammateIconUrl(rawNames[0], rawElems[0], mate.role);
+        const fb1 = rawElems[0] ? `${ICON_BASE_PATH}icon_${rawElems[0]}.webp` : `${ICON_BASE_PATH}icon_unknown.webp`;
+        const url2 = getTeammateIconUrl(rawNames[1], rawElems[1] || rawElems[0], mate.role);
+        const fb2 = (rawElems[1] || rawElems[0]) ? `${ICON_BASE_PATH}icon_${rawElems[1] || rawElems[0]}.webp` : `${ICON_BASE_PATH}icon_unknown.webp`;
+        innerHtml = `
+            <div style="position:absolute; inset:0; clip-path: polygon(0 0, 100% 0, 0 100%); z-index:2; pointer-events:none;">
+                <img src="${url1}" alt="${safeAlt}" onerror="this.src='${fb1}'" style="width:100%; height:100%; object-fit:cover; display:block;">
+            </div>
+            <div style="position:absolute; inset:0; clip-path: polygon(100% 0, 100% 100%, 0 100%); z-index:1; pointer-events:none;">
+                <img src="${url2}" alt="${safeAlt}" onerror="this.src='${fb2}'" style="width:100%; height:100%; object-fit:cover; display:block;">
+            </div>
+            <div style="position:absolute; inset:0; background:linear-gradient(to bottom right, transparent 47%, rgba(255,255,255,0.6) 47%, rgba(255,255,255,0.6) 53%, transparent 53%); z-index:3; pointer-events:none;"></div>
+        `;
+    } else if (isDualElems) {
+        const url1 = getTeammateIconUrl(null, rawElems[0], mate.role);
+        const url2 = getTeammateIconUrl(null, rawElems[1], mate.role);
+        innerHtml = `
+            <img src="${url1}" alt="${safeAlt}" onerror="this.src='${ICON_BASE_PATH}icon_unknown.webp'" style="position:absolute; top:1px; left:1px; width:11px; height:11px; object-fit:contain; z-index:2; pointer-events:none; filter:drop-shadow(0 0 1px rgba(0,0,0,0.6));">
+            <img src="${url2}" alt="${safeAlt}" onerror="this.src='${ICON_BASE_PATH}icon_unknown.webp'" style="position:absolute; bottom:1px; right:1px; width:11px; height:11px; object-fit:contain; z-index:2; pointer-events:none; filter:drop-shadow(0 0 1px rgba(0,0,0,0.6));">
+            <div style="position:absolute; inset:0; background:linear-gradient(to bottom right, transparent 47%, rgba(255,255,255,0.5) 47%, rgba(255,255,255,0.5) 53%, transparent 53%); z-index:1; pointer-events:none;"></div>
+        `;
+    } else {
+        const singleName = rawNames[0] || null;
+        const singleElem = rawElems[0] || null;
+        const url = getTeammateIconUrl(singleName, singleElem, mate.role);
+        const fallback = singleElem ? `${ICON_BASE_PATH}icon_${singleElem}.webp` : `${ICON_BASE_PATH}icon_unknown.webp`;
+        const isIconOnly = !singleName;
+        const imgStyle = isIconOnly
+            ? 'width:100%; height:100%; object-fit:contain; padding:2px; box-sizing:border-box; display:block;'
+            : 'width:100%; height:100%; object-fit:cover; display:block;';
+        innerHtml = `
+            <img src="${url}" alt="${safeAlt}" style="${imgStyle}" onerror="this.src='${fallback}'">
+        `;
+    }
+
+    return `
+        <div style="position:relative; width:22px; height:22px; border-radius:4px; ${bgStyle} overflow:hidden; flex-shrink:0; border:1px solid rgba(255,255,255,0.25);" title="${safeTitle}" data-dual="${isDual ? '1' : '0'}">
+            ${innerHtml}
+        </div>
+    `;
+}
 
 /**
  * Résout le personnage et son build correspondant au setKey donné.
@@ -368,17 +463,7 @@ export function showTargetPieceTooltip(element, charNom, setKey, forceAll = fals
     let teamHtml = '';
     if (team && team.length > 0) {
         const sortedTeam = [...team].sort((a, b) => (a.slot || 99) - (b.slot || 99));
-        const matesAvatars = sortedTeam.map(mate => {
-            const mateName = resolveTeammate(mate.name, mate.element);
-            const mateIcon = getTeammateIconUrl(mate.name, mate.element, mate.role);
-            const mateElemKey = String(mate.element || '').toLowerCase();
-            const mateColor = ELEMENT_COLORS[mateElemKey] || '#333';
-            return `
-                <div style="position:relative; width:22px; height:22px; border-radius:4px; background:${mateColor}; overflow:hidden; flex-shrink:0; border:1px solid rgba(255,255,255,0.25);" title="${mateName} (${mate.role || ''})">
-                    <img src="${mateIcon}" alt="${mateName}" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
-                </div>
-            `;
-        }).join('');
+        const matesAvatars = sortedTeam.map(mate => renderTooltipTeammateAvatar(mate)).join('');
 
         teamHtml = `
             <div style="display:flex; align-items:center; gap:5px;">

@@ -9,11 +9,19 @@ import {
     summarizeUpgradeDistribution,
     decomposeArtifactForReroll,
     probabilityBothSubstatsPresent,
-    computeElixirCraftMetrics
+    computeElixirCraftMetrics,
+    computeRerollTargetRollsProbability,
+    computeElixirTargetRollsProbability,
+    computeAccountRngAudit,
+    computeDomainResinHorizon
 } from '../src/scripts/artifactProbability.js';
 import { calculateRerollMetrics } from '../src/components/advice/RerollAdvice.js';
 import { getGlobalRerollRecommendations, renderRerollAdvisor } from '../src/components/roadmap/RerollAdvisor.js';
 import { getElixirCraftRecommendations, renderElixirCraftAdvisor } from '../src/components/roadmap/ElixirCraftAdvisor.js';
+import { computeNextGradeLevers, renderNextGradeAdvisor } from '../src/components/roadmap/NextGradeAdvisor.js';
+import { renderMaturityBarometer } from '../src/components/roadmap/MaturityBarometer.js';
+import { renderDomainPlanner } from '../src/components/roadmap/DomainPlanner.js';
+import { renderTooltipTeammateAvatar } from '../src/components/roadmap/TargetPieceTooltip.js';
 import { renderRerollSection } from '../src/components/advice/RerollSection.js';
 import { t, T } from '../src/scripts/i18n.js';
 
@@ -387,9 +395,216 @@ describe('RerollAdvice — calculateRerollMetrics', () => {
         expect(rerollSimWithSubsHtml).toContain(t('stat.critRate_'));
         expect(rerollSimWithSubsHtml).toContain(t('stat.critDMG_'));
 
-        for (const key of ['roadmap.elixir.mathTooltip', 'roadmap.reroll.mathTooltip', 'analysis.s6.mathTooltip']) {
+        for (const key of ['roadmap.elixir.mathTooltip', 'roadmap.reroll.mathTooltip', 'analysis.s6.mathTooltip', 'roadmap.nextGrade.mathTooltip']) {
             expect(T.fr[key]).toBeTruthy();
             expect(T.en[key]).toBeTruthy();
         }
+    });
+
+    it('computes exact next-grade crossing probabilities for Reroll and Elixir levers', () => {
+        const brickedSands = {
+            type: 'EQUIP_SHOES',
+            stars: 5,
+            level: 20,
+            setKey: 'EmblemOfSeveredFate',
+            mainStat: { key: 'atk_', value: 46.6 },
+            subStats: [
+                { key: 'critRate_', value: 3.9 },
+                { key: 'critDMG_', value: 7.8 },
+                { key: 'hp', value: 1196 },
+                { key: 'def', value: 63 }
+            ]
+        };
+
+        const pTier2 = computeRerollTargetRollsProbability(brickedSands, CRIT_DPS_CONFIG.weights, 1.5, 2);
+        const pTier3 = computeRerollTargetRollsProbability(brickedSands, CRIT_DPS_CONFIG.weights, 1.5, 3);
+        const pTier4 = computeRerollTargetRollsProbability(brickedSands, CRIT_DPS_CONFIG.weights, 1.5, 4);
+        const pHarderGap = computeRerollTargetRollsProbability(brickedSands, CRIT_DPS_CONFIG.weights, 3.5, 2);
+
+        expect(pTier2).toBeGreaterThan(0.5);
+        expect(pTier2).toBeLessThanOrEqual(pTier3);
+        expect(pTier3).toBeLessThanOrEqual(pTier4);
+        expect(pHarderGap).toBeLessThan(pTier2);
+
+        const pElixirWeak = computeElixirTargetRollsProbability({
+            mainStatKey: 'pyro_dmg_',
+            chosenSub1Key: 'critRate_',
+            chosenSub2Key: 'critDMG_',
+            weights: CRIT_DPS_CONFIG.weights,
+            curPieceRolls: 2.0,
+            rollsNeeded: 1.5
+        });
+        const pElixirStrong = computeElixirTargetRollsProbability({
+            mainStatKey: 'pyro_dmg_',
+            chosenSub1Key: 'critRate_',
+            chosenSub2Key: 'critDMG_',
+            weights: CRIT_DPS_CONFIG.weights,
+            curPieceRolls: 6.5,
+            rollsNeeded: 1.5
+        });
+        expect(pElixirWeak).toBeGreaterThan(0.75);
+        expect(pElixirStrong).toBeLessThan(pElixirWeak);
+
+        const candidateChar = {
+            nom: 'Furina',
+            charConfig: CRIT_DPS_CONFIG,
+            evaluation: {
+                score: 75,
+                totalRolls: '29.0',
+                grade: { letter: 'S', color: '#fbbf24' },
+                overcapPenalty: 0
+            },
+            setsCounter: { EmblemOfSeveredFate: 4 },
+            artefacts: [
+                { type: 'EQUIP_BRACER', stars: 5, level: 20, score: 70, mainStat: { key: 'hp', value: 4780 }, subStats: [{ key: 'critRate_', value: 10.5 }, { key: 'critDMG_', value: 14.0 }, { key: 'atk_', value: 5.8 }, { key: 'hp', value: 299 }] },
+                { type: 'EQUIP_NECKLACE', stars: 5, level: 20, score: 70, mainStat: { key: 'atk', value: 311 }, subStats: [{ key: 'critRate_', value: 10.5 }, { key: 'critDMG_', value: 14.0 }, { key: 'atk_', value: 5.8 }, { key: 'def', value: 21 }] },
+                brickedSands,
+                { type: 'EQUIP_RING', stars: 5, level: 20, score: 45, mainStat: { key: 'pyro_dmg_', value: 46.6 }, subStats: [{ key: 'critRate_', value: 3.9 }, { key: 'atk_', value: 5.8 }, { key: 'hp', value: 897 }, { key: 'def', value: 42 }] },
+                { type: 'EQUIP_DRESS', stars: 5, level: 20, score: 70, mainStat: { key: 'critRate_', value: 31.1 }, subStats: [{ key: 'critDMG_', value: 21.0 }, { key: 'atk_', value: 10.5 }, { key: 'hp', value: 299 }, { key: 'def', value: 21 }] }
+            ]
+        };
+
+        const levers = computeNextGradeLevers(candidateChar, CRIT_DPS_CONFIG, 1.5, 2);
+        expect(levers.length).toBe(2);
+        expect(levers[0].probPct).toBeGreaterThanOrEqual(levers[1].probPct);
+        expect(levers.map(l => l.type).sort()).toEqual(['elixir', 'reroll']);
+
+        const html = renderNextGradeAdvisor([candidateChar], null, 'all', 2);
+        expect(html).toContain('id="roadmap-next-grade-advisor"');
+        expect(html).toContain('data-action="set-next-grade-reroll-tier"');
+        expect(html).toContain("window.t('roadmap.nextGrade.mathTooltip')");
+    });
+
+    it('computes statistical RNG luck audit and renders it inside MaturityBarometer', () => {
+        const luckyChar = {
+            nom: 'LuckyChar',
+            charConfig: CRIT_DPS_CONFIG,
+            evaluation: { score: 88, totalRolls: '35.0', grade: { letter: 'SS', color: '#fbbf24' } },
+            artefacts: [
+                {
+                    type: 'EQUIP_BRACER', stars: 5, level: 20, mainStat: { key: 'hp', value: 4780 },
+                    subStats: [
+                        { key: 'critRate_', value: 15.6 }, // 4 max rolls
+                        { key: 'critDMG_', value: 23.3 },  // 3 max rolls
+                        { key: 'hp', value: 299 },
+                        { key: 'def', value: 23 }
+                    ]
+                },
+                {
+                    type: 'EQUIP_NECKLACE', stars: 5, level: 20, mainStat: { key: 'atk', value: 311 },
+                    subStats: [
+                        { key: 'critRate_', value: 11.7 },
+                        { key: 'critDMG_', value: 23.3 },
+                        { key: 'hp', value: 299 },
+                        { key: 'def', value: 23 }
+                    ]
+                }
+            ]
+        };
+
+        const unluckyChar = {
+            nom: 'UnluckyChar',
+            charConfig: CRIT_DPS_CONFIG,
+            evaluation: { score: 42, totalRolls: '16.0', grade: { letter: 'C', color: '#9ca3af' } },
+            artefacts: [
+                {
+                    type: 'EQUIP_BRACER', stars: 5, level: 20, mainStat: { key: 'hp', value: 4780 },
+                    subStats: [
+                        { key: 'critRate_', value: 2.7 },
+                        { key: 'critDMG_', value: 5.4 },
+                        { key: 'hp', value: 897 },
+                        { key: 'def', value: 65 }
+                    ]
+                },
+                {
+                    type: 'EQUIP_NECKLACE', stars: 5, level: 20, mainStat: { key: 'atk', value: 311 },
+                    subStats: [
+                        { key: 'critRate_', value: 2.7 },
+                        { key: 'critDMG_', value: 5.4 },
+                        { key: 'hp', value: 897 },
+                        { key: 'def', value: 65 }
+                    ]
+                }
+            ]
+        };
+
+        const luckyAudit = computeAccountRngAudit([luckyChar]);
+        const unluckyAudit = computeAccountRngAudit([unluckyChar]);
+
+        expect(luckyAudit.hasData).toBe(true);
+        expect(luckyAudit.qualityPercentile).toBeGreaterThan(unluckyAudit.qualityPercentile);
+        expect(luckyAudit.avgRollQualityPct).toBeGreaterThan(unluckyAudit.avgRollQualityPct);
+        expect(luckyAudit.qualityDeltaPct).toBeGreaterThan(0);
+        expect(unluckyAudit.qualityDeltaPct).toBeLessThan(0);
+
+        const barometerHtml = renderMaturityBarometer([luckyChar]);
+        expect(barometerHtml).toContain(t('roadmap.maturity.rngIndex'));
+        expect(barometerHtml).toContain(`${luckyAudit.avgRollQualityPct}%`);
+        expect(barometerHtml).toContain('data-tooltip=');
+    });
+
+    it('computes domain resin horizon (geometric waiting time) and renders isolated DomainPlanner', () => {
+        const weakChar = {
+            nom: 'EarlyChar',
+            charConfig: { ...CRIT_DPS_CONFIG, bestSets: ['EmblemOfSeveredFate:4'] },
+            setsCounter: { EmblemOfSeveredFate: 2 },
+            artefacts: [
+                { type: 'EQUIP_BRACER', stars: 5, level: 20, setKey: 'EmblemOfSeveredFate', score: 35, grade: { letter: 'C' }, mainStat: { key: 'hp', value: 4780 }, subStats: [{ key: 'critRate_', value: 3.1 }, { key: 'hp', value: 897 }, { key: 'def', value: 42 }, { key: 'def_', value: 13.1 }] },
+                { type: 'EQUIP_NECKLACE', stars: 5, level: 20, setKey: 'EmblemOfSeveredFate', score: 35, grade: { letter: 'C' }, mainStat: { key: 'atk', value: 311 }, subStats: [{ key: 'critDMG_', value: 6.2 }, { key: 'hp', value: 897 }, { key: 'def', value: 42 }, { key: 'def_', value: 13.1 }] }
+            ]
+        };
+
+        const endgameChar = {
+            nom: 'EndgameChar',
+            charConfig: { ...CRIT_DPS_CONFIG, bestSets: ['EmblemOfSeveredFate:4'] },
+            setsCounter: { EmblemOfSeveredFate: 4 },
+            artefacts: [
+                { type: 'EQUIP_BRACER', stars: 5, level: 20, setKey: 'EmblemOfSeveredFate', score: 85, grade: { letter: 'SS' }, mainStat: { key: 'hp', value: 4780 }, subStats: [{ key: 'critRate_', value: 10.5 }, { key: 'critDMG_', value: 21.0 }, { key: 'atk_', value: 5.8 }, { key: 'enerRech_', value: 6.5 }] },
+                { type: 'EQUIP_NECKLACE', stars: 5, level: 20, setKey: 'EmblemOfSeveredFate', score: 85, grade: { letter: 'SS' }, mainStat: { key: 'atk', value: 311 }, subStats: [{ key: 'critRate_', value: 10.5 }, { key: 'critDMG_', value: 21.0 }, { key: 'atk_', value: 5.8 }, { key: 'enerRech_', value: 6.5 }] },
+                { type: 'EQUIP_SHOES', stars: 5, level: 20, setKey: 'EmblemOfSeveredFate', score: 82, grade: { letter: 'S+' }, mainStat: { key: 'atk_', value: 46.6 }, subStats: [{ key: 'critRate_', value: 10.5 }, { key: 'critDMG_', value: 15.5 }, { key: 'enerRech_', value: 11.0 }, { key: 'eleMas', value: 23 }] },
+                { type: 'EQUIP_RING', stars: 5, level: 20, setKey: 'EmblemOfSeveredFate', score: 80, grade: { letter: 'S+' }, mainStat: { key: 'pyro_dmg_', value: 46.6 }, subStats: [{ key: 'critRate_', value: 10.5 }, { key: 'critDMG_', value: 14.0 }, { key: 'atk_', value: 5.8 }, { key: 'enerRech_', value: 5.8 }] },
+                { type: 'EQUIP_DRESS', stars: 5, level: 20, setKey: 'EmblemOfSeveredFate', score: 82, grade: { letter: 'S+' }, mainStat: { key: 'critRate_', value: 31.1 }, subStats: [{ key: 'critDMG_', value: 21.0 }, { key: 'atk_', value: 10.5 }, { key: 'enerRech_', value: 11.7 }, { key: 'eleMas', value: 23 }] }
+            ]
+        };
+
+        const earlyHorizon = computeDomainResinHorizon([{ setKey: 'EmblemOfSeveredFate', chars: [{ perso: weakChar, need: { status: 'incomplete' } }] }]);
+        const endgameHorizon = computeDomainResinHorizon([{ setKey: 'EmblemOfSeveredFate', chars: [{ perso: endgameChar, need: { status: 'upgrade' } }] }]);
+
+        expect(earlyHorizon.hasHorizon).toBe(true);
+        expect(endgameHorizon.hasHorizon).toBe(true);
+        expect(endgameHorizon.medianResin).toBeGreaterThan(earlyHorizon.medianResin);
+        expect(earlyHorizon.expectedResin).toBeGreaterThanOrEqual(earlyHorizon.medianResin);
+
+        const plannerHtml = renderDomainPlanner([weakChar], null, 'priorities', 'S');
+        expect(plannerHtml).toContain('id="roadmap-domain-planner"');
+        expect(plannerHtml).toContain(t('roadmap.domains.horizonLabel'));
+    });
+
+    it('renders dual-element, dual-character, and flex teammate avatars in TargetPieceTooltip without broken URLs', () => {
+        const dualElemHtml = renderTooltipTeammateAvatar({
+            slot: 1,
+            role: 'Flex',
+            name: [],
+            element: ['pyro', 'cryo']
+        });
+        expect(dualElemHtml).toContain('/assets/simulator/icons/icon_pyro.webp');
+        expect(dualElemHtml).toContain('/assets/simulator/icons/icon_cryo.webp');
+        expect(dualElemHtml).not.toContain('UI_AvatarIcon_');
+        expect(dualElemHtml).toContain('linear-gradient(135deg');
+
+        const dualCharHtml = renderTooltipTeammateAvatar({
+            slot: 1,
+            role: 'Flex',
+            name: ['Mavuika', 'SkirkNew'],
+            element: ['pyro', 'cryo']
+        });
+        expect(dualCharHtml).toContain('UI_AvatarIcon_Mavuika.png');
+        expect(dualCharHtml).toContain('UI_AvatarIcon_SkirkNew.png');
+        expect(dualCharHtml).not.toContain('UI_AvatarIcon_Mavuika,SkirkNew.png');
+        expect(dualCharHtml).toContain('clip-path: polygon');
+
+        const pureFlexHtml = renderTooltipTeammateAvatar({ slot: 4, role: 'Flex' });
+        expect(pureFlexHtml).toContain('icon_empty_slot.svg');
+        expect(pureFlexHtml).not.toContain('undefined');
     });
 });

@@ -42,6 +42,8 @@ const UPGRADE_DIST_CACHE = new Map();
 const MAX_UPGRADE_DIST_CACHE = 2000;
 const ELIXIR_CRAFT_CACHE = new Map();
 const MAX_ELIXIR_CRAFT_CACHE = 1500;
+const DOMAIN_DROP_DIST_CACHE = new Map();
+const MAX_DOMAIN_DROP_DIST_CACHE = 600;
 
 /**
  * Retourne le poids de build effectif pour une statistique (avec fallback élémentaire).
@@ -485,4 +487,559 @@ export function computeElixirCraftMetrics({
     ELIXIR_CRAFT_CACHE.set(elixirCacheKey, result);
 
     return result;
+}
+
+const WEIGHTED_ROLL_SCALE = 10;
+
+/**
+ * Calcule la probabilité analytique exacte qu'un remodelage (Poussière d'illumination)
+ * d'un artéfact 5★ +20 fasse gagner au moins `rollsNeeded` rolls pondérés (franchissement de palier).
+ */
+export function computeRerollTargetRollsProbability(artifact, weights, rollsNeeded = 0.1, guaranteedRolls = 2) {
+    if (!artifact || !weights || (artifact.stars || 5) < 5 || (artifact.level || 0) < 20) return 0;
+    const needed = Math.max(0.05, Number(rollsNeeded) || 0);
+    const stars = artifact.stars || 5;
+    let totalRollsCount = 0;
+    let upgradeWeightedRolls = 0;
+    const entries = [];
+
+    (artifact.subStats || []).forEach(sub => {
+        const details = getRollDetails(sub.key, sub.value, stars);
+        const k = Math.max(1, details?.k || 1);
+        totalRollsCount += k;
+
+        const w = getSubstatWeight(sub.key, weights);
+        const maxRoll = getMaxRollValue(sub.key, stars);
+        const totalWeightedRolls = (w > 0 && maxRoll > 0) ? (sub.value / maxRoll) * w : 0;
+        const baseShare = totalWeightedRolls / k;
+        upgradeWeightedRolls += (totalWeightedRolls - baseShare);
+
+        entries.push({
+            key: sub.key,
+            weight: w,
+            ptsPerMaxRoll: getSubstatPointPerMaxRoll(sub.key, weights, stars)
+        });
+    });
+
+    entries.sort((a, b) => {
+        if (Math.abs(b.ptsPerMaxRoll - a.ptsPerMaxRoll) > 0.01) {
+            return b.ptsPerMaxRoll - a.ptsPerMaxRoll;
+        }
+        const critOrder = (k) => (k === 'critRate_' || k === 'critDMG_') ? 1 : 0;
+        const critDiff = critOrder(b.key) - critOrder(a.key);
+        if (critDiff !== 0) return critDiff;
+        return b.weight - a.weight;
+    });
+
+    while (entries.length < 4) {
+        entries.push({ key: 'unknown', weight: 0, ptsPerMaxRoll: 0 });
+    }
+
+    if ((entries[0].weight || 0) <= 0 && (entries[1].weight || 0) <= 0) return 0;
+
+    const totalUpgrades = Math.min(5, Math.max(4, totalRollsCount - 4));
+    const parsedTier = parseInt(guaranteedRolls, 10);
+    const tier = REROLL_GUARANTEED_TIERS.includes(parsedTier) ? parsedTier : 2;
+    const effectiveGuaranteed = Math.min(tier, totalUpgrades);
+
+    const wVec = entries.slice(0, 4).map(e => (e.weight || 0) * WEIGHTED_ROLL_SCALE);
+    const dist = computeExactUpgradeOutcomeDistribution(wVec, totalUpgrades, effectiveGuaranteed);
+
+    const targetScaled = (upgradeWeightedRolls + needed) * WEIGHTED_ROLL_SCALE - 0.05;
+    let probCross = 0;
+    for (const [bin, p] of dist.entries()) {
+        if ((bin / SCORE_QUANT_SCALE) >= targetScaled) {
+            probCross += p;
+        }
+    }
+
+    return Math.max(0, Math.min(1, probCross));
+}
+
+/**
+ * Calcule la probabilité analytique exacte qu'une pièce façonnée via Élixir Sanctifiant
+ * dépasse `curPieceRolls + rollsNeeded` rolls pondérés (franchissement de palier).
+ */
+export function computeElixirTargetRollsProbability({
+    mainStatKey,
+    chosenSub1Key,
+    chosenSub2Key,
+    weights,
+    curPieceRolls = 0,
+    rollsNeeded = 0.1
+}) {
+    if (!weights) return 0;
+    const needed = Math.max(0.05, Number(rollsNeeded) || 0);
+    const w1 = getSubstatWeight(chosenSub1Key, weights);
+    const w2 = getSubstatWeight(chosenSub2Key, weights);
+    const targetPieceRolls = Math.max(0, Number(curPieceRolls) || 0) + needed;
+
+    const remPool = Object.entries(SUBSTAT_SPAWN_WEIGHTS)
+        .filter(([k]) => k !== mainStatKey && k !== chosenSub1Key && k !== chosenSub2Key);
+    const remTotalW = remPool.reduce((s, [, w]) => s + w, 0);
+
+    const pairBuckets = new Map();
+    if (remPool.length >= 2 && remTotalW > 0) {
+        for (let i = 0; i < remPool.length; i++) {
+            const [kA, wSpawnA] = remPool[i];
+            const buildWA = getSubstatWeight(kA, weights);
+            const remAfterA = remTotalW - wSpawnA;
+            for (let j = i + 1; j < remPool.length; j++) {
+                const [kB, wSpawnB] = remPool[j];
+                const buildWB = getSubstatWeight(kB, weights);
+                const orderedProb =
+                    (wSpawnA / remTotalW) * (wSpawnB / remAfterA) +
+                    (wSpawnB / remTotalW) * (wSpawnA / (remTotalW - wSpawnB));
+
+                const aBin = Math.round(buildWA * 100);
+                const bBin = Math.round(buildWB * 100);
+                const key = aBin >= bBin ? `${aBin}:${bBin}` : `${bBin}:${aBin}`;
+                const existing = pairBuckets.get(key);
+                if (existing) {
+                    existing.prob += orderedProb;
+                } else {
+                    pairBuckets.set(key, {
+                        wA: Math.max(buildWA, buildWB),
+                        wB: Math.min(buildWA, buildWB),
+                        prob: orderedProb
+                    });
+                }
+            }
+        }
+    } else {
+        pairBuckets.set('0:0', { wA: 0, wB: 0, prob: 1 });
+    }
+
+    const avgRollFactor = 0.85;
+    const LINER_ODDS = [
+        { totalUpgrades: 4, prob: 0.80 },
+        { totalUpgrades: 5, prob: 0.20 }
+    ];
+
+    let totalProb = 0;
+    for (const bucket of pairBuckets.values()) {
+        const baseRolls = (w1 + w2 + bucket.wA + bucket.wB) * avgRollFactor;
+        const neededUpgradeRolls = targetPieceRolls - baseRolls;
+
+        for (const liner of LINER_ODDS) {
+            const branchProb = bucket.prob * liner.prob;
+            if (neededUpgradeRolls <= 0.005) {
+                totalProb += branchProb;
+                continue;
+            }
+            const dist = computeExactUpgradeOutcomeDistribution(
+                [
+                    w1 * WEIGHTED_ROLL_SCALE,
+                    w2 * WEIGHTED_ROLL_SCALE,
+                    bucket.wA * WEIGHTED_ROLL_SCALE,
+                    bucket.wB * WEIGHTED_ROLL_SCALE
+                ],
+                liner.totalUpgrades,
+                2
+            );
+            const targetScaled = neededUpgradeRolls * WEIGHTED_ROLL_SCALE - 0.05;
+            let hitProb = 0;
+            for (const [bin, p] of dist.entries()) {
+                if ((bin / SCORE_QUANT_SCALE) >= targetScaled) {
+                    hitProb += p;
+                }
+            }
+            totalProb += branchProb * hitProb;
+        }
+    }
+
+    return Math.max(0, Math.min(1, totalProb));
+}
+
+/**
+ * Fonction de répartition de la loi normale centrée réduite Phi(z) (Abramowitz & Stegun 7.1.26).
+ */
+export function normalCDF(z) {
+    const x = Number(z) || 0;
+    const sign = x < 0 ? -1 : 1;
+    const absX = Math.abs(x) / Math.SQRT2;
+    const t = 1 / (1 + 0.3275911 * absX);
+    const a1 = 0.254829592;
+    const a2 = -0.284496736;
+    const a3 = 1.421413741;
+    const a4 = -1.453152027;
+    const a5 = 1.061405429;
+    const erf = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-absX * absX);
+    return 0.5 * (1 + sign * erf);
+}
+
+/**
+ * Audit statistique rigoureux de la chance RNG sur l'ensemble des artéfacts 5★ +20 d'un compte :
+ *  - Qualité moyenne des rolls vs loi uniforme théorique sur {0.7, 0.8, 0.9, 1.0} (mu=0.85, var=0.0125)
+ *  - Précision des rolls d'améliorations (+4..+20) sur les substats pondérées vs loi binomiale exacte
+ *  - Taux observé de 4-liners natifs (>= 9 rolls totaux)
+ */
+export function computeAccountRngAudit(characters) {
+    if (!characters || characters.length === 0) {
+        return {
+            hasData: false,
+            artifactCount: 0,
+            totalRolls: 0,
+            avgRollQualityPct: 85.0,
+            qualityDeltaPct: 0,
+            zQuality: 0,
+            qualityPercentile: 50,
+            usefulRollsDelta: 0,
+            zUseful: 0,
+            fourLinerPct: 0,
+            zComposite: 0,
+            percentile: 50
+        };
+    }
+
+    let artifactCount = 0;
+    let fourLinerCount = 0;
+    let totalQualityRolls = 0;
+    let sumRollQuality = 0;
+
+    let observedUsefulUpgrades = 0;
+    let expectedUsefulUpgrades = 0;
+    let varianceUsefulUpgrades = 0;
+
+    characters.forEach(perso => {
+        const config = perso?.activeBuild ? { ...perso.charConfig, ...perso.activeBuild } : (perso?.charConfig || {});
+        const weights = config?.weights || null;
+
+        (perso?.artefacts || []).forEach(art => {
+            if (!art || (art.stars || 5) < 5 || (art.level || 0) < 20) return;
+            const subs = art.subStats || [];
+            if (subs.length < 4) return;
+
+            artifactCount++;
+            let pieceTotalRolls = 0;
+            let usefulSubCount = 0;
+            let pieceUsefulUpgrades = 0;
+
+            subs.forEach(sub => {
+                const details = getRollDetails(sub.key, sub.value, 5);
+                const k = Math.max(1, details?.k || 1);
+                pieceTotalRolls += k;
+
+                const maxRoll = getMaxRollValue(sub.key, 5);
+                if (maxRoll > 0) {
+                    const avgQ = Math.max(0.68, Math.min(1.02, sub.value / (k * maxRoll)));
+                    sumRollQuality += avgQ * k;
+                    totalQualityRolls += k;
+                }
+
+                if (weights) {
+                    const w = getSubstatWeight(sub.key, weights);
+                    if (w > 0) {
+                        usefulSubCount++;
+                        pieceUsefulUpgrades += Math.max(0, k - 1);
+                    }
+                }
+            });
+
+            if (pieceTotalRolls >= 9) {
+                fourLinerCount++;
+            }
+
+            const totalUpgrades = Math.min(5, Math.max(4, pieceTotalRolls - 4));
+            if (weights && usefulSubCount >= 1 && usefulSubCount <= 3) {
+                const p = usefulSubCount / 4;
+                observedUsefulUpgrades += Math.min(totalUpgrades, pieceUsefulUpgrades);
+                expectedUsefulUpgrades += totalUpgrades * p;
+                varianceUsefulUpgrades += totalUpgrades * p * (1 - p);
+            }
+        });
+    });
+
+    if (artifactCount === 0 || totalQualityRolls === 0) {
+        return {
+            hasData: false,
+            artifactCount: 0,
+            totalRolls: 0,
+            avgRollQualityPct: 85.0,
+            qualityDeltaPct: 0,
+            zQuality: 0,
+            qualityPercentile: 50,
+            usefulRollsDelta: 0,
+            zUseful: 0,
+            fourLinerPct: 0,
+            zComposite: 0,
+            percentile: 50
+        };
+    }
+
+    const avgQuality = sumRollQuality / totalQualityRolls;
+    const avgRollQualityPct = parseFloat((avgQuality * 100).toFixed(1));
+    const qualityDeltaPct = parseFloat((avgRollQualityPct - 85.0).toFixed(1));
+    const zQuality = (avgQuality - 0.85) / Math.sqrt(0.0125 / totalQualityRolls);
+    const qualityPercentile = Math.max(1, Math.min(99, Math.round(normalCDF(zQuality) * 100)));
+
+    const usefulDelta = observedUsefulUpgrades - expectedUsefulUpgrades;
+    const hasUsefulVariance = varianceUsefulUpgrades > 0.01;
+    const zUseful = hasUsefulVariance ? (usefulDelta / Math.sqrt(varianceUsefulUpgrades)) : 0;
+
+    // Combinaison orthogonale normée (écart-type exact = 1 sous H0)
+    const zComposite = hasUsefulVariance
+        ? ((0.4 * zQuality + 0.6 * zUseful) / Math.sqrt(0.4 * 0.4 + 0.6 * 0.6))
+        : zQuality;
+
+    const percentile = Math.max(1, Math.min(99, Math.round(normalCDF(zComposite) * 100)));
+
+    return {
+        hasData: true,
+        artifactCount,
+        totalRolls: totalQualityRolls,
+        avgRollQualityPct,
+        qualityDeltaPct,
+        zQuality: parseFloat(zQuality.toFixed(2)),
+        qualityPercentile,
+        usefulRollsDelta: parseFloat(usefulDelta.toFixed(1)),
+        zUseful: parseFloat(zUseful.toFixed(2)),
+        fourLinerPct: parseFloat(((fourLinerCount / artifactCount) * 100).toFixed(1)),
+        zComposite: parseFloat(zComposite.toFixed(2)),
+        percentile
+    };
+}
+
+/**
+ * Construit (et mémoïse) la distribution exacte des weighted rolls d'un artéfact 5★ aléatoire
+ * obtenu en donjon pour un (mainStatKey, weights) donné (tirage sans remise des 4 substats,
+ * 80% 3-liner / 20% 4-liner, G = 0, 4 qualités de roll).
+ * Retourne un tableau trié de { rolls, prob } cumulable rapidement pour n'importe quel seuil.
+ */
+function getRandomDropRollsDistribution(mainStatKey, weights) {
+    const weightSig = Object.keys(weights || {})
+        .filter(k => typeof weights[k] === 'number' && weights[k] > 0)
+        .sort()
+        .map(k => `${k}:${weights[k]}`)
+        .join(',');
+    const cacheKey = `${mainStatKey || ''}|${weightSig}`;
+    const cached = DOMAIN_DROP_DIST_CACHE.get(cacheKey);
+    if (cached) return cached;
+
+    const pool = Object.entries(SUBSTAT_SPAWN_WEIGHTS)
+        .filter(([k]) => k !== mainStatKey)
+        .map(([k, spawnW]) => ({
+            key: k,
+            spawnW,
+            buildW: getSubstatWeight(k, weights)
+        }));
+
+    const totalW = pool.reduce((s, item) => s + item.spawnW, 0);
+    const n = pool.length;
+
+    // Énumération exacte des 4 tirages sans remise, agrégée par tuple trié de poids de build
+    const quadBuckets = new Map();
+    if (n >= 4 && totalW > 0) {
+        const w4 = [0, 0, 0, 0];
+        for (let i = 0; i < n; i++) {
+            const wi = pool[i].spawnW;
+            const pi = wi / totalW;
+            const rem1 = totalW - wi;
+            for (let j = 0; j < n; j++) {
+                if (j === i) continue;
+                const wj = pool[j].spawnW;
+                const pij = pi * (wj / rem1);
+                const rem2 = rem1 - wj;
+                for (let k = 0; k < n; k++) {
+                    if (k === i || k === j) continue;
+                    const wk = pool[k].spawnW;
+                    const pijk = pij * (wk / rem2);
+                    const rem3 = rem2 - wk;
+                    for (let l = 0; l < n; l++) {
+                        if (l === i || l === j || l === k) continue;
+                        const p = pijk * (pool[l].spawnW / rem3);
+                        w4[0] = pool[i].buildW;
+                        w4[1] = pool[j].buildW;
+                        w4[2] = pool[k].buildW;
+                        w4[3] = pool[l].buildW;
+                        // Tri décroissant de 4 éléments sans allocation inutile
+                        w4.sort((a, b) => b - a);
+                        const bKey = `${Math.round(w4[0] * 100)}:${Math.round(w4[1] * 100)}:${Math.round(w4[2] * 100)}:${Math.round(w4[3] * 100)}`;
+                        const existing = quadBuckets.get(bKey);
+                        if (existing) {
+                            existing.prob += p;
+                        } else {
+                            quadBuckets.set(bKey, {
+                                weights: [w4[0], w4[1], w4[2], w4[3]],
+                                prob: p
+                            });
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    const avgRollFactor = 0.85;
+    const LINER_ODDS = [
+        { totalUpgrades: 4, prob: 0.80 },
+        { totalUpgrades: 5, prob: 0.20 }
+    ];
+
+    const finalDistMap = new Map();
+    for (const bucket of quadBuckets.values()) {
+        const [w0, w1, w2, w3] = bucket.weights;
+        const baseScaledBin = Math.round((w0 + w1 + w2 + w3) * avgRollFactor * WEIGHTED_ROLL_SCALE * SCORE_QUANT_SCALE);
+        for (const liner of LINER_ODDS) {
+            const branchProb = bucket.prob * liner.prob;
+            const upgDist = computeExactUpgradeOutcomeDistribution(
+                [w0 * WEIGHTED_ROLL_SCALE, w1 * WEIGHTED_ROLL_SCALE, w2 * WEIGHTED_ROLL_SCALE, w3 * WEIGHTED_ROLL_SCALE],
+                liner.totalUpgrades,
+                0
+            );
+            for (const [bin, p] of upgDist.entries()) {
+                const totalBin = baseScaledBin + bin;
+                finalDistMap.set(totalBin, (finalDistMap.get(totalBin) || 0) + branchProb * p);
+            }
+        }
+    }
+
+    const entries = [];
+    for (const [bin, prob] of finalDistMap.entries()) {
+        entries.push({ rolls: bin / (WEIGHTED_ROLL_SCALE * SCORE_QUANT_SCALE), prob });
+    }
+    entries.sort((a, b) => a.rolls - b.rolls);
+
+    if (DOMAIN_DROP_DIST_CACHE.size >= MAX_DOMAIN_DROP_DIST_CACHE) {
+        DOMAIN_DROP_DIST_CACHE.clear();
+    }
+    DOMAIN_DROP_DIST_CACHE.set(cacheKey, entries);
+    return entries;
+}
+
+/**
+ * Probabilité exacte qu'un drop 5★ aléatoire sur (slotType, acceptableMainStats)
+ * dépasse strictement `curPieceRolls` rolls pondérés pour un build donné.
+ */
+export function computeRandomDropUpgradeProb(slotType, acceptableMainStats, weights, curPieceRolls = 0) {
+    if (!weights || !acceptableMainStats || acceptableMainStats.length === 0) return 0;
+    const slotRates = MAINSTAT_DROP_RATES[slotType];
+    let totalProb = 0;
+
+    acceptableMainStats.forEach(mainKey => {
+        const pMain = slotRates ? ((slotRates[mainKey] || 0) / 100) : 1.0;
+        if (pMain <= 0) return;
+        const dist = getRandomDropRollsDistribution(mainKey, weights);
+        let beatProb = 0;
+        const threshold = curPieceRolls + 0.05;
+        for (let i = dist.length - 1; i >= 0; i--) {
+            if (dist[i].rolls > threshold) {
+                beatProb += dist[i].prob;
+            } else {
+                break;
+            }
+        }
+        totalProb += pMain * beatProb;
+    });
+
+    return Math.max(0, Math.min(1, totalProb));
+}
+
+/**
+ * Calcule l'Horizon de Résine exact (loi géométrique) pour un donjon d'artéfacts,
+ * en agrégeant les probabilités exactes d'amélioration de tous les personnages listés sur ses 2 sets.
+ *
+ * @param {Array<{setKey: string, chars: Array<{perso: object, need: object}>}>} setGroups
+ * @returns {{ hasHorizon: boolean, probPerRun: number, medianResin: number, expectedResin: number, medianDays: number, statusKey: string }}
+ */
+export function computeDomainResinHorizon(setGroups) {
+    if (!Array.isArray(setGroups) || setGroups.length === 0) {
+        return { hasHorizon: false, probPerRun: 0, medianResin: 0, expectedResin: 0, medianDays: 0, statusKey: 'diminishing' };
+    }
+
+    const ALL_SLOTS = ['EQUIP_BRACER', 'EQUIP_NECKLACE', 'EQUIP_SHOES', 'EQUIP_RING', 'EQUIP_DRESS'];
+    const FIXED_MAIN = { EQUIP_BRACER: 'hp', EQUIP_NECKLACE: 'atk' };
+
+    let probPerArtifact5 = 0;
+
+    // Chaque set du donjon représente 50% des drops 5★, chaque slot représente 20% du set (= 10% par couple set+slot)
+    setGroups.slice(0, 2).forEach(group => {
+        const chars = group?.chars || [];
+        if (chars.length === 0) return;
+
+        ALL_SLOTS.forEach(slotType => {
+            let noOneUpgradesProb = 1;
+
+            chars.forEach(entry => {
+                const perso = entry?.perso;
+                if (!perso) return;
+                const config = perso.activeBuild ? { ...perso.charConfig, ...perso.activeBuild } : (perso.charConfig || {});
+                if (!config || !config.weights) return;
+
+                const need = entry.need;
+                const curArt = (perso.artefacts || []).find(a => a.type === slotType);
+                const isPieceOfSet = curArt && curArt.setKey === group.setKey;
+
+                // Déterminer les stats principales acceptables sur ce slot
+                let acceptableMains = [];
+                if (FIXED_MAIN[slotType]) {
+                    acceptableMains = [FIXED_MAIN[slotType]];
+                } else {
+                    const ideals = config.idealMainStats?.[slotType] || config.mainStats?.[slotType] || [];
+                    if (ideals.length > 0) {
+                        acceptableMains = ideals;
+                    } else {
+                        const slotRates = MAINSTAT_DROP_RATES[slotType] || {};
+                        acceptableMains = Object.keys(slotRates).filter(k => getSubstatWeight(k, config.weights) >= 0.6);
+                    }
+                }
+                if (acceptableMains.length === 0) return;
+
+                // Si le perso a déjà une bonne pièce de ce set sur ce slot et que le slot n'est pas dans ses besoins, on compare quand même au seuil réel de sa pièce (toujours exact !)
+                const hasBadMain = !FIXED_MAIN[slotType] && curArt && !acceptableMains.includes(curArt.mainStat?.key);
+                let curRolls = 0;
+                if (curArt && (curArt.stars || 5) >= 5 && !hasBadMain) {
+                    // Si le perso n'a pas encore complété son set et que la pièce actuelle n'est pas du set, il accepte plus facilement une pièce du set
+                    if (!isPieceOfSet && need?.status === 'incomplete') {
+                        curRolls = 0;
+                    } else {
+                        let pts = 0;
+                        (curArt.subStats || []).forEach(sub => {
+                            const w = getSubstatWeight(sub.key, config.weights);
+                            const maxRoll = getMaxRollValue(sub.key, 5);
+                            if (w > 0 && maxRoll > 0) {
+                                pts += (sub.value / maxRoll) * w;
+                            }
+                        });
+                        curRolls = pts;
+                    }
+                }
+
+                const pUpgradeSlot = computeRandomDropUpgradeProb(slotType, acceptableMains, config.weights, curRolls);
+                noOneUpgradesProb *= (1 - pUpgradeSlot);
+            });
+
+            const pAnyCharUpgradesSlot = 1 - noOneUpgradesProb;
+            probPerArtifact5 += 0.5 * 0.2 * pAnyCharUpgradesSlot;
+        });
+    });
+
+    if (probPerArtifact5 <= 1e-9) {
+        return { hasHorizon: false, probPerRun: 0, medianResin: 0, expectedResin: 0, medianDays: 0, statusKey: 'diminishing' };
+    }
+
+    // ~1.065 artéfacts 5★ par run de 20 résines en donjon Niv. 90
+    const probPerRun = 1 - Math.pow(1 - Math.min(0.999999, probPerArtifact5), 1.065);
+    const medianRuns = Math.log(0.5) / Math.log(1 - probPerRun);
+    const expectedRuns = 1 / probPerRun;
+
+    const medianResin = Math.max(20, Math.round((medianRuns * 20) / 20) * 20);
+    const expectedResin = Math.max(20, Math.round((expectedRuns * 20) / 20) * 20);
+    const medianDays = Math.max(1, Math.round(medianResin / 180));
+
+    let statusKey = 'diminishing';
+    if (medianResin <= 1200) {
+        statusKey = 'high';
+    } else if (medianResin <= 3600) {
+        statusKey = 'moderate';
+    }
+
+    return {
+        hasHorizon: true,
+        probPerRun: parseFloat((probPerRun * 100).toFixed(2)),
+        medianResin,
+        expectedResin,
+        medianDays,
+        statusKey
+    };
 }

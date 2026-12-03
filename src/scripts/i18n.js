@@ -1131,6 +1131,9 @@ export const T = {
         "roadmap.maturity.sets": "Sets d'Artéfacts",
         "roadmap.maturity.avgScore": "Score Moyen Vitrine",
         "roadmap.maturity.globalIndex": "Maturité Globale",
+        "roadmap.maturity.rngIndex": "Qualité Rolls",
+        "roadmap.maturity.rngPercentile": (p) => `${p}${p === 1 ? 'er' : 'e'}`,
+        "roadmap.maturity.rngTooltip": (rng) => `Cette métrique évalue la qualité intrinsèque moyenne des ${rng.totalRolls} rolls recensés sur vos ${rng.artifactCount} artéfacts 5★ +20 (${rng.avgRollQualityPct} %, soit un écart de ${rng.qualityDeltaPct >= 0 ? '+' : ''}${rng.qualityDeltaPct} % face à la moyenne théorique exacte de 85,0 % issue des quatre paliers équiprobables à 70 %, 80 %, 90 % et 100 %). Contrairement à la répartition entre substats utiles et mortes, cette grandeur demeure pratiquement exempte de biais de sélection sur les pièces équipées et situe la qualité pure de vos tirages autour du ${rng.qualityPercentile}${rng.qualityPercentile === 1 ? 'er' : 'e'} centile d'une distribution aléatoire non biaisée ; à titre complémentaire, ${rng.fourLinerPct} % de vos artéfacts analysés sont des 4-liners natifs.`,
 
         // Module 2 : Explications détaillées des 5 baromètres
         "roadmap.breakdown.title": "Plan d'Action des 5 Baromètres",
@@ -1225,6 +1228,13 @@ export const T = {
         // Module 4 : Planificateur de Domaines
         "roadmap.domains.title": "Planificateur de Domaines",
         "roadmap.domains.desc": "Classement des domaines d'artéfacts selon le nombre de personnages de votre compte pouvant rentabiliser leurs sets.",
+        "roadmap.domains.mathTooltip": "Pour chaque domaine affiché, l'horizon de résine est dérivé analytiquement en évaluant, sur chacun des cinq emplacements des deux sets, la probabilité exacte qu'un artéfact 5★ aléatoire monté à +20 surpasse la contribution actuelle en rolls pondérés d'au moins un personnage du domaine. Le calcul combine les taux d'obtention réels de chaque stat principale acceptable, le tirage pondéré sans remise des quatre substats selon les poids officiels du jeu, la répartition naturelle de 80 % de 3-liners et 20 % de 4-liners ainsi que la convolution des quatre qualités de roll (70 % à 100 %), avant d'appliquer la loi géométrique du temps d'attente à raison de 1,065 artéfact 5★ par run de 20 résines pour obtenir la médiane à 50 % de chances d'amélioration (exprimée en résines et en jours à 180 résines naturelles quotidiennes).",
+        "roadmap.domains.horizonLabel": "Prochaine amélioration :",
+        "roadmap.domains.horizonValue": (resin, days) => `~${Number(resin).toLocaleString('fr-FR')} résines (~${days} j)`,
+        "roadmap.domains.horizonHint": (h) => `1 chance sur 2 d'améliorer une pièce en ce temps • ${h.probPerRun}% par run (20 résines) • Moyenne : ~${Number(h.expectedResin).toLocaleString('fr-FR')} résines`,
+        "roadmap.domains.horizonStatus.high": "Progrès rapide",
+        "roadmap.domains.horizonStatus.moderate": "Progrès moyen",
+        "roadmap.domains.horizonStatus.diminishing": "Fin de farm",
         "roadmap.domains.efficiency.veryHigh": "Rentabilité Exceptionnelle",
         "roadmap.domains.efficiency.high": "Haute Rentabilité",
         "roadmap.domains.efficiency.medium": "Rentabilité Modérée",
@@ -1323,8 +1333,13 @@ export const T = {
 
         // Module : Proche du Palier Suivant
         "roadmap.nextGrade.title": "Proche du Palier Suivant",
-        "roadmap.nextGrade.desc": "Les personnages les plus proches du grade supérieur selon le potentiel théorique propre à leur build.",
+        "roadmap.nextGrade.desc": "Les personnages les plus proches du grade supérieur selon le potentiel théorique propre à leur build, avec la probabilité exacte de franchir le palier dès le prochain Reroll ou Élixir.",
+        "roadmap.nextGrade.mathTooltip": "Pour chacun des six personnages les plus proches du seuil de rolls pondérés requis pour accéder au grade global supérieur, ce comparateur évalue analytiquement sur une même échelle probabiliste l'issue immédiate d'un remodelage par Poussière d'illumination et d'un façonnage par Élixir Sanctifiant. Côté remodelage, chaque artéfact 5★ +20 conforme est décomposé en rolls pondérés initiaux invariants et en rolls d'améliorations redistribuables, puis convolué sous la loi du palier garanti sélectionné (2+, 3+ ou 4+ rolls combinés) afin d'extraire la probabilité exacte que le gain net franchisse le déficit restant. Côté Transmutateur, chaque emplacement est modélisé par énumération pondérée sans remise des deux substats aléatoires restantes, agrégation exacte du ratio 80 % 3-liner / 20 % 4-liner et convolution des quatre qualités de roll (70 % à 100 %) avec deux améliorations garanties, avant de ne retenir pour chaque levier que la pièce maximisant la probabilité de franchissement immédiat.",
         "roadmap.nextGrade.rollsNeeded": (rolls) => `+${rolls} roll${rolls > 1 ? 's' : ''} restant${rolls > 1 ? 's' : ''}`,
+        "roadmap.nextGrade.leversTitle": "Leviers d'action :",
+        "roadmap.nextGrade.leverReroll": (slot) => `Reroll ${slot}`,
+        "roadmap.nextGrade.leverElixir": (slot) => `Élixir ${slot}`,
+        "roadmap.nextGrade.crossProb": (pct, grade) => `${pct}% ➔ ${grade}`,
         "roadmap.nextGrade.lever.overcap": "Réduire le surcap Taux CRIT",
         "roadmap.nextGrade.lever.badMain": (slot) => `Stat principale inadaptée (${slot})`,
         "roadmap.nextGrade.lever.offPiece": (slot, grade) => `Hors-set facile à remplacer (${slot} • ${grade})`,
@@ -2500,6 +2515,13 @@ export const T = {
         "roadmap.maturity.sets": "Artifact Sets",
         "roadmap.maturity.avgScore": "Showcase Average Score",
         "roadmap.maturity.globalIndex": "Global Maturity",
+        "roadmap.maturity.rngIndex": "Roll Quality",
+        "roadmap.maturity.rngPercentile": (p) => {
+            const mod100 = p % 100;
+            const suffix = (mod100 >= 11 && mod100 <= 13) ? 'th' : (p % 10 === 1 ? 'st' : (p % 10 === 2 ? 'nd' : (p % 10 === 3 ? 'rd' : 'th')));
+            return `${p}${suffix}`;
+        },
+        "roadmap.maturity.rngTooltip": (rng) => `This metric evaluates the intrinsic average quality of all ${rng.totalRolls} rolls observed across your ${rng.artifactCount} leveled 5★ +20 artifacts (${rng.avgRollQualityPct}%, a ${rng.qualityDeltaPct >= 0 ? '+' : ''}${rng.qualityDeltaPct}% deviation from the exact theoretical 85.0% mean of the four equiprobable roll tiers at 70%, 80%, 90%, and 100%). Unlike hit rates on useful versus dead substats, raw roll magnitude remains largely free of survivorship bias on equipped pieces, placing your roll magnitude around the ${rng.qualityPercentile}th percentile of an unbiased random distribution; for reference, ${rng.fourLinerPct}% of your analyzed artifacts are natural 4-liners.`,
 
         // Module 2 : 5-Barometer Detailed Breakdown
         "roadmap.breakdown.title": "5-Barometer Optimization Plan",
@@ -2594,6 +2616,13 @@ export const T = {
         // Module 4 : Domain Planner
         "roadmap.domains.title": "Domain Value Index & Resin Planner",
         "roadmap.domains.desc": "Artifact domains ranked by how many of your characters benefit from their sets.",
+        "roadmap.domains.mathTooltip": "For each displayed domain, the resin horizon is analytically derived by evaluating across all five slots of both sets the exact probability that a randomly dropped 5★ artifact leveled to +20 exceeds the current weighted-roll contribution of at least one listed character. The model integrates real drop rates for every acceptable main stat, weighted draws without replacement of all four substats using the game's official spawn weights, the natural 80% 3-liner and 20% 4-liner ratio, and the discrete convolution of all four roll-quality tiers (70% to 100%), before applying the geometric waiting-time law at 1.065 5★ artifacts per 20-resin run to obtain the 50% median horizon in resin and days (at 180 natural resin per day).",
+        "roadmap.domains.horizonLabel": "Next upgrade:",
+        "roadmap.domains.horizonValue": (resin, days) => `~${Number(resin).toLocaleString('en-US')} resin (~${days}d)`,
+        "roadmap.domains.horizonHint": (h) => `50% chance to upgrade at least one piece in this time • ${h.probPerRun}% per 20-resin run • Mean: ~${Number(h.expectedResin).toLocaleString('en-US')} resin`,
+        "roadmap.domains.horizonStatus.high": "Fast Progress",
+        "roadmap.domains.horizonStatus.moderate": "Steady Progress",
+        "roadmap.domains.horizonStatus.diminishing": "Endgame Wall",
         "roadmap.domains.efficiency.veryHigh": "Outstanding Efficiency",
         "roadmap.domains.efficiency.high": "High Efficiency",
         "roadmap.domains.efficiency.medium": "Moderate Efficiency",
@@ -2692,8 +2721,13 @@ export const T = {
 
         // Module: Close to Next Grade
         "roadmap.nextGrade.title": "Close to Next Grade",
-        "roadmap.nextGrade.desc": "Characters closest to reaching the next overall grade based on their build's theoretical roll cap.",
+        "roadmap.nextGrade.desc": "Characters closest to reaching the next overall grade, with the exact probability of crossing the threshold on your next Reroll or Elixir craft.",
+        "roadmap.nextGrade.mathTooltip": "For each of the six characters closest to the weighted-roll threshold required for the next overall grade, this comparator analytically evaluates on a unified probabilistic scale the immediate outcome of a Dust of Enlightenment reshape versus a Sanctifying Elixir craft. For reshaping, every valid 5★ +20 artifact is partitioned into invariant initial weighted rolls and redistributable upgrade rolls, then discretely convolved under the selected guarantee tier (2+, 3+, or 4+ combined rolls) to extract the exact probability that the net roll gain bridges the remaining gap. For the Artifact Transmuter, every slot is modeled via weighted draws without replacement of the two remaining random substats, exact aggregation of the natural 80% 3-liner / 20% 4-liner split, and convolution across all four roll-quality tiers (70% to 100%) with two guaranteed upgrades, surfacing for each lever the piece that maximizes immediate grade-crossing odds.",
         "roadmap.nextGrade.rollsNeeded": (rolls) => `+${rolls} roll${rolls > 1 ? 's' : ''} needed`,
+        "roadmap.nextGrade.leversTitle": "Action levers:",
+        "roadmap.nextGrade.leverReroll": (slot) => `Reroll ${slot}`,
+        "roadmap.nextGrade.leverElixir": (slot) => `Elixir ${slot}`,
+        "roadmap.nextGrade.crossProb": (pct, grade) => `${pct}% ➔ ${grade}`,
         "roadmap.nextGrade.lever.overcap": "Reduce Crit Rate overcap",
         "roadmap.nextGrade.lever.badMain": (slot) => `Wrong main stat (${slot})`,
         "roadmap.nextGrade.lever.offPiece": (slot, grade) => `Easy off-piece swap (${slot} • ${grade})`,
