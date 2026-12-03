@@ -5354,7 +5354,7 @@ input:checked+.toggle-track .star-4 {
 
 .static-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 12px;
 }
 
@@ -5365,6 +5365,8 @@ input:checked+.toggle-track .star-4 {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .static-card-icon {
@@ -5396,7 +5398,7 @@ input:checked+.toggle-track .star-4 {
 .team-grid {
     display: grid;
     gap: 16px;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .team-card {
@@ -5407,9 +5409,15 @@ input:checked+.toggle-track .star-4 {
     background: var(--bg-panel);
     border-radius: 12px;
     padding: 20px;
-    min-width: 280px;
-    max-width: 380px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.team-content {
+    display: flex;
+    flex-direction: column;
     flex: 1;
+    width: 100%;
 }
 
 .team-header {
@@ -5460,7 +5468,8 @@ input:checked+.toggle-track .star-4 {
     font-size: 12px !important;
     color: var(--text-grey) !important;
     text-decoration: underline !important;
-    margin-top: 16px;
+    margin-top: auto;
+    padding-top: 16px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -8444,13 +8453,9 @@ html[data-theme="abyssal"] .user-account-login-container {
         white-space: nowrap;
     }
 
+    .static-cards,
     .team-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .team-card {
-        min-width: 0;
-        max-width: 100%;
     }
 }
 
@@ -8516,8 +8521,6 @@ html[data-theme="abyssal"] .user-account-login-container {
 
     .team-card {
         padding: 16px;
-        min-width: 0;
-        max-width: 100%;
     }
 
     .ob-card {

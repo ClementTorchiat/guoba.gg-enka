@@ -365,9 +365,9 @@ export const T = {
         "analysis.s6.tier2": "2+ garantis",
         "analysis.s6.tier3": "3+ garantis",
         "analysis.s6.tier4": "4+ garantis",
-        "analysis.s6.tierHint2": "Remodelage standard : au moins 2 améliorations combinées sur vos 2 substats choisies",
-        "analysis.s6.tierHint3": "Remodelage avancé (6 pts) : au moins 3 améliorations combinées garanties",
-        "analysis.s6.tierHint4": "Remodelage décrété : au moins 4 améliorations combinées garanties (100% sur un 3-liner)",
+        "analysis.s6.tierHint2": "Remodelage standard : au moins 2 améliorations garanties sur les 2 substats choisies.",
+        "analysis.s6.tierHint3": "Remodelage avancé (paliers 1 et 2 / 6 et 12 poussières) : au moins 3 améliorations garanties sur les 2 substats choisies.",
+        "analysis.s6.tierHint4": "Remodelage décrété (palier 3 / 18 poussières) : au moins 4 améliorations garanties sur les 2 substats choisies.",
         "analysis.s6.expectedDelta": (delta) => `Espérance : ${delta >= 0 ? '+' : ''}${delta} pts`,
 
         // ── Messages des fonctions de conseil ─────────────
@@ -1765,9 +1765,9 @@ export const T = {
         "analysis.s6.tier2": "2+ guaranteed",
         "analysis.s6.tier3": "3+ guaranteed",
         "analysis.s6.tier4": "4+ guaranteed",
-        "analysis.s6.tierHint2": "Standard Reshape: at least 2 combined upgrades on your 2 chosen substats",
-        "analysis.s6.tierHint3": "Advanced Reshape (6 pts): at least 3 combined upgrades guaranteed",
-        "analysis.s6.tierHint4": "Decreed Reshape: at least 4 combined upgrades guaranteed (100% on a 3-liner)",
+        "analysis.s6.tierHint2": "Standard Reshape: at least 2 guaranteed upgrades on the 2 chosen substats.",
+        "analysis.s6.tierHint3": "Advanced Reshape (tiers 1 & 2 / 6 & 12 Dust): at least 3 guaranteed upgrades on the 2 chosen substats.",
+        "analysis.s6.tierHint4": "Decreed Reshape (tier 3 / 18 Dust): at least 4 guaranteed upgrades on the 2 chosen substats.",
         "analysis.s6.expectedDelta": (delta) => `Expected: ${delta >= 0 ? '+' : ''}${delta} pts`,
 
         // ── Advice messages ───────────────────────────────
