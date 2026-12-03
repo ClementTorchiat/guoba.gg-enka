@@ -2867,10 +2867,9 @@ if (typeof window !== 'undefined') {
         updateMeta('meta[name="description"]', t('meta.description'));
         updateMeta('meta[name="keywords"]', t('meta.keywords'));
         updateMeta('meta[property="og:locale"]', t('meta.locale'));
-        const versionEl = document.querySelector('.sidebar-text');
-        if (versionEl) {
+        document.querySelectorAll('.sidebar-text, .mobile-topbar-version').forEach((versionEl) => {
             versionEl.textContent = t('ui.version', APP_VERSION, GAME_VERSION);
-        }
+        });
     };
 
     if (typeof document !== 'undefined') {

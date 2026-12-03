@@ -1139,6 +1139,12 @@ const finalSchema = schema || defaultSchema;
             </div>
         </div>
         <div id="mobile-sidebar-backdrop" class="mobile-sidebar-backdrop" aria-hidden="true"></div>
+        <button type="button" id="mobile-sidebar-close" class="mobile-sidebar-close-btn" onclick="if(window.closeMobileSidebar) window.closeMobileSidebar();" data-i18n-aria-label="ui.mobile.closeMenu" aria-label="Fermer le menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
         <script is:inline>
             (function setupMobileSidebarDrawer() {
                 const mobileQuery = window.matchMedia("(max-width: 1024px)");
@@ -1174,37 +1180,35 @@ const finalSchema = schema || defaultSchema;
                     sidebar.classList.add("mobile-drawer-open");
                     sidebar.setAttribute("aria-modal", "true");
                     if (backdrop) backdrop.classList.add("is-visible");
+                    if (closeBtn) closeBtn.classList.add("is-visible");
                     if (openBtn) openBtn.setAttribute("aria-expanded", "true");
                     if (mainContent) mainContent.inert = true;
                     if (topbar) topbar.inert = true;
-                    document.documentElement.classList.add("mobile-drawer-locked");
-                    document.body.classList.add("mobile-drawer-locked");
 
                     requestAnimationFrame(() => {
                         if (focusSearch) {
                             const uidInput = document.getElementById("uidInput");
                             if (uidInput) uidInput.focus({ preventScroll: true });
-                        } else if (closeBtn) {
+                        } else if (closeBtn && window.matchMedia("(hover: hover)").matches) {
                             closeBtn.focus({ preventScroll: true });
                         }
                     });
                 };
 
                 window.closeMobileSidebar = function (restoreFocus) {
-                    const { sidebar, backdrop, openBtn, mainContent, topbar } = getElements();
+                    const { sidebar, backdrop, openBtn, closeBtn, mainContent, topbar } = getElements();
                     const wasOpen = sidebar && sidebar.classList.contains("mobile-drawer-open");
                     if (sidebar) {
                         sidebar.classList.remove("mobile-drawer-open");
                         sidebar.removeAttribute("aria-modal");
                     }
                     if (backdrop) backdrop.classList.remove("is-visible");
+                    if (closeBtn) closeBtn.classList.remove("is-visible");
                     if (openBtn) openBtn.setAttribute("aria-expanded", "false");
                     if (mainContent) mainContent.inert = false;
                     if (topbar) topbar.inert = false;
-                    document.documentElement.classList.remove("mobile-drawer-locked");
-                    document.body.classList.remove("mobile-drawer-locked");
 
-                    if (restoreFocus && wasOpen && openBtn) {
+                    if (restoreFocus && wasOpen && openBtn && window.matchMedia("(hover: hover)").matches) {
                         openBtn.focus({ preventScroll: true });
                     }
                 };
@@ -1216,7 +1220,7 @@ const finalSchema = schema || defaultSchema;
                         const target = e.target;
                         if (!target) return;
                         if (target.id === "mobile-sidebar-backdrop") {
-                            window.closeMobileSidebar(true);
+                            window.closeMobileSidebar(false);
                             return;
                         }
                         if (!mobileQuery.matches) return;
@@ -1267,6 +1271,24 @@ const finalSchema = schema || defaultSchema;
                         }
                     }, { passive: true });
 
+                    document.addEventListener("touchmove", (e) => {
+                        if (!mobileQuery.matches) return;
+                        const sidebar = document.getElementById("main-sidebar");
+                        if (!sidebar || !sidebar.classList.contains("mobile-drawer-open")) return;
+                        if (!sidebar.contains(e.target)) {
+                            e.preventDefault();
+                        }
+                    }, { passive: false });
+
+                    document.addEventListener("wheel", (e) => {
+                        if (!mobileQuery.matches) return;
+                        const sidebar = document.getElementById("main-sidebar");
+                        if (!sidebar || !sidebar.classList.contains("mobile-drawer-open")) return;
+                        if (!sidebar.contains(e.target)) {
+                            e.preventDefault();
+                        }
+                    }, { passive: false });
+
                     document.addEventListener("touchend", (e) => {
                         if (touchStartX === null || !e.changedTouches || e.changedTouches.length === 0) return;
                         const dx = e.changedTouches[0].clientX - touchStartX;
@@ -1274,7 +1296,7 @@ const finalSchema = schema || defaultSchema;
                         touchStartX = null;
                         touchStartY = null;
                         if (dx < -55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-                            window.closeMobileSidebar(true);
+                            window.closeMobileSidebar(false);
                         }
                     }, { passive: true });
 

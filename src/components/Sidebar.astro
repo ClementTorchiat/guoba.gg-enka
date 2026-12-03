@@ -18,12 +18,6 @@ const { currentPage = "?" } = Astro.props;
         <button id="sidebar-collapse-btn" onclick="window.toggleSidebarCollapse();" style="display: flex; align-items: center; justify-content: center; background: var(--bg-panel); border: none; border-radius: 8px; cursor: pointer; height: 76px; width: 50px; padding: 0; flex-shrink: 0; margin-left: 10px;" data-i18n-aria-label="ui.sidebar.collapse" aria-label="Réduire la barre latérale">
             <img src="/assets/simulator/icons/icon_arrow_down_white.svg" alt="" style="width: 14px; height: 14px; transform: rotate(90deg); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);" id="sidebar-collapse-icon" />
         </button>
-        <button type="button" id="mobile-sidebar-close" class="mobile-sidebar-close-btn" onclick="if(window.closeMobileSidebar) window.closeMobileSidebar();" data-i18n-aria-label="ui.mobile.closeMenu" aria-label="Fermer le menu">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-        </button>
     </div>
     <div class="sidebar-search">
         <form action="/" method="GET" class="search-container" id="sidebar-search-form" onsubmit="if(window.location.pathname === '/' || window.location.pathname === '') { event.preventDefault(); if(window.fetchUserData) window.fetchUserData(); }">

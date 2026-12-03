@@ -2206,10 +2206,10 @@ async function renderHome() {
 
     if (profiles.length === 0) {
         profilesContentHtml = `
-            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 80px 0;">
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 12px; margin: 80px 0;">
                 <img src="${ICON_BASE_PATH}icon_score.webp" alt="" style="width: 64px; height: 64px; margin-bottom: 20px; filter: grayscale(100%); opacity: 0.4;">
                 <h2 style="color: var(--text-primary); font-size: 24px; margin-bottom: 8px; font-weight: normal;">${t('home.empty')}</h2>
-                <p style="color: var(--text-grey); font-size: 14px;">${t('home.emptyHint')}</p>
+                <p style="color: var(--text-grey); font-size: 14px; margin: 0;">${t('home.emptyHint')}</p>
             </div>
         `;
     } else if (isDashboard) {

@@ -3446,17 +3446,6 @@ main {
 
 .mobile-sidebar-close-btn {
     display: none;
-    align-items: center;
-    justify-content: center;
-    background: var(--bg-panel);
-    color: var(--text-primary);
-    border: none;
-    border-radius: 8px;
-    width: 40px;
-    height: 40px;
-    cursor: pointer;
-    flex-shrink: 0;
-    margin-left: 10px;
 }
 
 .mobile-sidebar-backdrop {
@@ -3471,11 +3460,6 @@ main {
 @media (max-width: 1024px) {
     html {
         scroll-padding-top: 84px;
-    }
-
-    html.mobile-drawer-locked,
-    body.mobile-drawer-locked {
-        overflow: hidden !important;
     }
 
     body {
@@ -3539,22 +3523,43 @@ main {
         color: var(--text-primary);
         min-height: 44px;
         min-width: 0;
+        flex: 1 1 auto;
     }
 
     .mobile-topbar-brand img {
-        width: 38px;
-        height: 38px;
+        width: 44px;
+        height: 44px;
         border-radius: 8px;
         flex-shrink: 0;
         display: block;
     }
 
-    .mobile-topbar-brand span {
+    .mobile-topbar-brand-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+        gap: 4px;
+    }
+
+    .mobile-topbar-title {
         font-size: 19px;
+        line-height: 1.15;
         font-weight: normal;
         color: var(--text-primary);
         letter-spacing: 0.2px;
         white-space: nowrap;
+    }
+
+    .mobile-topbar-version {
+        margin: 0;
+        font-size: 11px;
+        line-height: 1.2;
+        color: var(--text-primary);
+        opacity: 0.6;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     #christmas-decorations,
@@ -3650,26 +3655,29 @@ main {
         z-index: 8999;
         background: rgba(0, 0, 0, 0.62);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.25s ease;
+        touch-action: none;
+        transition: opacity 0.25s ease, visibility 0s linear 0.25s;
     }
 
     .mobile-sidebar-backdrop.is-visible {
         opacity: 1;
+        visibility: visible;
         pointer-events: auto;
+        transition: opacity 0.25s ease, visibility 0s;
     }
 
     .sidebar {
         position: fixed;
         top: 0;
         left: 0;
-        bottom: 0;
         z-index: 9000;
         width: min(312px, 85vw);
-        height: 100svh;
-        padding: 12px;
+        height: 100dvh;
+        max-height: 100dvh;
+        padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px));
         background: var(--bg-base);
-        border-right: 1px solid var(--divider-subtle);
         box-shadow: 8px 0 32px rgba(0, 0, 0, 0.55);
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -3688,22 +3696,45 @@ main {
         display: none !important;
     }
 
-    .mobile-sidebar-close-btn {
-        display: inline-flex;
+    .sidebar-top-wrapper {
+        display: none !important;
     }
 
     .sidebar-title {
-        margin-top: 2px;
-        margin-left: 2px;
+        display: none;
     }
 
-    .sidebar-title img {
-        width: 44px;
-        height: 44px;
+    .mobile-sidebar-close-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        z-index: 9001;
+        width: 52px;
+        height: 52px;
+        border-radius: 10px;
+        border: none;
+        background: var(--bg-panel);
+        color: var(--text-primary);
+        cursor: pointer;
+        margin: 0;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.25s ease, visibility 0s linear 0.25s;
     }
 
-    .sidebar-title h2 {
-        font-size: 18px;
+    .mobile-sidebar-close-btn.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 0.25s ease, visibility 0s;
+    }
+
+    .mobile-sidebar-close-btn:active {
+        background: var(--bg-hover);
     }
 
     .sidebar-characters {
@@ -7813,7 +7844,7 @@ html:is([data-theme="celestia"], [data-theme="frostmoon"]) #home-title,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget h3,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-recent-header,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar-title h2,
-html:is([data-theme="celestia"], [data-theme="frostmoon"]) .mobile-topbar-brand span,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .mobile-topbar-brand .mobile-topbar-title,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .coaching-row h2,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) #advice-section-container h3,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-main-title,
@@ -7837,6 +7868,7 @@ html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar-static-nav,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .search-container,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) #sidebar-collapse-btn,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .mobile-topbar-btn,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .mobile-sidebar-close-btn,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .customization-bar,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .custom-select-menu,
@@ -8120,6 +8152,7 @@ html[data-theme="abyssal"] .sidebar-static-nav,
 html[data-theme="abyssal"] .search-container,
 html[data-theme="abyssal"] #sidebar-collapse-btn,
 html[data-theme="abyssal"] .mobile-topbar-btn,
+html[data-theme="abyssal"] .mobile-sidebar-close-btn,
 html[data-theme="abyssal"] .dash-widget,
 html[data-theme="abyssal"] .customization-bar,
 html[data-theme="abyssal"] .custom-select-menu,
@@ -8348,15 +8381,7 @@ html[data-theme="abyssal"] .user-account-login-container {
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
         border: none !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
-
-    html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-subnav-group {
-        box-shadow: inset 0 0 0 1px var(--theme-accent-hairline), 0 12px 32px rgba(4, 7, 15, 0.58);
-    }
-
-    html[data-theme="abyssal"] .roadmap-subnav-group {
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+        box-shadow: none !important;
     }
 
     .roadmap-subnav-item,
