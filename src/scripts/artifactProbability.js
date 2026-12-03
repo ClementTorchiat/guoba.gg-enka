@@ -38,6 +38,10 @@ export const SUBSTAT_SPAWN_WEIGHTS = {
 };
 
 const SCORE_QUANT_SCALE = 20; // Pas de quantification de 0.05 point
+const UPGRADE_DIST_CACHE = new Map();
+const MAX_UPGRADE_DIST_CACHE = 2000;
+const ELIXIR_CRAFT_CACHE = new Map();
+const MAX_ELIXIR_CRAFT_CACHE = 1500;
 
 /**
  * Retourne le poids de build effectif pour une statistique (avec fallback élémentaire).
@@ -113,6 +117,15 @@ export function computeExactUpgradeOutcomeDistribution(ptsPerMaxRoll, totalUpgra
         ptsPerMaxRoll[3] || 0
     ];
 
+    // Clé canonique (les paires [0,1] et [2,3] sont symétriques dans la loi)
+    const a0 = Math.max(pts[0], pts[1]);
+    const a1 = Math.min(pts[0], pts[1]);
+    const b0 = Math.max(pts[2], pts[3]);
+    const b1 = Math.min(pts[2], pts[3]);
+    const distCacheKey = `${Math.round(a0 * 1000)}:${Math.round(a1 * 1000)}:${Math.round(b0 * 1000)}:${Math.round(b1 * 1000)}:${N}:${G}`;
+    const cachedDist = UPGRADE_DIST_CACHE.get(distCacheKey);
+    if (cachedDist) return cachedDist;
+
     // 1. Probabilité exacte pour chaque total K d'upgrades sur les 2 substats verrouillées
     const probByChosenCount = new Map();
     for (let x = 0; x <= N; x++) {
@@ -182,6 +195,11 @@ export function computeExactUpgradeOutcomeDistribution(ptsPerMaxRoll, totalUpgra
             }
         }
     }
+
+    if (UPGRADE_DIST_CACHE.size >= MAX_UPGRADE_DIST_CACHE) {
+        UPGRADE_DIST_CACHE.clear();
+    }
+    UPGRADE_DIST_CACHE.set(distCacheKey, globalDist);
 
     return globalDist;
 }
@@ -343,6 +361,17 @@ export function computeElixirCraftMetrics({
     weights,
     curRawScore = 0
 }) {
+    const weightSig = weights
+        ? Object.keys(weights)
+            .filter(k => typeof weights[k] === 'number' && weights[k] > 0)
+            .sort()
+            .map(k => `${k}:${weights[k]}`)
+            .join(',')
+        : '';
+    const elixirCacheKey = `${slotType || ''}|${mainStatKey || ''}|${chosenSub1Key || ''}|${chosenSub2Key || ''}|${Number(curRawScore || 0).toFixed(2)}|${weightSig}`;
+    const cachedElixir = ELIXIR_CRAFT_CACHE.get(elixirCacheKey);
+    if (cachedElixir) return cachedElixir;
+
     const cost = ELIXIR_COSTS[slotType] || 1;
     const pts1 = getSubstatPointPerMaxRoll(chosenSub1Key, weights, 5);
     const pts2 = getSubstatPointPerMaxRoll(chosenSub2Key, weights, 5);
@@ -437,7 +466,7 @@ export function computeElixirCraftMetrics({
     const rawRoi = cost > 0 ? (deltaScoreRaw / cost) : 0;
     const roiComposite = parseFloat((rawRoi * (0.5 + 0.5 * (upgradeChancePct / 100)) * naturalRarityFactor).toFixed(1));
 
-    return {
+    const result = {
         cost,
         expectedScoreRaw: parseFloat(expectedScoreRaw.toFixed(1)),
         deltaScoreRaw: parseFloat(deltaScoreRaw.toFixed(1)),
@@ -449,4 +478,11 @@ export function computeElixirCraftMetrics({
         rawRoi: parseFloat(rawRoi.toFixed(2)),
         roiComposite
     };
+
+    if (ELIXIR_CRAFT_CACHE.size >= MAX_ELIXIR_CRAFT_CACHE) {
+        ELIXIR_CRAFT_CACHE.clear();
+    }
+    ELIXIR_CRAFT_CACHE.set(elixirCacheKey, result);
+
+    return result;
 }

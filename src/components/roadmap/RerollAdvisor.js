@@ -1,6 +1,6 @@
 // src/components/roadmap/RerollAdvisor.js
 import { t, LANG } from '../../scripts/i18n.js';
-import { calculateRerollMetrics, getDustSvg, renderRerollTierSelector } from '../advice/RerollAdvice.js';
+import { calculateRerollMetrics, getDustSvg, renderRerollTierSelector, renderMathInfoTooltipIcon, renderLockedSubstatsBadges } from '../advice/RerollAdvice.js';
 import { getLocalizedSetName, isBadMainStat } from './DomainPlanner.js';
 import { ICON_MAP, ICON_BASE_PATH } from '../../scripts/icons.js';
 import { getRerollGuaranteedTier, getRoadmapRerollBudget, getRoadmapRerollSort } from '../../stores/appStore.js';
@@ -106,7 +106,7 @@ export function getGlobalRerollRecommendations(
     return recommendations.slice(0, 6);
 }
 
-export function renderRerollAdvisor(
+export function renderRerollAdvisorInner(
     characters,
     focusCharNom = null,
     scopeFilter = (typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all'),
@@ -142,13 +142,13 @@ export function renderRerollAdvisor(
     ];
 
     return `
-        <div class="roadmap-card" style="display:flex; flex-direction:column; gap:16px;">
             <div style="display:flex; flex-direction:column; align-items:flex-start; gap:12px;">
                 <div>
                     <div style="display:flex; align-items:center; gap:8px;">
                         <h3 style="font-size:24px; font-weight:normal; color:var(--text-primary); margin:0;">
                             ${t('roadmap.reroll.title')}
                         </h3>
+                        ${renderMathInfoTooltipIcon('roadmap.reroll.mathTooltip')}
                     </div>
                     <p style="font-size:12px; color:var(--text-grey); margin:4px 0 0 0;">
                         ${t('roadmap.reroll.desc')}
@@ -220,7 +220,7 @@ export function renderRerollAdvisor(
                 <div class="roadmap-swaps-grid">
                     ${recs.map(rec => `
                         <div style="background:${rec.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${rec.isFocus ? '1px solid rgba(59,130,246,0.4)' : '1px solid rgba(255,255,255,0)'}; border-radius:10px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; box-sizing:border-box; min-width:0; height:100%;">
-                            <!-- Ligne 1 : Perso + Build + Coût + Verdict -->
+                            <!-- Ligne 1 : Perso + Build + Coût -->
                             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:8px; min-height:38px; box-sizing:border-box; gap:8px;">
                                 <div data-action="open-character-showcase"
                                      data-char-nom="${rec.persoNom.replace(/"/g, '&quot;')}"
@@ -234,6 +234,11 @@ export function renderRerollAdvisor(
                                             <span style="font-size:13px; font-weight:normal; color:${rec.isFocus ? '#60a5fa' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                                 ${rec.persoNom}
                                             </span>
+                                            ${rec.isFocus ? `
+                                                <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:rgba(59,130,246,0.2); color:#60a5fa; border:none; flex-shrink:0; white-space:nowrap;">
+                                                    ${t('roadmap.elixir.focusPriority')}
+                                                </span>
+                                            ` : ''}
                                         </div>
                                         <div style="font-size:10px; color:var(--text-grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:13px;">
                                             ${rec.buildName || '&nbsp;'}
@@ -244,9 +249,6 @@ export function renderRerollAdvisor(
                                 <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
                                     <span title="${t('roadmap.reroll.costLabel', rec.dustCost)}" style="font-size:10px; padding:2px 6px; border-radius:999px; background:var(--shadow-subtle); color:var(--text-grey); display:inline-flex; align-items:center; gap:3px; white-space:nowrap;">
                                         ${rec.dustCost}${getDustSvg(10)}
-                                    </span>
-                                    <span style="font-size:9px; font-weight:normal; padding:2px 7px; border-radius:4px; background:${rec.badgeBg}; color:${rec.badgeColor}; white-space:nowrap;">
-                                        ${rec.badgeText}
                                     </span>
                                 </div>
                             </div>
@@ -279,35 +281,33 @@ export function renderRerollAdvisor(
                                         <span style="color:var(--text-grey); font-size:10px;">${t('roadmap.reroll.lockSubstats')}</span>
                                         <span style="color:var(--status-success); font-size:10px;">${t('analysis.s6.expectedDelta', rec.expectedDeltaScore100)}</span>
                                     </div>
-                                    <div style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap; overflow:hidden;">
-                                        ${rec.targetSubs.map(sub => `
-                                            <span style="background:var(--status-info-bg); color:var(--status-info); padding:2px 6px; border-radius:4px; font-size:10px; font-weight:normal; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:50%;">
-                                                <img src="${ICON_BASE_PATH}${ICON_MAP[sub.key] || ICON_MAP['unknown']}" style="width:10px; height:10px; flex-shrink:0;" alt="">
-                                                <span style="overflow:hidden; text-overflow:ellipsis;">${sub.label}</span>
-                                            </span>
-                                        `).join('')}
-                                    </div>
+                                    ${renderLockedSubstatsBadges(rec.targetSubs)}
                                 </div>
                             </div>
 
-                            <!-- Ligne 3 : Chances de gain & Risque de perte -->
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                                <div style="display:flex; flex-direction:column; gap:3px;">
-                                    <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-grey);">
-                                        <span>${t('analysis.s6.gainPotential')}</span>
-                                        <span style="color:${rec.upgradeChance >= 55 ? 'var(--status-success)' : 'var(--text-primary)'};">${rec.upgradeChance}%</span>
+                            <!-- Ligne 3 : Verdict + Chances de gain & Risque de perte -->
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                <span style="display:block; text-align:center; font-size:10px; font-weight:normal; padding:3px 8px; border-radius:4px; background:${rec.badgeBg}; color:${rec.badgeColor}; border:1px solid color-mix(in srgb, ${rec.badgeColor} 25%, transparent); white-space:nowrap;">
+                                    ${rec.badgeText}
+                                </span>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div style="display:flex; flex-direction:column; gap:3px;">
+                                        <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-grey);">
+                                            <span>${t('analysis.s6.gainPotential')}</span>
+                                            <span style="color:${rec.upgradeChance >= 55 ? 'var(--status-success)' : 'var(--text-primary)'};">${rec.upgradeChance}%</span>
+                                        </div>
+                                        <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px; overflow:hidden;">
+                                            <div style="width:${rec.upgradeChance}%; height:100%; background:linear-gradient(90deg, #3b82f6, var(--status-success)); border-radius:2px;"></div>
+                                        </div>
                                     </div>
-                                    <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px; overflow:hidden;">
-                                        <div style="width:${rec.upgradeChance}%; height:100%; background:linear-gradient(90deg, #3b82f6, var(--status-success)); border-radius:2px;"></div>
-                                    </div>
-                                </div>
-                                <div style="display:flex; flex-direction:column; gap:3px;">
-                                    <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-grey);">
-                                        <span>${t('analysis.s6.lossRisk')}</span>
-                                        <span style="color:${rec.regressionRisk >= 60 ? 'var(--status-danger)' : 'var(--text-primary)'};">${rec.regressionRisk}%</span>
-                                    </div>
-                                    <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px; overflow:hidden;">
-                                        <div style="width:${rec.regressionRisk}%; height:100%; background:linear-gradient(90deg, var(--status-warning), var(--status-danger)); border-radius:2px;"></div>
+                                    <div style="display:flex; flex-direction:column; gap:3px;">
+                                        <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-grey);">
+                                            <span>${t('analysis.s6.lossRisk')}</span>
+                                            <span style="color:${rec.regressionRisk >= 60 ? 'var(--status-danger)' : 'var(--text-primary)'};">${rec.regressionRisk}%</span>
+                                        </div>
+                                        <div style="width:100%; height:4px; background:var(--shadow-subtle); border-radius:2px; overflow:hidden;">
+                                            <div style="width:${rec.regressionRisk}%; height:100%; background:linear-gradient(90deg, var(--status-warning), var(--status-danger)); border-radius:2px;"></div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -315,6 +315,20 @@ export function renderRerollAdvisor(
                     `).join('')}
                 </div>
             `}
+    `;
+}
+
+export function renderRerollAdvisor(
+    characters,
+    focusCharNom = null,
+    scopeFilter = (typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all'),
+    budgetFilter = getRoadmapRerollBudget(),
+    tier = getRerollGuaranteedTier(),
+    sortBy = getRoadmapRerollSort()
+) {
+    return `
+        <div id="roadmap-reroll-advisor" class="roadmap-card" style="display:flex; flex-direction:column; gap:16px;">
+            ${renderRerollAdvisorInner(characters, focusCharNom, scopeFilter, budgetFilter, tier, sortBy)}
         </div>
     `;
 }

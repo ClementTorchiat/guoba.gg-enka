@@ -1,6 +1,6 @@
 // src/components/advice/RerollSection.js
 import { t } from '../../scripts/i18n.js';
-import { calculateRerollMetrics, getDustSvg, renderRerollTierSelector } from './RerollAdvice.js';
+import { calculateRerollMetrics, getDustSvg, renderRerollTierSelector, renderMathInfoTooltipIcon, renderLockedSubstatsBadges } from './RerollAdvice.js';
 import { $selectedCharacter, getRerollGuaranteedTier, setRerollGuaranteedTier } from '../../stores/appStore.js';
 
 function renderRerollCardsHtml(persoObj, config, tier) {
@@ -35,6 +35,13 @@ function renderRerollCardsHtml(persoObj, config, tier) {
                             ${metrics.dustCost}${getDustSvg(10)}
                         </span>
                     </div>
+
+                    ${isApplicable && metrics.targetSubs.length > 0 ? `
+                        <div style="display:flex; flex-direction:column; gap:4px; background:var(--shadow-subtle); padding:6px 8px; border-radius:6px; margin-bottom:10px;">
+                            <span style="color:var(--text-grey); font-size:10px;">${t('roadmap.reroll.lockSubstats')}</span>
+                            ${renderLockedSubstatsBadges(metrics.targetSubs, { wrap: true })}
+                        </div>
+                    ` : ''}
 
                     <div style="margin-bottom:8px;">
                         <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-grey); margin-bottom: 4px;">
@@ -84,6 +91,7 @@ function renderRerollInnerHtml(persoObj, config, tier) {
                         <defs><clipPath id="clip0_976_912"><rect width="181.79" height="170.59" fill="var(--text-always-white)"/></clipPath></defs>
                     </svg>
                     ${t('analysis.s6.title')}
+                    ${renderMathInfoTooltipIcon('analysis.s6.mathTooltip')}
                 </h3>
                 <p style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin: 0;">${t('analysis.s6.desc')}</p>
             </div>

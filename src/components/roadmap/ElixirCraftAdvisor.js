@@ -11,6 +11,8 @@ import {
 } from '../../scripts/artifactProbability.js';
 import { ICON_MAP, ICON_BASE_PATH } from '../../scripts/icons.js';
 import SLOT_POSSIBLE_MAIN_STATS from '../../data/slot_possible_main_stats.json';
+import { getRoadmapElixirSort } from '../../stores/appStore.js';
+import { renderMathInfoTooltipIcon } from '../advice/RerollAdvice.js';
 
 const SLOT_ORDER = ['EQUIP_BRACER', 'EQUIP_NECKLACE', 'EQUIP_SHOES', 'EQUIP_RING', 'EQUIP_DRESS'];
 
@@ -78,7 +80,12 @@ export function getArtifactPieceIcon(setKey, slotType, characters = []) {
     return null;
 }
 
-export function getElixirCraftRecommendations(characters, focusCharNom = null, budgetFilter = 'all') {
+export function getElixirCraftRecommendations(
+    characters,
+    focusCharNom = null,
+    budgetFilter = 'all',
+    sortBy = getRoadmapElixirSort()
+) {
     if (!characters || characters.length === 0) return [];
 
     const recommendations = [];
@@ -251,17 +258,33 @@ export function getElixirCraftRecommendations(characters, focusCharNom = null, b
             const focusB = b.isFocus ? 1 : 0;
             if (focusA !== focusB) return focusB - focusA;
         }
+        if (sortBy === 'gain') {
+            if (b.deltaScore !== a.deltaScore) {
+                return b.deltaScore - a.deltaScore;
+            }
+            return b.roiComposite - a.roiComposite;
+        }
+        if (sortBy === 'safety') {
+            if (b.upgradeChance !== a.upgradeChance) {
+                return b.upgradeChance - a.upgradeChance;
+            }
+            if (b.deltaScore !== a.deltaScore) {
+                return b.deltaScore - a.deltaScore;
+            }
+            return b.roiComposite - a.roiComposite;
+        }
         return b.roiComposite - a.roiComposite;
     });
 
     return recommendations.slice(0, 6);
 }
 
-export function renderElixirCraftAdvisor(
+export function renderElixirCraftAdvisorInner(
     characters,
     focusCharNom = null,
     budgetFilter = (typeof window !== 'undefined' ? (window.roadmapElixirBudget || 'all') : 'all'),
-    scopeFilter = (typeof window !== 'undefined' ? (window.roadmapElixirScope || 'all') : 'all')
+    scopeFilter = (typeof window !== 'undefined' ? (window.roadmapElixirScope || 'all') : 'all'),
+    sortBy = getRoadmapElixirSort()
 ) {
     let targetCharacters = characters || [];
     if (scopeFilter === 'showcase') {
@@ -270,12 +293,18 @@ export function renderElixirCraftAdvisor(
         targetCharacters = targetCharacters.filter(c => c.isArchived);
     }
 
-    const recs = getElixirCraftRecommendations(targetCharacters, focusCharNom, budgetFilter);
+    const recs = getElixirCraftRecommendations(targetCharacters, focusCharNom, budgetFilter, sortBy);
 
     const scopes = [
         { key: 'all', label: t('roadmap.scope.all') },
         { key: 'showcase', label: t('roadmap.scope.showcase') },
         { key: 'reserve', label: t('roadmap.scope.reserve') }
+    ];
+
+    const sortOptions = [
+        { key: 'roi', label: t('roadmap.elixir.sort.roi'), hint: t('roadmap.elixir.sort.roiHint') },
+        { key: 'gain', label: t('roadmap.elixir.sort.gain'), hint: t('roadmap.elixir.sort.gainHint') },
+        { key: 'safety', label: t('roadmap.elixir.sort.safety'), hint: t('roadmap.elixir.sort.safetyHint') }
     ];
 
     const budgets = [
@@ -287,13 +316,13 @@ export function renderElixirCraftAdvisor(
     ];
 
     return `
-        <div class="roadmap-card" style="padding-top: 0; display:flex; flex-direction:column; gap:16px;">
             <div style="display:flex; flex-direction:column; align-items:flex-start; gap:12px;">
                 <div>
                     <div style="display:flex; align-items:center; gap:8px;">
                         <h3 style="font-size:24px; font-weight:normal; color:var(--text-primary); margin:0;">
                             ${t('roadmap.elixir.title')}
                         </h3>
+                        ${renderMathInfoTooltipIcon('roadmap.elixir.mathTooltip')}
                     </div>
                     <p style="font-size:12px; color:var(--text-grey); margin:4px 0 0 0;">
                         ${t('roadmap.elixir.desc')}
@@ -310,6 +339,23 @@ export function renderElixirCraftAdvisor(
                                     type="button"
                                     class="roadmap-segmented-item ${isSelected ? 'active' : ''}">
                                 <span>${s.label}</span>
+                            </button>
+                        `;
+    }).join('')}
+                    </div>
+
+                    <div style="width:1px; height:20px; background:var(--border-color);"></div>
+
+                    <div class="roadmap-segmented-group">
+                        ${sortOptions.map(opt => {
+        const isSelected = String(sortBy) === String(opt.key);
+        return `
+                            <button data-action="set-elixir-sort"
+                                    data-sort="${opt.key}"
+                                    type="button"
+                                    class="roadmap-segmented-item ${isSelected ? 'active' : ''}"
+                                    title="${opt.hint}">
+                                <span>${opt.label}</span>
                             </button>
                         `;
     }).join('')}
@@ -340,7 +386,7 @@ export function renderElixirCraftAdvisor(
                     ${t('roadmap.elixir.empty')}
                 </div>
             ` : `
-                <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap:12px;">
+                <div class="roadmap-swaps-grid">
                     ${recs.map(rec => {
                         const chanceColor = rec.upgradeChance >= 70
                             ? 'var(--status-success)'
@@ -445,6 +491,19 @@ export function renderElixirCraftAdvisor(
                     }).join('')}
                 </div>
             `}
+    `;
+}
+
+export function renderElixirCraftAdvisor(
+    characters,
+    focusCharNom = null,
+    budgetFilter = (typeof window !== 'undefined' ? (window.roadmapElixirBudget || 'all') : 'all'),
+    scopeFilter = (typeof window !== 'undefined' ? (window.roadmapElixirScope || 'all') : 'all'),
+    sortBy = getRoadmapElixirSort()
+) {
+    return `
+        <div id="roadmap-elixir-advisor" class="roadmap-card" style="padding-top: 0; display:flex; flex-direction:column; gap:16px;">
+            ${renderElixirCraftAdvisorInner(characters, focusCharNom, budgetFilter, scopeFilter, sortBy)}
         </div>
     `;
 }

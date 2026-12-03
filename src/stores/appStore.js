@@ -374,6 +374,9 @@ export const VALID_REROLL_BUDGETS = ['all', '1', '2'];
 export const ROADMAP_REROLL_SORT_KEY = 'guoba_roadmap_reroll_sort';
 export const VALID_REROLL_SORTS = ['roi', 'gain', 'safety'];
 
+export const ROADMAP_ELIXIR_SORT_KEY = 'guoba_roadmap_elixir_sort';
+export const VALID_ELIXIR_SORTS = ['roi', 'gain', 'safety'];
+
 function readInitialRerollTier() {
     const stored = parseInt(readStorage(REROLL_TIER_STORAGE_KEY), 10);
     return VALID_REROLL_TIERS.includes(stored) ? stored : DEFAULT_REROLL_TIER;
@@ -385,6 +388,9 @@ export const $roadmapRerollBudget = atom(
 );
 export const $roadmapRerollSort = atom(
     VALID_REROLL_SORTS.includes(readStorage(ROADMAP_REROLL_SORT_KEY)) ? readStorage(ROADMAP_REROLL_SORT_KEY) : 'roi'
+);
+export const $roadmapElixirSort = atom(
+    VALID_ELIXIR_SORTS.includes(readStorage(ROADMAP_ELIXIR_SORT_KEY)) ? readStorage(ROADMAP_ELIXIR_SORT_KEY) : 'roi'
 );
 
 export function getRerollGuaranteedTier() {
@@ -431,9 +437,26 @@ export function setRoadmapRerollSort(sort) {
     return valid;
 }
 
+export function getRoadmapElixirSort() {
+    if (typeof window !== 'undefined' && window.roadmapElixirSort && VALID_ELIXIR_SORTS.includes(String(window.roadmapElixirSort))) {
+        return String(window.roadmapElixirSort);
+    }
+    return $roadmapElixirSort.get();
+}
+
+export function setRoadmapElixirSort(sort) {
+    const str = String(sort);
+    const valid = VALID_ELIXIR_SORTS.includes(str) ? str : 'roi';
+    $roadmapElixirSort.set(valid);
+    if (typeof window !== 'undefined') window.roadmapElixirSort = valid;
+    writeStorage(ROADMAP_ELIXIR_SORT_KEY, valid);
+    return valid;
+}
+
 if (typeof window !== 'undefined') {
     window.roadmapRerollBudget = $roadmapRerollBudget.get();
     window.roadmapRerollSort = $roadmapRerollSort.get();
+    window.roadmapElixirSort = $roadmapElixirSort.get();
 }
 
 // ── Actions de mise à jour ───────────────────────────────────

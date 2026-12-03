@@ -12,7 +12,10 @@ import {
     computeElixirCraftMetrics
 } from '../src/scripts/artifactProbability.js';
 import { calculateRerollMetrics } from '../src/components/advice/RerollAdvice.js';
-import { getGlobalRerollRecommendations } from '../src/components/roadmap/RerollAdvisor.js';
+import { getGlobalRerollRecommendations, renderRerollAdvisor } from '../src/components/roadmap/RerollAdvisor.js';
+import { getElixirCraftRecommendations, renderElixirCraftAdvisor } from '../src/components/roadmap/ElixirCraftAdvisor.js';
+import { renderRerollSection } from '../src/components/advice/RerollSection.js';
+import { t, T } from '../src/scripts/i18n.js';
 
 const CRIT_DPS_CONFIG = {
     weights: {
@@ -263,5 +266,130 @@ describe('RerollAdvice — calculateRerollMetrics', () => {
         expect(byRoi[0].rerollScore).toBeGreaterThanOrEqual(byRoi[1].rerollScore);
         expect(byGain[0].expectedDeltaScore100).toBeGreaterThanOrEqual(byGain[1].expectedDeltaScore100);
         expect(bySafety[0].upgradeChance).toBeGreaterThanOrEqual(bySafety[1].upgradeChance);
+    });
+
+    it('renders a neutral second badge when a piece only has 1 useful substat, and hides it for 2 useful substats', () => {
+        const monoStatConfig = {
+            weights: {
+                hp_: 1,
+                hp: 0,
+                atk: 0,
+                def: 0,
+                def_: 0
+            },
+            idealMainStats: {
+                EQUIP_BRACER: ['hp']
+            }
+        };
+
+        const monoStatFlower = {
+            type: 'EQUIP_BRACER',
+            stars: 5,
+            level: 20,
+            setKey: 'TenacityOfTheMillelith',
+            mainStat: { key: 'hp', value: 4780 },
+            subStats: [
+                { key: 'hp_', value: 5.8 },     // 1 roll (only useful substat)
+                { key: 'atk', value: 56 },      // dead rolls
+                { key: 'def', value: 63 },      // dead rolls
+                { key: 'def_', value: 13.1 }    // dead rolls
+            ]
+        };
+
+        const htmlMono = renderRerollAdvisor([{
+            nom: 'Nilou',
+            charConfig: monoStatConfig,
+            artefacts: [monoStatFlower]
+        }], null, 'all', 'all', 2, 'roi');
+
+        expect(htmlMono).toContain('id="roadmap-reroll-advisor"');
+        expect(htmlMono).toContain(t('roadmap.reroll.freeSubstat'));
+        expect(htmlMono).toContain('var(--status-neutral-bg)');
+
+        const dualStatFlower = {
+            type: 'EQUIP_BRACER',
+            stars: 5,
+            level: 20,
+            setKey: 'EmblemOfSeveredFate',
+            mainStat: { key: 'hp', value: 4780 },
+            subStats: [
+                { key: 'critRate_', value: 3.9 },
+                { key: 'critDMG_', value: 7.8 },
+                { key: 'hp', value: 1196 },
+                { key: 'def', value: 63 }
+            ]
+        };
+
+        const htmlDual = renderRerollAdvisor([{
+            nom: 'Tester',
+            charConfig: CRIT_DPS_CONFIG,
+            artefacts: [dualStatFlower]
+        }], null, 'all', 'all', 2, 'roi');
+
+        expect(htmlDual).toContain('id="roadmap-reroll-advisor"');
+        expect(htmlDual).not.toContain(`>${t('roadmap.reroll.freeSubstat')}<`);
+    });
+
+    it('sorts Elixir craft recommendations by roi, expected gain, or safety and renders isolated container', () => {
+        const chars = [{
+            nom: 'ElixirTester',
+            charConfig: {
+                ...CRIT_DPS_CONFIG,
+                bestSets: ['EmblemOfSeveredFate']
+            },
+            artefacts: [
+                { type: 'EQUIP_BRACER', stars: 5, level: 20, score: 50, rawScore: 28, setKey: 'EmblemOfSeveredFate', mainStat: { key: 'hp', value: 4780 }, subStats: [] },
+                { type: 'EQUIP_NECKLACE', stars: 5, level: 20, score: 35, rawScore: 18, setKey: 'EmblemOfSeveredFate', mainStat: { key: 'atk', value: 311 }, subStats: [] },
+                { type: 'EQUIP_SHOES', stars: 5, level: 20, score: 25, rawScore: 12, setKey: 'EmblemOfSeveredFate', mainStat: { key: 'atk_', value: 46.6 }, subStats: [] },
+                { type: 'EQUIP_RING', stars: 5, level: 20, score: 20, rawScore: 10, setKey: 'EmblemOfSeveredFate', mainStat: { key: 'pyro_dmg_', value: 46.6 }, subStats: [] },
+                { type: 'EQUIP_DRESS', stars: 5, level: 20, score: 45, rawScore: 24, setKey: 'EmblemOfSeveredFate', mainStat: { key: 'critRate_', value: 31.1 }, subStats: [] }
+            ]
+        }];
+
+        const byRoi = getElixirCraftRecommendations(chars, null, 'all', 'roi');
+        const byGain = getElixirCraftRecommendations(chars, null, 'all', 'gain');
+        const bySafety = getElixirCraftRecommendations(chars, null, 'all', 'safety');
+
+        expect(byRoi.length).toBeGreaterThanOrEqual(3);
+        expect(byRoi[0].roiComposite).toBeGreaterThanOrEqual(byRoi[1].roiComposite);
+        expect(byGain[0].deltaScore).toBeGreaterThanOrEqual(byGain[1].deltaScore);
+        expect(bySafety[0].upgradeChance).toBeGreaterThanOrEqual(bySafety[1].upgradeChance);
+
+        const html = renderElixirCraftAdvisor(chars, null, 'all', 'all', 'safety');
+        expect(html).toContain('id="roadmap-elixir-advisor"');
+        expect(html).toContain('data-action="set-elixir-sort"');
+        expect(html).toContain('data-sort="safety"');
+        expect(html).toContain("window.t('roadmap.elixir.mathTooltip')");
+
+        const rerollGlobalHtml = renderRerollAdvisor(chars, null, 'all', 'all', 2, 'roi');
+        expect(rerollGlobalHtml).toContain("window.t('roadmap.reroll.mathTooltip')");
+
+        const rerollSimHtml = renderRerollSection(chars[0], chars[0].charConfig);
+        expect(rerollSimHtml).toContain("window.t('analysis.s6.mathTooltip')");
+
+        const rerollSimWithSubsHtml = renderRerollSection({
+            nom: 'SimTester',
+            artefacts: [{
+                type: 'EQUIP_BRACER',
+                stars: 5,
+                level: 20,
+                score: 40,
+                mainStat: { key: 'hp', value: 4780 },
+                subStats: [
+                    { key: 'critRate_', value: 3.9 },
+                    { key: 'critDMG_', value: 7.8 },
+                    { key: 'hp', value: 1196 },
+                    { key: 'def', value: 63 }
+                ]
+            }]
+        }, CRIT_DPS_CONFIG);
+        expect(rerollSimWithSubsHtml).toContain(t('roadmap.reroll.lockSubstats'));
+        expect(rerollSimWithSubsHtml).toContain(t('stat.critRate_'));
+        expect(rerollSimWithSubsHtml).toContain(t('stat.critDMG_'));
+
+        for (const key of ['roadmap.elixir.mathTooltip', 'roadmap.reroll.mathTooltip', 'analysis.s6.mathTooltip']) {
+            expect(T.fr[key]).toBeTruthy();
+            expect(T.en[key]).toBeTruthy();
+        }
     });
 });

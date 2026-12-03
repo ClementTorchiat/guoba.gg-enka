@@ -8,9 +8,9 @@ import { renderDomainPlanner, TARGET_GRADE_OPTIONS, DEFAULT_TARGET_GRADE, TARGET
 import { getGradeColor } from '../../scripts/scoring.js';
 import { renderStrongboxAdvisor } from './StrongboxAdvisor.js';
 import { renderWorstPiecesAudit } from './WorstPiecesAudit.js';
-import { renderElixirCraftAdvisor } from './ElixirCraftAdvisor.js';
+import { renderElixirCraftAdvisor, renderElixirCraftAdvisorInner } from './ElixirCraftAdvisor.js';
 import { renderNextGradeAdvisor } from './NextGradeAdvisor.js';
-import { renderRerollAdvisor } from './RerollAdvisor.js';
+import { renderRerollAdvisor, renderRerollAdvisorInner } from './RerollAdvisor.js';
 import { renderTeamAdvisor } from './TeamAdvisor.js';
 import { renderBestPiecesShowcase } from './BestPiecesShowcase.js';
 import { renderDailyFarmingRoadmap, renderFarmingAccountTotalBadge } from './DailyFarmingRoadmap.js';
@@ -24,9 +24,14 @@ import {
     setRoadmapFocusCharState,
     getRoadmapFocusChar,
     getRoadmapTargetGrade,
+    getRerollGuaranteedTier,
     setRerollGuaranteedTier,
+    getRoadmapRerollBudget,
     setRoadmapRerollBudget,
-    setRoadmapRerollSort
+    getRoadmapRerollSort,
+    setRoadmapRerollSort,
+    getRoadmapElixirSort,
+    setRoadmapElixirSort
 } from '../../stores/appStore.js';
 
 let cachedRoadmapCharacters = [];
@@ -50,6 +55,49 @@ function rerenderCurrentRoadmap() {
             getActiveRoadmapFamily()
         );
     }
+}
+
+function rerenderElixirAdvisorSection() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    if (chars.length === 0) return;
+
+    const elixirRoot = document.getElementById('roadmap-elixir-advisor');
+    if (elixirRoot) {
+        elixirRoot.innerHTML = renderElixirCraftAdvisorInner(
+            chars,
+            getRoadmapFocusChar(),
+            typeof window !== 'undefined' ? (window.roadmapElixirBudget || 'all') : 'all',
+            typeof window !== 'undefined' ? (window.roadmapElixirScope || 'all') : 'all',
+            getRoadmapElixirSort()
+        );
+        return;
+    }
+
+    rerenderCurrentRoadmap();
+}
+
+function rerenderRerollAdvisorSection() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    if (chars.length === 0) return;
+
+    const rerollRoot = document.getElementById('roadmap-reroll-advisor');
+    if (rerollRoot) {
+        rerollRoot.innerHTML = renderRerollAdvisorInner(
+            chars,
+            getRoadmapFocusChar(),
+            typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all',
+            getRoadmapRerollBudget(),
+            getRerollGuaranteedTier(),
+            getRoadmapRerollSort()
+        );
+        return;
+    }
+
+    rerenderCurrentRoadmap();
 }
 
 if (typeof window !== 'undefined') {
@@ -280,13 +328,9 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const budget = elixirBudgetBtn.getAttribute('data-budget') || 'all';
-                window.roadmapElixirBudget = budget;
-                const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                    ? cachedRoadmapCharacters
-                    : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                const container = document.getElementById('main-container');
-                if (container && chars.length > 0) {
-                    container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
+                if (String(window.roadmapElixirBudget || 'all') !== String(budget)) {
+                    window.roadmapElixirBudget = budget;
+                    rerenderElixirAdvisorSection();
                 }
                 return;
             }
@@ -296,15 +340,21 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const scope = setElixirScopeBtn.getAttribute('data-scope') || 'all';
-                if (window.roadmapElixirScope !== scope) {
+                if ((window.roadmapElixirScope || 'all') !== scope) {
                     window.roadmapElixirScope = scope;
-                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                        ? cachedRoadmapCharacters
-                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                    const container = document.getElementById('main-container');
-                    if (container && chars.length > 0) {
-                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                    }
+                    rerenderElixirAdvisorSection();
+                }
+                return;
+            }
+
+            const setElixirSortBtn = e.target.closest('[data-action="set-elixir-sort"]');
+            if (setElixirSortBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const sort = setElixirSortBtn.getAttribute('data-sort') || 'roi';
+                if (String(getRoadmapElixirSort()) !== String(sort)) {
+                    setRoadmapElixirSort(sort);
+                    rerenderElixirAdvisorSection();
                 }
                 return;
             }
@@ -332,9 +382,9 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const scope = setRerollScopeBtn.getAttribute('data-scope') || 'all';
-                if (window.roadmapRerollScope !== scope) {
+                if ((window.roadmapRerollScope || 'all') !== scope) {
                     window.roadmapRerollScope = scope;
-                    rerenderCurrentRoadmap();
+                    rerenderRerollAdvisorSection();
                 }
                 return;
             }
@@ -344,8 +394,10 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const budget = setRerollBudgetBtn.getAttribute('data-budget') || 'all';
-                setRoadmapRerollBudget(budget);
-                rerenderCurrentRoadmap();
+                if (String(getRoadmapRerollBudget()) !== String(budget)) {
+                    setRoadmapRerollBudget(budget);
+                    rerenderRerollAdvisorSection();
+                }
                 return;
             }
 
@@ -354,8 +406,10 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const tier = parseInt(setRerollTierBtn.getAttribute('data-tier') || '2', 10);
-                setRerollGuaranteedTier(tier);
-                rerenderCurrentRoadmap();
+                if (Number(getRerollGuaranteedTier()) !== tier) {
+                    setRerollGuaranteedTier(tier);
+                    rerenderRerollAdvisorSection();
+                }
                 return;
             }
 
@@ -364,8 +418,10 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const sort = setRerollSortBtn.getAttribute('data-sort') || 'roi';
-                setRoadmapRerollSort(sort);
-                rerenderCurrentRoadmap();
+                if (String(getRoadmapRerollSort()) !== String(sort)) {
+                    setRoadmapRerollSort(sort);
+                    rerenderRerollAdvisorSection();
+                }
                 return;
             }
 
