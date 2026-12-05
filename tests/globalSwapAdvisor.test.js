@@ -3,8 +3,14 @@ import {
     findGlobalProfitableSwaps,
     renderGlobalSwapAdvisor,
     respectsCritConstraint,
-    respectsERConstraint
+    respectsERConstraint,
+    analyzeCritImpact,
+    analyzeERImpact
 } from '../src/components/roadmap/GlobalSwapAdvisor.js';
+import {
+    getAllCrossCheckAdvice,
+    renderCrossCheckAdvice
+} from '../src/components/advice/CrossCheckAdvice.js';
 import { calculateCharacterScore } from '../src/scripts/scoring.js';
 import { t } from '../src/scripts/i18n.js';
 
@@ -167,5 +173,142 @@ describe('GlobalSwapAdvisor — findGlobalProfitableSwaps & filter UI', () => {
         expect(defaultHtml).toContain('data-action="toggle-swaps-respect-crit"');
         expect(defaultHtml).toContain('data-action="toggle-swaps-respect-er"');
         expect(defaultHtml).not.toContain('roadmap-filter-btn active');
+    });
+});
+
+describe('CrossCheckAdvice — alignment with GlobalSwapAdvisor & CRIT/ER badges', () => {
+    it('matches GlobalSwapAdvisor on Albedo/Furina/Escoffier (shows <10pt win-win on Furina, rejects set/heavy-loss Escoffier)', () => {
+        const albedo = buildChar({
+            nom: 'Albedo',
+            weights: { critRate_: 1, critDMG_: 1, def_: 1 },
+            bestSets: ['GoldenTroupe:4'],
+            goblet: makeArt('EQUIP_RING', 'GoldenTroupe', { key: 'geo_dmg_', value: 46.6 }, [{ key: 'critRate_', value: 7.0 }])
+        });
+        albedo.artefacts[4] = makeArt('EQUIP_DRESS', 'GoldenTroupe', { key: 'critRate_', value: 31.1 }, [
+            { key: 'hp_', value: 15.0 },
+            { key: 'critDMG_', value: 7.0 }
+        ]);
+        albedo.setsCounter = { GoldenTroupe: 5 };
+        albedo.evaluation = calculateCharacterScore(albedo, { ...albedo.charConfig, ...albedo.activeBuild });
+
+        const furina = buildChar({
+            nom: 'Furina',
+            weights: { critRate_: 1, critDMG_: 1, hp_: 1 },
+            bestSets: ['GoldenTroupe:4'],
+            goblet: makeArt('EQUIP_RING', 'GoldenTroupe', { key: 'hp_', value: 46.6 }, [{ key: 'critRate_', value: 7.0 }])
+        });
+        furina.artefacts[4] = makeArt('EQUIP_DRESS', 'GoldenTroupe', { key: 'critRate_', value: 31.1 }, [
+            { key: 'def_', value: 18.0 },
+            { key: 'critDMG_', value: 18.0 }
+        ]);
+        furina.setsCounter = { GoldenTroupe: 5 };
+        furina.evaluation = calculateCharacterScore(furina, { ...furina.charConfig, ...furina.activeBuild });
+
+        // Escoffier has an even bigger crit circlet for Albedo, but would lose > 5 pts taking Albedo's HP% circlet
+        const escoffier = buildChar({
+            nom: 'Escoffier',
+            weights: { critRate_: 1, critDMG_: 1, atk_: 1 },
+            bestSets: ['GoldenTroupe:4'],
+            goblet: makeArt('EQUIP_RING', 'GoldenTroupe', { key: 'cryo_dmg_', value: 46.6 }, [{ key: 'critRate_', value: 7.0 }])
+        });
+        escoffier.artefacts[4] = makeArt('EQUIP_DRESS', 'GoldenTroupe', { key: 'critRate_', value: 31.1 }, [
+            { key: 'def_', value: 20.0 },
+            { key: 'critDMG_', value: 28.0 },
+            { key: 'atk_', value: 10.0 }
+        ]);
+        escoffier.setsCounter = { GoldenTroupe: 5 };
+        escoffier.evaluation = calculateCharacterScore(escoffier, { ...escoffier.charConfig, ...escoffier.activeBuild });
+
+        const roster = [albedo, furina, escoffier];
+
+        // GlobalSwapAdvisor picks Albedo <-> Furina (and rejects Albedo <-> Escoffier because Escoffier loses heavily)
+        const globalSwaps = findGlobalProfitableSwaps(roster);
+        const circletSwaps = globalSwaps.filter(s => s.slotType === 'EQUIP_DRESS');
+        expect(circletSwaps.some(s => s.charA.nom === 'Albedo' && s.charB.nom === 'Furina')).toBe(true);
+        expect(circletSwaps.some(s => s.charA.nom === 'Albedo' && s.charB.nom === 'Escoffier')).toBe(false);
+
+        // CrossCheck on Albedo picks Furina (NOT Escoffier!)
+        const albedoChecks = getAllCrossCheckAdvice(0, roster);
+        expect(albedoChecks[4]).not.toBeNull();
+        expect(albedoChecks[4].otherCharName).toBe('Furina');
+        expect(albedoChecks[4].deltaCurr).toBeGreaterThan(0);
+        expect(albedoChecks[4].deltaOther).toBeGreaterThan(0);
+
+        // CrossCheck on Furina ALSO surfaces Albedo even though Furina's gain is < 10 pts
+        const furinaChecks = getAllCrossCheckAdvice(1, roster);
+        expect(furinaChecks[4]).not.toBeNull();
+        expect(furinaChecks[4].otherCharName).toBe('Albedo');
+        expect(furinaChecks[4].deltaCurr).toBeLessThan(10);
+        expect(furinaChecks[4].deltaCurr).toBeGreaterThan(0);
+    });
+
+    it('detects Flower swaps even when hp mainStat weight is 0', () => {
+        const charA = buildChar({
+            nom: 'CharA',
+            weights: { critRate_: 1, critDMG_: 1, def_: 1, hp: 0 },
+            goblet: makeArt('EQUIP_RING', 'GoldenTroupe', { key: 'geo_dmg_', value: 46.6 }, [])
+        });
+        charA.artefacts[0] = makeArt('EQUIP_BRACER', 'GoldenTroupe', { key: 'hp', value: 4780 }, [
+            { key: 'hp_', value: 18.0 },
+            { key: 'critRate_', value: 7.0 }
+        ]);
+        charA.evaluation = calculateCharacterScore(charA, { ...charA.charConfig, ...charA.activeBuild });
+
+        const charB = buildChar({
+            nom: 'CharB',
+            weights: { critRate_: 1, critDMG_: 1, hp_: 1, hp: 0 },
+            goblet: makeArt('EQUIP_RING', 'GoldenTroupe', { key: 'hydro_dmg_', value: 46.6 }, [])
+        });
+        charB.artefacts[0] = makeArt('EQUIP_BRACER', 'GoldenTroupe', { key: 'hp', value: 4780 }, [
+            { key: 'def_', value: 20.0 },
+            { key: 'critRate_', value: 7.0 }
+        ]);
+        charB.evaluation = calculateCharacterScore(charB, { ...charB.charConfig, ...charB.activeBuild });
+
+        const checks = getAllCrossCheckAdvice(0, [charA, charB]);
+        expect(checks[0]).not.toBeNull();
+        expect(checks[0].slotType).toBe('EQUIP_BRACER');
+        expect(checks[0].otherCharName).toBe('CharB');
+    });
+
+    it('renders dual character scores and CRIT/ER impact badges in CrossCheckAdvice HTML', () => {
+        const furina = buildChar({
+            nom: 'Furina',
+            weights: { critRate_: 1, critDMG_: 1, hp_: 1, enerRech_: 0.5 },
+            er_req: 180,
+            buffedStats: { cr: 94, cd: 190, er: 175 },
+            goblet: makeArt('EQUIP_RING', 'OffSet1', { key: 'hp_', value: 46.6 }, [
+                { key: 'enerRech_', value: 16.0 },
+                { key: 'def_', value: 32.0 },
+                { key: 'critDMG_', value: 7.0 }
+            ])
+        });
+        const albedo = buildChar({
+            nom: 'Albedo',
+            weights: { critRate_: 1, critDMG_: 1, def_: 1 },
+            er_req: 100,
+            buffedStats: { cr: 80, cd: 160, er: 115 },
+            goblet: makeArt('EQUIP_RING', 'OffSet2', { key: 'hp_', value: 46.6 }, [
+                { key: 'critRate_', value: 12.0 },
+                { key: 'critDMG_', value: 12.0 }
+            ])
+        });
+
+        const html = renderCrossCheckAdvice(0, [furina, albedo]);
+        expect(html).toContain('Furina');
+        expect(html).toContain('Albedo');
+        expect(html).toContain('pts net');
+        expect(html).toContain(t('analysis.s3.swap.badgeOvercap'));
+        expect(html).toContain(t('analysis.s3.swap.badgeERLow'));
+        expect(html).toContain('border-top:2px solid var(--status-danger)');
+
+        // From Albedo's perspective, the badges explicitly mention Furina in parentheses
+        const albedoHtml = renderCrossCheckAdvice(1, [furina, albedo]);
+        expect(albedoHtml).toContain(`${t('analysis.s3.swap.badgeOvercap')} (Furina)`);
+        expect(albedoHtml).toContain(`${t('analysis.s3.swap.badgeERLow')} (Furina)`);
+
+        // Positive impact analyzers
+        expect(analyzeCritImpact({ baseStats: null }, { cr: 106, cd: 200 }, { cr: 101, cd: 210 }, { weights: { critRate_: 1, critDMG_: 1 } })?.kind).toBe('crit-overcap-reduced');
+        expect(analyzeERImpact({ activeBuild: { er_req: 180 } }, { er: 155 }, { er: 172 })?.kind).toBe('er-better');
     });
 });

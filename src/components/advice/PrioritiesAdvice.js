@@ -112,7 +112,7 @@ export function renderPrioritiesAdvice(persoObj) {
                         </div>
                         
                         <div style="display:flex; align-items:center; gap: 8px;">
-                            <span style="font-size:10px; padding:2px 6px; border-radius:4px; background:${difficulty.bg || 'var(--status-neutral-bg)'}; color:${difficulty.color}; border: 1px solid color-mix(in srgb, ${difficulty.color} 30%, transparent); cursor:pointer;"
+                            <span style="font-size:10px; padding:2px 6px; border-radius:4px; background:${difficulty.bg || 'var(--status-neutral-bg)'}; color:${difficulty.color}; border:none; cursor:pointer;"
                                   onmouseenter="showGlobalTooltip(this, '${tooltipDifficulty}', '${difficulty.color}')"
                                   onmouseleave="hideGlobalTooltip()">${difficulty.label}</span>
                             

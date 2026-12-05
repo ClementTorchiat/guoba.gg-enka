@@ -34,7 +34,7 @@ function buildSwappedBuffedStats(char, oldArt, newArt) {
     };
 }
 
-function getCritRatioSeverity(cr, marginal) {
+export function getCritRatioSeverity(cr, marginal) {
     const rCR = Math.round(cr * 10) / 10;
     if (rCR > 100) return 3;
     if (rCR < 60 && marginal.crGainPct > marginal.cdGainPct * 1.2) return 2;
@@ -49,61 +49,160 @@ function getCritImbalanceRatio(marginal) {
     return lo > 0 ? hi / lo : Infinity;
 }
 
-export function respectsCritConstraint(char, oldStats, newStats, config) {
-    if (!oldStats || !newStats) return true;
+export function analyzeCritImpact(char, oldStats, newStats, config) {
+    if (!oldStats || !newStats) return null;
     const oldMarginal = computeMarginalRollGains(oldStats, config, char.baseStats || null);
-    if (!oldMarginal.usesCrit) return true;
+    if (!oldMarginal.usesCrit) return null;
 
     const oldCR = Math.max(0, Number(oldStats.cr ?? 5));
     const oldCD = Math.max(0, Number(oldStats.cd ?? 50));
     const newCR = Math.max(0, Number(newStats.cr ?? 5));
     const newCD = Math.max(0, Number(newStats.cd ?? 50));
 
-    if (Math.abs(newCR - oldCR) < 0.05 && Math.abs(newCD - oldCD) < 0.05) return true;
+    if (Math.abs(newCR - oldCR) < 0.05 && Math.abs(newCD - oldCD) < 0.05) return null;
 
-    // 1. Overcap TC (> 100%) : ne pas créer ni aggraver un overcap
+    const oldRoundedCR = Math.round(oldCR * 10) / 10;
     const newRoundedCR = Math.round(newCR * 10) / 10;
+
+    // 1. Création ou aggravation d'un overcap TC (> 100%)
     if (newRoundedCR > 100 && newCR > oldCR + 0.05) {
-        return false;
+        return { kind: 'crit-overcap', tone: 'danger', oldCR, newCR, oldCD, newCD };
     }
 
-    // 2. Ratio TC/DC via computeMarginalRollGains (seuils exacts de CritAdvice)
     const newMarginal = computeMarginalRollGains(newStats, config, char.baseStats || null);
     const oldSev = getCritRatioSeverity(oldCR, oldMarginal);
     const newSev = getCritRatioSeverity(newCR, newMarginal);
 
+    // 2. Dégradation du ratio TC/DC
     if (newSev > oldSev) {
-        return false;
+        return { kind: 'crit-ratio-worse', tone: 'warning', oldCR, newCR, oldCD, newCD };
     }
-
     if (newSev > 0 && newSev < 3 && newSev === oldSev) {
         const oldImbalance = getCritImbalanceRatio(oldMarginal);
         const newImbalance = getCritImbalanceRatio(newMarginal);
         if (newImbalance > oldImbalance + 0.03) {
-            return false;
+            return { kind: 'crit-ratio-worse', tone: 'warning', oldCR, newCR, oldCD, newCD };
         }
     }
 
-    return true;
+    // 3. Réduction d'un overcap TC existant
+    if (oldRoundedCR > 100 && newCR < oldCR - 0.05) {
+        return { kind: 'crit-overcap-reduced', tone: 'success', oldCR, newCR, oldCD, newCD };
+    }
+
+    // 4. Amélioration franche d'un ratio TC/DC déséquilibré
+    if (newSev < oldSev) {
+        return { kind: 'crit-ratio-better', tone: 'success', oldCR, newCR, oldCD, newCD };
+    }
+
+    return null;
 }
 
-export function respectsERConstraint(char, oldStats, newStats) {
-    if (!oldStats || !newStats) return true;
+export function respectsCritConstraint(char, oldStats, newStats, config) {
+    const impact = analyzeCritImpact(char, oldStats, newStats, config);
+    return !impact || (impact.kind !== 'crit-overcap' && impact.kind !== 'crit-ratio-worse');
+}
+
+export function analyzeERImpact(char, oldStats, newStats) {
+    if (!oldStats || !newStats) return null;
     const targetER = (char.activeBuild && char.activeBuild.er_req) ? Number(char.activeBuild.er_req) : 100;
-    if (!targetER || targetER <= 100) return true;
+    if (!targetER || targetER <= 100) return null;
 
     const oldER = Number(oldStats.er) || 100;
     const newER = Number(newStats.er) || 100;
 
-    if (newER >= oldER - 0.05) return true;
+    if (Math.abs(newER - oldER) < 0.05) return null;
 
     // Réutilise exactement la tolérance de -10% définie dans ERAdvice.js
+    const oldAdvice = getERAdvice(oldER, targetER);
     const newAdvice = getERAdvice(newER, targetER);
-    if (newAdvice && newAdvice.type === 'warning') {
-        return false;
+
+    if (newER < oldER - 0.05 && newAdvice && newAdvice.type === 'warning') {
+        return { kind: 'er-low', tone: 'danger', oldER, newER, targetER };
     }
 
-    return true;
+    if (newER > oldER + 0.5 && oldAdvice && oldAdvice.type === 'warning') {
+        return { kind: 'er-better', tone: 'success', oldER, newER, targetER };
+    }
+
+    return null;
+}
+
+export function respectsERConstraint(char, oldStats, newStats) {
+    const impact = analyzeERImpact(char, oldStats, newStats);
+    return !impact || impact.kind !== 'er-low';
+}
+
+export function evaluateArtifactSwap(charA, charB, slotType) {
+    if (!charA?.artefacts || !charB?.artefacts) return null;
+
+    const artIndexA = charA.artefacts.findIndex(a => a.type === slotType);
+    const artIndexB = charB.artefacts.findIndex(a => a.type === slotType);
+    if (artIndexA === -1 || artIndexB === -1) return null;
+
+    const artA = charA.artefacts[artIndexA];
+    const artB = charB.artefacts[artIndexB];
+
+    if (!artA?.mainStat || !artB?.mainStat || artA.mainStat.key !== artB.mainStat.key) return null;
+
+    if (artA.setKey && artB.setKey !== artA.setKey) {
+        const countA = (charA.setsCounter && charA.setsCounter[artA.setKey]) || 0;
+        if (countA === 4 || countA === 2) return null;
+    }
+
+    if (artB.setKey && artA.setKey !== artB.setKey) {
+        const countB = (charB.setsCounter && charB.setsCounter[artB.setKey]) || 0;
+        if (countB === 4 || countB === 2) return null;
+    }
+
+    const configA = { ...(charA.charConfig || {}), ...(charA.activeBuild || {}) };
+    const configB = { ...(charB.charConfig || {}), ...(charB.activeBuild || {}) };
+    const scoreA_orig = charA.evaluation?.score || 0;
+    const scoreB_orig = charB.evaluation?.score || 0;
+
+    // Échange A prend B, B prend A (avec mise à jour des stats CR/CD/ER simulées)
+    const fakeArtsA = charA.artefacts.map(a => ({ ...a }));
+    fakeArtsA[artIndexA] = JSON.parse(JSON.stringify(artB));
+    const newBuffedA = buildSwappedBuffedStats(charA, artA, artB);
+    const fakePersoA = newBuffedA
+        ? { ...charA, artefacts: fakeArtsA, buffedStats: newBuffedA }
+        : { ...charA, artefacts: fakeArtsA };
+    const evalA_new = calculateCharacterScore(fakePersoA, configA);
+
+    const fakeArtsB = charB.artefacts.map(b => ({ ...b }));
+    fakeArtsB[artIndexB] = JSON.parse(JSON.stringify(artA));
+    const newBuffedB = buildSwappedBuffedStats(charB, artB, artA);
+    const fakePersoB = newBuffedB
+        ? { ...charB, artefacts: fakeArtsB, buffedStats: newBuffedB }
+        : { ...charB, artefacts: fakeArtsB };
+    const evalB_new = calculateCharacterScore(fakePersoB, configB);
+
+    const deltaA = Math.round((evalA_new.score - scoreA_orig) * 10) / 10;
+    const deltaB = Math.round((evalB_new.score - scoreB_orig) * 10) / 10;
+    const netGain = Math.round((deltaA + deltaB) * 10) / 10;
+
+    // On ne garde que les swaps qui créent un gain net réel sans détruire l'un des deux personnages
+    if (!(netGain >= 2.0 && (deltaA > 0 || deltaB > 0) && deltaA >= -5 && deltaB >= -5)) {
+        return null;
+    }
+
+    return {
+        artA,
+        artB,
+        scoredArtBForA: fakeArtsA[artIndexA],
+        scoredArtAForB: fakeArtsB[artIndexB],
+        configA,
+        configB,
+        scoreA_orig,
+        scoreB_orig,
+        evalA_new,
+        evalB_new,
+        deltaA,
+        deltaB,
+        netGain,
+        newBuffedA,
+        newBuffedB
+    };
 }
 
 export function getActiveSwapFilters() {
@@ -131,85 +230,47 @@ export function findGlobalProfitableSwaps(characters, focusCharNom = null, filte
     for (let i = 0; i < characters.length; i++) {
         const charA = characters[i];
         if (!charA.artefacts || charA.artefacts.length === 0) continue;
-        const configA = { ...(charA.charConfig || {}), ...(charA.activeBuild || {}) };
-        const scoreA_orig = charA.evaluation?.score || 0;
 
         for (let j = i + 1; j < characters.length; j++) {
             const charB = characters[j];
             if (!charB.artefacts || charB.artefacts.length === 0) continue;
-            const configB = { ...(charB.charConfig || {}), ...(charB.activeBuild || {}) };
-            const scoreB_orig = charB.evaluation?.score || 0;
 
             SLOT_ORDER.forEach(slotType => {
-                const artIndexA = charA.artefacts.findIndex(a => a.type === slotType);
-                const artIndexB = charB.artefacts.findIndex(a => a.type === slotType);
-                if (artIndexA === -1 || artIndexB === -1) return;
+                const res = evaluateArtifactSwap(charA, charB, slotType);
+                if (!res) return;
 
-                const artA = charA.artefacts[artIndexA];
-                const artB = charB.artefacts[artIndexB];
+                const {
+                    artA, artB, configA, configB,
+                    scoreA_orig, scoreB_orig, evalA_new, evalB_new,
+                    deltaA, deltaB, netGain, newBuffedA, newBuffedB
+                } = res;
 
-                if (artA.mainStat.key !== artB.mainStat.key) return;
-
-                if (artA.setKey && artB.setKey !== artA.setKey) {
-                    const countA = (charA.setsCounter && charA.setsCounter[artA.setKey]) || 0;
-                    if (countA === 4 || countA === 2) return;
-                }
-
-                if (artB.setKey && artA.setKey !== artB.setKey) {
-                    const countB = (charB.setsCounter && charB.setsCounter[artB.setKey]) || 0;
-                    if (countB === 4 || countB === 2) return;
-                }
-
-                // Échange A prend B, B prend A (avec mise à jour des stats CR/CD/ER simulées)
-                const fakeArtsA = charA.artefacts.map(a => ({ ...a }));
-                fakeArtsA[artIndexA] = JSON.parse(JSON.stringify(artB));
-                const newBuffedA = buildSwappedBuffedStats(charA, artA, artB);
-                const fakePersoA = newBuffedA
-                    ? { ...charA, artefacts: fakeArtsA, buffedStats: newBuffedA }
-                    : { ...charA, artefacts: fakeArtsA };
-                const evalA_new = calculateCharacterScore(fakePersoA, configA);
-
-                const fakeArtsB = charB.artefacts.map(b => ({ ...b }));
-                fakeArtsB[artIndexB] = JSON.parse(JSON.stringify(artA));
-                const newBuffedB = buildSwappedBuffedStats(charB, artB, artA);
-                const fakePersoB = newBuffedB
-                    ? { ...charB, artefacts: fakeArtsB, buffedStats: newBuffedB }
-                    : { ...charB, artefacts: fakeArtsB };
-                const evalB_new = calculateCharacterScore(fakePersoB, configB);
-
-                const deltaA = Math.round((evalA_new.score - scoreA_orig) * 10) / 10;
-                const deltaB = Math.round((evalB_new.score - scoreB_orig) * 10) / 10;
-                const netGain = Math.round((deltaA + deltaB) * 10) / 10;
+                if (noLoss && (deltaA < 0 || deltaB < 0)) return;
+                if (respectCrit && (
+                    !respectsCritConstraint(charA, charA.buffedStats, newBuffedA, configA) ||
+                    !respectsCritConstraint(charB, charB.buffedStats, newBuffedB, configB)
+                )) return;
+                if (respectER && (
+                    !respectsERConstraint(charA, charA.buffedStats, newBuffedA) ||
+                    !respectsERConstraint(charB, charB.buffedStats, newBuffedB)
+                )) return;
 
                 const isFocusInvolved = focusCharNom && (charA.nom === focusCharNom || charB.nom === focusCharNom);
                 const isFocusGain = focusCharNom && ((charA.nom === focusCharNom && deltaA > 0) || (charB.nom === focusCharNom && deltaB > 0));
 
-                // On ne garde que les swaps qui créent un gain net réel sans détruire l'un des deux personnages
-                if (netGain >= 2.0 && (deltaA > 0 || deltaB > 0) && deltaA >= -5 && deltaB >= -5) {
-                    if (noLoss && (deltaA < 0 || deltaB < 0)) return;
-                    if (respectCrit && (
-                        !respectsCritConstraint(charA, charA.buffedStats, newBuffedA, configA) ||
-                        !respectsCritConstraint(charB, charB.buffedStats, newBuffedB, configB)
-                    )) return;
-                    if (respectER && (
-                        !respectsERConstraint(charA, charA.buffedStats, newBuffedA) ||
-                        !respectsERConstraint(charB, charB.buffedStats, newBuffedB)
-                    )) return;
-
-                    const setA_name = artA.setName || getLocalizedSetName(artA.setKey, characters) || '';
-                    const setB_name = artB.setName || getLocalizedSetName(artB.setKey, characters) || '';
-                    swapOpportunities.push({
-                        charA: { nom: charA.nom, image: charA.image ? charA.image.replace(/_Side_/g, '_').replace(/Side_/g, '') : '', delta: deltaA, oldScore: scoreA_orig, newScore: evalA_new.score, isFocus: focusCharNom && charA.nom === focusCharNom },
-                        charB: { nom: charB.nom, image: charB.image ? charB.image.replace(/_Side_/g, '_').replace(/Side_/g, '') : '', delta: deltaB, oldScore: scoreB_orig, newScore: evalB_new.score, isFocus: focusCharNom && charB.nom === focusCharNom },
-                        slotType,
-                        slotName: t('artifact.' + slotType),
-                        artA: { name: setA_name, setName: setA_name, icon: artA.icon, mainStat: artA.mainStat, score: artA.score },
-                        artB: { name: setB_name, setName: setB_name, icon: artB.icon, mainStat: artB.mainStat, score: artB.score },
-                        netGain,
-                        isFocusInvolved,
-                        isFocusGain
-                    });
-                }
+                const setA_name = artA.setName || getLocalizedSetName(artA.setKey, characters) || '';
+                const setB_name = artB.setName || getLocalizedSetName(artB.setKey, characters) || '';
+                swapOpportunities.push({
+                    charA: { nom: charA.nom, image: charA.image ? charA.image.replace(/_Side_/g, '_').replace(/Side_/g, '') : '', delta: deltaA, oldScore: scoreA_orig, newScore: evalA_new.score, isFocus: focusCharNom && charA.nom === focusCharNom },
+                    charB: { nom: charB.nom, image: charB.image ? charB.image.replace(/_Side_/g, '_').replace(/Side_/g, '') : '', delta: deltaB, oldScore: scoreB_orig, newScore: evalB_new.score, isFocus: focusCharNom && charB.nom === focusCharNom },
+                    slotType,
+                    slotName: t('artifact.' + slotType),
+                    artA: { name: setA_name, setName: setA_name, icon: artA.icon, mainStat: artA.mainStat, score: artA.score },
+                    artB: { name: setB_name, setName: setB_name, icon: artB.icon, mainStat: artB.mainStat, score: artB.score },
+                    netGain,
+                    isFocusInvolved,
+                    isFocusGain
+                });
             });
         }
     }
