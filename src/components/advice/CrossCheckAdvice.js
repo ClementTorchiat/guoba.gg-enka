@@ -183,25 +183,10 @@ function getBadgeStyle(tone) {
 
 export function renderCrossCheckAdvice(charIndex, characters = null) {
     const crossChecks = getAllCrossCheckAdvice(charIndex, characters);
-    const hasAnySwap = crossChecks.some(s => s !== null);
-    if (!hasAnySwap) return '';
+    const activeSwaps = crossChecks.filter(Boolean);
+    if (activeSwaps.length === 0) return '';
 
-    const SLOT_NAMES = [
-        t('artifact.EQUIP_BRACER'),
-        t('artifact.EQUIP_NECKLACE'),
-        t('artifact.EQUIP_SHOES'),
-        t('artifact.EQUIP_RING'),
-        t('artifact.EQUIP_DRESS')
-    ];
-
-    const cards = crossChecks.map((swap, idx) => {
-        if (!swap) {
-            return `
-                <div class="advice-crosscheck-card" style="flex: 1; min-width: 200px; background:var(--bg-panel); border-radius:8px; padding:11px; display:flex; flex-direction:column; gap:9px; border-top:2px solid #3a3b42; box-sizing:border-box; opacity:0.4; align-items:center; justify-content:center; min-height:160px;">
-                    <div style="font-size:22px; color:#444;">✗</div>
-                    <p style="font-size:11px; color:#888; text-align:center; line-height:1.5; margin:0;">${t('analysis.s3.noSwapOn', SLOT_NAMES[idx])}</p>
-                </div>`;
-        }
+    const cards = activeSwaps.map(swap => {
 
         const deltasHtml = swap.deltas.map(d => `
             <div style="display:flex; align-items:center; gap:5px; font-size:11px; color:${d.delta > 0 ? 'var(--status-success)' : 'var(--status-danger)'};">
@@ -238,7 +223,7 @@ export function renderCrossCheckAdvice(charIndex, characters = null) {
         const openOtherTooltip = t('roadmap.rankings.cardTooltip', swap.otherCharName).replace(/"/g, '&quot;');
 
         return `
-            <div class="advice-crosscheck-card" style="flex: 1; min-width: 210px; background:var(--bg-panel); border-radius:8px; padding:11px; display:flex; flex-direction:column; justify-content:space-between; gap:9px; border-top:2px solid ${borderTopColor}; box-sizing:border-box;">
+            <div class="advice-crosscheck-card" style="min-width:0; background:var(--bg-panel); border-radius:8px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:9px; border-top:2px solid ${borderTopColor}; box-sizing:border-box;">
                 <div style="display:flex; flex-direction:column; gap:9px;">
                     <!-- En-tête : Emplacement / Set + Gain net -->
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; min-width:0;">
@@ -252,25 +237,27 @@ export function renderCrossCheckAdvice(charIndex, characters = null) {
                     </div>
 
                     <!-- Visuel d'échange -->
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:2px 4px;">
+                    <div style="display:flex; align-items:center; gap:12px; padding:8px 14px; background:var(--shadow-subtle); border-radius:6px;">
                         <div style="position:relative; flex-shrink:0;">
-                            <img src="${swap.currArt.icon || ''}" alt="${swap.slotName}" style="width:48px; height:48px; border-radius:8px; background-color:var(--shadow-subtle); object-fit:contain;">
+                            <img src="${swap.currArt.icon || ''}" alt="${swap.slotName}" style="width:48px; height:48px; border-radius:8px; background-color:var(--bg-panel); object-fit:contain;">
                             <img src="${swap.currCharIcon}" alt="${swap.currCharName}" style="position:absolute; bottom:-4px; right:-4px; width:26px; height:26px; border-radius:50%; border:1.5px solid var(--bg-panel); object-fit:cover; background:var(--bg-panel);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                         </div>
-                        <svg style="width:16px; height:16px; color:var(--text-grey); opacity:0.85; flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                        </svg>
+                        <div style="flex:1; height:1px; background:var(--divider-subtle);"></div>
+                        <div style="width:28px; height:28px; border-radius:50%; background:var(--bg-panel); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <svg style="width:15px; height:15px; color:var(--text-grey); opacity:0.9;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
+                        </div>
+                        <div style="flex:1; height:1px; background:var(--divider-subtle);"></div>
                         <div style="position:relative; flex-shrink:0; cursor:pointer;"
                              role="button"
                              tabindex="0"
                              title="${openOtherTooltip}"
                              onclick="${openOtherJs}">
-                            <img src="${swap.newArt.icon || ''}" alt="${swap.slotName}" style="width:48px; height:48px; border-radius:8px; background-color:var(--shadow-subtle); object-fit:contain;">
+                            <img src="${swap.newArt.icon || ''}" alt="${swap.slotName}" style="width:48px; height:48px; border-radius:8px; background-color:var(--bg-panel); object-fit:contain;">
                             <img src="${swap.otherCharIcon}" alt="${swap.otherCharName}" style="position:absolute; bottom:-4px; right:-4px; width:26px; height:26px; border-radius:50%; border:1.5px solid var(--bg-panel); object-fit:cover; background:var(--bg-panel);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                         </div>
                     </div>
-
-                    <div style="width:100%; height:1px; background:var(--divider-subtle);"></div>
 
                     <!-- Deltas de sous-stats -->
                     <div style="display:flex; flex-direction:column; gap:4px;">${deltasHtml}</div>
@@ -307,7 +294,7 @@ export function renderCrossCheckAdvice(charIndex, characters = null) {
             <p style="font-size:12px; color:var(--text-grey); text-transform:uppercase; letter-spacing:0.05em; margin:0;">${t('analysis.s3.p3.title')}</p>
             <p style="font-size: 14px; color:#ccc; line-height: 1.5; margin:0;">${t('analysis.s3.swap.desc')}</p>
         </div>
-        <div class="advice-crosscheck-row" style="grid-column:1/-1; width:100%; box-sizing:border-box; display:flex; flex-wrap:nowrap; gap:15px; overflow-x:auto;">
+        <div class="advice-crosscheck-row" style="grid-column:1/-1; width:100%; box-sizing:border-box; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:15px;">
             ${cards.join('')}
         </div>
     `;

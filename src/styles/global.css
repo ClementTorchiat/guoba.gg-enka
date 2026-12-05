@@ -4017,7 +4017,8 @@ main {
     }
 
     .advice-grid-4,
-    .advice-grid-3 {
+    .advice-grid-3,
+    .advice-crosscheck-row {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 14px !important;
     }
@@ -4557,8 +4558,8 @@ main {
 
     .advice-crosscheck-row {
         display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 10px !important;
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
         overflow-x: visible !important;
     }
 
