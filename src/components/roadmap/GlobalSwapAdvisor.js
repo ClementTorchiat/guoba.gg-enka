@@ -2,9 +2,128 @@
 import { t } from '../../scripts/i18n.js';
 import { calculateCharacterScore } from '../../scripts/scoring.js';
 import { getLocalizedSetName } from './DomainPlanner.js';
+import { computeMarginalRollGains } from '../advice/CritAdvice.js';
+import { getERAdvice } from '../advice/ERAdvice.js';
 
-export function findGlobalProfitableSwaps(characters, focusCharNom = null) {
+function getArtifactStatValue(art, statKey) {
+    if (!art) return 0;
+    let total = 0;
+    if (art.mainStat && art.mainStat.key === statKey) {
+        total += Number(art.mainStat.value) || 0;
+    }
+    if (Array.isArray(art.subStats)) {
+        for (const sub of art.subStats) {
+            if (sub && sub.key === statKey) {
+                total += Number(sub.value) || 0;
+            }
+        }
+    }
+    return total;
+}
+
+function buildSwappedBuffedStats(char, oldArt, newArt) {
+    if (!char?.buffedStats) return null;
+    const deltaCR = getArtifactStatValue(newArt, 'critRate_') - getArtifactStatValue(oldArt, 'critRate_');
+    const deltaCD = getArtifactStatValue(newArt, 'critDMG_') - getArtifactStatValue(oldArt, 'critDMG_');
+    const deltaER = getArtifactStatValue(newArt, 'enerRech_') - getArtifactStatValue(oldArt, 'enerRech_');
+    return {
+        ...char.buffedStats,
+        cr: Math.max(0, (Number(char.buffedStats.cr) || 0) + deltaCR),
+        cd: Math.max(0, (Number(char.buffedStats.cd) || 0) + deltaCD),
+        er: Math.max(0, (Number(char.buffedStats.er) || 100) + deltaER)
+    };
+}
+
+function getCritRatioSeverity(cr, marginal) {
+    const rCR = Math.round(cr * 10) / 10;
+    if (rCR > 100) return 3;
+    if (rCR < 60 && marginal.crGainPct > marginal.cdGainPct * 1.2) return 2;
+    if (marginal.crGainPct > marginal.cdGainPct * 1.15) return rCR < 65 ? 2 : 1;
+    if (marginal.cdGainPct > marginal.crGainPct * 1.15) return rCR < 80 ? 1 : 0;
+    return 0;
+}
+
+function getCritImbalanceRatio(marginal) {
+    const hi = Math.max(marginal.crGainPct, marginal.cdGainPct);
+    const lo = Math.min(marginal.crGainPct, marginal.cdGainPct);
+    return lo > 0 ? hi / lo : Infinity;
+}
+
+export function respectsCritConstraint(char, oldStats, newStats, config) {
+    if (!oldStats || !newStats) return true;
+    const oldMarginal = computeMarginalRollGains(oldStats, config, char.baseStats || null);
+    if (!oldMarginal.usesCrit) return true;
+
+    const oldCR = Math.max(0, Number(oldStats.cr ?? 5));
+    const oldCD = Math.max(0, Number(oldStats.cd ?? 50));
+    const newCR = Math.max(0, Number(newStats.cr ?? 5));
+    const newCD = Math.max(0, Number(newStats.cd ?? 50));
+
+    if (Math.abs(newCR - oldCR) < 0.05 && Math.abs(newCD - oldCD) < 0.05) return true;
+
+    // 1. Overcap TC (> 100%) : ne pas créer ni aggraver un overcap
+    const newRoundedCR = Math.round(newCR * 10) / 10;
+    if (newRoundedCR > 100 && newCR > oldCR + 0.05) {
+        return false;
+    }
+
+    // 2. Ratio TC/DC via computeMarginalRollGains (seuils exacts de CritAdvice)
+    const newMarginal = computeMarginalRollGains(newStats, config, char.baseStats || null);
+    const oldSev = getCritRatioSeverity(oldCR, oldMarginal);
+    const newSev = getCritRatioSeverity(newCR, newMarginal);
+
+    if (newSev > oldSev) {
+        return false;
+    }
+
+    if (newSev > 0 && newSev < 3 && newSev === oldSev) {
+        const oldImbalance = getCritImbalanceRatio(oldMarginal);
+        const newImbalance = getCritImbalanceRatio(newMarginal);
+        if (newImbalance > oldImbalance + 0.03) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+export function respectsERConstraint(char, oldStats, newStats) {
+    if (!oldStats || !newStats) return true;
+    const targetER = (char.activeBuild && char.activeBuild.er_req) ? Number(char.activeBuild.er_req) : 100;
+    if (!targetER || targetER <= 100) return true;
+
+    const oldER = Number(oldStats.er) || 100;
+    const newER = Number(newStats.er) || 100;
+
+    if (newER >= oldER - 0.05) return true;
+
+    // Réutilise exactement la tolérance de -10% définie dans ERAdvice.js
+    const newAdvice = getERAdvice(newER, targetER);
+    if (newAdvice && newAdvice.type === 'warning') {
+        return false;
+    }
+
+    return true;
+}
+
+export function getActiveSwapFilters() {
+    if (typeof window === 'undefined') {
+        return { noLoss: false, respectCrit: false, respectER: false };
+    }
+    return {
+        noLoss: !!window.roadmapSwapsNoLoss,
+        respectCrit: !!window.roadmapSwapsRespectCrit,
+        respectER: !!window.roadmapSwapsRespectER
+    };
+}
+
+export function findGlobalProfitableSwaps(characters, focusCharNom = null, filters = null) {
     if (!characters || characters.length < 2) return [];
+
+    const activeFilters = filters || { noLoss: false, respectCrit: false, respectER: false };
+    const noLoss = !!activeFilters.noLoss;
+    const respectCrit = !!activeFilters.respectCrit;
+    const respectER = !!activeFilters.respectER;
 
     const SLOT_ORDER = ["EQUIP_BRACER", "EQUIP_NECKLACE", "EQUIP_SHOES", "EQUIP_RING", "EQUIP_DRESS"];
     const swapOpportunities = [];
@@ -41,15 +160,21 @@ export function findGlobalProfitableSwaps(characters, focusCharNom = null) {
                     if (countB === 4 || countB === 2) return;
                 }
 
-                // Échange A prend B, B prend A
+                // Échange A prend B, B prend A (avec mise à jour des stats CR/CD/ER simulées)
                 const fakeArtsA = charA.artefacts.map(a => ({ ...a }));
                 fakeArtsA[artIndexA] = JSON.parse(JSON.stringify(artB));
-                const fakePersoA = { ...charA, artefacts: fakeArtsA };
+                const newBuffedA = buildSwappedBuffedStats(charA, artA, artB);
+                const fakePersoA = newBuffedA
+                    ? { ...charA, artefacts: fakeArtsA, buffedStats: newBuffedA }
+                    : { ...charA, artefacts: fakeArtsA };
                 const evalA_new = calculateCharacterScore(fakePersoA, configA);
 
                 const fakeArtsB = charB.artefacts.map(b => ({ ...b }));
                 fakeArtsB[artIndexB] = JSON.parse(JSON.stringify(artA));
-                const fakePersoB = { ...charB, artefacts: fakeArtsB };
+                const newBuffedB = buildSwappedBuffedStats(charB, artB, artA);
+                const fakePersoB = newBuffedB
+                    ? { ...charB, artefacts: fakeArtsB, buffedStats: newBuffedB }
+                    : { ...charB, artefacts: fakeArtsB };
                 const evalB_new = calculateCharacterScore(fakePersoB, configB);
 
                 const deltaA = Math.round((evalA_new.score - scoreA_orig) * 10) / 10;
@@ -61,6 +186,16 @@ export function findGlobalProfitableSwaps(characters, focusCharNom = null) {
 
                 // On ne garde que les swaps qui créent un gain net réel sans détruire l'un des deux personnages
                 if (netGain >= 2.0 && (deltaA > 0 || deltaB > 0) && deltaA >= -5 && deltaB >= -5) {
+                    if (noLoss && (deltaA < 0 || deltaB < 0)) return;
+                    if (respectCrit && (
+                        !respectsCritConstraint(charA, charA.buffedStats, newBuffedA, configA) ||
+                        !respectsCritConstraint(charB, charB.buffedStats, newBuffedB, configB)
+                    )) return;
+                    if (respectER && (
+                        !respectsERConstraint(charA, charA.buffedStats, newBuffedA) ||
+                        !respectsERConstraint(charB, charB.buffedStats, newBuffedB)
+                    )) return;
+
                     const setA_name = artA.setName || getLocalizedSetName(artA.setKey, characters) || '';
                     const setB_name = artB.setName || getLocalizedSetName(artB.setKey, characters) || '';
                     swapOpportunities.push({
@@ -89,29 +224,64 @@ export function findGlobalProfitableSwaps(characters, focusCharNom = null) {
     return swapOpportunities;
 }
 
-export function renderGlobalSwapAdvisor(characters, focusCharNom = null) {
-    const swaps = findGlobalProfitableSwaps(characters, focusCharNom);
+const CHECK_ICON_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+export function renderGlobalSwapAdvisorInner(characters, focusCharNom = null, filters = null) {
+    const activeFilters = filters || getActiveSwapFilters();
+    const hasActiveFilters = activeFilters.noLoss || activeFilters.respectCrit || activeFilters.respectER;
+
+    const swaps = findGlobalProfitableSwaps(characters, focusCharNom, activeFilters);
+    const unfilteredCount = (swaps.length === 0 && hasActiveFilters)
+        ? findGlobalProfitableSwaps(characters, focusCharNom, { noLoss: false, respectCrit: false, respectER: false }).length
+        : 0;
 
     const isExpanded = typeof window !== 'undefined' ? !!window.roadmapSwapsExpanded : false;
     const shouldShowToggle = swaps.length > 6;
     const visibleSwaps = (!isExpanded && shouldShowToggle) ? swaps.slice(0, 6) : swaps;
 
     return `
-        <div class="roadmap-card" style="display:flex; flex-direction:column; gap:16px;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px;">
                 <div>
                     <div style="display:flex; align-items:center; gap:8px;">
                         <h3 style="font-size:24px; font-weight:normal; color:var(--text-primary); margin:0;">${t('roadmap.swaps.title')}</h3>
                     </div>
                     <p style="font-size:12px; color:var(--text-grey); margin:4px 0 0 0;">${t('roadmap.swaps.desc')}</p>
                 </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <button data-action="toggle-swaps-no-loss"
+                            type="button"
+                            class="roadmap-filter-btn ${activeFilters.noLoss ? 'active' : ''}"
+                            title="${t('roadmap.swaps.filterNoLossTooltip').replace(/"/g, '&quot;')}">
+                        ${activeFilters.noLoss ? CHECK_ICON_SVG : ''}
+                        <span>${t('roadmap.swaps.filterNoLoss')}</span>
+                    </button>
+                    <button data-action="toggle-swaps-respect-crit"
+                            type="button"
+                            class="roadmap-filter-btn ${activeFilters.respectCrit ? 'active' : ''}"
+                            title="${t('roadmap.swaps.filterRespectCritTooltip').replace(/"/g, '&quot;')}">
+                        ${activeFilters.respectCrit ? CHECK_ICON_SVG : ''}
+                        <span>${t('roadmap.swaps.filterRespectCrit')}</span>
+                    </button>
+                    <button data-action="toggle-swaps-respect-er"
+                            type="button"
+                            class="roadmap-filter-btn ${activeFilters.respectER ? 'active' : ''}"
+                            title="${t('roadmap.swaps.filterRespectERTooltip').replace(/"/g, '&quot;')}">
+                        ${activeFilters.respectER ? CHECK_ICON_SVG : ''}
+                        <span>${t('roadmap.swaps.filterRespectER')}</span>
+                    </button>
+                </div>
             </div>
 
-            ${swaps.length === 0 ? `
+            ${swaps.length === 0 ? (unfilteredCount > 0 ? `
+                <div style="padding:20px; background:var(--bg-panel); border:1px dashed var(--border-color); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px;">
+                    <span style="font-size:13px; color:var(--text-primary);">${t('roadmap.swaps.noFilteredSwaps')}</span>
+                    <span style="font-size:11px; color:var(--text-grey);">${t('roadmap.swaps.hiddenByFilters', unfilteredCount)}</span>
+                </div>
+            ` : `
                 <div style="padding:16px; background:var(--status-success-bg); border:1px dashed color-mix(in srgb, var(--status-success) 30%, transparent); border-radius:8px; color:var(--status-success); font-size:13px; text-align:center;">
                     ${t('roadmap.swaps.noSwaps')}
                 </div>
-            ` : `
+            `) : `
                 <div class="roadmap-swaps-grid">
                     ${visibleSwaps.map(swap => {
         const setA = swap.artA.setName;
@@ -213,6 +383,13 @@ export function renderGlobalSwapAdvisor(characters, focusCharNom = null) {
                     </div>
                 ` : ''}
             `}
+    `;
+}
+
+export function renderGlobalSwapAdvisor(characters, focusCharNom = null, filters = null) {
+    return `
+        <div id="roadmap-global-swap-advisor" class="roadmap-card" style="display:flex; flex-direction:column; gap:16px;">
+            ${renderGlobalSwapAdvisorInner(characters, focusCharNom, filters)}
         </div>
     `;
 }

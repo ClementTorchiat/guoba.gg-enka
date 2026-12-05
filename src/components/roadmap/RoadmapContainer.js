@@ -3,7 +3,7 @@ import { t } from '../../scripts/i18n.js';
 import { renderRankingsSummary } from './RankingsSummary.js';
 import { renderMaturityBarometer } from './MaturityBarometer.js';
 import { renderQuickWinsPlan } from './QuickWinsPlan.js';
-import { renderGlobalSwapAdvisor } from './GlobalSwapAdvisor.js';
+import { renderGlobalSwapAdvisor, renderGlobalSwapAdvisorInner } from './GlobalSwapAdvisor.js';
 import { renderDomainPlanner, renderDomainPlannerInner, TARGET_GRADE_OPTIONS, DEFAULT_TARGET_GRADE, TARGET_GRADE_STORAGE_KEY, getSavedTargetGrade } from './DomainPlanner.js';
 import { getGradeColor } from '../../scripts/scoring.js';
 import { renderStrongboxAdvisor, renderStrongboxAdvisorInner } from './StrongboxAdvisor.js';
@@ -55,6 +55,24 @@ function rerenderCurrentRoadmap() {
             getActiveRoadmapFamily()
         );
     }
+}
+
+function rerenderGlobalSwapAdvisorSection() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    if (chars.length === 0) return;
+
+    const swapsRoot = document.getElementById('roadmap-global-swap-advisor');
+    if (swapsRoot) {
+        swapsRoot.innerHTML = renderGlobalSwapAdvisorInner(
+            chars,
+            getRoadmapFocusChar()
+        );
+        return;
+    }
+
+    rerenderCurrentRoadmap();
 }
 
 function rerenderStrongboxAdvisorSection() {
@@ -543,13 +561,34 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 window.roadmapSwapsExpanded = !window.roadmapSwapsExpanded;
-                const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                    ? cachedRoadmapCharacters
-                    : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                const container = document.getElementById('main-container');
-                if (container && chars.length > 0) {
-                    container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                }
+                rerenderGlobalSwapAdvisorSection();
+                return;
+            }
+
+            const toggleSwapsNoLossBtn = e.target.closest('[data-action="toggle-swaps-no-loss"]');
+            if (toggleSwapsNoLossBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.roadmapSwapsNoLoss = !window.roadmapSwapsNoLoss;
+                rerenderGlobalSwapAdvisorSection();
+                return;
+            }
+
+            const toggleSwapsRespectCritBtn = e.target.closest('[data-action="toggle-swaps-respect-crit"]');
+            if (toggleSwapsRespectCritBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.roadmapSwapsRespectCrit = !window.roadmapSwapsRespectCrit;
+                rerenderGlobalSwapAdvisorSection();
+                return;
+            }
+
+            const toggleSwapsRespectERBtn = e.target.closest('[data-action="toggle-swaps-respect-er"]');
+            if (toggleSwapsRespectERBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.roadmapSwapsRespectER = !window.roadmapSwapsRespectER;
+                rerenderGlobalSwapAdvisorSection();
                 return;
             }
 

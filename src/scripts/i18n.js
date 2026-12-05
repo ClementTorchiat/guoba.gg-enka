@@ -1220,7 +1220,7 @@ export const T = {
 
         // Module 3 : Optimiseur de Swaps Croisés
         "roadmap.swaps.title": "Optimiseur de Swaps Croisés",
-        "roadmap.swaps.desc": "Réallocations immédiates d'artéfacts entre vos personnages pour maximiser le score total du compte sans dépenser de résine.",
+        "roadmap.swaps.desc": "Échanges immédiats d'artéfacts entre vos personnages à 0 résine. Activez les 3 filtres pour ne garder que des gains directs sans compromis (aucune perte, ratio CRIT et ER préservés).",
         "roadmap.swaps.netGain": (gain) => `Gain net vitrine : +${gain} pts`,
         "roadmap.swaps.noSwaps": "Aucune permutation profitable détectée : vos artéfacts sont déjà distribués de manière optimale !",
         "roadmap.swaps.swapPiece": (charA, charB, pieceName) => `Échanger la ${pieceName} entre ${charA} et ${charB}`,
@@ -1228,6 +1228,14 @@ export const T = {
         "roadmap.swaps.focusGain": (char) => `Gain pour ${char}`,
         "roadmap.swaps.showAll": (c) => `Tout voir (${c} permutations)`,
         "roadmap.swaps.showLess": "Voir moins",
+        "roadmap.swaps.filterNoLoss": "Sans perte",
+        "roadmap.swaps.filterNoLossTooltip": "Masque les échanges où l'un des deux personnages perd des points.",
+        "roadmap.swaps.filterRespectCrit": "Ratio TC/DC & Overcap",
+        "roadmap.swaps.filterRespectCritTooltip": "Écarte les échanges qui créent ou aggravent un dépassement de 100 % TC ou un déséquilibre TC/DC.",
+        "roadmap.swaps.filterRespectER": "ER recommandée",
+        "roadmap.swaps.filterRespectERTooltip": "Écarte les échanges qui font passer un personnage sous son seuil d'ER recommandée (tolérance de -10 % incluse).",
+        "roadmap.swaps.noFilteredSwaps": "Aucun échange ne correspond aux filtres actifs.",
+        "roadmap.swaps.hiddenByFilters": (c) => `${c} ${c > 1 ? 'échanges masqués' : 'échange masqué'} par vos critères actuels.`,
 
         // Module 4 : Planificateur de Domaines
         "roadmap.domains.title": "Planificateur de Domaines",
@@ -2612,7 +2620,7 @@ export const T = {
 
         // Module 3 : Cross-Character Swap Optimizer
         "roadmap.swaps.title": "Cross-Character Swap Optimizer",
-        "roadmap.swaps.desc": "Instant artifact reallocations between your characters to boost overall showcase score with 0 resin.",
+        "roadmap.swaps.desc": "Instant 0-resin artifact swaps between your characters. Enable all 3 filters to keep only no-compromise upgrades (no loss, CRIT ratio and ER preserved).",
         "roadmap.swaps.netGain": (gain) => `Showcase Net Gain: +${gain} pts`,
         "roadmap.swaps.noSwaps": "No profitable swaps found: your artifacts are already distributed optimally!",
         "roadmap.swaps.swapPiece": (charA, charB, pieceName) => `Swap ${pieceName} between ${charA} and ${charB}`,
@@ -2620,6 +2628,14 @@ export const T = {
         "roadmap.swaps.focusGain": (char) => `Upgrade for ${char}`,
         "roadmap.swaps.showAll": (c) => `Show all (${c} swaps)`,
         "roadmap.swaps.showLess": "Show less",
+        "roadmap.swaps.filterNoLoss": "No loss",
+        "roadmap.swaps.filterNoLossTooltip": "Hides swaps where either character loses points.",
+        "roadmap.swaps.filterRespectCrit": "CR/CD Ratio & Overcap",
+        "roadmap.swaps.filterRespectCritTooltip": "Excludes swaps that create or worsen >100% Crit Rate overcap or CR/CD ratio imbalance.",
+        "roadmap.swaps.filterRespectER": "Recommended ER",
+        "roadmap.swaps.filterRespectERTooltip": "Excludes swaps that drop a character below their recommended ER threshold (including the -10% tolerance).",
+        "roadmap.swaps.noFilteredSwaps": "No swaps match the active filters.",
+        "roadmap.swaps.hiddenByFilters": (c) => `${c} ${c > 1 ? 'swaps hidden' : 'swap hidden'} by your active filters.`,
 
         // Module 4 : Domain Planner
         "roadmap.domains.title": "Domain Value Index & Resin Planner",
