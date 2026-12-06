@@ -13,6 +13,7 @@
     "update-locs": "curl -o locs.json https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi/locs.json",
     "update-enka": "node scripts/update-enka-snapshots.js",
     "update-farming": "node scripts/generate_farming_data.cjs",
+    "find-team": "node scripts/search-characters.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },
