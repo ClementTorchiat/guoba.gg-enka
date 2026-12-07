@@ -166,6 +166,8 @@ function updateLinkedBg(url) {
     }
 }
 
+let inFlightSettingsFetchUid = null;
+
 // Fonction pour gérer l'affichage de la vue liée/non liée
 async function updateSettingsUiState(uid) {
     const unlinkedView = document.getElementById('settings-unlinked-view');
@@ -229,13 +231,17 @@ async function updateSettingsUiState(uid) {
             updateLinkedBg(null);
         }
 
-        // Si le cache a moins de 5 minutes, inutile de solliciter le proxy à chaque changement de page
+        // Si le cache a moins de 5 minutes ou qu'un rafraîchissement est déjà en cours pour cet UID, inutile de solliciter le proxy
         if (cached && cached.ts && (Date.now() - cached.ts < 5 * 60 * 1000) && cached.banner && cached.pic) {
             return;
         }
+        if (inFlightSettingsFetchUid === String(uid)) {
+            return;
+        }
+        inFlightSettingsFetchUid = String(uid);
 
         try {
-            const proxyUrl = `https://guobagg.clement-torchiat.workers.dev/?uid=${uid}`;
+            const proxyUrl = `https://guobagg.clement-torchiat.workers.dev/?uid=${uid}&info=true`;
             const res = await fetch(proxyUrl);
             if (res.ok) {
                 const data = await res.json();
@@ -320,6 +326,7 @@ async function updateSettingsUiState(uid) {
                     try {
                         let recents = JSON.parse(localStorage.getItem('guoba_recent_profiles') || '[]');
                         const existingIdx = recents.findIndex(r => String(r.uid) === String(uid));
+                        const prevEntry = existingIdx !== -1 ? recents[existingIdx] : null;
                         const profileEntry = {
                             uid: uid,
                             nickname: p.nickname || t('account.settings.player'),
@@ -328,6 +335,12 @@ async function updateSettingsUiState(uid) {
                             banner: bannerUrl,
                             signature: p.signature || ''
                         };
+                        const hasVisibleChange = !prevEntry ||
+                            prevEntry.nickname !== profileEntry.nickname ||
+                            prevEntry.ar !== profileEntry.ar ||
+                            prevEntry.pic !== profileEntry.pic ||
+                            (prevEntry.banner || null) !== (profileEntry.banner || null) ||
+                            (prevEntry.signature || '') !== (profileEntry.signature || '');
                         if (existingIdx !== -1) {
                             recents[existingIdx] = { ...recents[existingIdx], ...profileEntry };
                         } else {
@@ -335,12 +348,13 @@ async function updateSettingsUiState(uid) {
                         }
                         localStorage.setItem('guoba_recent_profiles', JSON.stringify(recents));
 
-                        // Forcer le rafraîchissement UNIQUEMENT si l'utilisateur est actuellement sur la page d'accueil
+                        // Forcer le rafraîchissement UNIQUEMENT si l'utilisateur est sur l'accueil ET que les infos affichées ont changé (ou que la carte liée n'est pas encore rendue)
                         const isHome = (window.location.pathname === '/' || window.location.pathname === '') &&
                             !new URLSearchParams(window.location.search).get('uid') &&
                             (!window.globalPersoData || window.globalPersoData.length === 0) &&
                             document.getElementById('home-title');
-                        if (isHome && typeof window.renderHome === 'function') {
+                        const hasLinkedCardRendered = Boolean(document.querySelector('.discord-card-wrapper'));
+                        if (isHome && (hasVisibleChange || !hasLinkedCardRendered) && typeof window.renderHome === 'function') {
                             window.renderHome();
                         }
                     } catch (e) {
@@ -350,6 +364,10 @@ async function updateSettingsUiState(uid) {
             }
         } catch (e) {
             console.error(t('account.auth.fetchSettingsError'), e);
+        } finally {
+            if (inFlightSettingsFetchUid === String(uid)) {
+                inFlightSettingsFetchUid = null;
+            }
         }
     } else {
         // Vue NON LIÉ
