@@ -435,7 +435,7 @@ export const T = {
             `Vous utilisez 5 pièces du set <b>${setName}</b>. Votre <b style="color: #aaa;">${piece}</b> étant statistiquement la plus faible (Score: ${score}), vous devriez la remplacer par une meilleure pièce hors-set.`,
         "advice.offPiece.good": (piece) => `Excellente pièce hors-set <b style="color: #aaa;">(${piece})</b>. Cette dernière porte votre build vers le haut.`,
         "advice.offPiece.ok": (piece) => `Votre pièce hors-set <b style="color: #aaa;">(${piece})</b> suffit pour l'instant en vue de la rareté de sa stat principale.`,
-        "advice.offPiece.bad": (piece) => `Votre pièce hors-set <b style="color: #aaa;">(${piece})</b> pourrait être beaucoup mieux. Vous devriez en chercher une autre dans votre inventaire ou permettre à une autre pièce d'être hors-set.`,
+        "advice.offPiece.bad": (piece) => `Votre pièce hors-set <b style="color: #aaa;">(${piece})</b> est sous la moyenne du score de votre build. Vous devriez en chercher une autre dans votre inventaire ou permettre à une autre pièce d'être hors-set.`,
 
         // getTalentAdvice
         "advice.talent.title": "Aptitudes",
@@ -1867,7 +1867,7 @@ export const T = {
             `You are using 5 pieces from the <b>${setName}</b> set. Your <b style="color: #aaa;">${piece}</b> is statistically the weakest (Score: ${score}), you should replace it with a better off-set piece.`,
         "advice.offPiece.good": (piece) => `Excellent off-set piece <b style="color: #aaa;">(${piece})</b>. It is lifting your build up.`,
         "advice.offPiece.ok": (piece) => `Your off-set piece <b style="color: #aaa;">(${piece})</b> is acceptable for now given its main stat's rarity.`,
-        "advice.offPiece.bad": (piece) => `Your off-set piece <b style="color: #aaa;">(${piece})</b> could be a lot better. Look for a better one in your inventory or let a different piece be off-set.`,
+        "advice.offPiece.bad": (piece) => `Your off-set piece <b style="color: #aaa;">(${piece})</b> is below the average score of your build. Look for a better one in your inventory or let a different piece be off-set.`,
 
         "advice.talent.title": "Talents",
         "advice.talent.ok": "Your talents are at the recommended level.",

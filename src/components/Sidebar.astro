@@ -20,7 +20,7 @@ const { currentPage = "?" } = Astro.props;
         </button>
     </div>
     <div class="sidebar-search">
-        <form action="/" method="GET" class="search-container" id="sidebar-search-form" onsubmit="if(window.location.pathname === '/' || window.location.pathname === '') { event.preventDefault(); if(window.fetchUserData) window.fetchUserData(); }">
+        <form action="/" method="GET" class="search-container" id="sidebar-search-form" onsubmit="if((window.location.pathname === '/' || window.location.pathname === '') && document.getElementById('player-profile') && document.querySelector('.main-content-menu')) { event.preventDefault(); if(window.fetchUserData) window.fetchUserData(); }">
             <input type="text" name="uid" id="uidInput" class="search-input" data-i18n-placeholder="ui.search.placeholder" placeholder="Entrez un UID..." autocomplete="off" />
             <button type="button" id="refreshBtn" class="search-btn refresh-btn" style="display: none;" data-i18n-aria-label="ui.refreshBtn" data-i18n-title="ui.refreshBtn" aria-label="Actualiser le profil" title="Actualiser le profil" onclick="if(window.refreshProfile) window.refreshProfile();">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon">
@@ -211,42 +211,53 @@ const { currentPage = "?" } = Astro.props;
 </aside>
 
 <script is:inline>
-    document.addEventListener("astro:page-load", () => {
-        const isProfilePage = window.location.pathname === "/" || window.location.pathname === "";
-        const staticNav = document.getElementById("sidebar-static-nav");
-        const charSidebar = document.querySelector(".sidebar-characters");
-        const roadmapBtn = document.getElementById("roadmap-sidebar-area");
-        const userAccount = document.getElementById("user-account-wrapper");
+    if (!window._sidebarPageLoadBound) {
+        window._sidebarPageLoadBound = true;
+        document.addEventListener("astro:page-load", () => {
+            const isProfilePage = window.location.pathname === "/" || window.location.pathname === "";
+            const staticNav = document.getElementById("sidebar-static-nav");
+            const charSidebar = document.querySelector(".sidebar-characters");
+            const roadmapBtn = document.getElementById("roadmap-sidebar-area");
+            const userAccount = document.getElementById("user-account-wrapper");
 
-        if (!isProfilePage) {
-            if (staticNav) staticNav.style.display = "flex";
-            if (charSidebar) charSidebar.style.display = "none";
-            if (roadmapBtn) roadmapBtn.style.display = "none";
-            if (userAccount) userAccount.style.display = "block";
-        }
+            if (!isProfilePage) {
+                if (staticNav) staticNav.style.display = "flex";
+                if (charSidebar) charSidebar.style.display = "none";
+                if (roadmapBtn) roadmapBtn.style.display = "none";
+                if (userAccount) userAccount.style.display = "block";
 
-        if (staticNav) {
-            if (!staticNav.dataset.navClickBound) {
-                staticNav.dataset.navClickBound = "true";
-                staticNav.addEventListener("click", (e) => {
-                    const targetLink = e.target && e.target.closest ? e.target.closest(".snav-item") : null;
-                    if (!targetLink) return;
-                    staticNav.querySelectorAll(".snav-item").forEach((l) => l.classList.remove("snav-item--active"));
-                    targetLink.classList.add("snav-item--active");
-                });
+                if (typeof window.toggleSearchIcon === "function") {
+                    window.toggleSearchIcon(false);
+                }
+                const uidInput = document.getElementById("uidInput");
+                if (uidInput) uidInput.value = "";
+                const cooldownBar = document.getElementById("searchCooldownBar");
+                if (cooldownBar) cooldownBar.classList.remove("is-active");
             }
 
-            const links = staticNav.querySelectorAll(".snav-item");
-            links.forEach((link) => {
-                const href = link.getAttribute("href");
-                if (href === "/" && (window.location.pathname === "/" || window.location.pathname === "")) {
-                    link.classList.add("snav-item--active");
-                } else if (href !== "/" && (window.location.pathname === href || window.location.pathname.startsWith(href + "/"))) {
-                    link.classList.add("snav-item--active");
-                } else {
-                    link.classList.remove("snav-item--active");
+            if (staticNav) {
+                if (!staticNav.dataset.navClickBound) {
+                    staticNav.dataset.navClickBound = "true";
+                    staticNav.addEventListener("click", (e) => {
+                        const targetLink = e.target && e.target.closest ? e.target.closest(".snav-item") : null;
+                        if (!targetLink) return;
+                        staticNav.querySelectorAll(".snav-item").forEach((l) => l.classList.remove("snav-item--active"));
+                        targetLink.classList.add("snav-item--active");
+                    });
                 }
-            });
-        }
-    });
+
+                const links = staticNav.querySelectorAll(".snav-item");
+                links.forEach((link) => {
+                    const href = link.getAttribute("href");
+                    if (href === "/" && (window.location.pathname === "/" || window.location.pathname === "")) {
+                        link.classList.add("snav-item--active");
+                    } else if (href !== "/" && (window.location.pathname === href || window.location.pathname.startsWith(href + "/"))) {
+                        link.classList.add("snav-item--active");
+                    } else {
+                        link.classList.remove("snav-item--active");
+                    }
+                });
+            }
+        });
+    }
 </script>

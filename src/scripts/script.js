@@ -895,6 +895,21 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
         return alert(t('error.invalidUid'));
     }
 
+    const isMainPage = window.location.pathname === '/' || window.location.pathname === '';
+    const hasMainLayout = Boolean(document.getElementById('player-profile') && document.querySelector('.main-content-menu'));
+    if (!isMainPage || !hasMainLayout) {
+        const uidInput = document.getElementById('uidInput');
+        if (uidInput) uidInput.value = uid;
+        const form = document.getElementById('sidebar-search-form');
+        if (form && !isMainPage && typeof form.requestSubmit === 'function') {
+            toggleSearchIcon(false);
+            form.requestSubmit();
+        } else {
+            window.location.href = `/?uid=${encodeURIComponent(uid)}`;
+        }
+        return;
+    }
+
     if (inflightFetchPromise && inflightUid === uid) {
         return inflightFetchPromise;
     }
@@ -905,62 +920,7 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
             const loader = document.getElementById('loading-msg');
             if (loader) loader.innerText = t('error.loadingV2');
             try {
-                await function syncRemovedArchivedCharacters(uid, removedKeys = null) {
-    if (!uid) return;
-    const activeUid = window.globalPersoUid
-        || document.getElementById('uidInput')?.value.trim()
-        || new URLSearchParams(window.location.search).get('uid')
-        || '';
-
-    if (!activeUid || String(activeUid).trim() !== String(uid).trim()) return;
-    if (!Array.isArray(globalPersoData) || globalPersoData.length === 0) return;
-
-    const removedKeySet = removedKeys === null
-        ? null
-        : new Set((Array.isArray(removedKeys) ? removedKeys : [...removedKeys]).map(String));
-
-    const isRoadmapActive = Boolean(document.getElementById('roadmapSidebarBtn')?.classList.contains('active'));
-    const activeCard = document.querySelector('#sidebar-list .char-card.active');
-    const prevIdx = activeCard
-        ? parseInt(activeCard.dataset.originalIndex, 10)
-        : $selectedCharIndex.get();
-    const prevChar = Number.isInteger(prevIdx) ? globalPersoData[prevIdx] : null;
-    const prevKey = prevChar ? getCharacterKey(prevChar) : null;
-
-    const nextList = globalPersoData.filter((p) => {
-        if (!p || !p.isArchived) return true;
-        if (removedKeySet === null) return false;
-        return !removedKeySet.has(getCharacterKey(p));
-    });
-
-    if (nextList.length === globalPersoData.length) return;
-
-    globalPersoData = nextList;
-    setCharacterList(globalPersoData);
-    window.globalPersoData = globalPersoData;
-    window.lastKnownCharacters = globalPersoData;
-    idbSet(`guoba_cached_chars_${activeUid}`, globalPersoData).catch(() => {});
-
-    const storedUserData = $userData.get();
-    if (storedUserData && storedUserData.playerInfo) {
-        renderGlobalEvaluationComponent(storedUserData.playerInfo, globalPersoData, activeUid);
-    }
-
-    const foundIdx = prevKey ? globalPersoData.findIndex(p => getCharacterKey(p) === prevKey) : -1;
-    const targetIdx = foundIdx !== -1 ? foundIdx : 0;
-
-    renderSidebar(isRoadmapActive ? -1 : targetIdx);
-
-    if (isRoadmapActive) {
-        if (globalPersoData.length > 0) {
-            showAccountRoadmap();
-        }
-    } else if (globalPersoData.length > 0 && (foundIdx === -1 || foundIdx !== prevIdx)) {
-        renderShowcase(targetIdx);
-    }
-}
-
-loadGameData();
+                await loadGameData();
             } catch (err) {
                 console.error("Erreur de chargement des données du jeu :", err);
                 return;
@@ -2867,8 +2827,12 @@ function setupUidInputBinding() {
         uidInput.focus();
         uidInput.addEventListener('keydown', function (event) {
             if (event.key === 'Enter') {
-                event.preventDefault();
-                fetchUserData();
+                const isMainPage = window.location.pathname === '/' || window.location.pathname === '';
+                const hasMainLayout = Boolean(document.getElementById('player-profile') && document.querySelector('.main-content-menu'));
+                if (isMainPage && hasMainLayout) {
+                    event.preventDefault();
+                    fetchUserData();
+                }
             }
         });
 
@@ -3011,6 +2975,9 @@ window.addEventListener("rankingDecimalsChanged", () => {
 });
 
 window.addEventListener('popstate', () => {
+    const isMainPage = window.location.pathname === '/' || window.location.pathname === '';
+    if (!isMainPage) return;
+
     const urlParams = new URLSearchParams(window.location.search);
     const uid = urlParams.get('uid');
     const char = urlParams.get('char');
