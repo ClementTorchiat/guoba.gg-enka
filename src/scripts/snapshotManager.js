@@ -41,6 +41,24 @@ export async function saveStoredSnapshots(uid, snapshotsMap) {
     }
 }
 
+async function syncCachedCharsAfterArchiveRemoval(uid, removedKeysSet = null) {
+    if (!uid) return;
+    try {
+        const cached = await idbGet(`guoba_cached_chars_${uid}`);
+        if (!Array.isArray(cached) || cached.length === 0) return;
+        const next = cached.filter((p) => {
+            if (!p || !p.isArchived) return true;
+            if (removedKeysSet === null) return false;
+            return !removedKeysSet.has(getCharacterKey(p));
+        });
+        if (next.length !== cached.length) {
+            await idbSet(`guoba_cached_chars_${uid}`, next);
+        }
+    } catch (e) {
+        console.warn('[SnapshotManager] Erreur synchronisation cache personnages:', e);
+    }
+}
+
 export async function clearStoredSnapshots(uid) {
     if (!uid) return false;
     try {
@@ -52,6 +70,7 @@ export async function clearStoredSnapshots(uid) {
             }
         });
         await saveStoredSnapshots(uid, filtered);
+        await syncCachedCharsAfterArchiveRemoval(uid, null);
         return true;
     } catch (e) {
         console.warn('[SnapshotManager] Erreur suppression snapshots:', e);
@@ -59,16 +78,83 @@ export async function clearStoredSnapshots(uid) {
     }
 }
 
-export async function countArchivedCharacters(uid) {
-    if (!uid) return 0;
+export async function removeStoredSnapshots(uid, keys) {
+    if (!uid || !keys) return { removedCount: 0, remainingCount: 0, removedKeys: [] };
+    try {
+        const rawList = Array.isArray(keys) ? keys : (keys instanceof Set ? [...keys] : [keys]);
+        const keySet = new Set(rawList.map(k => String(k || '').trim()).filter(Boolean));
+        const snapshots = await getStoredSnapshots(uid);
+
+        if (keySet.size === 0) {
+            const remainingCount = Object.values(snapshots).filter(p => p && p.isArchived).length;
+            return { removedCount: 0, remainingCount, removedKeys: [] };
+        }
+
+        const filtered = {};
+        const removedKeys = [];
+        let remainingCount = 0;
+
+        Object.entries(snapshots).forEach(([k, p]) => {
+            const charKey = getCharacterKey(p);
+            const shouldRemove = Boolean(p && p.isArchived && (keySet.has(k) || (charKey && keySet.has(charKey))));
+            if (shouldRemove) {
+                removedKeys.push(charKey || k);
+            } else {
+                filtered[k] = p;
+                if (p && p.isArchived) remainingCount += 1;
+            }
+        });
+
+        if (removedKeys.length > 0) {
+            await saveStoredSnapshots(uid, filtered);
+            const allRemovedSet = new Set([...keySet, ...removedKeys]);
+            await syncCachedCharsAfterArchiveRemoval(uid, allRemovedSet);
+        }
+
+        return { removedCount: removedKeys.length, remainingCount, removedKeys };
+    } catch (e) {
+        console.warn('[SnapshotManager] Erreur suppression sélective snapshots:', e);
+        return { removedCount: 0, remainingCount: 0, removedKeys: [] };
+    }
+}
+
+export async function getArchivedCharacters(uid) {
+    if (!uid) return [];
     try {
         const currentActiveUid = (typeof document !== 'undefined' ? document.getElementById('uidInput')?.value.trim() : '')
             || (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('uid') : '');
+        const lang = (typeof window !== 'undefined' && (window.GUOBA_LANG || (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_lang')))) || 'fr';
+
+        let entries = [];
         if (currentActiveUid && String(currentActiveUid).trim() === String(uid).trim() && typeof window !== 'undefined' && Array.isArray(window.globalPersoData) && window.globalPersoData.length > 0) {
-            return window.globalPersoData.filter(p => p && p.isArchived).length;
+            entries = window.globalPersoData
+                .filter(p => p && p.isArchived)
+                .map(p => ({ key: getCharacterKey(p), perso: p }));
+        } else {
+            const snapshots = await getStoredSnapshots(uid);
+            entries = Object.entries(snapshots)
+                .filter(([, p]) => p && p.isArchived)
+                .map(([key, perso]) => ({ key: getCharacterKey(perso) || key, perso }));
         }
-        const snapshots = await getStoredSnapshots(uid);
-        return Object.values(snapshots).filter(p => p && p.isArchived).length;
+
+        entries.sort((a, b) => {
+            const nameA = a.perso?.nom || a.perso?.name || '';
+            const nameB = b.perso?.nom || b.perso?.name || '';
+            return nameA.localeCompare(nameB, lang, { sensitivity: 'base' });
+        });
+
+        return entries;
+    } catch (e) {
+        console.warn('[SnapshotManager] Erreur lecture personnages archivés:', e);
+        return [];
+    }
+}
+
+export async function countArchivedCharacters(uid) {
+    if (!uid) return 0;
+    try {
+        const archived = await getArchivedCharacters(uid);
+        return archived.length;
     } catch (_) {
         return 0;
     }
@@ -220,6 +306,8 @@ if (typeof window !== 'undefined') {
         getStoredSnapshots,
         saveStoredSnapshots,
         clearStoredSnapshots,
+        removeStoredSnapshots,
+        getArchivedCharacters,
         countArchivedCharacters,
         updateSnapshotCharacter,
         syncArchivedCharacterConfig,

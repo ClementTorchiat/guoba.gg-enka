@@ -32,11 +32,11 @@ import { renderHomeDashboardHtml, initHomeDashboardInteractions } from '../compo
 import { detectActiveServer } from './genshinTime.js';
 import { renderSidebarList } from '../components/profile/Sidebar.js';
 import { renderRoadmapContainer } from '../components/roadmap/RoadmapContainer.js';
-import { setUserData, setCharacterList, selectCharacter, getRoadmapFocusChar } from '../stores/appStore.js';
+import { $userData, $selectedCharIndex, setUserData, setCharacterList, selectCharacter, getRoadmapFocusChar } from '../stores/appStore.js';
 import { preloadConfigsForShowcase, loadCharacterConfig } from './configLoader.js';
 import { idbGet, idbSet } from './db.js';
 import { loadRollTable } from './rollTableLoader.js';
-import { mergeShowcaseWithSnapshots, updateSnapshotCharacter, getStoredSnapshots } from './snapshotManager.js';
+import { mergeShowcaseWithSnapshots, updateSnapshotCharacter, getStoredSnapshots, getCharacterKey } from './snapshotManager.js';
 
 import { t } from './i18n.js';
 import { CACHE_KEY } from './version.js';
@@ -905,7 +905,62 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
             const loader = document.getElementById('loading-msg');
             if (loader) loader.innerText = t('error.loadingV2');
             try {
-                await loadGameData();
+                await function syncRemovedArchivedCharacters(uid, removedKeys = null) {
+    if (!uid) return;
+    const activeUid = window.globalPersoUid
+        || document.getElementById('uidInput')?.value.trim()
+        || new URLSearchParams(window.location.search).get('uid')
+        || '';
+
+    if (!activeUid || String(activeUid).trim() !== String(uid).trim()) return;
+    if (!Array.isArray(globalPersoData) || globalPersoData.length === 0) return;
+
+    const removedKeySet = removedKeys === null
+        ? null
+        : new Set((Array.isArray(removedKeys) ? removedKeys : [...removedKeys]).map(String));
+
+    const isRoadmapActive = Boolean(document.getElementById('roadmapSidebarBtn')?.classList.contains('active'));
+    const activeCard = document.querySelector('#sidebar-list .char-card.active');
+    const prevIdx = activeCard
+        ? parseInt(activeCard.dataset.originalIndex, 10)
+        : $selectedCharIndex.get();
+    const prevChar = Number.isInteger(prevIdx) ? globalPersoData[prevIdx] : null;
+    const prevKey = prevChar ? getCharacterKey(prevChar) : null;
+
+    const nextList = globalPersoData.filter((p) => {
+        if (!p || !p.isArchived) return true;
+        if (removedKeySet === null) return false;
+        return !removedKeySet.has(getCharacterKey(p));
+    });
+
+    if (nextList.length === globalPersoData.length) return;
+
+    globalPersoData = nextList;
+    setCharacterList(globalPersoData);
+    window.globalPersoData = globalPersoData;
+    window.lastKnownCharacters = globalPersoData;
+    idbSet(`guoba_cached_chars_${activeUid}`, globalPersoData).catch(() => {});
+
+    const storedUserData = $userData.get();
+    if (storedUserData && storedUserData.playerInfo) {
+        renderGlobalEvaluationComponent(storedUserData.playerInfo, globalPersoData, activeUid);
+    }
+
+    const foundIdx = prevKey ? globalPersoData.findIndex(p => getCharacterKey(p) === prevKey) : -1;
+    const targetIdx = foundIdx !== -1 ? foundIdx : 0;
+
+    renderSidebar(isRoadmapActive ? -1 : targetIdx);
+
+    if (isRoadmapActive) {
+        if (globalPersoData.length > 0) {
+            showAccountRoadmap();
+        }
+    } else if (globalPersoData.length > 0 && (foundIdx === -1 || foundIdx !== prevIdx)) {
+        renderShowcase(targetIdx);
+    }
+}
+
+loadGameData();
             } catch (err) {
                 console.error("Erreur de chargement des données du jeu :", err);
                 return;
@@ -2748,6 +2803,61 @@ function showAccountRoadmap() {
     }
 }
 
+function syncRemovedArchivedCharacters(uid, removedKeys = null) {
+    if (!uid) return;
+    const activeUid = window.globalPersoUid
+        || document.getElementById('uidInput')?.value.trim()
+        || new URLSearchParams(window.location.search).get('uid')
+        || '';
+
+    if (!activeUid || String(activeUid).trim() !== String(uid).trim()) return;
+    if (!Array.isArray(globalPersoData) || globalPersoData.length === 0) return;
+
+    const removedKeySet = removedKeys === null
+        ? null
+        : new Set((Array.isArray(removedKeys) ? removedKeys : [...removedKeys]).map(String));
+
+    const isRoadmapActive = Boolean(document.getElementById('roadmapSidebarBtn')?.classList.contains('active'));
+    const activeCard = document.querySelector('#sidebar-list .char-card.active');
+    const prevIdx = activeCard
+        ? parseInt(activeCard.dataset.originalIndex, 10)
+        : $selectedCharIndex.get();
+    const prevChar = Number.isInteger(prevIdx) ? globalPersoData[prevIdx] : null;
+    const prevKey = prevChar ? getCharacterKey(prevChar) : null;
+
+    const nextList = globalPersoData.filter((p) => {
+        if (!p || !p.isArchived) return true;
+        if (removedKeySet === null) return false;
+        return !removedKeySet.has(getCharacterKey(p));
+    });
+
+    if (nextList.length === globalPersoData.length) return;
+
+    globalPersoData = nextList;
+    setCharacterList(globalPersoData);
+    window.globalPersoData = globalPersoData;
+    window.lastKnownCharacters = globalPersoData;
+    idbSet(`guoba_cached_chars_${activeUid}`, globalPersoData).catch(() => {});
+
+    const storedUserData = $userData.get();
+    if (storedUserData && storedUserData.playerInfo) {
+        renderGlobalEvaluationComponent(storedUserData.playerInfo, globalPersoData, activeUid);
+    }
+
+    const foundIdx = prevKey ? globalPersoData.findIndex(p => getCharacterKey(p) === prevKey) : -1;
+    const targetIdx = foundIdx !== -1 ? foundIdx : 0;
+
+    renderSidebar(isRoadmapActive ? -1 : targetIdx);
+
+    if (isRoadmapActive) {
+        if (globalPersoData.length > 0) {
+            showAccountRoadmap();
+        }
+    } else if (globalPersoData.length > 0 && (foundIdx === -1 || foundIdx !== prevIdx)) {
+        renderShowcase(targetIdx);
+    }
+}
+
 loadGameData();
 
 function setupUidInputBinding() {
@@ -2993,4 +3103,5 @@ if (typeof window !== 'undefined') {
     window.showAccountRoadmap = showAccountRoadmap;
     window.showAccountReview = showAccountRoadmap;
     window.exportBuildAsImage = exportBuildAsImage;
+    window.syncRemovedArchivedCharacters = syncRemovedArchivedCharacters;
 }

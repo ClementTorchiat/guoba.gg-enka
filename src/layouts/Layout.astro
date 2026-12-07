@@ -1121,7 +1121,7 @@ const finalSchema = schema || defaultSchema;
                                         <span class="toggle-slider"></span>
                                     </div>
                                 </label>
-                                <div class="settings-pref-row" style="display: flex; align-items: center; justify-content: space-between; color: var(--text-primary); font-size: 14px;">
+                                <div class="settings-pref-row settings-archive-row" style="display: flex; align-items: center; justify-content: space-between; color: var(--text-primary); font-size: 14px;">
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <span id="settings-archived-count-label">0 personnage en réserve</span>
                                         <svg onclick="event.preventDefault(); event.stopPropagation(); if(window.showGlobalTooltip) window.showGlobalTooltip(this, window.t('account.settings.archivedReserveTooltip'), 'rgba(255,255,255,0.4)')" onmouseenter="showGlobalTooltip(this, window.t('account.settings.archivedReserveTooltip'), 'rgba(255,255,255,0.4)')" onmouseleave="hideGlobalTooltip()" style="cursor: pointer; flex-shrink: 0;" width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1130,7 +1130,10 @@ const finalSchema = schema || defaultSchema;
                                             <path d="M7.21796 9.29683C6.68263 9.30096 6.31586 9.64879 6.31804 10.1501C6.32022 10.6542 6.68567 10.9971 7.22362 11C7.7546 11.0029 8.11875 10.6542 8.11745 10.1451C8.11571 9.63349 7.7546 9.29269 7.21796 9.29683Z" fill="var(--text-always-white)"></path>
                                         </svg>
                                     </div>
-                                    <button onclick="clearArchivedSnapshots()" class="button-unlink" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; transition: all 0.2s ease;" data-i18n="account.settings.clearSnapshots">Effacer la réserve</button>
+                                    <div class="settings-archive-actions">
+                                        <button type="button" id="settings-manage-archive-btn" onclick="openArchiveManagerModal()" class="button-unlink settings-archive-manage-btn" data-i18n="account.settings.manageArchive" disabled>Gérer</button>
+                                        <button type="button" id="settings-clear-archive-btn" onclick="clearArchivedSnapshots()" class="button-unlink settings-archive-clear-btn" data-i18n="account.settings.clearSnapshots" disabled>Effacer la réserve</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1138,6 +1141,50 @@ const finalSchema = schema || defaultSchema;
                 </div>
             </div>
         </div>
+
+        <!-- ARCHIVE MANAGER DIALOG -->
+        <dialog id="archive-manager-dialog" class="archive-manager-dialog" closedby="any" aria-labelledby="archive-manager-title" aria-describedby="archive-manager-desc">
+            <div class="archive-manager-header">
+                <div class="archive-manager-title-group">
+                    <div class="archive-manager-title-row">
+                        <h1 id="archive-manager-title" class="archive-manager-title" data-i18n="account.settings.archiveManagerTitle">Gérer la réserve</h1>
+                        <span id="archive-manager-count-badge" class="archive-manager-count-badge">0</span>
+                    </div>
+                    <p id="archive-manager-desc" class="archive-manager-desc" data-i18n="account.settings.archiveManagerDesc">Sélectionnez les personnages à retirer définitivement de votre réserve locale.</p>
+                </div>
+                <button type="button" class="modal-close-btn archive-manager-close-btn" onclick="closeArchiveManagerModal()" data-i18n-aria-label="account.settings.archiveClose" aria-label="Fermer">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="archive-manager-toolbar">
+                <div class="archive-manager-search-wrap">
+                    <svg class="archive-manager-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <label for="archive-manager-search" class="visually-hidden" data-i18n="account.settings.archiveSearchPlaceholder">Rechercher un personnage...</label>
+                    <input type="search" id="archive-manager-search" class="archive-manager-search-input" data-i18n-placeholder="account.settings.archiveSearchPlaceholder" placeholder="Rechercher un personnage..." autocomplete="off" />
+                </div>
+                <button type="button" id="archive-manager-toggle-all-btn" class="button-unlink archive-manager-toggle-all-btn" onclick="toggleSelectAllArchivedSnapshots()" data-i18n="account.settings.archiveSelectAll">Tout sélectionner</button>
+            </div>
+
+            <div id="archive-manager-list" class="archive-manager-list" role="group" aria-labelledby="archive-manager-title"></div>
+
+            <p id="archive-manager-status" class="archive-manager-status" aria-live="polite"></p>
+
+            <div class="archive-manager-footer">
+                <button type="button" id="archive-manager-clear-all-btn" class="button-unlink settings-archive-clear-btn" onclick="clearArchivedSnapshots({ fromManager: true })" data-i18n="account.settings.archiveClearAll">Tout effacer</button>
+                <div class="archive-manager-footer-right">
+                    <button type="button" id="archive-manager-remove-selected-btn" class="button-unlink archive-manager-remove-btn" onclick="removeSelectedArchivedSnapshots()" disabled>Retirer la sélection</button>
+                    <button type="button" class="button-unlink archive-manager-close-footer-btn" onclick="closeArchiveManagerModal()" data-i18n="account.settings.archiveClose">Fermer</button>
+                </div>
+            </div>
+        </dialog>
+
         <div id="mobile-sidebar-backdrop" class="mobile-sidebar-backdrop" aria-hidden="true"></div>
         <button type="button" id="mobile-sidebar-close" class="mobile-sidebar-close-btn" onclick="if(window.closeMobileSidebar) window.closeMobileSidebar();" data-i18n-aria-label="ui.mobile.closeMenu" aria-label="Fermer le menu">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1240,6 +1287,10 @@ const finalSchema = schema || defaultSchema;
 
                     document.addEventListener("keydown", (e) => {
                         if (e.key === "Escape") {
+                            const archiveDialog = document.getElementById("archive-manager-dialog");
+                            if (archiveDialog && archiveDialog.open) {
+                                return;
+                            }
                             const loginOverlay = document.getElementById("login-modal-overlay");
                             if (loginOverlay && loginOverlay.style.display === "flex" && typeof closeLoginModal === "function") {
                                 closeLoginModal();

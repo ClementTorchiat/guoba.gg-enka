@@ -4989,6 +4989,16 @@ main {
         font-size: 12px !important;
     }
 
+    .settings-archive-actions {
+        width: 100%;
+    }
+
+    .settings-archive-actions .button-unlink {
+        flex: 1 1 0;
+        min-height: 38px;
+        font-size: 12px !important;
+    }
+
     .modal-content {
         width: calc(100vw - 24px) !important;
         padding: 20px 16px !important;
@@ -7584,6 +7594,462 @@ input:checked+.toggle-track .star-4 {
     }
 }
 
+/* --- Archive Management (Settings & Dialog) --- */
+.visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+}
+
+.settings-archive-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.settings-archive-manage-btn {
+    color: var(--text-primary);
+    background: var(--shadow-subtle);
+    border: none;
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.settings-archive-clear-btn {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.settings-archive-clear-btn:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.18) !important;
+}
+
+.settings-archive-actions .button-unlink:disabled,
+.archive-manager-dialog .button-unlink:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none !important;
+    pointer-events: none;
+}
+
+#archive-manager-dialog {
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    border: none;
+    border-radius: 10px;
+    padding: 22px 24px 20px;
+    width: min(640px, calc(100vw - 24px));
+    max-height: min(82dvh, 720px);
+    box-sizing: border-box;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    font-family: 'ShinShin', sans-serif;
+    margin: auto;
+    overflow: hidden;
+}
+
+#archive-manager-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#archive-manager-dialog:modal {
+    overscroll-behavior: contain;
+}
+
+#archive-manager-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+.archive-manager-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.archive-manager-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.archive-manager-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.archive-manager-title {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 20px;
+    font-weight: normal;
+    line-height: 1.2;
+}
+
+.archive-manager-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--shadow-subtle);
+    border: none;
+    color: var(--text-grey);
+    font-size: 12px;
+}
+
+.archive-manager-desc {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.archive-manager-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+}
+
+.archive-manager-close-btn:focus-visible,
+.archive-manager-dialog button:focus-visible,
+.archive-manager-search-input:focus-visible,
+.archive-char-checkbox:focus-visible {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 2px;
+}
+
+.archive-manager-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.archive-manager-search-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.archive-manager-search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.archive-manager-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px 9px 34px;
+    border-radius: 8px;
+    border: none;
+    background: var(--shadow-subtle);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    transition: background-color 0.2s ease;
+}
+
+.archive-manager-search-input::placeholder {
+    color: var(--text-muted);
+}
+
+.archive-manager-search-input:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.archive-manager-toggle-all-btn {
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text-primary);
+    border: none;
+}
+
+.archive-manager-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 4px 4px 2px;
+    min-height: 120px;
+    max-height: 46dvh;
+}
+
+.archive-manager-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.archive-manager-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.archive-manager-list::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+.archive-manager-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 110px;
+    padding: 20px;
+    border-radius: 8px;
+    background: var(--bg-body, var(--bg-base));
+    border: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.archive-char-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg-body, var(--bg-base));
+    border: none;
+    transition: background-color 0.18s ease;
+    min-width: 0;
+}
+
+.archive-char-item:hover {
+    background: var(--bg-hover);
+}
+
+.archive-char-item.is-selected {
+    background: rgba(239, 68, 68, 0.14);
+}
+
+.archive-char-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.archive-char-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: none;
+    background: var(--bg-hover);
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-content: center;
+    transition: background-color 0.15s ease;
+}
+
+.archive-char-checkbox::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    transform: scale(0);
+    transition: transform 0.12s ease-in-out;
+    background-color: var(--text-always-white);
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.archive-char-checkbox:checked {
+    background: #ef4444;
+}
+
+.archive-char-checkbox:checked::before {
+    transform: scale(1);
+}
+
+.archive-char-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--shadow-subtle);
+}
+
+.archive-char-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.archive-char-name {
+    font-size: 13.5px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.archive-char-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.archive-char-score {
+    font-size: 11.5px;
+    flex-shrink: 0;
+}
+
+.archive-char-date {
+    opacity: 0.78;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.archive-char-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 4px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.archive-char-delete-btn:hover {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.archive-manager-status {
+    margin: 0;
+    min-height: 16px;
+    font-size: 12px;
+    color: var(--accent-gold);
+}
+
+.archive-manager-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+    flex-wrap: wrap;
+}
+
+.archive-manager-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.archive-manager-remove-btn {
+    background: rgba(239, 68, 68, 0.14);
+    color: #ef4444;
+    border: none;
+    padding: 7px 14px;
+    font-size: 12px;
+}
+
+.archive-manager-remove-btn:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.24) !important;
+}
+
+.archive-manager-close-footer-btn {
+    padding: 7px 14px;
+    font-size: 12px;
+    color: var(--text-primary);
+    border: none;
+}
+
+#archive-manager-clear-all-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+@media (max-width: 640px) {
+    #archive-manager-dialog {
+        padding: 16px 14px 14px;
+        max-height: 88dvh;
+    }
+
+    .archive-manager-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .archive-manager-toggle-all-btn {
+        min-height: 36px;
+    }
+
+    .archive-manager-list {
+        grid-template-columns: 1fr;
+        max-height: 48dvh;
+    }
+
+    .archive-manager-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .archive-manager-footer-right {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .archive-manager-footer-right .button-unlink,
+    #archive-manager-clear-all-btn {
+        flex: 1 1 0;
+        min-height: 38px;
+    }
+}
+
 /* Timeline Account Settings */
 .timeline-container {
     display: flex;
@@ -7910,6 +8376,7 @@ html:is([data-theme="celestia"], [data-theme="frostmoon"]) .static-section-title
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) #login-modal h3,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) #settings-modal h3,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) #settings-modal h4,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) #archive-manager-dialog h1,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .custom-title,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .ob-logo-text,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .ob-title {
