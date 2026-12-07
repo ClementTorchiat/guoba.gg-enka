@@ -101,6 +101,36 @@
     flex-shrink: 0;
 }
 
+.sk-toolbar-team {
+    background: var(--bg-panel);
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+html .main-content-menu.is-skeleton .leaderboards-container,
+html .main-content-menu.is-skeleton .main-content-menu-help,
+html .main-content-menu.is-skeleton .main-content-menu-copy,
+html .main-content-menu.is-skeleton .main-content-menu-export {
+    background-color: transparent !important;
+    background-image: linear-gradient(90deg, var(--bg-card) 25%, var(--border-color) 50%, var(--bg-card) 75%) !important;
+    background-size: 200% 100% !important;
+    animation: shimmer 1.4s infinite;
+    transition: none;
+    border: none !important;
+    box-shadow: none !important;
+    pointer-events: none;
+    cursor: default;
+}
+
+.main-content-menu.is-skeleton .leaderboards-container>*,
+.main-content-menu.is-skeleton .main-content-menu-help>*,
+.main-content-menu.is-skeleton .main-content-menu-copy>*,
+.main-content-menu.is-skeleton .main-content-menu-export>* {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
 .skeleton-top-row {
     display: flex;
     gap: 8px;

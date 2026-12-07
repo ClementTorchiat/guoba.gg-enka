@@ -310,6 +310,21 @@ function deleteRecentProfile(uid, event) {
     renderHome();
 }
 
+function setMenuSkeletonState(isSkeleton) {
+    const menu = document.querySelector('.main-content-menu') || document.getElementById('main-content-menu');
+    if (!menu) return;
+    menu.classList.toggle('is-skeleton', isSkeleton);
+    if (isSkeleton) {
+        menu.setAttribute('aria-busy', 'true');
+    } else {
+        menu.removeAttribute('aria-busy');
+    }
+    const lbContainer = menu.querySelector('.leaderboards-container');
+    const actionsRight = menu.querySelector('.main-content-menu-actions-right');
+    if (lbContainer) lbContainer.inert = isSkeleton;
+    if (actionsRight) actionsRight.inert = isSkeleton;
+}
+
 function showSkeletonCard() {
     hideSidebarNav();
     const sidebarList = document.getElementById('sidebar-list');
@@ -376,11 +391,14 @@ function showSkeletonCard() {
 
     const toolbar = document.getElementById('toolbar-controls');
     const menu = document.querySelector('.main-content-menu');
+    const menuContainer = document.querySelector('.main-content-menu-container');
     if (menu) menu.style.display = 'flex';
+    if (menuContainer) menuContainer.style.display = 'flex';
+    setMenuSkeletonState(true);
     if (toolbar) {
         toolbar.innerHTML = `
-            <div class="sk sk-toolbar-select" style="width:min(350px, 100%); height:50px; border-radius:8px;"></div>
-            <div class="main-content-menu-team-icons sk-toolbar-team" style="display:flex; gap:5px; padding:5px; background:var(--bg-panel); border-radius:8px;">
+            <div class="sk sk-toolbar-select" style="width:350px; height:50px; border-radius:8px;"></div>
+            <div class="main-content-menu-team-icons sk-toolbar-team" style="display:flex; gap:5px; padding:5px; border-radius:8px;">
                 ${Array(4).fill(0).map(() =>
             `<div class="sk" style="width:40px; height:40px; border-radius:5px;"></div>`
         ).join('')}
@@ -2131,6 +2149,7 @@ function navigateToPage(page) {
 
 function renderStaticPage(page) {
     const menu = document.querySelector('.main-content-menu');
+    setMenuSkeletonState(false);
     if (menu) menu.style.display = 'none';
 
     const playerProfile = document.getElementById('player-profile');
@@ -2207,6 +2226,7 @@ async function renderHome() {
     const profiles = getRecentProfiles();
 
     const menu = document.querySelector('.main-content-menu') || document.getElementById('main-content-menu');
+    setMenuSkeletonState(false);
     if (menu) menu.style.display = 'none';
 
     if (!container) return;
@@ -2570,6 +2590,7 @@ function renderShowcase(index) {
 
     if (menu) menu.style.display = 'flex';
     if (menuContainer) menuContainer.style.display = 'flex';
+    setMenuSkeletonState(false);
     setupMenuHorizontalScroll();
 
     container.innerHTML = renderShowcaseComponent(p, index);
@@ -2734,6 +2755,7 @@ function showAccountRoadmap() {
     const menu = document.querySelector('.main-content-menu') || document.getElementById('main-content-menu');
     const menuContainer = document.querySelector('.main-content-menu-container') || document.getElementById('main-content-menu-container');
 
+    setMenuSkeletonState(false);
     if (menu) menu.style.display = 'none';
     if (menuContainer) menuContainer.style.display = 'none';
 
