@@ -3,14 +3,84 @@
 }
 
 .main-content-menu-help,
+.main-content-menu-copy,
 .main-content-menu-export {
-    transition: all 0.2s ease;
+    background: var(--bg-panel);
+    border: none;
+    border-radius: 8px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    min-block-size: 42px;
+    height: 50px;
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .main-content-menu-help:hover,
+.main-content-menu-copy:hover,
 .main-content-menu-export:hover {
     background: var(--bg-hover) !important;
     color: var(--text-strong);
+}
+
+.copy-image-status {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(-4px);
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    color: var(--text-always-white, #ffffff);
+    font-family: 'ShinShin', sans-serif;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.copy-image-status[data-placement="top"] {
+    transform: translateX(-50%) translateY(calc(-100% + 4px));
+}
+
+.copy-image-status[data-visible] {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.copy-image-status[data-placement="top"][data-visible] {
+    transform: translateX(-50%) translateY(-100%);
+}
+
+.copy-image-status[data-state="success"] {
+    border-color: rgba(74, 222, 128, 0.55);
+    color: #4ade80;
+}
+
+.copy-image-status[data-state="error"] {
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #f87171;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .copy-image-status,
+    .copy-image-status[data-visible] {
+        transform: translateX(-50%);
+        transition: opacity 0.15s ease;
+    }
+
+    .copy-image-status[data-placement="top"],
+    .copy-image-status[data-placement="top"][data-visible] {
+        transform: translateX(-50%) translateY(-100%);
+    }
 }
 
 @keyframes shimmer {
@@ -1347,16 +1417,8 @@ main {
 }
 
 .main-content-menu-export {
-    background: var(--bg-panel);
-    border: none;
-    border-radius: 8px;
     font-family: 'ShinShin', sans-serif;
     font-size: 14px;
-    padding-left: 15px;
-    padding-top: 17px;
-    padding-bottom: 14px;
-    padding-right: 15px;
-    color: var(--text-primary);
 }
 
 .main-content-showcase {
@@ -3997,6 +4059,7 @@ main {
 
     .main-content-menu-actions-right {
         flex: 1 1 200px !important;
+        max-width: 240px !important;
         width: auto !important;
         min-width: 0 !important;
     }
@@ -4379,27 +4442,21 @@ main {
 
     .main-content-menu-actions-right {
         order: 4;
-        flex: 0 0 auto !important;
+        flex: 1 1 130px !important;
+        max-width: 240px !important;
         width: auto !important;
-        gap: 6px !important;
+        gap: 8px !important;
     }
 
     .main-content-menu-help,
+    .main-content-menu-copy,
     .main-content-menu-export {
-        width: 42px !important;
+        flex: 1 1 0 !important;
+        width: auto !important;
+        min-width: 0 !important;
         height: 42px !important;
-        flex-grow: 0 !important;
-        flex-shrink: 0 !important;
         padding: 0 !important;
         gap: 0 !important;
-    }
-
-    .main-content-menu-export>span {
-        display: none !important;
-    }
-
-    .main-content-menu-export>svg {
-        margin: 0 !important;
     }
 
     .main-content-menu>.leaderboards-container {
@@ -8406,6 +8463,7 @@ html:is([data-theme="celestia"], [data-theme="frostmoon"]) #sortDropdownBtn,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .lb-back-btn,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .pag-btn,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-help,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-copy,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-export,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-team>.custom-dropdown-btn,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) span.main-content-menu-team,
@@ -8472,6 +8530,7 @@ html:is([data-theme="celestia"], [data-theme="frostmoon"]) .links>.link-button-c
 }
 
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-help:hover,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-copy:hover,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-export:hover,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) #sidebar-collapse-btn:hover,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .roadmap-ranking-card:hover,
@@ -8690,6 +8749,7 @@ html[data-theme="abyssal"] #sortDropdownBtn,
 html[data-theme="abyssal"] .lb-back-btn,
 html[data-theme="abyssal"] .pag-btn,
 html[data-theme="abyssal"] .main-content-menu-help,
+html[data-theme="abyssal"] .main-content-menu-copy,
 html[data-theme="abyssal"] .main-content-menu-export,
 html[data-theme="abyssal"] .main-content-menu-team>.custom-dropdown-btn,
 html[data-theme="abyssal"] span.main-content-menu-team,
@@ -8762,6 +8822,7 @@ html[data-theme="abyssal"] .recent-account-card-wrapper:hover::after {
 }
 
 html[data-theme="abyssal"] .main-content-menu-help:hover,
+html[data-theme="abyssal"] .main-content-menu-copy:hover,
 html[data-theme="abyssal"] .main-content-menu-export:hover,
 html[data-theme="abyssal"] #sidebar-collapse-btn:hover,
 html[data-theme="abyssal"] .roadmap-ranking-card:hover,

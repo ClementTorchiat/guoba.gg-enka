@@ -112,33 +112,39 @@ const onboardingImages = {
                             </a>
                         </div>
 
-                        <div class="main-content-menu-actions-right" style="display: flex; flex-direction: row; align-items: center; gap: 8px; width: 240px; min-width: 240px; flex-shrink: 0;">
+                        <div class="main-content-menu-actions-right" style="display: flex; flex-direction: row; align-items: center; gap: 8px; width: 240px; max-width: 240px; min-width: 240px; flex-shrink: 0;">
                             <button
+                                type="button"
                                 class="main-content-menu-help"
                                 onclick="openOnboarding()"
                                 data-i18n-title="ui.helpBtn"
                                 data-i18n-aria-label="ui.helpBtn"
-                                style="
-                            background: var(--bg-panel);
-                            border: none;
-                            border-radius: 8px;
-                            color: var(--text-primary);
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            width: 50px;
-                            height: 50px;
-                            cursor: pointer;
-                            flex-shrink: 0;
-                            "
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 114.79 169.26" width="10px" fill="var(--text-always-white)" aria-hidden="true">
                                     <path d="M113.71,36.26c-2.52-12.66-9.66-21.76-20.98-27.62C81,2.55,68.21,.91,55.87,0,34.31,.39,17.41,8.48,5.63,26.12,2.66,30.57-.58,35.11,.09,40.98c.69,6.01,6.34,9.31,11.56,6.35,3.38-1.91,6.7-4.35,9.22-7.26,8.89-10.28,19.61-15.64,33.44-14.26,8.75,.88,17.01,7.47,18.34,15.03,1.56,8.9-2.79,16.06-12.47,19.89-4.27,1.69-8.82,2.66-13.17,4.18-8.27,2.89-13.74,8.23-15.74,17.15-3.37,15.03,1.76,27.47,10.99,38.79,2.59,3.17,6.17,4.66,10.24,3.81,4.04-.84,6.13-4.02,7.29-7.66,1.07-3.38,1.71-6.9,2.47-10.38,2.29-10.42,6.53-14.43,17.11-16.36,14.16-2.58,25.66-9.03,31.36-22.98,4.07-9.96,5.11-20.35,2.98-31.03Z"></path>
                                     <path d="M50.92,128.07c-12.29,.1-20.71,8.51-20.66,20.63,.05,12.19,8.44,20.48,20.79,20.55,12.19,.07,20.55-8.36,20.52-20.67-.04-12.37-8.33-20.62-20.65-20.52Z"></path>
                                 </svg>
                             </button>
-                            <button onclick="exportBuildAsImage()" class="main-content-menu-export" style="background: var(--bg-panel);color: var(--text-primary);border: none;border-radius: 8px;height: 50px;cursor: pointer;display: flex;align-items: center;justify-content: center;gap: 12px;flex-grow: 1;min-width: 0;">
-                                <svg width="14px" fill="var(--text-always-white)" aria-hidden="true" viewBox="0 0 179 197" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 2px">
+                            <button
+                                type="button"
+                                class="main-content-menu-copy"
+                                onclick="copyBuildAsImage()"
+                                data-i18n-title="ui.copyImageBtn"
+                                data-i18n-aria-label="ui.copyImageBtn"
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-always-white)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                            <button
+                                type="button"
+                                class="main-content-menu-export"
+                                onclick="exportBuildAsImage()"
+                                data-i18n-title="ui.exportBtn"
+                                data-i18n-aria-label="ui.exportBtn"
+                            >
+                                <svg width="14px" fill="var(--text-always-white)" aria-hidden="true" viewBox="0 0 179 197" xmlns="http://www.w3.org/2000/svg">
                                     <g clip-path="url(#clip0_976_726)">
                                         <path d="M178.41 72.16L163.84 72.13C163.447 72.13 163.125 72.5801 163.125 73.1303V141.13C163.125 141.68 163.447 142.13 163.84 142.13H178.388C178.782 142.13 179.104 141.68 179.104 141.13L179.125 73.1503C179.125 72.6001 178.803 72.16 178.417 72.15L178.41 72.16Z"></path>
                                         <path d="M15.4098 72.16L0.840244 72.13C0.44686 72.13 0.125 72.5801 0.125 73.1303V141.13C0.125 141.68 0.44686 142.13 0.840244 142.13H15.3883C15.7817 142.13 16.1035 141.68 16.1035 141.13L16.125 73.1503C16.125 72.6001 15.8031 72.16 15.4169 72.15L15.4098 72.16Z"></path>
@@ -155,10 +161,10 @@ const onboardingImages = {
                                         </clipPath>
                                     </defs>
                                 </svg>
-                                <span style="white-space: nowrap;" data-i18n="ui.exportBtn"></span>
                             </button>
                         </div>
                     </div>
+                    <span id="copy-image-status" class="copy-image-status" role="status"></span>
                     <div class="main-content-showcase" id="main-container"></div>
                 </div>
             </div>

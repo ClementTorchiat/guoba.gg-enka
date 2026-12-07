@@ -43,7 +43,7 @@ import { CACHE_KEY } from './version.js';
 import { escapeHtml } from './utils/html.js';
 import { createIcon, formatValueDisplay, formatStat } from './utils/statFormat.js';
 import { ensureAllTooltips } from './tooltipManager.js';
-import { exportBuildAsImage } from './exportImage.js';
+import { exportBuildAsImage, copyBuildAsImage } from './exportImage.js';
 import TEAMMATE_NAME_ALIASES from '../data/teammate_name_aliases.json';
 
 const ICON_BASE_PATH = "/assets/simulator/icons/";
@@ -3070,5 +3070,6 @@ if (typeof window !== 'undefined') {
     window.showAccountRoadmap = showAccountRoadmap;
     window.showAccountReview = showAccountRoadmap;
     window.exportBuildAsImage = exportBuildAsImage;
+    window.copyBuildAsImage = copyBuildAsImage;
     window.syncRemovedArchivedCharacters = syncRemovedArchivedCharacters;
 }

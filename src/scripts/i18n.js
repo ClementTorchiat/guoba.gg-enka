@@ -87,6 +87,7 @@ export const T = {
         // ── Toolbar & menu principal ──────────────────────
         "ui.noArchetype": "Aucun archétype disponible",
         "ui.exportBtn": "Exporter image",
+        "ui.copyImageBtn": "Copier l'image",
         "ui.helpBtn": "Mode d'emploi",
         "ui.searchBtn": "Rechercher",
         "ui.refreshBtn": "Actualiser le profil",
@@ -287,6 +288,9 @@ export const T = {
 
         // ── Export image ──────────────────────────────────
         "export.processing": "Traitement...",
+        "export.copied": "Image copiée !",
+        "export.copyFail": "Impossible de copier l'image.",
+        "export.copyUnsupported": "Copie d'image non supportée sur ce navigateur.",
 
         // ── Section Analyse & Conseils — Titres ──────────
         "analysis.title": (nom) => `${nom} - Analyse & conseils`,
@@ -1523,6 +1527,7 @@ export const T = {
         // ── Toolbar & main menu ───────────────────────────
         "ui.noArchetype": "No archetype available",
         "ui.exportBtn": "Export image",
+        "ui.copyImageBtn": "Copy image",
         "ui.helpBtn": "Help",
         "ui.searchBtn": "Search",
         "ui.refreshBtn": "Refresh profile",
@@ -1723,6 +1728,9 @@ export const T = {
 
         // ── Export ────────────────────────────────────────
         "export.processing": "Processing...",
+        "export.copied": "Image copied!",
+        "export.copyFail": "Unable to copy the image.",
+        "export.copyUnsupported": "Image copy is not supported in this browser.",
 
         // ── Analysis & Tips — Titles ──────────────────────
         "analysis.title": (nom) => `${nom} - Analysis & Tips`,
