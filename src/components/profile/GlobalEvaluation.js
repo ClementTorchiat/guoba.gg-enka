@@ -68,6 +68,7 @@ export function renderGlobalEvaluation(playerInfo, globalPersoData, uidStr = '')
 
     const isAbyss = (playerInfo?.towerStarIndex || 0) >= 36;
     const isTheater = (playerInfo?.theaterStarIndex || 0) >= 8;
+    const isTheaterLunar = (playerInfo?.theaterStarIndex || 0) >= 12;
     const isStygian = (playerInfo?.stygianIndex || 0) >= 5;
     const isStygianDiff6 = (playerInfo?.stygianIndex || 0) >= 6;
     const stygianSec = (playerInfo?.stygianSeconds > 0) ? playerInfo.stygianSeconds : null;
@@ -255,7 +256,7 @@ export function renderGlobalEvaluation(playerInfo, globalPersoData, uidStr = '')
 
     const stats = {
         uidStr, playerInfo, avgEff, avgScore, avgRNG, validChars, globalPersoData,
-        isAbyss, isTheater, isStygian, isStygianDiff6, stygianSec,
+        isAbyss, isTheater, isTheaterLunar, isStygian, isStygianDiff6, stygianSec,
         holyGrail, level89Syndrome, level67EasterEgg,
         highER, asthmatic, casino, alchemist, allInCrit,
         bruteForce, surgicalPrec, hospital, brickWall,

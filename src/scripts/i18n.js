@@ -556,6 +556,8 @@ export const T = {
         "badge.legend.desc": "Carnage Chtonien Difficulté 6 complété en moins de 180s. Vous avez officiellement 'fini' le jeu.",
         "badge.carnagePlague.name": "Fléau du Carnage",
         "badge.carnagePlague.desc": "Difficulté 6 du Carnage Chtonien complétée. Les monstres vous craignent.",
+        "badge.arcanaMaster.name": "Oracle des Arcanes",
+        "badge.arcanaMaster.desc": "12 étoiles et 2 Arcanums au Théâtre de l'Imaginarium. Les cartes de Barbeloth n'ont plus aucun secret pour vous.",
         "badge.veteran.name": "Vétéran Endurci",
         "badge.veteran.desc": "Niveau d'aventure 60 atteint. Il est temps d'aller toucher de l'herbe.",
         "badge.perfection.name": "Perfection Inatteignable",
@@ -702,11 +704,16 @@ export const T = {
         // ── Accessibilité (Balises Alt) ───────────────────
         "ui.alt.achievements": "Succès",
         "ui.alt.theater": "Théâtre de l'Imaginarium",
+        "ui.alt.arcanum": "Arcanum",
         "ui.alt.abyss": "Profondeurs spiralées",
         "ui.alt.stygian": "Carnage Chtonien",
         "ui.alt.kofi": "Icône Ko-fi",
         "ui.alt.weapon": "Arme",
         "ui.alt.avatar": "Avatar du joueur",
+        "ui.endgame.act": (n) => `Acte ${n}`,
+        "ui.endgame.arcanum": (n) => `${n} Arcanum`,
+        "ui.endgame.arcanums": (n) => `${n} Arcanums`,
+        "ui.endgame.diff": (n) => `Diff. ${n}`,
 
         // ── getText fallbacks ─────────────────────────────
         "data.unknown": "Inconnu",
@@ -1984,6 +1991,8 @@ export const T = {
         "badge.legend.desc": "Stygian Onslaught Difficulty 6 cleared in under 180s. You've officially 'beaten' the game.",
         "badge.carnagePlague.name": "Onslaught Scourge",
         "badge.carnagePlague.desc": "Stygian Onslaught Difficulty 6 cleared. The monsters fear you.",
+        "badge.arcanaMaster.name": "Arcana Oracle",
+        "badge.arcanaMaster.desc": "12 stars and 2 Arcana in the Imaginarium Theater. Barbeloth's cards hold no more secrets for you.",
         "badge.veteran.name": "Seasoned Veteran",
         "badge.veteran.desc": "Adventure Rank 60 reached. Time to touch some grass.",
         "badge.perfection.name": "Unattainable Perfection",
@@ -2130,11 +2139,16 @@ export const T = {
         // ── Accessibility (Alt Tags) ──────────────────────
         "ui.alt.achievements": "Achievements",
         "ui.alt.theater": "Imaginarium Theater",
+        "ui.alt.arcanum": "Arcanum",
         "ui.alt.abyss": "Spiral Abyss",
-        "ui.alt.stygian": "Stygian Carnage",
+        "ui.alt.stygian": "Stygian Onslaught",
         "ui.alt.kofi": "Ko-fi icon",
         "ui.alt.weapon": "Weapon",
         "ui.alt.avatar": "Player avatar",
+        "ui.endgame.act": (n) => `Act ${n}`,
+        "ui.endgame.arcanum": (n) => `${n} Arcanum`,
+        "ui.endgame.arcanums": (n) => `${n} Arcana`,
+        "ui.endgame.diff": (n) => `Diff. ${n}`,
 
         // ── getText fallbacks ─────────────────────────────
         "data.unknown": "Unknown",

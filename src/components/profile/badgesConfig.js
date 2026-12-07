@@ -104,6 +104,15 @@ export const badgesConfig = [
         bg: "linear-gradient(135deg, rgba(153,27,27,0.7), rgba(220,38,38,0.7))",
         condition: (s) => s.isStygianDiff6 && !(s.stygianSec !== null && s.stygianSec <= 180)
     },
+    // Imaginarium Theater Lunar (12★ / 2 Arcanums)
+    {
+        id: "arcanaMaster",
+        icon: "🃏",
+        nameKey: "badge.arcanaMaster.name",
+        descKey: "badge.arcanaMaster.desc",
+        bg: "linear-gradient(120deg, rgba(67, 20, 128, 0.85) 0%, rgba(139, 92, 246, 0.78) 42%, rgba(216, 180, 254, 0.82) 76%, rgba(245, 224, 255, 0.92) 100%)",
+        condition: (s) => s.isTheaterLunar
+    },
     {
         id: "archivist",
         icon: "📜",

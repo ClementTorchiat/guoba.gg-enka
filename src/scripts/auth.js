@@ -331,6 +331,16 @@ async function updateSettingsUiState(uid) {
                             uid: uid,
                             nickname: p.nickname || t('account.settings.player'),
                             ar: p.level || 0,
+                            achievements: p.finishAchievementNum ?? null,
+                            abyssFloor: p.towerFloorIndex ?? null,
+                            abyssLevel: p.towerLevelIndex ?? null,
+                            abyssStars: p.towerStarIndex ?? null,
+                            theaterAct: p.theaterActIndex ?? null,
+                            theaterMode: p.theaterModeIndex ?? null,
+                            theaterStars: p.theaterStarIndex ?? null,
+                            stygianIndex: p.stygianIndex ?? null,
+                            stygianSec: (p.stygianSeconds > 0) ? p.stygianSeconds : null,
+                            stygianId: p.stygianId ?? null,
                             pic: profilePicUrl,
                             banner: bannerUrl,
                             signature: p.signature || ''
@@ -338,6 +348,14 @@ async function updateSettingsUiState(uid) {
                         const hasVisibleChange = !prevEntry ||
                             prevEntry.nickname !== profileEntry.nickname ||
                             prevEntry.ar !== profileEntry.ar ||
+                            prevEntry.achievements !== profileEntry.achievements ||
+                            prevEntry.abyssFloor !== profileEntry.abyssFloor ||
+                            prevEntry.abyssLevel !== profileEntry.abyssLevel ||
+                            prevEntry.abyssStars !== profileEntry.abyssStars ||
+                            prevEntry.theaterAct !== profileEntry.theaterAct ||
+                            prevEntry.theaterStars !== profileEntry.theaterStars ||
+                            prevEntry.stygianIndex !== profileEntry.stygianIndex ||
+                            prevEntry.stygianSec !== profileEntry.stygianSec ||
                             prevEntry.pic !== profileEntry.pic ||
                             (prevEntry.banner || null) !== (profileEntry.banner || null) ||
                             (prevEntry.signature || '') !== (profileEntry.signature || '');

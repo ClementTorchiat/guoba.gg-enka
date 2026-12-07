@@ -3,6 +3,12 @@
 
 import { t, LANG } from '../../scripts/i18n.js';
 import { escapeHtml } from '../../scripts/utils/html.js';
+import {
+    renderStygianBadgeHtml,
+    renderTheaterBadgeHtml,
+    renderAbyssBadgeHtml,
+    renderEndgameBadgesRow
+} from '../profile/endgameBadges.js';
 import { getRoadmapFocusChar } from '../../stores/appStore.js';
 import { getWeeklyFarmingSchedule, getLocalizedItemName, calculateCharacterAscensionCost } from '../roadmap/farmingEngine.js';
 import {
@@ -205,17 +211,6 @@ function formatMora(num) {
     if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
     if (num >= 1000) return Math.round(num / 1000) + 'k';
     return num.toLocaleString();
-}
-
-function stygianIconHtml(stygianIndex, stygianSec) {
-    if (stygianIndex === null) return '';
-    if (stygianIndex === 6 && stygianSec !== null && stygianSec < 180) {
-        return `<img src="${ICON_PATH}stygian_difficulty_6_minus_180.webp" class="pp-icon" alt="${t('ui.alt.stygian')}" decoding="async">`;
-    }
-    if (stygianIndex >= 1 && stygianIndex <= 6) {
-        return `<img src="${ICON_PATH}stygian_difficulty_${stygianIndex}.webp" class="pp-icon" alt="${t('ui.alt.stygian')}" decoding="async">`;
-    }
-    return '';
 }
 
 /**
@@ -1018,10 +1013,18 @@ export function renderHomeDashboardHtml(data) {
     // ─────────────────────────────────────────────────────────────
     // WIDGET 2 : CYCLES ENDGAME (CARNAGE, THÉÂTRE, ABYSSES)
     // ─────────────────────────────────────────────────────────────
-    const stygianRecordSec = activeProfile?.stygianSec;
-    const stygianRecordIdx = activeProfile?.stygianIndex;
-    const abyssStars = activeProfile?.abyssStars ?? 0;
-    const theaterStars = activeProfile?.theaterStars ?? 0;
+    const stygianWidgetBadgeHtml = renderStygianBadgeHtml(activeProfile, {
+        extraClass: 'pp-badge-widget',
+        allowNoTime: true
+    });
+    const abyssWidgetBadgeHtml = renderAbyssBadgeHtml(activeProfile, {
+        extraClass: 'pp-badge-widget',
+        showIfEmpty: true
+    });
+    const theaterWidgetBadgeHtml = renderTheaterBadgeHtml(activeProfile, {
+        extraClass: 'pp-badge-widget',
+        showIfEmpty: true
+    });
 
     const isAbyssEndingSoon = (cycles.abyss?.daysLeft ?? 99) < 3;
     const isTheaterEndingSoon = (cycles.theater?.daysLeft ?? 99) < 3;
@@ -1135,13 +1138,10 @@ export function renderHomeDashboardHtml(data) {
                     `).join('')}
                 </div>
 
-                ${stygianRecordIdx !== null && stygianRecordIdx !== undefined ? `
+                ${stygianWidgetBadgeHtml ? `
                     <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--divider-subtle); padding-top:10px; margin-top:2px; font-size:12px;">
                         <span style="color:var(--text-grey);">${t('home.stygianRecord')} :</span>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            ${stygianIconHtml(stygianRecordIdx, stygianRecordSec)}
-                            <span style="color:var(--text-primary); font-weight:normal;">Diff. ${stygianRecordIdx} ${stygianRecordSec ? `(${stygianRecordSec}s)` : ''}</span>
-                        </div>
+                        ${stygianWidgetBadgeHtml}
                     </div>
                 ` : ''}
             </div>
@@ -1150,30 +1150,26 @@ export function renderHomeDashboardHtml(data) {
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                 <!-- PROFONDEURS SPIRALÉES -->
                 <div style="background:var(--shadow-subtle); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                         <span style="font-size:12px; color:var(--text-primary);">${t('home.spiralAbyss')}</span>
-                        <span style="font-size:11px; background:rgba(37, 51, 85, 0.6); color: var(--text-always-white); border: 1px solid var(--border-subtle); padding:1px 6px; border-radius:4px; display:flex; align-items:center; gap:3px;">
-                            <img src="${ICON_PATH}icon_abyss_star.webp" style="width:14px; height:14px;" alt="">
-                            ${abyssStars}
-                        </span>
                     </div>
-                    ${renderRemainingTimeBadge(cycles.abyss.daysLeft, cycles.abyss.hoursLeft, isAbyssEndingSoon)}
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                        ${abyssWidgetBadgeHtml}
+                        ${renderRemainingTimeBadge(cycles.abyss.daysLeft, cycles.abyss.hoursLeft, isAbyssEndingSoon)}
+                    </div>
                 </div>
 
                 <!-- THÉÂTRE DE L'IMAGINARIUM -->
                 <div style="background:var(--shadow-subtle); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                         <span style="font-size:12px; color:var(--text-primary);">${t('home.imaginariumTheater')}</span>
-                        <span style="font-size:11px; background:rgba(82, 42, 138, 0.6); color: var(--text-always-white); border: 1px solid var(--border-subtle); padding:1px 6px; border-radius:4px; display:flex; align-items:center; gap:3px;">
-                            <img src="${ICON_PATH}icon_theater_star.webp" style="width:14px; height:14px;" alt="">
-                            ${theaterStars}
-                        </span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        ${renderRemainingTimeBadge(cycles.theater.daysLeft, cycles.theater.hoursLeft, isTheaterEndingSoon)}
-                        <div style="display:flex; gap:3px;" title="${t('home.requiredElements')}">
+                        <div style="display:flex; gap:3px; flex-shrink:0;" title="${t('home.requiredElements')}">
                             ${cycles.theater.elements.map(el => elementIconHtml(el, 13)).join('')}
                         </div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                        ${theaterWidgetBadgeHtml}
+                        ${renderRemainingTimeBadge(cycles.theater.daysLeft, cycles.theater.hoursLeft, isTheaterEndingSoon)}
                     </div>
                 </div>
             </div>
@@ -1223,18 +1219,7 @@ export function renderHomeDashboardHtml(data) {
             p.ar ? `<span class="pp-badge pp-badge-ar">AR${p.ar}</span>` : '',
         ].filter(Boolean).join('');
 
-        const row2Items = [
-            p.stygianSec != null
-                ? `<span class="pp-badge pp-badge-stygian">${stygianIconHtml(p.stygianIndex, p.stygianSec)}${p.stygianSec}s</span>`
-                : '',
-            p.theaterStars != null
-                ? `<span class="pp-badge pp-badge-theater"><img src="${ICON_PATH}icon_theater_star.webp" class="pp-icon" alt="${t('ui.alt.theater')}" decoding="async">${p.theaterStars}</span>`
-                : '',
-            p.abyssStars != null
-                ? `<span class="pp-badge pp-badge-abyss"><img src="${ICON_PATH}icon_abyss_star.webp" class="pp-icon" alt="${t('ui.alt.abyss')}" decoding="async">${p.abyssStars}</span>`
-                : '',
-        ].filter(Boolean);
-        const row2 = row2Items.join('');
+        const row2 = renderEndgameBadgesRow(p);
 
         return `
             <div class="recent-account-card-wrapper ${isDiscord ? 'discord-card-wrapper' : (isFav ? 'fav-card-wrapper' : '')}" onclick="document.getElementById('uidInput').value = '${p.uid}'; fetchUserData();" style="width: 100%; flex-shrink: 0; box-sizing: border-box; cursor: pointer;">

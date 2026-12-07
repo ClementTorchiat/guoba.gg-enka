@@ -27,6 +27,7 @@ import { initCompareModule } from '../components/showcase/CompareSpiderChart.js'
 import { renderAdviceSection } from '../components/advice/AdviceSection.js';
 import { renderCombatStatsAdviceCards } from '../components/advice/CombatStatsSection.js';
 import { renderPlayerProfileCard } from '../components/profile/PlayerHeader.js';
+import { renderEndgameBadgesRow } from '../components/profile/endgameBadges.js';
 import { renderGlobalEvaluation as renderGlobalEvaluationComponent } from '../components/profile/GlobalEvaluation.js';
 import { renderHomeDashboardHtml, initHomeDashboardInteractions } from '../components/home/HomeDashboard.js';
 import { detectActiveServer } from './genshinTime.js';
@@ -276,10 +277,15 @@ function saveRecentProfile(uid, playerInfo, profilePicUrl, bannerUrl) {
         signature: playerInfo.signature || '',
         ar: playerInfo.level || 0,
         achievements: playerInfo.finishAchievementNum ?? null,
+        abyssFloor: playerInfo.towerFloorIndex ?? null,
+        abyssLevel: playerInfo.towerLevelIndex ?? null,
         abyssStars: playerInfo.towerStarIndex ?? null,
+        theaterAct: playerInfo.theaterActIndex ?? null,
+        theaterMode: playerInfo.theaterModeIndex ?? null,
         theaterStars: playerInfo.theaterStarIndex ?? null,
         stygianIndex: playerInfo.stygianIndex ?? null,
         stygianSec: (playerInfo.stygianSeconds > 0) ? playerInfo.stygianSeconds : null,
+        stygianId: playerInfo.stygianId ?? null,
         pic: profilePicUrl,
         banner: bannerUrl || '',
         timestamp: Date.now()
@@ -2305,17 +2311,6 @@ async function renderHome() {
             const isDiscord = String(p.uid) === discordUid;
             const server = serverMap[String(p.uid)[0]] || 'CN';
 
-            function stygianIcon() {
-                if (p.stygianIndex === null) return '';
-                if (p.stygianIndex === 6 && p.stygianSec !== null && p.stygianSec < 180) {
-                    return `<img src="${ICON}stygian_difficulty_6_minus_180.webp" class="pp-icon" alt="${t('ui.alt.stygian')}" decoding="async">`;
-                }
-                if (p.stygianIndex >= 1 && p.stygianIndex <= 6) {
-                    return `<img src="${ICON}stygian_difficulty_${p.stygianIndex}.webp" class="pp-icon" alt="${t('ui.alt.stygian')}" decoding="async">`;
-                }
-                return '';
-            }
-
             const row1 = [
                 `<span class="pp-badge pp-badge-server pp-badge-server-${server}">${server}</span>`,
                 p.achievements != null
@@ -2324,18 +2319,7 @@ async function renderHome() {
                 p.ar ? `<span class="pp-badge pp-badge-ar">AR${p.ar}</span>` : '',
             ].filter(Boolean).join('');
 
-            const row2Items = [
-                p.stygianSec != null
-                    ? `<span class="pp-badge pp-badge-stygian">${stygianIcon()}${p.stygianSec}s</span>`
-                    : '',
-                p.theaterStars != null
-                    ? `<span class="pp-badge pp-badge-theater"><img src="${ICON}icon_theater_star.webp" class="pp-icon" alt="${t('ui.alt.theater')}" decoding="async">${p.theaterStars}</span>`
-                    : '',
-                p.abyssStars != null
-                    ? `<span class="pp-badge pp-badge-abyss"><img src="${ICON}icon_abyss_star.webp" class="pp-icon" alt="${t('ui.alt.abyss')}" decoding="async">${p.abyssStars}</span>`
-                    : '',
-            ].filter(Boolean);
-            const row2 = row2Items.join('');
+            const row2 = renderEndgameBadgesRow(p);
 
             return `
         <div class="recent-account-card-wrapper ${isDiscord ? 'discord-card-wrapper' : (isFav ? 'fav-card-wrapper' : '')}" onclick="document.getElementById('uidInput').value = '${p.uid}'; fetchUserData();">
