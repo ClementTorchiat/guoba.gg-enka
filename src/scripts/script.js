@@ -1380,7 +1380,7 @@ async function processData(data, uid = null) {
         }
 
         const qualityType = getKey(info, "QualityType");
-        const rarity = qualityType === "QUALITY_ORANGE" ? 5 : 4;
+        const rarity = (qualityType === "QUALITY_ORANGE" || qualityType === "QUALITY_ORANGE_SP") ? 5 : 4;
         const level = perso.propMap['4001'] ? parseInt(perso.propMap['4001'].val) : 0;
         const constellations = perso.talentIdList ? perso.talentIdList.length : 0;
 

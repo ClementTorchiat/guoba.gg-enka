@@ -1,13 +1,81 @@
 import { t } from '../../scripts/i18n.js';
 
 export const creatorUIDs = ["704449686"];
-export const contributorUIDs = ["741928446"];
+export const contributorUIDs = ["741928446", "735710141"];
 export const bestieUIDs = ["741928446", "735710141", "704195929", "704155185", "719819547", "721506778", "702515706"];
 
 // Passer à `false` pour revenir instantanément aux emojis d'origine sur tous les badges.
 export const USE_CUSTOM_BADGE_ICONS = true;
 
 const VALID_ELEMENTS = new Set(['pyro', 'hydro', 'cryo', 'electro', 'anemo', 'geo', 'dendro']);
+const NO_FRIENDSHIP_AVATAR_IDS = new Set([10000005, 10000007, 10000117, 10000118]);
+const ALOY_AVATAR_ID = 10000062;
+const STANDARD_FIVE_STAR_AVATAR_IDS = new Set([
+    10000003, // Jean
+    10000016, // Diluc
+    10000035, // Qiqi
+    10000041, // Mona
+    10000042, // Keqing
+    10000069, // Tighnari
+    10000079, // Dehya
+    10000109  // Yumemizuki Mizuki
+]);
+const STANDARD_FIVE_STAR_NAMES = new Set([
+    'qiqi',
+    'keqing',
+    'mona',
+    'diluc',
+    'jean',
+    'dehya',
+    'tighnari',
+    'yumemizuki mizuki',
+    'yumemizuki_mizuki',
+    'mizuki'
+]);
+
+export function hasNoFriendship(p) {
+    if (!p) return true;
+    const rawId = p.id ?? p.avatarId;
+    if (rawId !== undefined && rawId !== null && NO_FRIENDSHIP_AVATAR_IDS.has(Number(rawId))) {
+        return true;
+    }
+    const name = String(p.nom || p.name || '').toLowerCase();
+    return (
+        name.includes('voyageur') ||
+        name.includes('voyageuse') ||
+        name.includes('traveler') ||
+        name.includes('manekin') ||
+        name.includes('mannequin') ||
+        name.includes('playerboy') ||
+        name.includes('playergirl')
+    );
+}
+
+export function isStandardFiveStar(p) {
+    if (!p) return false;
+    const rawId = p.id ?? p.avatarId;
+    if (rawId !== undefined && rawId !== null && STANDARD_FIVE_STAR_AVATAR_IDS.has(Number(rawId))) {
+        return true;
+    }
+    const name = String(p.nom || p.name || '').trim().toLowerCase();
+    return STANDARD_FIVE_STAR_NAMES.has(name);
+}
+
+function isAloy(p) {
+    if (!p) return false;
+    const rawId = p.id ?? p.avatarId;
+    if (rawId !== undefined && rawId !== null && Number(rawId) === ALOY_AVATAR_ID) {
+        return true;
+    }
+    const name = String(p.nom || p.name || '').trim().toLowerCase();
+    return name === 'aloy';
+}
+
+export function isLimitedFiveStar(p) {
+    if (!p || p.rarity !== 5) return false;
+    if (hasNoFriendship(p) || isStandardFiveStar(p) || isAloy(p)) return false;
+    return true;
+}
 function getElementBadgeIcon(elem) {
     const clean = String(elem || '')
         .normalize('NFD')
@@ -258,6 +326,69 @@ export const badgesConfig = [
         condition: (s) => s.holyGrail
     },
     {
+        id: "onsetGoblet",
+        icon: "/assets/badges/badge_onset_goblet.svg",
+        emoji: "🦄",
+        nameKey: "badge.onsetGoblet.name",
+        descKey: "badge.onsetGoblet.desc",
+        bg: "linear-gradient(135deg, rgba(168, 85, 247, 0.85), rgba(56, 189, 248, 0.8), rgba(250, 204, 21, 0.85))",
+        condition: (s) => s.onsetGoblet
+    },
+    {
+        id: "eliteAbsolute",
+        icon: "/assets/badges/badge_elite_s.svg",
+        emoji: "💎",
+        nameKey: "badge.eliteAbsolute.name",
+        descKey: "badge.eliteAbsolute.desc",
+        bg: "linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(56, 189, 248, 0.8), rgba(253, 224, 71, 0.85))",
+        condition: (s) => s.eliteAbsolute
+    },
+    {
+        id: "goldenRatio",
+        icon: "/assets/badges/badge_golden_ratio.svg",
+        emoji: "📐",
+        nameKey: "badge.goldenRatio.name",
+        descKey: "badge.goldenRatio.desc",
+        bg: "linear-gradient(135deg, rgba(202, 138, 4, 0.85), rgba(250, 204, 21, 0.75), rgba(30, 58, 138, 0.85))",
+        condition: (s) => s.goldenRatio
+    },
+    {
+        id: "fourStarGlory",
+        icon: "/assets/badges/badge_four_star_glory.svg",
+        emoji: "⭐",
+        nameKey: "badge.fourStarGlory.name",
+        descKey: "badge.fourStarGlory.desc",
+        bg: "linear-gradient(135deg, rgba(126, 34, 206, 0.85), rgba(192, 132, 252, 0.75), rgba(250, 204, 21, 0.75))",
+        condition: (s) => s.fourStarGlory
+    },
+    {
+        id: "hauteCouture",
+        icon: "/assets/badges/badge_haute_couture.svg",
+        emoji: "👗",
+        nameKey: "badge.hauteCouture.name",
+        descKey: "badge.hauteCouture.desc",
+        bg: "linear-gradient(135deg, rgba(217, 119, 6, 0.8), rgba(236, 72, 153, 0.75))",
+        condition: (s) => s.costumeCount >= 3
+    },
+    {
+        id: "setPurist",
+        icon: "/assets/badges/badge_set_purist.svg",
+        emoji: "🔷",
+        nameKey: "badge.setPurist.name",
+        descKey: "badge.setPurist.desc",
+        bg: "linear-gradient(135deg, rgba(30, 58, 138, 0.88), rgba(56, 189, 248, 0.8), rgba(186, 230, 253, 0.8))",
+        condition: (s) => s.setPurist
+    },
+    {
+        id: "almostCrit",
+        icon: "/assets/badges/badge_almost_crit.svg",
+        emoji: "🎲",
+        nameKey: "badge.almostCrit.name",
+        descKey: "badge.almostCrit.desc",
+        bg: "linear-gradient(135deg, rgba(153, 27, 27, 0.85), rgba(220, 38, 38, 0.8), rgba(251, 146, 60, 0.8))",
+        condition: (s) => s.almostCrit
+    },
+    {
         id: "tripleCrown",
         icon: "/assets/badges/badge_triple_crown.svg",
         emoji: "👑",
@@ -284,7 +415,7 @@ export const badgesConfig = [
         bg: "linear-gradient(135deg, #f59e0b, #78350f)",
         condition: (s) => {
             const hipsterNames = ["Amber", "Xinyan", "Dehya", "Aloy", "Dori", "Candace"];
-            return s.globalPersoData.some(p => p.level === 90 && hipsterNames.includes(p.nom));
+            return s.globalPersoData.some(p => p.level >= 90 && hipsterNames.includes(p.nom));
         }
     },
     {
@@ -294,7 +425,7 @@ export const badgesConfig = [
         nameKey: "badge.asocial.name",
         descKey: "badge.asocial.desc",
         bg: "linear-gradient(135deg, #9ca3af, #111827)",
-        condition: (s) => s.globalPersoData.some(p => p.level === 90 && p.friendship < 5)
+        condition: (s) => s.globalPersoData.some(p => p.level >= 90 && !hasNoFriendship(p) && p.friendship > 0 && p.friendship < 5)
     },
     {
         id: "forgemaster",
@@ -477,7 +608,7 @@ export const badgesConfig = [
         nameKey: "badge.tourist.name",
         descKey: "badge.tourist.desc",
         bg: "linear-gradient(135deg, rgba(180, 83, 9, 0.9), rgba(3, 105, 161, 0.9))",
-        condition: (s) => s.playerInfo?.level >= 55 && s.playerInfo?.finishAchievementNum !== null && s.playerInfo?.finishAchievementNum < 1000
+        condition: (s) => s.playerInfo?.level >= 55 && s.playerInfo?.finishAchievementNum > 0 && s.playerInfo?.finishAchievementNum < 1000
     },
     {
         id: "offensiveAnomaly",
@@ -644,6 +775,42 @@ export const badgesConfig = [
         condition: (s) => s.level67EasterEgg
     },
     {
+        id: "knightsFavonius",
+        icon: "/assets/badges/badge_knights_favonius.svg",
+        emoji: "🛡️",
+        nameKey: "badge.knightsFavonius.name",
+        descKey: "badge.knightsFavonius.desc",
+        bg: "linear-gradient(135deg, rgba(30, 64, 175, 0.85), rgba(147, 197, 253, 0.8), rgba(250, 204, 21, 0.75))",
+        condition: (s) => s.knightsFavoniusCount >= 4
+    },
+    {
+        id: "fontainePrisoner",
+        icon: "/assets/badges/badge_fontaine_prisoner.svg",
+        emoji: "⛓️",
+        nameKey: "badge.fontainePrisoner.name",
+        descKey: "badge.fontainePrisoner.desc",
+        bg: "linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(59, 130, 246, 0.8), rgba(250, 204, 21, 0.7))",
+        condition: (s) => s.fontaineDomainCount >= 3
+    },
+    {
+        id: "tumaini",
+        icon: "/assets/badges/badge_tumaini.svg",
+        emoji: "🔥",
+        nameKey: "badge.tumaini.name",
+        descKey: "badge.tumaini.desc",
+        bg: "linear-gradient(135deg, rgba(234, 88, 12, 0.85), rgba(14, 165, 233, 0.75))",
+        condition: (s) => s.natlanDomainCount >= 3
+    },
+    {
+        id: "nouvelleLune",
+        icon: "/assets/badges/badge_nouvelle_lune.svg",
+        emoji: "🌙",
+        nameKey: "badge.nouvelleLune.name",
+        descKey: "badge.nouvelleLune.desc",
+        bg: "linear-gradient(135deg, rgba(30, 27, 75, 0.9), rgba(99, 102, 241, 0.8), rgba(224, 242, 254, 0.8))",
+        condition: (s) => s.nodKraiDomainCount >= 3
+    },
+    {
         id: "emblemFan",
         icon: "/assets/badges/badge_emblem_fan.svg",
         emoji: "👘",
@@ -651,6 +818,33 @@ export const badgesConfig = [
         descKey: "badge.emblemFan.desc",
         bg: "rgba(168, 85, 247, 0.6)",
         condition: (s) => s.emblemFan >= 3
+    },
+    {
+        id: "twinWeapons",
+        icon: "/assets/badges/badge_twin_weapons.svg",
+        emoji: "⚔️",
+        nameKey: "badge.twinWeapons.name",
+        descKey: "badge.twinWeapons.desc",
+        bg: "rgba(202, 138, 4, 0.65)",
+        condition: (s) => s.twinWeapons
+    },
+    {
+        id: "flatDefMagnet",
+        icon: "/assets/badges/badge_flat_magnet.svg",
+        emoji: "🧲",
+        nameKey: "badge.flatDefMagnet.name",
+        descKey: "badge.flatDefMagnet.desc",
+        bg: "rgba(107, 114, 128, 0.65)",
+        condition: (s) => s.flatDefMagnet
+    },
+    {
+        id: "crownHoarder",
+        icon: "/assets/badges/badge_crown_hoarder.svg",
+        emoji: "🔒",
+        nameKey: "badge.crownHoarder.name",
+        descKey: "badge.crownHoarder.desc",
+        bg: "rgba(107, 114, 128, 0.6)",
+        condition: (s) => s.crownHoarder
     },
     {
         id: "favSect",
@@ -704,7 +898,12 @@ export const badgesConfig = [
         nameKey: "badge.bondUnbreakable.name",
         descKey: "badge.bondUnbreakable.desc",
         bg: "rgba(238, 130, 238, 0.6)",
-        condition: (s) => s.globalPersoData.length >= 4 && s.maxFriendshipCount === s.globalPersoData.length
+        condition: (s) => {
+            const eligibleChars = (s.globalPersoData || []).filter(p => !hasNoFriendship(p));
+            const eligibleCount = s.friendshipEligibleCount ?? eligibleChars.length;
+            const maxCount = s.maxFriendshipCount ?? eligibleChars.filter(p => p.friendship >= 10).length;
+            return eligibleCount >= 4 && maxCount === eligibleCount;
+        }
     },
     {
         id: "monopoly",

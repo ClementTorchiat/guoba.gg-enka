@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="ch-gold" x1="6" y1="5" x2="18" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="55%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+  <!-- Glass cloche / vault dome protecting the hoarded crown -->
+  <path d="M5 17.5V12.5C5 8.6 8.1 5.5 12 5.5C15.9 5.5 19 8.6 19 12.5V17.5" stroke="#E2E8F0" stroke-width="1.4" fill="rgba(148,163,184,0.2)"/>
+  <circle cx="12" cy="4.2" r="1.2" fill="#E2E8F0"/>
+  <rect x="3.8" y="17.5" width="16.4" height="2.4" rx="1" fill="#94A3B8" stroke="#FFFFFF" stroke-width="0.6"/>
+  <!-- Crown of Insight trapped inside -->
+  <path d="M8.2 15.6L7.5 10.8L10.1 12.5L12 9.4L13.9 12.5L16.5 10.8L15.8 15.6H8.2Z" fill="url(#ch-gold)" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/>
+</svg>

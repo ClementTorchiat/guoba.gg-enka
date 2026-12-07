@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="fm-red" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F87171"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+    <linearGradient id="fm-steel" x1="4" y1="3" x2="20" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+  </defs>
+  <!-- Horseshoe magnet -->
+  <path d="M6 7.5V13.2C6 16.6 8.7 19.3 12 19.3C15.3 19.3 18 16.6 18 13.2V7.5" stroke="url(#fm-red)" stroke-width="3.6" stroke-linecap="butt"/>
+  <rect x="4.2" y="4.2" width="3.6" height="3.6" rx="0.6" fill="url(#fm-steel)" stroke="#FFFFFF" stroke-width="0.6"/>
+  <rect x="16.2" y="4.2" width="3.6" height="3.6" rx="0.6" fill="url(#fm-steel)" stroke="#FFFFFF" stroke-width="0.6"/>
+  <!-- Cracked DEF shield pulled into magnet -->
+  <path d="M12 6.8L15 8V10.8C15 12.6 13.7 14 12 14.6C10.3 14 9 12.6 9 10.8V8L12 6.8Z" fill="#CBD5E1" stroke="#FFFFFF" stroke-width="0.75"/>
+  <path d="M12.3 7.6L11.2 10.2L12.6 11L11.5 13.5" stroke="#475569" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
