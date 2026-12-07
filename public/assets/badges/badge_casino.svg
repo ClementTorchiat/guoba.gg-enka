@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Gambling crit die -->
+  <rect x="3.5" y="3.5" width="17" height="17" rx="3.4" fill="#FFFFFF" fill-opacity="0.2" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="8.2" cy="8.2" r="1.4" fill="#FFFFFF"/>
+  <circle cx="15.8" cy="8.2" r="1.4" fill="#FFFFFF"/>
+  <circle cx="12" cy="12" r="1.5" fill="#FFFFFF"/>
+  <circle cx="8.2" cy="15.8" r="1.4" fill="#FFFFFF"/>
+  <circle cx="15.8" cy="15.8" r="1.4" fill="#FFFFFF"/>
+</svg>

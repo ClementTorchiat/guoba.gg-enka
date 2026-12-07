@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="km-fan" x1="3" y1="6" x2="21" y2="19" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0F9FF"/>
+      <stop offset="55%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <!-- Kamisato Clan folding sensu fan with frost camellia crest -->
+  <path d="M12 18.8L2.6 10.6C5.2 6.8 8.4 5.2 12 5.2C15.6 5.2 18.8 6.8 21.4 10.6L12 18.8Z" fill="url(#km-fan)" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M12 18.8L7.4 6.2M12 18.8V5.4M12 18.8L16.6 6.2" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.8"/>
+  <!-- Crimson camellia blossom at center -->
+  <circle cx="12" cy="11.2" r="2.2" fill="#DC2626" stroke="#FFFFFF" stroke-width="0.7"/>
+  <circle cx="12" cy="11.2" r="0.7" fill="#FEF08A"/>
+  <circle cx="12" cy="19.2" r="1.1" fill="#FDE68A"/>
+</svg>

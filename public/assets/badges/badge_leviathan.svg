@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="lv-cyan" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ECFEFF"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#1E40AF"/>
+    </linearGradient>
+  </defs>
+  <!-- Abyssal Leviathan trident -->
+  <path d="M12 2.4V21.6" stroke="url(#lv-cyan)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M12 2L14.2 6.2H9.8L12 2Z" fill="#ECFEFF"/>
+  <path d="M5.5 5.2C5.5 9.8 7.5 12.2 12 12.2C16.5 12.2 18.5 9.8 18.5 5.2" stroke="url(#lv-cyan)" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M5.5 4.2L7.3 7.2H3.8L5.5 4.2Z" fill="#BAE6FD"/>
+  <path d="M18.5 4.2L20.2 7.2H16.7L18.5 4.2Z" fill="#BAE6FD"/>
+  <circle cx="12" cy="12.2" r="1.7" fill="#FFFFFF" stroke="#0284C7" stroke-width="0.7"/>
+</svg>

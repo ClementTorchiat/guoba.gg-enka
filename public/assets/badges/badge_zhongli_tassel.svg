@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="zt-gold" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="55%" stop-color="#CA8A04"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+  <!-- Black Tassel polearm + Liyue Geo lozenge -->
+  <path d="M4.2 19.8L16.2 7.8" stroke="#E2E8F0" stroke-width="1.9" stroke-linecap="round"/>
+  <!-- Spearhead -->
+  <path d="M15.2 6.8L21 3L17.2 8.8L15.2 6.8Z" fill="#FFFFFF" stroke="#FEF08A" stroke-width="0.7" stroke-linejoin="round"/>
+  <!-- Iconic black tassel tuft -->
+  <path d="M15.6 8.4C14.2 10.2 14.4 12.2 15.8 13.4C16.8 11.8 17 10 16.4 8.6" fill="#1E293B" stroke="#FDE047" stroke-width="0.8" stroke-linejoin="round"/>
+  <!-- Geo crystal -->
+  <path d="M7.2 5.2L9.8 7.8L7.2 10.4L4.6 7.8L7.2 5.2Z" fill="url(#zt-gold)" stroke="#FEF08A" stroke-width="0.7"/>
+</svg>

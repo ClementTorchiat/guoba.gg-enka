@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Single Ace card with 4-point star (One Trick) -->
+  <rect x="5" y="2.8" width="14" height="18.4" rx="2.4" fill="#FFFFFF" fill-opacity="0.16" stroke="#FFFFFF" stroke-width="1.5"/>
+  <path d="M12 7.2C12.4 10 13.5 11.2 16.2 12C13.5 12.8 12.4 14 12 16.8C11.6 14 10.5 12.8 7.8 12C10.5 11.2 11.6 10 12 7.2Z" fill="#FFFFFF"/>
+  <circle cx="8" cy="6" r="0.9" fill="#FFFFFF"/>
+  <circle cx="16" cy="18" r="0.9" fill="#FFFFFF"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Emblem of Severed Fate inspired Inazuma Tsuba (katana guard) -->
+  <circle cx="12" cy="12" r="8.8" fill="#FFFFFF" fill-opacity="0.18" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="12" cy="12" r="5.4" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1"/>
+  <!-- Blade slot & side cutouts -->
+  <path d="M11 8.4H13L12.6 15.6H11.4L11 8.4Z" fill="#FFFFFF"/>
+  <path d="M7 9.8C6.2 11.1 6.2 12.9 7 14.2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M17 9.8C17.8 11.1 17.8 12.9 17 14.2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

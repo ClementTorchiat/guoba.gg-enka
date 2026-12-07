@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="rb-spec" x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCA5A5"/>
+      <stop offset="25%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#6EE7B7"/>
+      <stop offset="75%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#D8B4FE"/>
+    </linearGradient>
+  </defs>
+  <!-- Prismatic crystal dispersing rainbow light -->
+  <path d="M12 2.8L20.5 18.8H3.5L12 2.8Z" fill="url(#rb-spec)" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M12 2.8L12 18.8" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="0.9"/>
+  <path d="M7.8 11.2L12 13.8L16.2 11.2" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="0.9"/>
+</svg>

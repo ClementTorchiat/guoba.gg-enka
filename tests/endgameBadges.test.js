@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
     extractEndgameStats,
     getTheaterMedalTier,
@@ -7,6 +9,7 @@ import {
     renderStygianBadgeHtml,
     renderEndgameBadgesRow
 } from '../src/components/profile/endgameBadges.js';
+import { badgesConfig, USE_CUSTOM_BADGE_ICONS } from '../src/components/profile/badgesConfig.js';
 
 describe('endgameBadges — extraction, theater medals & rendering', () => {
     it('extracts normalized stats from raw Enka playerInfo and saved recent profiles', () => {
@@ -154,5 +157,46 @@ describe('endgameBadges — extraction, theater medals & rendering', () => {
         expect(nokaptRow).toContain('pp-badge-stygian');
         expect(nokaptRow).not.toContain('pp-badge-theater');
         expect(nokaptRow).toContain('pp-badge-abyss');
+    });
+});
+
+describe('badgesConfig — custom icons & emoji fallback integrity', () => {
+    const publicDir = path.resolve(process.cwd(), 'public');
+
+    it('every badge defines a custom icon asset on disk and preserves its original emoji fallback', () => {
+        expect(USE_CUSTOM_BADGE_ICONS).toBe(true);
+        expect(badgesConfig.length).toBeGreaterThanOrEqual(79);
+
+        const missingFiles = [];
+        const invalidSvgs = [];
+
+        for (const badge of badgesConfig) {
+            expect(badge.emoji, `Badge "${badge.id}" must preserve its emoji fallback`).toBeTruthy();
+
+            const pathsToCheck = [];
+            if (typeof badge.getIcon === 'function') {
+                for (const elem of ['Pyro', 'Hydro', 'Cryo', 'Électro', 'Anémo', 'Géo', 'Dendro']) {
+                    pathsToCheck.push(badge.getIcon({ monopolyElem: elem, supremacyElem: elem }));
+                }
+            } else {
+                expect(badge.icon, `Badge "${badge.id}" must define an icon path`).toMatch(/^\/assets\//);
+                pathsToCheck.push(badge.icon);
+            }
+
+            for (const iconPath of pathsToCheck) {
+                const diskPath = path.join(publicDir, iconPath.replace(/^\//, ''));
+                if (!fs.existsSync(diskPath)) {
+                    missingFiles.push(`${badge.id} -> ${iconPath}`);
+                } else if (iconPath.endsWith('.svg')) {
+                    const content = fs.readFileSync(diskPath, 'utf8').trim();
+                    if (!content.startsWith('<svg') || !content.endsWith('</svg>')) {
+                        invalidSvgs.push(iconPath);
+                    }
+                }
+            }
+        }
+
+        expect(missingFiles).toEqual([]);
+        expect(invalidSvgs).toEqual([]);
     });
 });

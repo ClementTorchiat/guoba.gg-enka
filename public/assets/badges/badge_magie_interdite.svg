@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="mi-book" x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDF4FF"/>
+      <stop offset="50%" stop-color="#D8B4FE"/>
+      <stop offset="100%" stop-color="#9333EA"/>
+    </linearGradient>
+  </defs>
+  <!-- Forbidden arcane catalyst grimoire -->
+  <path d="M12 6.8C9.8 5.4 6.5 5 3.4 5.8V18.2C6.5 17.4 9.8 17.8 12 19.4C14.2 17.8 17.5 17.4 20.6 18.2V5.8C17.5 5 14.2 5.4 12 6.8Z" fill="url(#mi-book)" fill-opacity="0.32" stroke="#FFFFFF" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M12 6.8V19.4" stroke="#FFFFFF" stroke-width="1.2"/>
+  <!-- Floating arcane star above the book -->
+  <path d="M12 2.2L13 5L15.8 6L13 7L12 9.8L11 7L8.2 6L11 5L12 2.2Z" fill="#FFFFFF"/>
+</svg>

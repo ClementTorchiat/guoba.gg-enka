@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="xc-chili" x1="4" y1="5" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="40%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+  </defs>
+  <!-- Jueyun Chili (Xiangling & Guoba iconic spice) -->
+  <path d="M16.8 5.2C17.8 3.6 19.4 3 20.6 3.2" stroke="#86EFAC" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M14.5 6.8C16.2 6.2 18.2 7.2 18.5 9.2C19 12.4 16.2 17.6 10.4 19.6C7.6 20.6 4.8 20.2 3.8 19.2C6.4 17.8 8.6 15.8 10.2 13.2C11.6 10.8 12.2 7.6 14.5 6.8Z" fill="url(#xc-chili)" stroke="#FFFBEB" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M14.2 6.8C15.2 6 16.6 6.2 17.5 7.4" stroke="#4ADE80" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M13.6 10.4C12.8 12.4 11.4 14.4 9.6 16" stroke="#FEF08A" stroke-opacity="0.7" stroke-width="1" stroke-linecap="round"/>
+</svg>

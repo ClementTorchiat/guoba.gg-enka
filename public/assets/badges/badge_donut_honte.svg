@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="dn-pearl" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF1F7"/>
+      <stop offset="45%" stop-color="#F9A8D4"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+  <!-- Everlasting Moonglow (Kokomi's iconic pearlescent Donut catalyst) -->
+  <circle cx="12" cy="12" r="8.2" stroke="url(#dn-pearl)" stroke-width="4.2"/>
+  <circle cx="12" cy="12" r="8.2" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="0.8"/>
+  <circle cx="12" cy="12" r="3.4" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="0.7"/>
+  <!-- Center pearl & side fins -->
+  <circle cx="12" cy="3.8" r="1.4" fill="#FFFFFF"/>
+  <path d="M12 10.2L13.2 12L12 13.8L10.8 12L12 10.2Z" fill="#FFF1F7"/>
+</svg>

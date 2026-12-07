@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Clean stylized whale with 4-point wish sparkle -->
+  <path d="M4.6 16.2C2.8 15.6 2.1 14 2.4 12.1C3.7 13.2 4.8 13.6 5.9 13.4C7 9.9 10.8 8.4 15 9.2C17.8 9.8 19.6 11.6 19.6 14C19.6 16.8 16.9 18.8 12.4 18.8C9.3 18.8 7.2 17.8 5.8 16.6C4.8 17.6 3.5 18.3 2.3 18.4C2.9 17.4 3.8 16.7 4.6 16.2Z" fill="#FFFFFF" fill-opacity="0.92"/>
+  <circle cx="15.6" cy="13" r="1.1" fill="#0E4B63"/>
+  <!-- Wish sparkle spout -->
+  <path d="M14.2 2.4L14.9 4.5L17 5.2L14.9 5.9L14.2 8L13.5 5.9L11.4 5.2L13.5 4.5L14.2 2.4Z" fill="#E0F2FE"/>
+</svg>

@@ -1,7 +1,7 @@
 // src/components/profile/GlobalEvaluation.js
 import { t } from '../../scripts/i18n.js';
 import { calculateMaxTheoreticalScore, calculateRNGQuality, calculateRollDistribution, getGradeColor } from '../../scripts/scoring.js';
-import { badgesConfig } from './badgesConfig.js';
+import { badgesConfig, USE_CUSTOM_BADGE_ICONS } from './badgesConfig.js';
 
 export function renderGlobalEvaluation(playerInfo, globalPersoData, uidStr = '') {
     const evalContainer = document.getElementById('global-evaluation');
@@ -276,7 +276,9 @@ export function renderGlobalEvaluation(playerInfo, globalPersoData, uidStr = '')
     const badgesData = badgesConfig
         .filter(b => b.condition(stats))
         .map(b => ({
-            icon: b.icon,
+            icon: USE_CUSTOM_BADGE_ICONS
+                ? (b.getIcon ? b.getIcon(stats) : b.icon)
+                : (b.emoji || b.icon),
             name: b.getName ? b.getName(stats) : t(b.nameKey),
             desc: b.getDesc ? b.getDesc(stats) : t(b.descKey),
             bgRgba: b.bg,
@@ -288,11 +290,14 @@ export function renderGlobalEvaluation(playerInfo, globalPersoData, uidStr = '')
     const badges = badgesData.map(b => {
         const safeDesc = b.desc.replace(/'/g, "\\'");
         const priorityClass = b.priority === 1 ? ' guoba-badge-legendary' : '';
+        const iconHtml = typeof b.icon === 'string' && b.icon.startsWith('/')
+            ? `<img class="guoba-badge-icon guoba-badge-icon-img" src="${b.icon}" alt="" loading="lazy" decoding="async">`
+            : `<span class="guoba-badge-icon">${b.icon}</span>`;
         return `
             <div class="guoba-badge${priorityClass}" style="background: ${b.bgRgba};"
                  onmouseenter="showGlobalTooltip(this, '${safeDesc}', '${b.tooltipColor}')"
                  onmouseleave="hideGlobalTooltip()">
-                <span class="guoba-badge-icon">${b.icon}</span>
+                ${iconHtml}
                 <span class="guoba-badge-name">${b.name}</span>
             </div>
         `;

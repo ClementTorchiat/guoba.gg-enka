@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="bs-heart" x1="4" y1="4" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF1F7"/>
+      <stop offset="45%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#BE185D"/>
+    </linearGradient>
+  </defs>
+  <!-- Faceted crystal heart -->
+  <path d="M12 20.6C12 20.6 3.6 15.2 3.6 9.3C3.6 6.5 5.8 4.4 8.4 4.4C10 4.4 11.3 5.2 12 6.5C12.7 5.2 14 4.4 15.6 4.4C18.2 4.4 20.4 6.5 20.4 9.3C20.4 15.2 12 20.6 12 20.6Z" fill="url(#bs-heart)" stroke="#FFF5FA" stroke-width="0.9" stroke-linejoin="round"/>
+  <!-- Inner crystal facet highlight -->
+  <path d="M12 7.8L14.5 11.2L12 16.8L9.5 11.2L12 7.8Z" fill="#FFFFFF" fill-opacity="0.32"/>
+  <!-- Sparkle -->
+  <path d="M18.6 3L19.1 4.5L20.6 5L19.1 5.5L18.6 7L18.1 5.5L16.6 5L18.1 4.5L18.6 3Z" fill="#FFF7FA"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Qiqi's iconic Jiangshi Fulu talisman scroll -->
+  <rect x="6.5" y="2.6" width="11" height="18.8" rx="1.6" fill="#FFFFFF" fill-opacity="0.2" stroke="#FFFFFF" stroke-width="1.4"/>
+  <!-- Mystic talisman strokes -->
+  <path d="M9.5 6.4H14.5M12 5.2V11.2M9.4 9.2H14.6M10.2 13.4C11.4 12.6 12.6 14.2 13.8 13.4M10 16.4H14M12 14.8V18.4" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

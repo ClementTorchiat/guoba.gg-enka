@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Missing / empty artifact slot outline (Nudist - incomplete artifacts) -->
+  <rect x="4" y="4" width="16" height="16" rx="3.4" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="3.2 2.4"/>
+  <path d="M9 9L15 15M15 9L9 15" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

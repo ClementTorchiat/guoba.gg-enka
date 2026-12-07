@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="cr-dodo" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#FDE2EB"/>
+      <stop offset="100%" stop-color="#F9A8D4"/>
+    </linearGradient>
+  </defs>
+  <!-- Cute Klee Dodoco-inspired fluffy charm -->
+  <path d="M8.5 7.2C7.4 4.2 8.2 2.6 9.8 3.2C10.8 3.6 11.4 5.2 11.6 6.8" fill="#FFFFFF" stroke="#F472B6" stroke-width="0.7" stroke-linejoin="round"/>
+  <path d="M15.5 7.2C16.6 4.2 15.8 2.6 14.2 3.2C13.2 3.6 12.6 5.2 12.4 6.8" fill="#FFFFFF" stroke="#F472B6" stroke-width="0.7" stroke-linejoin="round"/>
+  <circle cx="12" cy="13.4" r="6.8" fill="url(#cr-dodo)" stroke="#FFFFFF" stroke-width="0.9"/>
+  <!-- Cute eyes & blush -->
+  <circle cx="9.6" cy="12.8" r="1" fill="#831843"/>
+  <circle cx="14.4" cy="12.8" r="1" fill="#831843"/>
+  <path d="M10.6 15.2C11.4 16 12.6 16 13.4 15.2" stroke="#9D174D" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="7.8" cy="14.4" r="0.9" fill="#F472B6" fill-opacity="0.7"/>
+  <circle cx="16.2" cy="14.4" r="0.9" fill="#F472B6" fill-opacity="0.7"/>
+</svg>

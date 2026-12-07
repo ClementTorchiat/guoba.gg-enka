@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="ft-mask" x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <!-- Fatui Harbinger Snezhnaya half-mask -->
+  <path d="M2.6 9.2L7.8 6.8L12 9.4L16.2 6.8L21.4 9.2C20.8 14 17.5 17.4 14 17.4C12.8 17.4 12.2 16.3 12 15.2C11.8 16.3 11.2 17.4 10 17.4C6.5 17.4 3.2 14 2.6 9.2Z" fill="url(#ft-mask)" stroke="#FFFFFF" stroke-width="0.85" stroke-linejoin="round"/>
+  <!-- Piercing mask eye slits -->
+  <path d="M5.8 11.2L9.8 12.1L7.8 13.4L5.8 11.2Z" fill="#0F172A"/>
+  <path d="M18.2 11.2L14.2 12.1L16.2 13.4L18.2 11.2Z" fill="#0F172A"/>
+  <!-- Forehead diamond crest -->
+  <path d="M12 4.6L13.1 6.8L12 8.8L10.9 6.8L12 4.6Z" fill="#E0F2FE"/>
+</svg>

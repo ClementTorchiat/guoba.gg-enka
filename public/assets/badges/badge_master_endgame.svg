@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="me-crown" x1="2" y1="4" x2="22" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="45%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <!-- Sovereign crown with 3 endgame jewels (Abyss blue, Theater violet, Stygian rose) -->
+  <path d="M3.5 18L2 8.5L7.5 12.2L12 4.2L16.5 12.2L22 8.5L20.5 18H3.5Z" fill="url(#me-crown)" stroke="#FFFFFF" stroke-width="0.85" stroke-linejoin="round"/>
+  <rect x="4" y="18" width="16" height="2.4" rx="1.2" fill="url(#me-crown)" stroke="#FFFFFF" stroke-width="0.7"/>
+  <!-- Abyss gem (left - deep blue) -->
+  <path d="M7.5 13.5L8.9 15.3L7.5 17L6.1 15.3L7.5 13.5Z" fill="#38BDF8" stroke="#FFFFFF" stroke-width="0.55"/>
+  <!-- Theater gem (center - lunar violet) -->
+  <path d="M12 10.6L13.9 13.8L12 16.8L10.1 13.8L12 10.6Z" fill="#C084FC" stroke="#FFFFFF" stroke-width="0.6"/>
+  <!-- Stygian gem (right - crimson pink) -->
+  <path d="M16.5 13.5L17.9 15.3L16.5 17L15.1 15.3L16.5 13.5Z" fill="#F472B6" stroke="#FFFFFF" stroke-width="0.55"/>
+  <!-- Peak star -->
+  <circle cx="12" cy="3.5" r="1.2" fill="#FFFFFF"/>
+</svg>
