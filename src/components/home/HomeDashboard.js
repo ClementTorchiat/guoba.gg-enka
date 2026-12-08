@@ -28,6 +28,7 @@ import {
     setForcedServer,
     SERVERS,
     getEndgameCyclesInfo,
+    getCountdownParts,
     getDayName,
     getGenshinDayIndex,
     getServerFromUid,
@@ -182,6 +183,94 @@ const DID_YOU_KNOW_TIPS = [
 
 let sessionTipIndex = null;
 let dashResetTimerInterval = null;
+let dashStygianCountdownInterval = null;
+
+/**
+ * Formate une durée de compte à rebours pour les lecteurs d'écran via Intl.DurationFormat
+ * (avec repli textuel pour les navigateurs plus anciens).
+ */
+function formatCountdownAriaLabel(parts, lang = 'fr') {
+    const locale = lang === 'en' ? 'en-US' : 'fr-FR';
+    const durationObj = {};
+    if (parts.days > 0) durationObj.days = parts.days;
+    if (parts.days > 0 || parts.hours > 0) durationObj.hours = parts.hours;
+    durationObj.minutes = parts.minutes;
+    durationObj.seconds = parts.seconds;
+
+    if (typeof Intl !== 'undefined' && typeof Intl.DurationFormat === 'function') {
+        try {
+            return new Intl.DurationFormat(locale, { style: 'long' }).format(durationObj);
+        } catch (_) { }
+    }
+
+    const dayUnit = lang === 'en' ? 'd' : 'j';
+    const chunks = [];
+    if (parts.days > 0) chunks.push(`${parts.days}${dayUnit}`);
+    if (parts.days > 0 || parts.hours > 0) chunks.push(`${parts.hours}h`);
+    chunks.push(`${parts.minutes}m`);
+    chunks.push(`${parts.seconds}s`);
+    return chunks.join(' ');
+}
+
+/**
+ * Formate la date/heure locale d'ouverture de la prochaine rotation du Carnage Chtonien.
+ */
+function formatStygianStartDate(startUtcMs, lang = 'fr') {
+    if (!startUtcMs) return '';
+    try {
+        return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'fr-FR', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit'
+        }).format(new Date(startUtcMs));
+    } catch (_) {
+        return '';
+    }
+}
+
+/**
+ * Rendu de la bannière de compte à rebours lorsque la prochaine rotation du Carnage
+ * Chtonien n'est pas encore ouverte (ex : première semaine d'un patch).
+ */
+function renderStygianUpcomingBanner(stygian, currentLang = 'fr', isStandalone = false) {
+    const parts = getCountdownParts(stygian.startsInMs);
+    const dayUnit = currentLang === 'en' ? 'd' : 'j';
+    const ariaLabel = `${t('home.stygianStartsIn')} ${formatCountdownAriaLabel(parts, currentLang)}`;
+    const pad2 = (n) => String(n).padStart(2, '0');
+
+    return `
+        <div class="stygian-upcoming-banner${isStandalone ? ' is-standalone' : ''}">
+            <div class="stygian-upcoming-label">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; opacity:0.9;" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>${t('home.stygianStartsIn')}</span>
+            </div>
+            <time id="dash-stygian-countdown"
+                  class="stygian-countdown-grid"
+                  data-start-utc-ms="${stygian.startUtcMs || ''}"
+                  data-lang="${currentLang}"
+                  datetime="${parts.isoDuration}"
+                  aria-label="${escapeHtml(ariaLabel)}">
+                <span class="stygian-countdown-unit" data-unit="days" style="${parts.days > 0 ? '' : 'display:none;'}">
+                    <span class="stygian-countdown-num">${parts.days}</span><span class="stygian-countdown-suffix">${dayUnit}</span>
+                </span>
+                <span class="stygian-countdown-unit" data-unit="hours">
+                    <span class="stygian-countdown-num">${pad2(parts.hours)}</span><span class="stygian-countdown-suffix">h</span>
+                </span>
+                <span class="stygian-countdown-unit" data-unit="minutes">
+                    <span class="stygian-countdown-num">${pad2(parts.minutes)}</span><span class="stygian-countdown-suffix">m</span>
+                </span>
+                <span class="stygian-countdown-unit" data-unit="seconds">
+                    <span class="stygian-countdown-num">${pad2(parts.seconds)}</span><span class="stygian-countdown-suffix">s</span>
+                </span>
+            </time>
+        </div>
+    `;
+}
 
 /**
  * Rendu du badge de compte à rebours avant le reset quotidien (04:00 heure serveur).
@@ -1088,14 +1177,30 @@ export function renderHomeDashboardHtml(data) {
 
             <!-- CARTE CARNAGE CHTONIEN -->
             <div style="background:var(--shadow-subtle); border-radius:6px; padding:12px; display:flex; flex-direction:column; gap:10px; position:relative; overflow:hidden;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div style="display:flex; align-items:center; gap:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:6px; min-width:0;">
                         <span style="font-size:13px; color:var(--text-primary); font-weight:normal;">${t('home.stygianOnslaught')}</span>
+                        ${cycles.stygian.isUpcoming ? `
+                            <span class="stygian-upcoming-badge">${t('home.stygianUpcomingBadge')}</span>
+                        ` : ''}
                     </div>
-                    <span style="font-size:11px; color:var(--text-muted); font-weight:normal;">
-                        ${t('home.remainingDays', cycles.stygian.cycleDaysLeft)}
-                    </span>
+                    ${cycles.stygian.isUpcoming ? `
+                        <span style="font-size:11px; color:var(--text-muted); font-weight:normal; white-space:nowrap;" title="${t('home.stygianUpcomingTooltip', cycles.serverName)}">
+                            ${formatStygianStartDate(cycles.stygian.startUtcMs, currentLang)}
+                        </span>
+                    ` : cycles.stygian.isEnded ? `
+                        <span style="font-size:11px; color:var(--text-muted); font-weight:normal; white-space:nowrap;">
+                            ${t('home.stygianEnded')}
+                        </span>
+                    ` : `
+                        <span style="font-size:11px; color:var(--text-muted); font-weight:normal; white-space:nowrap;">
+                            ${t('home.remainingDays', cycles.stygian.cycleDaysLeft)}
+                        </span>
+                    `}
                 </div>
+
+                <!-- COMPTE À REBOURS AVANT OUVERTURE (Première semaine d'un patch) -->
+                ${cycles.stygian.isUpcoming ? renderStygianUpcomingBanner(cycles.stygian, currentLang, cycles.stygian.bosses.length === 0) : ''}
 
                 <!-- BANNIÈRE BONUS D'ARTÉFACTS (Jours 1 à 10) -->
                 ${cycles.stygian.isBonusActive ? `
@@ -1115,28 +1220,30 @@ export function renderHomeDashboardHtml(data) {
                 ` : ''}
 
                 <!-- LES 3 BOSS EN DUEL AVEC L'IMAGE DU BOSS EN FOND -->
-                <div style="display:flex; justify-content:space-between; gap:8px; margin-top:2px;">
-                    ${cycles.stygian.bosses.map(boss => `
-                        <div class="stygian-boss-card" style="position:relative; flex:1; min-width:0; border-radius:6px; overflow:hidden; min-height:96px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:8px 6px; text-align:center; box-sizing:border-box;">
-                            <!-- IMAGE DE FOND DU BOSS -->
-                            <img src="${boss.image || boss.fallbackIcon}" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; z-index:0;" onerror="this.style.display='none'">
-                            <!-- OVERLAY SOMBRE DÉGRADÉ POUR LA LISIBILITÉ -->
-                            <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(15, 17, 23, 0.45) 0%, rgba(15, 17, 23, 0.85) 100%); pointer-events:none; z-index:1;"></div>
+                ${cycles.stygian.bosses.length > 0 ? `
+                    <div class="${cycles.stygian.isUpcoming ? 'stygian-boss-grid-upcoming' : (cycles.stygian.isEnded ? 'stygian-boss-grid-ended' : '')}" style="display:flex; justify-content:space-between; gap:8px; margin-top:2px;">
+                        ${cycles.stygian.bosses.map(boss => `
+                            <div class="stygian-boss-card" style="position:relative; flex:1; min-width:0; border-radius:6px; overflow:hidden; min-height:96px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:8px 6px; text-align:center; box-sizing:border-box;">
+                                <!-- IMAGE DE FOND DU BOSS -->
+                                <img src="${boss.image || boss.fallbackIcon}" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; z-index:0;" onerror="this.style.display='none'">
+                                <!-- OVERLAY SOMBRE DÉGRADÉ POUR LA LISIBILITÉ -->
+                                <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(15, 17, 23, 0.45) 0%, rgba(15, 17, 23, 0.85) 100%); pointer-events:none; z-index:1;"></div>
 
-                            <!-- NOM DU BOSS EN HAUT -->
-                            <div style="position:relative; z-index:2; width:100%;">
-                                <span style="font-size:11px; font-weight:normal; color:var(--text-always-white); line-height:1.2; text-shadow:0 1px 4px rgba(0,0,0,0.9); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${currentLang === 'en' ? boss.nameEn : boss.nameFr}">
-                                    ${currentLang === 'en' ? boss.nameEn : boss.nameFr}
-                                </span>
-                            </div>
+                                <!-- NOM DU BOSS EN HAUT -->
+                                <div style="position:relative; z-index:2; width:100%;">
+                                    <span style="font-size:11px; font-weight:normal; color:var(--text-always-white); line-height:1.2; text-shadow:0 1px 4px rgba(0,0,0,0.9); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${currentLang === 'en' ? boss.nameEn : boss.nameFr}">
+                                        ${currentLang === 'en' ? boss.nameEn : boss.nameFr}
+                                    </span>
+                                </div>
 
-                            <!-- CONSEILS / PILLS EN BAS -->
-                            <div style="position:relative; z-index:2; display:flex; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; width:100%; margin-top:6px;">
-                                ${renderBossTips(boss, currentLang)}
+                                <!-- CONSEILS / PILLS EN BAS -->
+                                <div style="position:relative; z-index:2; display:flex; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; width:100%; margin-top:6px;">
+                                    ${renderBossTips(boss, currentLang)}
+                                </div>
                             </div>
-                        </div>
-                    `).join('')}
-                </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
 
                 ${stygianWidgetBadgeHtml ? `
                     <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--divider-subtle); padding-top:10px; margin-top:2px; font-size:12px;">
@@ -1457,6 +1564,63 @@ export function initHomeDashboardInteractions() {
 
     if (document.getElementById('dash-reset-timer')) {
         dashResetTimerInterval = setInterval(updateDailyResetTimer, 30000);
+    }
+
+    // Compte à rebours temps réel avant l'ouverture du Carnage Chtonien (état isUpcoming)
+    if (dashStygianCountdownInterval) {
+        clearInterval(dashStygianCountdownInterval);
+        dashStygianCountdownInterval = null;
+    }
+
+    const updateStygianCountdown = () => {
+        const countdownEl = document.getElementById('dash-stygian-countdown');
+        if (!countdownEl) {
+            if (dashStygianCountdownInterval) {
+                clearInterval(dashStygianCountdownInterval);
+                dashStygianCountdownInterval = null;
+            }
+            return;
+        }
+
+        const startUtcMs = Number(countdownEl.dataset.startUtcMs);
+        if (!Number.isFinite(startUtcMs) || startUtcMs <= 0) return;
+
+        const remainingMs = startUtcMs - Date.now();
+        if (remainingMs <= 0) {
+            if (dashStygianCountdownInterval) {
+                clearInterval(dashStygianCountdownInterval);
+                dashStygianCountdownInterval = null;
+            }
+            if (typeof window.renderHome === 'function') {
+                window.renderHome();
+            }
+            return;
+        }
+
+        const lang = countdownEl.dataset.lang === 'en' ? 'en' : 'fr';
+        const parts = getCountdownParts(remainingMs);
+        const pad2 = (n) => String(n).padStart(2, '0');
+
+        countdownEl.setAttribute('datetime', parts.isoDuration);
+        countdownEl.setAttribute('aria-label', `${t('home.stygianStartsIn')} ${formatCountdownAriaLabel(parts, lang)}`);
+
+        const daysUnit = countdownEl.querySelector('[data-unit="days"]');
+        if (daysUnit) {
+            daysUnit.style.display = parts.days > 0 ? '' : 'none';
+            const num = daysUnit.querySelector('.stygian-countdown-num');
+            if (num) num.textContent = String(parts.days);
+        }
+        const hoursNum = countdownEl.querySelector('[data-unit="hours"] .stygian-countdown-num');
+        if (hoursNum) hoursNum.textContent = pad2(parts.hours);
+        const minutesNum = countdownEl.querySelector('[data-unit="minutes"] .stygian-countdown-num');
+        if (minutesNum) minutesNum.textContent = pad2(parts.minutes);
+        const secondsNum = countdownEl.querySelector('[data-unit="seconds"] .stygian-countdown-num');
+        if (secondsNum) secondsNum.textContent = pad2(parts.seconds);
+    };
+
+    if (document.getElementById('dash-stygian-countdown')) {
+        updateStygianCountdown();
+        dashStygianCountdownInterval = setInterval(updateStygianCountdown, 1000);
     }
 
     window.goToFarmingSlide = function (idx) {

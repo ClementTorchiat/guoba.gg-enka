@@ -175,6 +175,52 @@ export function parseServerDateTime(isoString) {
 }
 
 /**
+ * Helper : convertit une date/heure serveur ("YYYY-MM-DDTHH:mm:ss") en timestamp UTC (ms).
+ * Les serveurs Genshin utilisant des décalages UTC fixes sans heure d'été, ce calcul
+ * garantit un compte à rebours exact quel que soit le fuseau horaire du navigateur.
+ */
+export function parseServerDateTimeToUtcMs(isoString, offsetHours = 1) {
+    if (!isoString) return null;
+    const [datePart, timePart] = isoString.split('T');
+    const [year, month, day] = datePart.split('-').map(Number);
+    const [hours, minutes, seconds] = (timePart || '00:00:00').split(':').map(Number);
+    return Date.UTC(year, month - 1, day, hours, minutes, seconds || 0) - (offsetHours * 3600000);
+}
+
+/**
+ * Découpe une durée en millisecondes en unités de compte à rebours + durée ISO 8601.
+ */
+export function getCountdownParts(diffMs) {
+    const safeMs = Math.max(0, Number(diffMs) || 0);
+    const totalSeconds = Math.floor(safeMs / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const isoDuration = `P${days}DT${hours}H${minutes}M${seconds}S`;
+
+    return { days, hours, minutes, seconds, totalMs: safeMs, isoDuration };
+}
+
+/**
+ * Calcule les bornes UTC (start, bonusEnd, end) d'une rotation du Carnage Chtonien.
+ */
+function getStygianRotationBoundsUtcMs(rotation, offsetHours) {
+    const startUtcMs = parseServerDateTimeToUtcMs(rotation.start, offsetHours);
+    const [year, month, day] = rotation.start.split('T')[0].split('-').map(Number);
+
+    const bonusEndUtcMs = rotation.bonusEnd
+        ? parseServerDateTimeToUtcMs(rotation.bonusEnd, offsetHours)
+        : Date.UTC(year, month - 1, day + 10, 3, 59, 59) - (offsetHours * 3600000);
+
+    const endUtcMs = rotation.end
+        ? parseServerDateTimeToUtcMs(rotation.end, offsetHours)
+        : Date.UTC(year, month - 1, day + 34, 3, 59, 59) - (offsetHours * 3600000);
+
+    return { startUtcMs, bonusEndUtcMs, endUtcMs };
+}
+
+/**
  * Configurations des rotations du Carnage Chtonien (Stygian Onslaught).
  * - start : date de début en heure serveur (ex: '2026-11-11T10:00:00')
  * - bonusEnd (optionnel) : date de fin du bonus d'artéfacts. Si omis, start + 10 jours jusqu'à 03:59:59.
@@ -263,12 +309,14 @@ export const THEATER_SCHEDULES = [
  * 2. Théâtre de l'Imaginarium (Reset le 1er du mois à 04:00)
  * 3. Profondeurs Spiralées (Reset le 16 du mois à 04:00)
  */
-export function getEndgameCyclesInfo(serverKey = 'EU') {
+export function getEndgameCyclesInfo(serverKey = 'EU', options = {}) {
     const s = SERVERS[serverKey] || SERVERS.EU;
-    const now = new Date();
-    const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const now = options.now instanceof Date ? options.now : new Date();
+    const nowUtcMs = now.getTime();
+    const utcMs = nowUtcMs + (now.getTimezoneOffset() * 60000);
     const serverNow = new Date(utcMs + (s.offsetHours * 3600000));
     const serverTimeMs = serverNow.getTime();
+    const rotations = Array.isArray(options.rotations) ? options.rotations : STYGIAN_ROTATIONS;
 
     // ─────────────────────────────────────────────────────────────
     // 1. Théâtre de l'Imaginarium (du 1er 04:00 au 1er du mois suivant 03:59:59)
@@ -300,28 +348,27 @@ export function getEndgameCyclesInfo(serverKey = 'EU') {
     // 3. Carnage Chtonien (Stygian Onslaught)
     // Résolution dynamique de la rotation active parmi STYGIAN_ROTATIONS
     // ─────────────────────────────────────────────────────────────
-    let activeRotation = STYGIAN_ROTATIONS.find(r => {
-        const startDate = parseServerDateTime(r.start);
-        const endDate = r.end
-            ? parseServerDateTime(r.end)
-            : new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + 34, 3, 59, 59);
-        return serverTimeMs >= startDate.getTime() && serverTimeMs <= endDate.getTime();
+    let activeRotation = rotations.find(r => {
+        const { startUtcMs, endUtcMs } = getStygianRotationBoundsUtcMs(r, s.offsetHours);
+        return nowUtcMs >= startUtcMs && nowUtcMs <= endUtcMs;
     });
 
     let isUpcoming = false;
     let isEnded = false;
 
-    // Si aucune rotation en cours, chercher la prochaine à venir
+    // Si aucune rotation en cours, chercher la prochaine à venir (la plus proche chronologiquement)
     if (!activeRotation) {
-        activeRotation = STYGIAN_ROTATIONS.find(r => {
-            const startDate = parseServerDateTime(r.start);
-            return startDate.getTime() > serverTimeMs;
-        });
-        if (activeRotation) {
+        const upcomingRotations = rotations
+            .map(r => ({ rotation: r, startUtcMs: parseServerDateTimeToUtcMs(r.start, s.offsetHours) }))
+            .filter(item => item.startUtcMs > nowUtcMs)
+            .sort((a, b) => a.startUtcMs - b.startUtcMs);
+
+        if (upcomingRotations.length > 0) {
+            activeRotation = upcomingRotations[0].rotation;
             isUpcoming = true;
-        } else if (STYGIAN_ROTATIONS.length > 0) {
+        } else if (rotations.length > 0) {
             // Fallback sur la dernière connue
-            activeRotation = STYGIAN_ROTATIONS[STYGIAN_ROTATIONS.length - 1];
+            activeRotation = rotations[rotations.length - 1];
             isEnded = true;
         }
     }
@@ -331,35 +378,40 @@ export function getEndgameCyclesInfo(serverKey = 'EU') {
     let bonusHoursLeft = 0;
     let cycleDaysLeft = 0;
     let cycleHoursLeft = 0;
+    let cycleMinutesLeft = 0;
+    let cycleSecondsLeft = 0;
+    let startsInMs = 0;
+    let startUtcMs = null;
+    let startServerIso = null;
     let bosses = [];
 
     if (activeRotation) {
         bosses = activeRotation.bosses || [];
-        const startDate = parseServerDateTime(activeRotation.start);
-
-        const bonusEndDate = activeRotation.bonusEnd
-            ? parseServerDateTime(activeRotation.bonusEnd)
-            : new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + 10, 3, 59, 59);
-
-        const endDate = activeRotation.end
-            ? parseServerDateTime(activeRotation.end)
-            : new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + 34, 3, 59, 59);
+        startServerIso = activeRotation.start || null;
+        const bounds = getStygianRotationBoundsUtcMs(activeRotation, s.offsetHours);
+        startUtcMs = bounds.startUtcMs;
 
         if (isUpcoming) {
-            const waitMs = Math.max(0, startDate.getTime() - serverTimeMs);
-            cycleDaysLeft = Math.floor(waitMs / 86400000);
-            cycleHoursLeft = Math.floor((waitMs % 86400000) / 3600000);
+            startsInMs = Math.max(0, bounds.startUtcMs - nowUtcMs);
+            const parts = getCountdownParts(startsInMs);
+            cycleDaysLeft = parts.days;
+            cycleHoursLeft = parts.hours;
+            cycleMinutesLeft = parts.minutes;
+            cycleSecondsLeft = parts.seconds;
         } else if (!isEnded) {
-            isBonusActive = serverTimeMs < bonusEndDate.getTime();
+            isBonusActive = nowUtcMs < bounds.bonusEndUtcMs;
             if (isBonusActive) {
-                const bonusDiffMs = Math.max(0, bonusEndDate.getTime() - serverTimeMs);
+                const bonusDiffMs = Math.max(0, bounds.bonusEndUtcMs - nowUtcMs);
                 bonusDaysLeft = Math.floor(bonusDiffMs / 86400000);
                 bonusHoursLeft = Math.floor((bonusDiffMs % 86400000) / 3600000);
             }
 
-            const cycleDiffMs = Math.max(0, endDate.getTime() - serverTimeMs);
-            cycleDaysLeft = Math.floor(cycleDiffMs / 86400000);
-            cycleHoursLeft = Math.floor((cycleDiffMs % 86400000) / 3600000);
+            const cycleDiffMs = Math.max(0, bounds.endUtcMs - nowUtcMs);
+            const parts = getCountdownParts(cycleDiffMs);
+            cycleDaysLeft = parts.days;
+            cycleHoursLeft = parts.hours;
+            cycleMinutesLeft = parts.minutes;
+            cycleSecondsLeft = parts.seconds;
         }
     }
 
@@ -390,9 +442,8 @@ export function getEndgameCyclesInfo(serverKey = 'EU') {
 
     // Carnage : rotation active ayant commencé il y a moins de 24 heures
     let isStygianNew = false;
-    if (activeRotation && !isUpcoming && !isEnded) {
-        const startDate = parseServerDateTime(activeRotation.start);
-        const timeSinceStygianStart = serverTimeMs - startDate.getTime();
+    if (activeRotation && !isUpcoming && !isEnded && startUtcMs !== null) {
+        const timeSinceStygianStart = nowUtcMs - startUtcMs;
         isStygianNew = timeSinceStygianStart >= 0 && timeSinceStygianStart < ONE_DAY_MS;
     }
 
@@ -428,6 +479,11 @@ export function getEndgameCyclesInfo(serverKey = 'EU') {
             bonusHoursLeft,
             cycleDaysLeft,
             cycleHoursLeft,
+            cycleMinutesLeft,
+            cycleSecondsLeft,
+            startsInMs,
+            startUtcMs,
+            startServerIso,
             bosses
         }
     };

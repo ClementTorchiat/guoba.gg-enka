@@ -8775,6 +8775,95 @@ html.reduce-transparency .modern-splash-tint {
     background: rgba(88, 39, 31, 0.4) !important;
 }
 
+.stygian-upcoming-badge {
+    font-size: 10px;
+    line-height: 1.2;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(139, 45, 139, 0.45);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-always-white);
+    letter-spacing: 0.25px;
+    white-space: nowrap;
+}
+
+.stygian-upcoming-banner {
+    background: rgba(139, 45, 139, 0.28);
+    border: 1px solid rgba(196, 120, 214, 0.28);
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.stygian-upcoming-banner.is-standalone {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 96px;
+    padding: 14px 12px;
+    gap: 10px;
+    text-align: center;
+}
+
+.stygian-upcoming-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-always-white);
+    opacity: 0.92;
+    white-space: nowrap;
+}
+
+.stygian-countdown-grid {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.stygian-countdown-unit {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    background: rgba(15, 17, 23, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    padding: 2px 6px;
+    color: var(--text-always-white);
+    line-height: 1.25;
+}
+
+.stygian-countdown-num {
+    font-size: 12px;
+    font-weight: normal;
+}
+
+.stygian-upcoming-banner.is-standalone .stygian-countdown-num {
+    font-size: 15px;
+}
+
+.stygian-countdown-suffix {
+    font-size: 10px;
+    opacity: 0.72;
+}
+
+.stygian-boss-grid-upcoming {
+    opacity: 0.82;
+    transition: opacity 0.2s ease;
+}
+
+.stygian-boss-grid-upcoming:hover {
+    opacity: 1;
+}
+
+.stygian-boss-grid-ended {
+    opacity: 0.55;
+}
+
 .dash-farming-slide {
     animation: dashFadeIn 0.35s ease;
 }
@@ -8995,6 +9084,7 @@ html:is([data-theme="celestia"], [data-theme="frostmoon"]) #global-evaluation>di
 
 /* Sous-cartes du dashboard d'accueil & boutons pied de page */
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget .stygian-boss-card,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget .stygian-upcoming-banner,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget [onclick^="openRoadmapFromHome"],
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .links>.link-button,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .links>.link-button-coffee {
@@ -9275,6 +9365,7 @@ html[data-theme="abyssal"] #global-evaluation>div>div[style*="border-right"] {
 }
 
 html[data-theme="abyssal"] .dash-widget .stygian-boss-card,
+html[data-theme="abyssal"] .dash-widget .stygian-upcoming-banner,
 html[data-theme="abyssal"] .dash-widget [onclick^="openRoadmapFromHome"],
 html[data-theme="abyssal"] .links>.link-button,
 html[data-theme="abyssal"] .links>.link-button-coffee,
