@@ -818,6 +818,7 @@ function clearSearch() {
     if (window.hideArtifactScoreTooltip) window.hideArtifactScoreTooltip();
     if (window.hideGlobalTooltip) window.hideGlobalTooltip();
     if (window.hideTeammateTooltip) window.hideTeammateTooltip();
+    if (window.hideEnkaTooltip) window.hideEnkaTooltip();
     if (typeof preloadedSplashUrls !== 'undefined') preloadedSplashUrls.clear();
     if (typeof decodedSplashImages !== 'undefined') decodedSplashImages.clear();
     sidebarSortState = { column: 'original', direction: 'desc' };
@@ -1511,6 +1512,7 @@ async function processData(data, uid = null) {
 
                 weapon = {
                     //name: weaponNameFR,
+                    id: item.itemId || null,
                     name: getText(flat.nameTextMapHash),
                     key: weaponKey,
                     level: item.weapon.level,
@@ -1547,9 +1549,12 @@ async function processData(data, uid = null) {
                     });
                 }
 
+                const extractedSetId = flat.setId || (flat.icon ? (String(flat.icon).match(/UI_RelicIcon_(\d+)/)?.[1] || null) : null);
+
                 artefacts.push({
                     type: flat.equipType,
                     setKey: setKey,
+                    setId: extractedSetId,
                     //setName: nomSetFR,
                     setName: getText(targetHash),
                     icon: `https://enka.network/ui/${flat.icon}.png`,

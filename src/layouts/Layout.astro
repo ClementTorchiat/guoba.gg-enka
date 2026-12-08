@@ -78,6 +78,22 @@ const finalSchema = schema || defaultSchema;
         <!-- Preconnect & DNS-prefetch pour les connexions critiques -->
         <link rel="preconnect" href="https://enka.network" crossorigin />
         <link rel="dns-prefetch" href="https://enka.network" />
+        <link rel="dns-prefetch" href="https://api.enka.network" />
+        <link rel="dns-prefetch" href="https://gi.yatta.moe" />
+
+        <!-- Enka.network Tooltips v2 (sans style.css/fonts.css : design natif guoba.gg dans global.css) -->
+        <script is:inline>
+            window.addEventListener("enkatooltips:sync:host", function captureEnkaTooltipHost() {
+                if (window.__guobaEnkaTooltipHost) return;
+                const candidate = document.body && document.body.lastElementChild;
+                if (candidate && candidate.tagName === "DIV" && !candidate.id && !candidate.className) {
+                    candidate.id = "enka-tooltip-host";
+                    window.__guobaEnkaTooltipHost = candidate;
+                }
+            });
+        </script>
+        <script src="https://enka.network/js/tooltip/v2/script.js" defer></script>
+        <script src="https://enka.network/js/tooltip/v2/modules/gi.js" defer></script>
 
         <link rel="icon" type="image/png" href="/assets/global/favicon.png" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -221,6 +237,7 @@ const finalSchema = schema || defaultSchema;
         </style>
         <script>
             import "../scripts/auth.js";
+            import "../scripts/enkaTooltips.js";
         </script>
     </head>
     <body>

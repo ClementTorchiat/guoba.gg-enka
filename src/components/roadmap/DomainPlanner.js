@@ -1,5 +1,6 @@
 // src/components/roadmap/DomainPlanner.js
 import { t, LANG } from '../../scripts/i18n.js';
+import { getArtifactTooltipAttrs, extractRelicSetId } from '../../scripts/enkaTooltips.js';
 import ARTIFACT_DOMAINS from '../../data/artifact_domains.json';
 import SET_NAME_MAPPING from '../../data/set_name_mapping.json';
 import STRONGBOX_SETS from '../../data/strongbox_sets.json';
@@ -330,7 +331,9 @@ export function getSetIcon(setKey, characters = []) {
  */
 export function renderInlineSetBadge(setName, iconUrl, color = 'var(--status-success)') {
     if (!setName) return '';
-    return `<span style="display:inline-flex; align-items:center; vertical-align:middle; gap:4px; color:${color}; font-weight:500; border-bottom:1px solid ${color}; padding-bottom:1px; line-height:1.2;">${iconUrl ? `<img src="${iconUrl}" alt="" style="width:14px; height:14px; border-radius:3px; object-fit:contain; display:inline-block; vertical-align:middle; background:var(--shadow-subtle);" onerror="this.style.display='none'">` : ''}${setName}</span>`;
+    const setId = extractRelicSetId(iconUrl);
+    const tooltipAttrs = getArtifactTooltipAttrs(setId, 'EQUIP_BRACER', null, 5);
+    return `<span class="${tooltipAttrs ? 'enka-tooltip-trigger' : ''}" ${tooltipAttrs} style="display:inline-flex; align-items:center; vertical-align:middle; gap:4px; color:${color}; font-weight:500; border-bottom:1px solid ${color}; padding-bottom:1px; line-height:1.2;">${iconUrl ? `<img src="${iconUrl}" alt="" style="width:14px; height:14px; border-radius:3px; object-fit:contain; display:inline-block; vertical-align:middle; background:var(--shadow-subtle);" onerror="this.style.display='none'">` : ''}${setName}</span>`;
 }
 
 /**
@@ -665,10 +668,13 @@ export function renderDomainPlannerInner(
                                 <div style="display:flex; flex-direction:column; gap:8px; font-size:11px;">
                                     <!-- Set 1 -->
                                     <div style="background:var(--shadow-subtle); padding:8px; border-radius:6px; border:none;">
-                                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                        ${(() => {
+            const set1Attrs = getArtifactTooltipAttrs(extractRelicSetId(d.set1.icon), 'EQUIP_BRACER', null, 5);
+            return `<div class="${set1Attrs ? 'enka-tooltip-trigger' : ''}" ${set1Attrs} style="display:inline-flex; align-items:center; gap:8px; margin-bottom:6px;">
                                             ${d.set1.icon ? `<img src="${d.set1.icon}" alt="${d.set1.name}" style="width:22px; height:22px; border-radius:4px; object-fit:contain; background:var(--shadow-subtle);" onerror="this.style.display='none'">` : ''}
                                             <span style="font-weight:normal; color:var(--text-primary);">${d.set1.name}</span>
-                                        </div>
+                                        </div>`;
+        })()}
                                         ${(d.set1.chars.length > 0 || nonVitrine1.length > 0) ? `
                                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                                  ${d.set1.chars.map(c => `
@@ -706,10 +712,13 @@ export function renderDomainPlannerInner(
 
                                     <!-- Set 2 -->
                                     <div style="background:var(--shadow-subtle); padding:8px; border-radius:6px; border:none;">
-                                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                        ${(() => {
+            const set2Attrs = getArtifactTooltipAttrs(extractRelicSetId(d.set2.icon), 'EQUIP_BRACER', null, 5);
+            return `<div class="${set2Attrs ? 'enka-tooltip-trigger' : ''}" ${set2Attrs} style="display:inline-flex; align-items:center; gap:8px; margin-bottom:6px;">
                                             ${d.set2.icon ? `<img src="${d.set2.icon}" alt="${d.set2.name}" style="width:22px; height:22px; border-radius:4px; object-fit:contain; background:var(--shadow-subtle);" onerror="this.style.display='none'">` : ''}
                                             <span style="font-weight:normal; color:var(--text-primary);">${d.set2.name}</span>
-                                        </div>
+                                        </div>`;
+        })()}
                                         ${(d.set2.chars.length > 0 || nonVitrine2.length > 0) ? `
                                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                                 ${d.set2.chars.map(c => `

@@ -1,5 +1,6 @@
 // src/components/roadmap/RerollAdvisor.js
 import { t, LANG } from '../../scripts/i18n.js';
+import { getArtifactTooltipAttrs, extractRelicSetId } from '../../scripts/enkaTooltips.js';
 import { calculateRerollMetrics, getDustSvg, renderRerollTierSelector, renderMathInfoTooltipIcon, renderLockedSubstatsBadges } from '../advice/RerollAdvice.js';
 import { getLocalizedSetName, isBadMainStat } from './DomainPlanner.js';
 import { ICON_MAP, ICON_BASE_PATH } from '../../scripts/icons.js';
@@ -49,6 +50,9 @@ export function getGlobalRerollRecommendations(
                 buildName,
                 slotType: art.type,
                 slotName: t('artifact.' + art.type),
+                setId: art.setId || extractRelicSetId(art.icon),
+                equippedSetCount: perso.setsCounter?.[art.setKey] || 0,
+                stars: art.stars || 5,
                 setName: art.setName || getLocalizedSetName(art.setKey, characters) || '',
                 icon: art.icon,
                 mainStatKey: mainKey,
@@ -249,7 +253,9 @@ export function renderRerollAdvisorInner(
                             <!-- Ligne 2 : Détail de la pièce + Substats à verrouiller -->
                             <div style="display:flex; flex-direction:column; gap:8px; background:var(--shadow-subtle); padding:10px; border-radius:8px; flex:1; justify-content:center;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                                    <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+                                    ${(() => {
+            const artAttrs = getArtifactTooltipAttrs(rec.setId, rec.slotType, rec.equippedSetCount, rec.stars);
+            return `<div class="${artAttrs ? 'enka-tooltip-trigger' : ''}" ${artAttrs} style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
                                         ${rec.icon ? `<img src="${rec.icon}" alt="${rec.slotName}" style="width:28px; height:28px; border-radius:4px; background:var(--shadow-subtle); object-fit:contain; flex-shrink:0;" onerror="this.style.display='none'">` : ''}
                                         <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
                                             <span style="font-size:12px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
@@ -259,7 +265,8 @@ export function renderRerollAdvisorInner(
                                                 ${rec.setName}
                                             </span>
                                         </div>
-                                    </div>
+                                    </div>`;
+        })()}
                                     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:1px; flex-shrink:0;">
                                         <div style="display:flex; align-items:center; gap:4px; white-space:nowrap;">
                                             <img src="${ICON_BASE_PATH}${ICON_MAP[rec.mainStatKey] || ICON_MAP['unknown']}" style="width:12px; height:12px; flex-shrink:0;" alt="">

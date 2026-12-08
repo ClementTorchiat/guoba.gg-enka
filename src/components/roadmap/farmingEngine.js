@@ -304,6 +304,7 @@ export function getWeaponFarmingNeeds(perso) {
         type: 'weapon',
         charNom: perso.nom,
         charAvatar: perso.image ? perso.image.replace(/_Side_/g, '_').replace(/Side_/g, '') : '',
+        weaponObj: w,
         weaponKey: w.key || w.name,
         weaponName: w.name || w.key || 'Arme',
         weaponIcon: w.icon || `${ICON_BASE_PATH}icon_weapon.svg`,
@@ -627,6 +628,7 @@ export function getCharacterFarmingNeeds(perso) {
             const fullyLocked = (currentLvl >= maxTalentPossibleNow && isLocked);
 
             talentGaps.push({
+                talentIndex: index,
                 talentKey: key,
                 talentLabel,
                 talentIcon,
@@ -663,6 +665,8 @@ export function getCharacterFarmingNeeds(perso) {
 
     return {
         type: 'character',
+        persoId: perso.id || perso.avatarId || null,
+        skillDepotId: perso.skillDepotId || null,
         charNom,
         charAvatar: perso.image ? perso.image.replace(/_Side_/g, '_').replace(/Side_/g, '') : '',
         element: perso.element || '',

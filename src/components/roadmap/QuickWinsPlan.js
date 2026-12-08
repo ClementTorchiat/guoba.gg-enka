@@ -3,6 +3,7 @@ import { t } from '../../scripts/i18n.js';
 import { ICON_MAP } from '../../scripts/icons.js';
 import { getLocalizedSetName, getSetIcon, getSlotShortName } from './DomainPlanner.js';
 import { getCharacterAscension, getRecommendedCharacterAscension, hasOptimalArtifactSet } from './farmingEngine.js';
+import { getWeaponTooltipAttrs, getTalentTooltipAttrs, getArtifactTooltipAttrs, extractRelicSetId } from '../../scripts/enkaTooltips.js';
 
 export function getAccountBarometerDetails(characters, focusCharNom = null) {
     if (!characters || characters.length === 0) {
@@ -36,6 +37,7 @@ export function getAccountBarometerDetails(characters, focusCharNom = null) {
                 weapons.push({
                     charName,
                     charAvatar,
+                    weaponObj: perso.weapon,
                     weaponName: perso.weapon.name || 'Arme',
                     weaponIcon: perso.weapon.icon || `${ICON_BASE_PATH}icon_weapon.svg`,
                     current: t('ui.char.level', wLvl),
@@ -92,6 +94,9 @@ export function getAccountBarometerDetails(characters, focusCharNom = null) {
                     talents.push({
                         charName,
                         charAvatar,
+                        persoObj: perso,
+                        talentIndex: idx,
+                        currentLvl,
                         talentName: talentLabel,
                         talentIcon: talentObj?.icon || '',
                         current: t('ui.char.level', currentLvl),
@@ -144,6 +149,8 @@ export function getAccountBarometerDetails(characters, focusCharNom = null) {
             sets.push({
                 charName,
                 charAvatar,
+                setId: extractRelicSetId(setIcon),
+                equippedCount: perso.setsCounter?.[bestSets[0]] || 0,
                 setName,
                 setIcon: setIcon || `${ICON_BASE_PATH}icon_empty_slot.svg`,
                 current: activeSets.length > 0 ? t('roadmap.breakdown.setBonus2p', activeSets.length) : t('roadmap.breakdown.noSetBonus'),
@@ -168,8 +175,10 @@ export function getAccountBarometerDetails(characters, focusCharNom = null) {
 }
 
 function renderWeaponItem(item) {
+    const tooltipAttrs = getWeaponTooltipAttrs(item.weaponObj);
+    const labelAttr = tooltipAttrs ? `aria-label="${item.title.replace(/"/g, '&quot;')}"` : `title="${item.title.replace(/"/g, '&quot;')}"`;
     return `
-        <div data-action="open-character-showcase" data-char-nom="${item.charName.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box; cursor:pointer;" title="${item.title}">
+        <div data-action="open-character-showcase" data-char-nom="${item.charName.replace(/"/g, '&quot;')}" role="button" tabindex="0" ${tooltipAttrs} ${labelAttr} style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box; cursor:pointer;">
             <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; pointer-events:none;">
                 <img src="${item.weaponIcon}" alt="${item.weaponName}" style="width:32px; height:32px; border-radius:6px; background:var(--shadow-subtle); flex-shrink:0; object-fit:contain;">
                 <div style="min-width:0; flex:1; display:flex; flex-direction:column; gap:2px;">
@@ -215,8 +224,10 @@ function renderLevelItem(item) {
 }
 
 function renderTalentItem(item) {
+    const tooltipAttrs = getTalentTooltipAttrs(item.persoObj, item.talentIndex, item.currentLvl);
+    const labelAttr = tooltipAttrs ? `aria-label="${item.title.replace(/"/g, '&quot;')}"` : `title="${item.title.replace(/"/g, '&quot;')}"`;
     return `
-        <div data-action="open-character-showcase" data-char-nom="${item.charName.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box; cursor:pointer;" title="${item.title}">
+        <div data-action="open-character-showcase" data-char-nom="${item.charName.replace(/"/g, '&quot;')}" role="button" tabindex="0" ${tooltipAttrs} ${labelAttr} style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box; cursor:pointer;">
             <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; pointer-events:none;">
                 <img src="${item.charAvatar}" alt="${item.charName}" style="width:32px; height:32px; border-radius:6px; background:var(--shadow-subtle); object-fit:cover; flex-shrink:0;">
                 <div style="min-width:0; flex:1; display:flex; flex-direction:column; gap:2px;">
@@ -265,8 +276,10 @@ function renderMainstatItem(item) {
 }
 
 function renderSetItem(item) {
+    const tooltipAttrs = getArtifactTooltipAttrs(item.setId, 'EQUIP_BRACER', item.equippedCount, 5);
+    const labelAttr = tooltipAttrs ? `aria-label="${item.title.replace(/"/g, '&quot;')}"` : `title="${item.title.replace(/"/g, '&quot;')}"`;
     return `
-        <div data-action="open-character-showcase" data-char-nom="${item.charName.replace(/"/g, '&quot;')}" role="button" tabindex="0" style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box; cursor:pointer;" title="${item.title}">
+        <div data-action="open-character-showcase" data-char-nom="${item.charName.replace(/"/g, '&quot;')}" role="button" tabindex="0" ${tooltipAttrs} ${labelAttr} style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px 4px 4px; background:var(--shadow-subtle); border-radius:6px; gap:8px; box-sizing:border-box; cursor:pointer;">
             <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; pointer-events:none;">
                 <img src="${item.setIcon}" alt="${item.setName}" style="width:32px; height:32px; border-radius:6px; background:var(--shadow-subtle); flex-shrink:0; object-fit:contain;">
                 <div style="min-width:0; flex:1; display:flex; flex-direction:column; gap:2px;">

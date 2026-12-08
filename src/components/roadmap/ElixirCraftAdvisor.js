@@ -1,5 +1,6 @@
 // src/components/roadmap/ElixirCraftAdvisor.js
 import { t, LANG } from '../../scripts/i18n.js';
+import { getArtifactTooltipAttrs, extractRelicSetId } from '../../scripts/enkaTooltips.js';
 import { getLocalizedSetName } from './DomainPlanner.js';
 import { getMaxTheoreticalScoreForPiece } from '../../scripts/scoring.js';
 import {
@@ -227,6 +228,7 @@ export function getElixirCraftRecommendations(
                 slotType,
                 slotName: t('artifact.' + slotType),
                 targetSetKey,
+                equippedSetCount: perso.setsCounter?.[targetSetKey] || 0,
                 setName,
                 pieceIcon,
                 mainStatKey,
@@ -428,7 +430,9 @@ export function renderElixirCraftAdvisorInner(
 
                             <div style="display:flex; flex-direction:column; gap:8px; background:var(--shadow-subtle); padding:10px; border-radius:8px; flex:1; justify-content:center;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                                    <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+                                    ${(() => {
+            const setAttrs = getArtifactTooltipAttrs(extractRelicSetId(rec.pieceIcon), rec.slotType, rec.equippedSetCount, 5);
+            return `<div class="${setAttrs ? 'enka-tooltip-trigger' : ''}" ${setAttrs} style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
                                         ${rec.pieceIcon ? `<img src="${rec.pieceIcon}" alt="${rec.setName}" style="width:28px; height:28px; border-radius:4px; background:var(--shadow-subtle); object-fit:contain; flex-shrink:0;" onerror="this.style.display='none'">` : ''}
                                         <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
                                             <span style="font-size:12px; font-weight:normal; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
@@ -438,7 +442,8 @@ export function renderElixirCraftAdvisorInner(
                                                 ${rec.setName}
                                             </span>
                                         </div>
-                                    </div>
+                                    </div>`;
+        })()}
                                     <div style="display:flex; align-items:center; gap:4px; flex-shrink:0; white-space:nowrap;">
                                         <img src="${ICON_BASE_PATH}${ICON_MAP[rec.mainStatKey] || ICON_MAP['unknown']}" style="width:14px; height:14px; flex-shrink:0;" alt="">
                                         <span style="font-size:11px; font-weight:normal; color:var(--text-primary); white-space:nowrap;">${rec.mainStatLabel}</span>

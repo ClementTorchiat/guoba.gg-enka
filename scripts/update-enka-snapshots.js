@@ -58,13 +58,19 @@ async function run() {
         }
     }
 
-    // 3. Mini-snapshot armes : { iconClean -> String(NameTextMapHash) }
+    // 3. Mini-snapshot armes : { iconClean -> String(NameTextMapHash) } et { iconClean -> String(weaponId) }
     const weaponsMin = {};
-    for (const w of Object.values(weaponsRaw || {})) {
-        if (w && w.Icon && w.NameTextMapHash !== undefined) {
-            const iconClean = String(w.Icon).split('/').pop().replace('.png', '');
+    const weaponIds = {};
+    for (const [id, w] of Object.entries(weaponsRaw || {})) {
+        if (w && w.Icon) {
+            const iconClean = String(w.Icon).split('/').pop().replace('.png', '').replace(/_Awaken$/, '');
             if (iconClean) {
-                weaponsMin[iconClean] = String(w.NameTextMapHash);
+                if (w.NameTextMapHash !== undefined) {
+                    weaponsMin[iconClean] = String(w.NameTextMapHash);
+                }
+                if (id) {
+                    weaponIds[iconClean] = String(id);
+                }
             }
         }
     }
@@ -79,6 +85,7 @@ async function run() {
     writeSnapshot('enka_avatars_min.json', avatarsMin);
     writeSnapshot('enka_relics_min.json', relicsMin);
     writeSnapshot('enka_weapons_min.json', weaponsMin);
+    writeSnapshot('enka_weapon_ids.json', weaponIds);
 }
 
 run().catch(err => {

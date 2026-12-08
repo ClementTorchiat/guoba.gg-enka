@@ -1,5 +1,6 @@
 // src/components/roadmap/StrongboxAdvisor.js
 import { t, LANG } from '../../scripts/i18n.js';
+import { getArtifactTooltipAttrs, extractRelicSetId } from '../../scripts/enkaTooltips.js';
 import STRONGBOX_SETS from '../../data/strongbox_sets.json';
 import ARTIFACT_DOMAINS from '../../data/artifact_domains.json';
 import { getSetIcon, getLocalizedSetName, evaluateCharacterNeedForSet, getSlotShortName, renderInlineSetBadge, getSavedTargetGrade } from './DomainPlanner.js';
@@ -186,12 +187,15 @@ export function renderStrongboxAdvisorInner(
         return `
                             <div style="background:${rec.isFocusTarget ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${rec.isFocusTarget ? '1px solid rgba(59,130,246,0.4)' : 'none'}; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px; position:relative; flex-grow: 1;">
                                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                                    <div style="display:flex; align-items:center; gap:8px;">
+                                    ${(() => {
+            const setAttrs = getArtifactTooltipAttrs(extractRelicSetId(rec.icon), 'EQUIP_BRACER', null, 5);
+            return `<div class="${setAttrs ? 'enka-tooltip-trigger' : ''}" ${setAttrs} style="display:inline-flex; align-items:center; gap:8px;">
                                         ${rec.icon ? `<img src="${rec.icon}" alt="${rec.setName}" style="width:22px; height:22px; border-radius:4px; object-fit:contain; background:var(--shadow-subtle);" onerror="this.style.display='none'">` : ''}
                                         <span style="font-size:13px; font-weight:normal; color:var(--text-primary);">
                                             ${rec.setName}
                                         </span>
-                                    </div>
+                                    </div>`;
+        })()}
                                     <div style="display:flex; align-items:center; gap:4px;">
                                         ${rec.isFocusTarget ? `
                                             <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:rgba(59,130,246,0.2); color:#60a5fa; border:none; white-space:nowrap;">

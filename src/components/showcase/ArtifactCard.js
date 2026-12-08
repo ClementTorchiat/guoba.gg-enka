@@ -3,8 +3,9 @@ import { t } from '../../scripts/i18n.js';
 import ICON_MAP from '../../data/icon_map.json';
 import { formatValueDisplay, BASE_ROLLS, BASE_ROLLS_4 } from '../../scripts/data.js';
 import { getRollDetails, getRollCount } from '../../scripts/scoring.js';
+import { getArtifactTooltipAttrs, extractRelicSetId } from '../../scripts/enkaTooltips.js';
 
-export function renderArtifactCard(art, weights = {}, charIndex = 0, artIndex = 0) {
+export function renderArtifactCard(art, weights = {}, charIndex = 0, artIndex = 0, setsCounter = null) {
     if (!art) return '';
     const ICON_BASE_PATH = "/assets/simulator/icons/";
     let subsHtml = "";
@@ -74,12 +75,15 @@ export function renderArtifactCard(art, weights = {}, charIndex = 0, artIndex = 
     });
 
     const pieceName = t('artifact.' + art.type);
+    const relicSetId = art.setId || extractRelicSetId(art.icon);
+    const setEquippedCount = (setsCounter && art.setKey) ? (setsCounter[art.setKey] || null) : null;
+    const artTooltipAttrs = getArtifactTooltipAttrs(relicSetId, art.type, setEquippedCount, art.stars || 5);
 
     return `
         <div class="card artifact-card" style="width: 240px; min-width: 240px; height: 280px; border: 1px solid var(--char-card-border, rgba(255, 255, 255, 0.4)); transition: background-color 0.35s, box-shadow 0.25s, border-color 0.25s; border-radius: 8px; box-shadow: rgb(0, 0, 0) 1px 1px 6px, rgba(255, 255, 255, 0.3) 0px 0px 2px inset;">
             <div class="card-container" style="padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; height: 100%;">
                 
-                <div class="item-header" style="height: 50px; display: flex; flex-direction: row; align-items: center; gap: 12px;">
+                <div class="item-header${artTooltipAttrs ? ' enka-tooltip-trigger' : ''}" ${artTooltipAttrs} style="height: 50px; display: flex; flex-direction: row; align-items: center; gap: 12px;">
                     <div style="position:relative; display:inline-block; flex-shrink: 0;">
                         <img src="${art.icon}" class="item-img" style="border: 2px solid ${art.stars === 5 ? 'var(--rarity-5)' : art.stars === 4 ? 'var(--rarity-4)' : 'var(--rarity-1)'}; object-fit:cover;" alt="${pieceName || t('artifact.default')}" crossorigin="anonymous" decoding="async">
                         <p style="position:absolute; bottom:7px; right:1px; background:rgba(0, 0, 0, 0.4); color:rgba(255, 255, 255, 0.8); font-size:11px; padding: 1px 5px 1px 4px; border-radius:8px;">+${art.level}</p>

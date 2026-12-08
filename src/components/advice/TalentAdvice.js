@@ -1,5 +1,6 @@
 // src/components/advice/TalentAdvice.js
 import { t } from '../../scripts/i18n.js';
+import { getTalentTooltipAttrs } from '../../scripts/enkaTooltips.js';
 
 export function getTalentAdvice(persoObj, config) {
     if (!config || !config.talents) return null;
@@ -89,9 +90,11 @@ export function renderTalentAdvice(persoObj, config) {
                 ? 'var(--status-success)'
                 : ((tgtLvl - curLvl === 1) ? 'var(--status-warning)' : 'var(--status-danger)');
 
+            const talentTooltipAttrs = getTalentTooltipAttrs(persoObj, idx, curLvl);
+
             circlesHtml += `
                 <div style="display:flex; flex-direction:column; align-items:center; gap:6px; flex:1;">
-                    <div style="width: 60px; height: 60px; border-radius: 50%; background: conic-gradient(${progressColor} ${pct}%, var(--bg-track) ${pct}%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-elevation);">
+                    <div class="${talentTooltipAttrs ? 'enka-tooltip-trigger' : ''}" ${talentTooltipAttrs} style="width: 60px; height: 60px; border-radius: 50%; background: conic-gradient(${progressColor} ${pct}%, var(--bg-track) ${pct}%); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px var(--shadow-elevation);">
                         <div style="width: 54px; height: 54px; border-radius: 50%; background: var(--bg-panel); display: flex; align-items: center; justify-content: center; overflow: hidden;">
                             <img src="${persoObj.talents[idx].icon}" style="width: 40px; height: 40px; object-fit: contain;" alt="">
                         </div>

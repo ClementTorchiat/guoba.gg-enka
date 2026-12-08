@@ -1,12 +1,12 @@
 import { defineMiddleware } from 'astro:middleware';
 
 const CONNECT_SRC = import.meta.env.DEV
-  ? "connect-src 'self' https://*.supabase.co https://enka.network https://*.workers.dev https://raw.githubusercontent.com ws: http:"
-  : "connect-src 'self' https://*.supabase.co https://enka.network https://*.workers.dev https://raw.githubusercontent.com";
+  ? "connect-src 'self' https://*.supabase.co https://enka.network https://api.enka.network https://gi.yatta.moe https://*.workers.dev https://raw.githubusercontent.com ws: http:"
+  : "connect-src 'self' https://*.supabase.co https://enka.network https://api.enka.network https://gi.yatta.moe https://*.workers.dev https://raw.githubusercontent.com";
 
 const CSP_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' data:",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' data: https://enka.network/js/tooltip/v2/",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://enka.network https://cdn.prod.website-files.com https://cdn.discordapp.com https://media.discordapp.net https://static.wikia.nocookie.net https://gi.yatta.moe https://transform.alioth.wiki https://*.alioth.wiki",
   "font-src 'self' data:",

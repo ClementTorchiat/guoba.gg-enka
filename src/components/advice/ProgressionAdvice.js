@@ -1,5 +1,6 @@
 // src/components/advice/ProgressionAdvice.js
 import { t } from '../../scripts/i18n.js';
+import { getWeaponTooltipAttrs } from '../../scripts/enkaTooltips.js';
 
 export function getLevelAdvice(persoObj) {
     const lvl = persoObj.level || 0;
@@ -124,12 +125,13 @@ export function renderWeaponAdvice(persoObj) {
     const pctCurrent = (weaponLevel / 90) * 100;
     const pctTarget = 100;
     const weaponIcon = persoObj.weapon ? persoObj.weapon.icon : '/assets/simulator/icons/icon_unknown.webp';
+    const weaponTooltipAttrs = getWeaponTooltipAttrs(persoObj.weapon);
 
     return `
         <div style="background:var(--bg-panel); padding:15px; border-radius:8px; border-left:3px solid ${color}; display:flex; flex-direction:column; justify-content:space-between; min-height:165px; box-sizing:border-box;">
             <div>
                 <p style="font-size: 12px; color: var(--text-grey); text-transform: uppercase; margin-bottom: 12px;">${adv.title}</p>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+                <div class="${weaponTooltipAttrs ? 'enka-tooltip-trigger' : ''}" ${weaponTooltipAttrs} style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
                     <img src="${weaponIcon}" style="width:60px; height:60px; border-radius:6px; background:var(--shadow-subtle); object-fit:cover; align-self:flex-start;" alt="${t('ui.alt.weapon')}">
                     <div style="flex:1;">
                         <p style="font-size: 12px; color:var(--text-grey); margin:0 0 4px 0;">${persoObj.weapon ? persoObj.weapon.name : ''}</p>

@@ -441,6 +441,17 @@ window.hideTeammateTooltip = function () {
     }
 };
 
+function syncShowcaseTooltipTheme(tooltip, element) {
+    const showcaseWrapper = element ? element.closest('.showcase-wrapper') : null;
+    const charHex = (showcaseWrapper && showcaseWrapper.style.getPropertyValue('--char-hex'))
+        || (element ? getComputedStyle(element).getPropertyValue('--char-hex') : '')
+        || 'var(--accent-gold)';
+    tooltip.style.setProperty('--char-hex', charHex);
+    tooltip.classList.toggle('is-mode-dark', Boolean(showcaseWrapper?.classList.contains('mode-dark')));
+    tooltip.classList.toggle('is-mode-modern', Boolean(showcaseWrapper?.classList.contains('mode-modern')));
+    return showcaseWrapper;
+}
+
 window.showCombatStatTooltip = function (element, charIndex, statKey) {
     if (!element) return;
 
@@ -468,11 +479,7 @@ window.showCombatStatTooltip = function (element, charIndex, statKey) {
     const tooltip = getOrCreateTooltip('combat-stat-tooltip');
     if (!tooltip) return;
 
-    const showcaseWrapper = element.closest('.showcase-wrapper');
-    const charHex = (showcaseWrapper && showcaseWrapper.style.getPropertyValue('--char-hex'))
-        || getComputedStyle(element).getPropertyValue('--char-hex')
-        || 'var(--accent-gold)';
-    tooltip.style.setProperty('--char-hex', charHex);
+    syncShowcaseTooltipTheme(tooltip, element);
 
     const getDisplayCategory = (cat) => {
         if (!cat) return t('ui.char.buffsTitle');
@@ -623,11 +630,7 @@ window.showArtifactStatTooltip = function (element, charIndex, artIndex, subInde
     const tooltip = getOrCreateTooltip('artifact-stat-tooltip');
     if (!tooltip) return;
 
-    const showcaseWrapper = element.closest('.showcase-wrapper');
-    const charHex = (showcaseWrapper && showcaseWrapper.style.getPropertyValue('--char-hex'))
-        || getComputedStyle(element).getPropertyValue('--char-hex')
-        || 'var(--accent-gold)';
-    tooltip.style.setProperty('--char-hex', charHex);
+    syncShowcaseTooltipTheme(tooltip, element);
 
     const stars = art.stars || 5;
     const pieceName = t('artifact.' + art.type);
@@ -819,11 +822,7 @@ window.showArtifactScoreTooltip = function (element, charIndex, artIndex) {
     const tooltip = getOrCreateTooltip('artifact-score-tooltip');
     if (!tooltip) return;
 
-    const showcaseWrapper = element.closest('.showcase-wrapper');
-    const charHex = (showcaseWrapper && showcaseWrapper.style.getPropertyValue('--char-hex'))
-        || getComputedStyle(element).getPropertyValue('--char-hex')
-        || 'var(--accent-gold)';
-    tooltip.style.setProperty('--char-hex', charHex);
+    syncShowcaseTooltipTheme(tooltip, element);
 
     const pieceName = t('artifact.' + art.type);
     const rawScore = art.rawScore !== undefined ? art.rawScore : art.score;
@@ -1381,11 +1380,7 @@ window.showBaseStatTooltip = function (element, charIndex, statKey) {
     const tooltip = getOrCreateTooltip('base-stat-tooltip');
     if (!tooltip) return;
 
-    const showcaseWrapper = element.closest('.showcase-wrapper');
-    const charHex = (showcaseWrapper && showcaseWrapper.style.getPropertyValue('--char-hex'))
-        || getComputedStyle(element).getPropertyValue('--char-hex')
-        || 'var(--accent-gold)';
-    tooltip.style.setProperty('--char-hex', charHex);
+    const showcaseWrapper = syncShowcaseTooltipTheme(tooltip, element);
 
     // Cross-highlight matching artifact main stats and substats
     const dmgBonusKey = p.combatStats?.dmgBonusKey;

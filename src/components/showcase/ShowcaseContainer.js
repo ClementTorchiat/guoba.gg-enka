@@ -51,7 +51,7 @@ export function renderShowcaseComponent(persoObj, charIndex) {
                         <div class="showcase-area-container" style="width: 299px; height: 100%; border-radius: 8px; flex: 1 1 0%; justify-content: space-between; align-items: stretch; flex-direction: column; display: flex; box-sizing: border-box;">
                             ${renderBaseStatsList(persoObj, infoHeaderHtml, charIndex)}
                             ${renderCharacterScoreBadge(persoObj.evaluation)}
-                            ${renderTalentsList(persoObj.talents)}
+                            ${renderTalentsList(persoObj.talents, persoObj)}
                             ${renderCombatStatsList(persoObj, charIndex)}
                         </div>
                     </div>
