@@ -5071,8 +5071,13 @@ html.reduce-transparency #enka-tooltip-host[data-tooltip-context="showcase"] .Am
     }
 
     .advice-priority-row>div:first-child {
-        flex: 1 1 calc(100% - 95px) !important;
+        flex: 1 1 calc(100% - 105px) !important;
         min-width: 0;
+    }
+
+    .advice-priority-info {
+        align-items: flex-start !important;
+        gap: 8px !important;
     }
 
     .advice-priority-score {

@@ -583,8 +583,8 @@ export function calculateRNGQuality(persoObj, config) {
     const maxRolls = (typeof window !== 'undefined' && window.MAX_ROLLS) ? window.MAX_ROLLS : MAX_ROLLS;
     const maxRolls4 = (typeof window !== 'undefined' && window.MAX_ROLLS_4) ? window.MAX_ROLLS_4 : MAX_ROLLS_4;
     if (!config || !config.weights || !maxRolls) return 0;
-    let totalPct = 0;
-    let count = 0;
+    let weightedPctSum = 0;
+    let totalRolls = 0;
     (persoObj.artefacts || []).forEach(art => {
         (art.subStats || []).forEach(sub => {
             let w = config.weights[sub.key];
@@ -595,15 +595,15 @@ export function calculateRNGQuality(persoObj, config) {
                 if (maxVal) {
                     const rolls = getRollCount(sub.key, sub.value, art.stars || 5);
                     if (rolls > 0) {
-                        const theoreticalMax = rolls * maxVal;
-                        totalPct += (sub.value / theoreticalMax);
-                        count++;
+                        const avgRollPct = Math.min(1.02, sub.value / (rolls * maxVal));
+                        weightedPctSum += avgRollPct * rolls;
+                        totalRolls += rolls;
                     }
                 }
             }
         });
     });
-    return count > 0 ? (totalPct / count) * 100 : 0;
+    return totalRolls > 0 ? (weightedPctSum / totalRolls) * 100 : 0;
 }
 
 export function simulateDeadStatReplacements(persoObj, config) {

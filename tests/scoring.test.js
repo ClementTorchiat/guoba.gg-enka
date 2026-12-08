@@ -190,4 +190,25 @@ describe('scoring — character scoring, set multipliers, grades & overcap penal
         expect(getGlobalGrade(45.0, 45.0).letter).toBe('ARCHON');
         expect(getGlobalGrade(0, 0).letter).toBe('Bro...');
     });
+
+    it('weights calculateRNGQuality by number of rolls rather than substat lines', () => {
+        const perso = {
+            artefacts: [
+                {
+                    stars: 5,
+                    mainStat: { key: 'hp', value: 4780 },
+                    subStats: [
+                        // 5 max rolls of Crit DMG (5 * 7.77 = 38.85 -> 100%)
+                        { key: 'critDMG_', value: 38.85 },
+                        // 1 min roll of Crit Rate (2.72 / 3.89 -> ~70%)
+                        { key: 'critRate_', value: 2.72 }
+                    ]
+                }
+            ]
+        };
+        const rng = calculateRNGQuality(perso, SAMPLE_CONFIG);
+        // Roll-weighted average: (5 * 1.0 + 1 * 0.7) / 6 = 95.0% (vs unweighted line average 85.0%)
+        expect(rng).toBeGreaterThan(93);
+        expect(rng).toBeLessThanOrEqual(97);
+    });
 });

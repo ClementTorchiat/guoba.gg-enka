@@ -2,6 +2,7 @@
 import { t } from '../../scripts/i18n.js';
 import { getArtifactTooltipAttrs, extractRelicSetId } from '../../scripts/enkaTooltips.js';
 import { getResinCostEstimate } from '../advice/PrioritiesAdvice.js';
+import { getSubstatWeight, getMaxRollValue } from '../../scripts/artifactProbability.js';
 import { ICON_MAP } from '../../scripts/icons.js';
 import { getLocalizedSetName } from './DomainPlanner.js';
 
@@ -26,7 +27,31 @@ export function getAccountWorstPieces(characters, focusCharNom = null, mode = 's
             const curScoreRaw = art.rawScore !== undefined ? art.rawScore : (art.score || 0);
             const score = art.score || 0; // Displayed string/percentage
             const mainKey = art.mainStat?.key || 'unknown';
-            const estimate = getResinCostEstimate(art.type, mainKey, curScoreRaw);
+            const idealStats = ['EQUIP_SHOES', 'EQUIP_RING', 'EQUIP_DRESS'].includes(art.type)
+                ? (config.idealMainStats?.[art.type] || config.mainStats?.[art.type] || [])
+                : [];
+            const isWrongMainStat = idealStats.length > 0 && !idealStats.includes(mainKey);
+            let curPieceRolls = 0;
+            if (config.weights && (art.stars || 5) >= 5 && !isWrongMainStat) {
+                (art.subStats || []).forEach(sub => {
+                    const w = getSubstatWeight(sub.key, config.weights);
+                    const maxRoll = getMaxRollValue(sub.key, 5);
+                    if (w > 0 && maxRoll > 0) curPieceRolls += (sub.value / maxRoll) * w;
+                });
+            }
+            const estimate = getResinCostEstimate(
+                art.type,
+                isWrongMainStat ? (idealStats[0] || mainKey) : mainKey,
+                curScoreRaw,
+                config.weights ? {
+                    weights: config.weights,
+                    curPieceRolls,
+                    targetMainStats: idealStats.length > 0 ? idealStats : undefined,
+                    isOffPiece,
+                    isWrongMainStat,
+                    isLowRarity: (art.stars || 5) < 5
+                } : { isOffPiece }
+            );
 
             // Diagnostic tip
             let tip = t('roadmap.worst.tip.substats');

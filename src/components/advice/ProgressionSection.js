@@ -49,7 +49,7 @@ export function renderProgressionSection(persoObj, config, charIndex = 0) {
                 ${renderMainStatsAdvice(persoObj, config)}
                 ${renderMetaSetsAdvice(persoObj, config)}
                 ${renderSetForcingAdvice(persoObj, config)}
-                ${renderPrioritiesAdvice(persoObj)}
+                ${renderPrioritiesAdvice(persoObj, config)}
                 
                 ${renderCrossCheckAdvice(charIndex)}
             </div>

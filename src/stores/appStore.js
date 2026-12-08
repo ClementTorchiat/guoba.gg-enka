@@ -377,6 +377,9 @@ export const VALID_REROLL_SORTS = ['roi', 'gain', 'safety'];
 export const ROADMAP_ELIXIR_SORT_KEY = 'guoba_roadmap_elixir_sort';
 export const VALID_ELIXIR_SORTS = ['roi', 'gain', 'safety'];
 
+export const ADVICE_PRIORITIES_SORT_KEY = 'guoba_advice_priorities_sort';
+export const VALID_ADVICE_PRIORITIES_SORTS = ['roi', 'score'];
+
 function readInitialRerollTier() {
     const stored = parseInt(readStorage(REROLL_TIER_STORAGE_KEY), 10);
     return VALID_REROLL_TIERS.includes(stored) ? stored : DEFAULT_REROLL_TIER;
@@ -391,6 +394,9 @@ export const $roadmapRerollSort = atom(
 );
 export const $roadmapElixirSort = atom(
     VALID_ELIXIR_SORTS.includes(readStorage(ROADMAP_ELIXIR_SORT_KEY)) ? readStorage(ROADMAP_ELIXIR_SORT_KEY) : 'roi'
+);
+export const $advicePrioritiesSort = atom(
+    VALID_ADVICE_PRIORITIES_SORTS.includes(readStorage(ADVICE_PRIORITIES_SORT_KEY)) ? readStorage(ADVICE_PRIORITIES_SORT_KEY) : 'roi'
 );
 
 export function getRerollGuaranteedTier() {
@@ -453,10 +459,27 @@ export function setRoadmapElixirSort(sort) {
     return valid;
 }
 
+export function getAdvicePrioritiesSort() {
+    if (typeof window !== 'undefined' && window.advicePrioritiesSort && VALID_ADVICE_PRIORITIES_SORTS.includes(String(window.advicePrioritiesSort))) {
+        return String(window.advicePrioritiesSort);
+    }
+    return $advicePrioritiesSort.get();
+}
+
+export function setAdvicePrioritiesSort(sort) {
+    const str = String(sort);
+    const valid = VALID_ADVICE_PRIORITIES_SORTS.includes(str) ? str : 'roi';
+    $advicePrioritiesSort.set(valid);
+    if (typeof window !== 'undefined') window.advicePrioritiesSort = valid;
+    writeStorage(ADVICE_PRIORITIES_SORT_KEY, valid);
+    return valid;
+}
+
 if (typeof window !== 'undefined') {
     window.roadmapRerollBudget = $roadmapRerollBudget.get();
     window.roadmapRerollSort = $roadmapRerollSort.get();
     window.roadmapElixirSort = $roadmapElixirSort.get();
+    window.advicePrioritiesSort = $advicePrioritiesSort.get();
 }
 
 // ── Actions de mise à jour ───────────────────────────────────
