@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { t } from '../src/scripts/i18n.js';
-import { getPriorities, getResinCostEstimate, renderPrioritiesAdvice } from '../src/components/advice/PrioritiesAdvice.js';
+import { getPriorities, getResinCostEstimate, getUpgradeDifficulty, renderPrioritiesAdvice } from '../src/components/advice/PrioritiesAdvice.js';
 
 const BASE_CONFIG = {
     weights: {
@@ -326,5 +326,196 @@ describe('PrioritiesAdvice — exact resin, urgency tiers, ROI vs score, actions
         const html = renderPrioritiesAdvice(perso, BASE_CONFIG);
         expect(html).toContain('width:54px; height:54px;');
         expect(html).not.toContain('border:1px solid color-mix');
+    });
+
+    it('never ranks a solid SS off-piece ahead of weaker A+ pieces in ROI mode', () => {
+        const atkGobletConfig = {
+            ...BASE_CONFIG,
+            idealMainStats: {
+                ...BASE_CONFIG.idealMainStats,
+                EQUIP_RING: ['atk_', 'pyro_dmg_']
+            }
+        };
+        const perso = {
+            setsCounter: { CrimsonWitchOfFlames: 4, GladiatorsFinale: 1 },
+            artefacts: [
+                makeArt({
+                    type: 'EQUIP_BRACER',
+                    setKey: 'CrimsonWitchOfFlames',
+                    mainKey: 'hp',
+                    score: 71.0,
+                    rawScore: 34,
+                    grade: 'S',
+                    subStats: [
+                        { key: 'critRate_', value: 10.5 },
+                        { key: 'critDMG_', value: 21.0 },
+                        { key: 'atk_', value: 5.3 },
+                        { key: 'hp', value: 299 }
+                    ]
+                }),
+                makeArt({
+                    type: 'EQUIP_NECKLACE',
+                    setKey: 'CrimsonWitchOfFlames',
+                    mainKey: 'atk',
+                    score: 50.2,
+                    rawScore: 22,
+                    grade: 'A+',
+                    subStats: [
+                        { key: 'critRate_', value: 6.6 },
+                        { key: 'critDMG_', value: 7.0 },
+                        { key: 'atk_', value: 5.3 },
+                        { key: 'hp', value: 508 }
+                    ]
+                }),
+                makeArt({
+                    type: 'EQUIP_SHOES',
+                    setKey: 'CrimsonWitchOfFlames',
+                    mainKey: 'atk_',
+                    score: 70.5,
+                    rawScore: 36,
+                    grade: 'S',
+                    subStats: [
+                        { key: 'critRate_', value: 10.5 },
+                        { key: 'critDMG_', value: 21.0 },
+                        { key: 'enerRech_', value: 5.8 },
+                        { key: 'def', value: 39 }
+                    ]
+                }),
+                makeArt({
+                    type: 'EQUIP_RING',
+                    setKey: 'GladiatorsFinale',
+                    mainKey: 'atk_',
+                    score: 72.7,
+                    rawScore: 38,
+                    grade: 'SS',
+                    subStats: [
+                        { key: 'critRate_', value: 13.2 },
+                        { key: 'critDMG_', value: 21.0 },
+                        { key: 'enerRech_', value: 11.0 },
+                        { key: 'def', value: 21 }
+                    ]
+                }),
+                makeArt({
+                    type: 'EQUIP_DRESS',
+                    setKey: 'CrimsonWitchOfFlames',
+                    mainKey: 'critRate_',
+                    score: 64.3,
+                    rawScore: 32,
+                    grade: 'A+',
+                    subStats: [
+                        { key: 'critDMG_', value: 21.0 },
+                        { key: 'atk_', value: 9.9 },
+                        { key: 'hp', value: 508 },
+                        { key: 'def', value: 39 }
+                    ]
+                })
+            ]
+        };
+
+        const topRoi = getPriorities(perso, atkGobletConfig, { sortMode: 'roi' });
+        expect(topRoi[0].type).toBe('EQUIP_NECKLACE');
+        expect(topRoi[0].urgencyTier).toBe(4);
+        expect(topRoi[1].type).toBe('EQUIP_DRESS');
+        expect(topRoi[1].urgencyTier).toBe(4);
+        // Solid pieces (tier 5) come strictly after A+ pieces (tier 4), and SS off-piece does not get capped to 550 resin
+        expect(topRoi[2].urgencyTier).toBe(5);
+        expect(topRoi[2].type).not.toBe('EQUIP_RING');
+    });
+
+    it('still prioritizes a weak off-piece (< 68, non-solid) via swap_offpiece ROI boost, but not a strong off-piece (>= 68)', () => {
+        const makeBuildWithOffGoblet = (gobletScore, gobletGrade) => ({
+            setsCounter: { CrimsonWitchOfFlames: 4, GladiatorsFinale: 1 },
+            artefacts: [
+                makeArt({ type: 'EQUIP_BRACER', setKey: 'CrimsonWitchOfFlames', mainKey: 'hp', score: 82, rawScore: 38, grade: 'S+' }),
+                makeArt({
+                    type: 'EQUIP_NECKLACE',
+                    setKey: 'CrimsonWitchOfFlames',
+                    mainKey: 'atk',
+                    score: 58,
+                    rawScore: 26,
+                    grade: 'A',
+                    subStats: [
+                        { key: 'critRate_', value: 7.0 },
+                        { key: 'critDMG_', value: 14.0 },
+                        { key: 'hp', value: 508 },
+                        { key: 'def', value: 39 }
+                    ]
+                }),
+                makeArt({ type: 'EQUIP_SHOES', setKey: 'CrimsonWitchOfFlames', mainKey: 'atk_', score: 80, rawScore: 42, grade: 'S' }),
+                makeArt({
+                    type: 'EQUIP_RING',
+                    setKey: 'GladiatorsFinale',
+                    mainKey: 'pyro_dmg_',
+                    score: gobletScore,
+                    rawScore: gobletScore * 0.5,
+                    grade: gobletGrade,
+                    subStats: [
+                        { key: 'critRate_', value: 9.7 },
+                        { key: 'critDMG_', value: 19.4 },
+                        { key: 'hp', value: 508 },
+                        { key: 'def', value: 39 }
+                    ]
+                }),
+                makeArt({ type: 'EQUIP_DRESS', setKey: 'CrimsonWitchOfFlames', mainKey: 'critRate_', score: 80, rawScore: 42, grade: 'S' })
+            ]
+        });
+
+        const weakOffTop = getPriorities(makeBuildWithOffGoblet(56, 'B+'), BASE_CONFIG, { sortMode: 'roi' });
+        expect(weakOffTop[0].type).toBe('EQUIP_RING');
+        expect(weakOffTop[0].action.kind).toBe('swap_offpiece');
+
+        const decentOffTop = getPriorities(makeBuildWithOffGoblet(69, 'A+'), BASE_CONFIG, { sortMode: 'roi' });
+        expect(decentOffTop[0].type).toBe('EQUIP_NECKLACE');
+    });
+
+    it('derives upgrade difficulty label from real median resin cost instead of main stat alone', () => {
+        expect(getUpgradeDifficulty({ isImmediate: true, rawResin: 0 }).label).toBe(t('farm.easy'));
+        expect(getUpgradeDifficulty({ rawResin: 800 }).label).toBe(t('farm.easy'));
+        expect(getUpgradeDifficulty({ rawResin: 1700 }).label).toBe(t('farm.medium'));
+        expect(getUpgradeDifficulty({ rawResin: 6000 }).label).toBe(t('farm.hard'));
+        expect(getUpgradeDifficulty({ rawResin: 9600 }).label).toBe(t('farm.veryHard'));
+        expect(getUpgradeDifficulty({ rawResin: 38200 }).label).toBe(t('farm.extreme'));
+
+        // High-grade endgame Flower/Plume must NOT display "Easy" next to tens of thousands of Resin
+        const endgamePerso = {
+            setsCounter: { CrimsonWitchOfFlames: 4, GladiatorsFinale: 1 },
+            artefacts: [
+                makeArt({
+                    type: 'EQUIP_BRACER',
+                    setKey: 'CrimsonWitchOfFlames',
+                    mainKey: 'hp',
+                    score: 88,
+                    rawScore: 42,
+                    grade: 'SS',
+                    subStats: [
+                        { key: 'critRate_', value: 14.0 },
+                        { key: 'critDMG_', value: 28.0 },
+                        { key: 'atk_', value: 10.5 },
+                        { key: 'hp', value: 299 }
+                    ]
+                }),
+                makeArt({
+                    type: 'EQUIP_NECKLACE',
+                    setKey: 'CrimsonWitchOfFlames',
+                    mainKey: 'atk',
+                    score: 88,
+                    rawScore: 42,
+                    grade: 'SS',
+                    subStats: [
+                        { key: 'critRate_', value: 14.0 },
+                        { key: 'critDMG_', value: 28.0 },
+                        { key: 'atk_', value: 10.5 },
+                        { key: 'def', value: 21 }
+                    ]
+                }),
+                makeArt({ type: 'EQUIP_SHOES', setKey: 'CrimsonWitchOfFlames', mainKey: 'atk_', score: 86, rawScore: 45, grade: 'SS' }),
+                makeArt({ type: 'EQUIP_RING', setKey: 'GladiatorsFinale', mainKey: 'pyro_dmg_', score: 86, rawScore: 45, grade: 'SS' }),
+                makeArt({ type: 'EQUIP_DRESS', setKey: 'CrimsonWitchOfFlames', mainKey: 'critRate_', score: 86, rawScore: 45, grade: 'SS' })
+            ]
+        };
+
+        const html = renderPrioritiesAdvice(endgamePerso, BASE_CONFIG);
+        expect(html).toContain(t('farm.extreme'));
+        expect(html).not.toContain(`>${t('farm.easy')}<`);
     });
 });

@@ -4,7 +4,6 @@ import { ICON_MAP, ICON_BASE_PATH } from '../../scripts/icons.js';
 import MAINSTAT_DROP_RATES from '../../data/mainstat_drop_rates.json';
 import STRONGBOX_SETS from '../../data/strongbox_sets.json';
 import ARTIFACT_DOMAINS from '../../data/artifact_domains.json';
-import { getFarmDifficulty } from './MainStatsAdvice.js';
 import {
     calculateRerollMetrics,
     getDustSvg,
@@ -280,6 +279,30 @@ export function getResinCostEstimate(pieceType, mainStatKey, currentScore, optio
         isExact: false,
         isCapped: false
     };
+}
+
+/**
+ * Détermine la difficulté réelle d'amélioration d'une pièce à partir du coût médian en résine
+ * (main stat + substats actuelles à battre), alignée sur les horizons du Planificateur de Domaines.
+ */
+export function getUpgradeDifficulty(estimate) {
+    if (!estimate || estimate.isImmediate) {
+        return { label: t('farm.easy'), color: 'var(--status-success)', bg: 'var(--status-success-bg)' };
+    }
+    const rawResin = Number(estimate.rawResin) || 0;
+    if (rawResin <= 1200) {
+        return { label: t('farm.easy'), color: 'var(--status-success)', bg: 'var(--status-success-bg)' };
+    }
+    if (rawResin <= 3600) {
+        return { label: t('farm.medium'), color: 'var(--status-success)', bg: 'var(--status-success-bg)' };
+    }
+    if (rawResin <= 9000) {
+        return { label: t('farm.hard'), color: 'var(--status-warning)', bg: 'var(--status-warning-bg)' };
+    }
+    if (rawResin <= 20000) {
+        return { label: t('farm.veryHard'), color: 'var(--status-warning)', bg: 'var(--status-warning-bg)' };
+    }
+    return { label: t('farm.extreme'), color: 'var(--status-danger)', bg: 'var(--status-danger-bg)' };
 }
 
 /**
@@ -579,10 +602,11 @@ export function getPriorities(persoObj, config = null, options = {}) {
         else if (isWrongMainStat) urgencyTier = 1;
         else if (isLowRarity) urgencyTier = 2;
         else if (isUnderleveled) urgencyTier = 3;
+        else if (isSolidPiece) urgencyTier = 5;
 
         const deficit = Math.max(2, 100 - score);
         let effectiveEffort = Math.max(120, estimate.rawResin || 120);
-        if (action.kind === 'swap_offpiece') {
+        if (action.kind === 'swap_offpiece' && (is5of5Replaceable || (!isSolidPiece && score < 68))) {
             effectiveEffort = Math.min(effectiveEffort, 550);
         } else if (action.kind === 'reroll') {
             effectiveEffort = Math.min(effectiveEffort, 850);
@@ -670,15 +694,17 @@ function renderPrioritiesInnerHtml(persoObj, config, sortMode) {
 
         contentHtml = endgameBanner + priorities.map((prio, i) => {
             const isLast = i === priorities.length - 1;
-            const difficulty = getFarmDifficulty(prio.type, prio.displayMainKeyForDrop);
             const estimate = prio.estimate;
+            const difficulty = getUpgradeDifficulty(estimate);
 
             const rates = MAINSTAT_DROP_RATES[prio.type];
             const dropRate = rates && rates[prio.displayMainKeyForDrop] ? rates[prio.displayMainKeyForDrop] : null;
             const tooltipDifficulty = escapeAttrSingle(
-                dropRate
-                    ? t('analysis.top3.tooltip.dropRate', dropRate)
-                    : t('analysis.top3.tooltip.fixed')
+                estimate.isImmediate
+                    ? t('analysis.top3.tooltip.difficultyImmediate')
+                    : (dropRate
+                        ? t('analysis.top3.tooltip.difficultyWithDrop', estimate.resin, dropRate)
+                        : t('analysis.top3.tooltip.difficultyFixed', estimate.resin))
             );
             const tooltipResin = escapeAttrSingle(
                 estimate.isImmediate
