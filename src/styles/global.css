@@ -1300,10 +1300,32 @@ main {
     align-items: center;
 }
 
+.char-card-name-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+}
+
 .char-card-name {
     font-size: 14px;
     white-space: normal;
     color: var(--text-primary);
+}
+
+.char-card-beta-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: none;
+    background: #3c5ccd;
+    color: var(--text-always-white);
+    font-family: 'ShinShin', sans-serif;
+    font-size: 10px;
+    line-height: 1.2;
+    cursor: pointer;
 }
 
 .char-card-info {

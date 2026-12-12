@@ -5,6 +5,19 @@ import TEAMMATE_NAME_ALIASES from '../data/teammate_name_aliases.json';
 export const CUSTOM_TEAMS_STORAGE_KEY = 'guoba_custom_teams_v1';
 
 let memoryStore = null;
+let activeTeamUid = null;
+
+export function setActiveTeamUid(uid) {
+    activeTeamUid = uid ? String(uid).trim() : null;
+}
+
+export function getActiveTeamUid() {
+    if (activeTeamUid) return activeTeamUid;
+    if (typeof window !== 'undefined' && window.globalPersoUid) {
+        return String(window.globalPersoUid).trim();
+    }
+    return 'global';
+}
 
 function readCustomTeamsMap() {
     if (memoryStore !== null) return memoryStore;
@@ -34,6 +47,7 @@ function writeCustomTeamsMap(map) {
 
 export function resetCustomTeamsMemoryCache() {
     memoryStore = null;
+    activeTeamUid = null;
 }
 
 function normalizeName(value) {
@@ -167,12 +181,13 @@ export function getBuildTeamPool(build) {
     return pool;
 }
 
-export function getCharBuildStorageKey(persoObj, buildOverride = null) {
+export function getCharBuildStorageKey(persoObj, buildOverride = null, uidOverride = null) {
     const build = buildOverride || persoObj?.activeBuild;
     if (!persoObj || !build) return null;
+    const uid = uidOverride ? String(uidOverride).trim() : getActiveTeamUid();
     const charId = persoObj.id || persoObj.nom || 'unknown';
     const buildKey = build.key || build.leaderboard_id || build.name?.fr || 'default';
-    return `${charId}::${buildKey}`;
+    return `${uid}::${charId}::${buildKey}`;
 }
 
 /**

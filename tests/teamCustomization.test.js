@@ -16,6 +16,8 @@ import {
     isTeammateOwned,
     adaptTeamToOwnedBox,
     getTeammateFullKey,
+    setActiveTeamUid,
+    getCharBuildStorageKey,
     resetCustomTeamsMemoryCache
 } from '../src/scripts/teamCustomization.js';
 import { renderTeamAdvisor } from '../src/components/roadmap/TeamAdvisor.js';
@@ -122,6 +124,30 @@ describe('teamCustomization — presets, swaps, persistence & box adaptation', (
         const names = getEffectiveTeam(mavuika).map(m => m.name);
         expect(names).toEqual(['Citlali', 'Xilonen', 'Iansan']);
         expect(new Set(names).size).toBe(3);
+    });
+
+    it('isolates persisted custom teams per UID so viewing another profile never leaks or overwrites', () => {
+        const perso = makeSandroneFixture();
+        const slot2Pool = getSlotTeamPool(perso.activeBuild, 2);
+        const mitya = slot2Pool.find(m => m.name === 'Mitya');
+        const qiqi = slot2Pool.find(m => m.name === 'Qiqi');
+
+        setActiveTeamUid('700000001');
+        expect(getCharBuildStorageKey(perso)).toBe('700000001::10000141::DPS Astroconduction');
+        expect(setCustomTeammate(perso, 2, mitya._key)).toBe(true);
+        expect(getEffectiveTeam(perso).map(m => m.name)).toEqual(['Yae', 'Odette', 'Mitya']);
+
+        // Switch to another UID -> sees default team, untouched
+        setActiveTeamUid('700000002');
+        expect(isTeamCustomized(perso)).toBe(false);
+        expect(getEffectiveTeam(perso).map(m => m.name)).toEqual(['Yae', 'Odette', 'Danica']);
+
+        // Customizing UID B must NOT overwrite UID A
+        expect(setCustomTeammate(perso, 2, qiqi._key)).toBe(true);
+        expect(getEffectiveTeam(perso).map(m => m.name)).toEqual(['Yae', 'Odette', 'Qiqi']);
+
+        setActiveTeamUid('700000001');
+        expect(getEffectiveTeam(perso).map(m => m.name)).toEqual(['Yae', 'Odette', 'Mitya']);
     });
 
     it('detects owned characters via display names and aliases and adapts team to box', () => {

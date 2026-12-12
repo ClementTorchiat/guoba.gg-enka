@@ -1,4 +1,5 @@
 // src/components/profile/Sidebar.js
+import { hasTeamAlternatives } from '../../scripts/teamCustomization.js';
 
 export function renderSidebarList(characters, activeOriginalIndex = 0, sortState = { column: 'original', direction: 'asc' }, onSelectChar) {
     const list = document.getElementById('sidebar-list');
@@ -87,10 +88,25 @@ export function renderSidebarList(characters, activeOriginalIndex = 0, sortState
             `;
         }
 
+        const hasBetaTeamCustom = Boolean(
+            hasTeamAlternatives(p.activeBuild) ||
+            Object.values(p.charConfig?.builds || {}).some(b => hasTeamAlternatives(b))
+        );
+        const betaLabel = ((typeof window !== 'undefined' && window.t) ? window.t('ui.teamCustom.sidebarBetaBadge') : 'Bêta') || 'Bêta';
+        const betaTooltip = (
+            ((typeof window !== 'undefined' && window.t) ? window.t('ui.teamCustom.sidebarBetaTooltip') : "Personnalisation d'équipe disponible en bêta : cliquez sur un allié dans la barre d'outils pour adapter l'équipe à votre box.") || ''
+        ).replace(/"/g, '&quot;');
+        const betaBadgeHtml = hasBetaTeamCustom
+            ? `<span class="char-card-beta-badge" data-tooltip="${betaTooltip}" onmouseenter="if(window.showGlobalTooltip)window.showGlobalTooltip(this,this.getAttribute('data-tooltip'),'rgba(255,255,255,0.4)')" onmouseleave="if(window.hideGlobalTooltip)window.hideGlobalTooltip()">${betaLabel}</span>`
+            : '';
+
         div.innerHTML = `
             <img alt="" src="${p.image}" class="char-card-avatar" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
             <div class="char-card-container">
-                <p class="char-card-name">${p.nom}</p>
+                <div class="char-card-name-group">
+                    <p class="char-card-name">${p.nom}</p>
+                    ${betaBadgeHtml}
+                </div>
                 <div class="char-card-info" data-char-index="${originalIndex}">
                     ${infoHTML}
                 </div>

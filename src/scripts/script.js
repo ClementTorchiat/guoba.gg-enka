@@ -28,7 +28,8 @@ import {
     getEffectiveTeam,
     setCustomTeammate,
     resetCustomTeam,
-    adaptTeamToOwnedBox
+    adaptTeamToOwnedBox,
+    setActiveTeamUid
 } from './teamCustomization.js';
 import {
     openTeamCustomizerModal,
@@ -823,6 +824,7 @@ function clearSearch() {
     globalPersoData = [];
     window.globalPersoData = [];
     window.globalPersoUid = null;
+    setActiveTeamUid(null);
     window.userLeaderboardRanks = {};
     window.userLeaderboardRanksUid = null;
     if (window.hideCombatStatTooltip) window.hideCombatStatTooltip();
@@ -1324,6 +1326,8 @@ function resolveCharConfig(nom) {
 
 async function processData(data, uid = null) {
     if (!data.avatarInfoList) return;
+    const initialUidStr = uid || document.getElementById('uidInput')?.value.trim() || new URLSearchParams(window.location.search).get('uid') || '';
+    setActiveTeamUid(initialUidStr || null);
     const showcasePersos = [];
 
     const G_CHAR_CONFIG = window.CHARACTER_CONFIG || {};
@@ -2125,6 +2129,21 @@ function updateTeammateBuffs(p, teamData) {
         return allowedSlots.includes(currentCharSlot);
     };
 
+    const NON_STACKABLE_TEAMMATE_WEAPONS = new Set([
+        "ThrillingTalesOfDragonSlayers"
+    ]);
+    const NON_STACKABLE_TEAMMATE_SETS = new Set([
+        "NoblesseOblige",
+        "TenacityOfTheMillelith",
+        "ScrollOfTheHeroOfCinderCity",
+        "Instructor",
+        "CelestialGift",
+        "SilkenMoonsSerenade"
+    ]);
+    const activeNonStackableWeapons = new Set();
+    const activeNonStackableSets = new Set();
+    const nonStackableSuffix = ` (${t('buff.nonStackable') || 'non cumulable'})`;
+
     resolveTeammateNames(teamData).forEach(mate => {
         const name = mate.name;
         const tmCons = mate.cons !== undefined ? parseInt(mate.cons) : 6;
@@ -2152,22 +2171,35 @@ function updateTeammateBuffs(p, teamData) {
             if (wpnData) {
                 const wpnBuffs = wpnData.buffs || [wpnData];
                 const selectMode = wpnData.selectMode || 'standard';
+                const isNonStackable = NON_STACKABLE_TEAMMATE_WEAPONS.has(mate.weapon);
+                const isDuplicate = isNonStackable && activeNonStackableWeapons.has(mate.weapon);
+                let activatedAny = false;
                 wpnBuffs.forEach((b, index) => {
                     if (!isSlotEligible(b)) return;
+                    const baseActive = b.active ?? true;
+                    const finalActive = isDuplicate ? false : baseActive;
+                    if (finalActive) activatedAny = true;
+                    const baseName = getLabel(b.label) || mate.weapon;
                     p.buffs.push({
                         id: `tm_${name}_wpn_${index}`,
                         category: categoryName,
                         source: 'teammate',
-                        name: getLabel(b.label) || mate.weapon,
+                        name: isDuplicate ? `${baseName}${nonStackableSuffix}` : baseName,
                         bonuses: b.stats || {},
-                        active: b.active ?? true,
+                        active: finalActive,
                         selectMode: selectMode
                     });
                 });
+                if (isNonStackable && activatedAny) {
+                    activeNonStackableWeapons.add(mate.weapon);
+                }
             }
         }
 
         if (mate.artifact) {
+            const isNonStackable = NON_STACKABLE_TEAMMATE_SETS.has(mate.artifact);
+            const isDuplicate = isNonStackable && activeNonStackableSets.has(mate.artifact);
+
             if (mate.artifact === "CelestialGift") {
                 const setData = window.TEAMMATE_SET_BUFFS?.["CelestialGift"];
                 if (isSlotEligible(setData)) {
@@ -2180,33 +2212,46 @@ function updateTeammateBuffs(p, teamData) {
                         dynamicBonuses[`${charEquipperElem}_dmg_`] = 0.40;
                     }
 
+                    const baseName = getLabel(window.TEAMMATE_SET_BUFFS["CelestialGift"].label);
+                    const finalActive = !isDuplicate;
                     p.buffs.push({
                         id: `tm_${name}_set_celestial`,
                         category: categoryName,
                         source: 'teammate',
-                        name: getLabel(window.TEAMMATE_SET_BUFFS["CelestialGift"].label),
+                        name: isDuplicate ? `${baseName}${nonStackableSuffix}` : baseName,
                         bonuses: dynamicBonuses,
-                        active: true,
+                        active: finalActive,
                         selectMode: 'standard'
                     });
+                    if (isNonStackable && finalActive) {
+                        activeNonStackableSets.add(mate.artifact);
+                    }
                 }
             } else {
                 const setData = window.TEAMMATE_SET_BUFFS?.[mate.artifact];
                 if (setData) {
                     const setBuffs = setData.buffs || [setData];
                     const selectMode = setData.selectMode || 'standard';
+                    let activatedAny = false;
                     setBuffs.forEach((b, index) => {
                         if (!isSlotEligible(b)) return;
+                        const baseActive = b.active ?? true;
+                        const finalActive = isDuplicate ? false : baseActive;
+                        if (finalActive) activatedAny = true;
+                        const baseName = getLabel(b.label) || mate.artifact;
                         p.buffs.push({
                             id: `tm_${name}_art_${index}`,
                             category: categoryName,
                             source: 'teammate',
-                            name: getLabel(b.label) || mate.artifact,
+                            name: isDuplicate ? `${baseName}${nonStackableSuffix}` : baseName,
                             bonuses: b.stats || {},
-                            active: b.active ?? true,
+                            active: finalActive,
                             selectMode: selectMode
                         });
                     });
+                    if (isNonStackable && activatedAny) {
+                        activeNonStackableSets.add(mate.artifact);
+                    }
                 }
             }
         }
@@ -2829,6 +2874,7 @@ function showAccountRoadmap() {
             globalPersoData = window.lastKnownCharacters;
             window.globalPersoData = window.lastKnownCharacters;
             window.globalPersoUid = window.lastKnownCharactersUid || null;
+            setActiveTeamUid(window.globalPersoUid);
         }
     }
     if (!container || !globalPersoData || globalPersoData.length === 0) return;
