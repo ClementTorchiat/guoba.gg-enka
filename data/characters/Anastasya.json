@@ -227,7 +227,8 @@
             "idealMainStats": {
                 "EQUIP_SHOES": [
                     "atk_",
-                    "eleMas"
+                    "eleMas",
+                    "enerRech_"
                 ],
                 "EQUIP_RING": [
                     "atk_",
@@ -320,7 +321,8 @@
             "idealMainStats": {
                 "EQUIP_SHOES": [
                     "atk_",
-                    "eleMas"
+                    "eleMas",
+                    "enerRech_"
                 ],
                 "EQUIP_RING": [
                     "atk_",
