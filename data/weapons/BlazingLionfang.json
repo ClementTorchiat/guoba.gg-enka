@@ -1,0 +1,16 @@
+{
+  "buffs": [
+    {
+      "label": {
+        "fr": "Si le personnage est resté hors du terrain pendant au moins 5s (ATQ%)",
+        "en": "If the character has been off-field for at least 5s (ATK%)"
+      },
+      "stats": {
+        "atk_": [
+          0.2,
+          0.05
+        ]
+      }
+    }
+  ]
+}

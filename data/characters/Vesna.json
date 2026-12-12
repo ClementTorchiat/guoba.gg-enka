@@ -181,6 +181,7 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "WanderersTroupe:2",
         "GildedDreams:2",
         "FlowerOfParadiseLost:2",
@@ -191,10 +192,10 @@
       "team": [
         {
           "role": "Sub-DPS",
-          "name": "PlayerBoy",
+          "name": "Anastasya",
           "element": "cryo",
-          "artifact": "NoblesseOblige",
-          "cons": "6"
+          "artifact": "HeartOfTheFurnace",
+          "weapon": "BreezeborneRefrain"
         },
         {
           "role": "Support",
@@ -207,7 +208,7 @@
           "role": "Support",
           "name": "Odette",
           "element": "cryo",
-          "artifact": "HeartOfTheFurnace"
+          "artifact": "EpochalAdvent"
         }
       ]
     }

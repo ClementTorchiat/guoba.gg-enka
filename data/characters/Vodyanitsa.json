@@ -121,7 +121,8 @@
                 "SongOfDaysPast:2",
                 "EmblemOfSeveredFate:2",
                 "SilkenMoonsSerenade:2",
-                "CelestialGift:2"
+                "CelestialGift:2",
+                "EmpyreanSojourn:2"
             ],
             "er_req": 100,
             "slot": 4,
@@ -136,17 +137,17 @@
                 {
                     "slot": 2,
                     "role": "Sub-DPS",
-                    "name": "PlayerBoy",
+                    "name": "Anastasya",
                     "element": "cryo",
-                    "artifact": "NoblesseOblige",
-                    "cons": "6"
+                    "artifact": "HeartOfTheFurnace",
+                    "weapon": "BreezeborneRefrain"
                 },
                 {
                     "slot": 3,
                     "role": "Support",
                     "name": "Odette",
                     "element": "cryo",
-                    "artifact": "HeartOfTheFurnace"
+                    "artifact": "EpochalAdvent"
                 }
             ]
         },
@@ -204,7 +205,8 @@
                 "SongOfDaysPast:2",
                 "EmblemOfSeveredFate:2",
                 "SilkenMoonsSerenade:2",
-                "CelestialGift:2"
+                "CelestialGift:2",
+                "EmpyreanSojourn:2"
             ],
             "er_req": 100,
             "slot": 4,

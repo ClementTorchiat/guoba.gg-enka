@@ -99,6 +99,7 @@
         "EmblemOfSeveredFate:2",
         "SilkenMoonsSerenade:2",
         "CelestialGift:2",
+        "EmpyreanSojourn:2",
         "TenacityOfTheMillelith:2",
         "VourukashasGlow:2"
       ],
@@ -178,7 +179,8 @@
         "AubadeOfMorningstarAndMoon:2",
         "EmblemOfSeveredFate:2",
         "SilkenMoonsSerenade:2",
-        "CelestialGift:2"
+        "CelestialGift:2",
+        "EmpyreanSojourn:2"
       ],
       "er_req": 160,
       "slot": 4,

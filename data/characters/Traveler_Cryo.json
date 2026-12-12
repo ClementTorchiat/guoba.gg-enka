@@ -106,7 +106,8 @@
       "hideUIStats": [],
       "showUIStats": [],
       "bestSets": [
-        "DisenchantmentInDeepShadow:4"
+        "DisenchantmentInDeepShadow:4",
+        "EpochalAdvent:4"
       ],
       "goodSets": [
         "GladiatorsFinale:2",
@@ -120,6 +121,7 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "WanderersTroupe:2",
         "GildedDreams:2",
         "FlowerOfParadiseLost:2",
@@ -130,23 +132,22 @@
       "team": [
         {
           "role": "Sub-DPS",
-          "name": "Yae",
+          "name": "Danica",
           "element": "electro",
-          "cons": "1",
-          "artifact": "DisenchantmentInDeepShadow"
+          "artifact": "TenacityOfTheMillelith"
         },
         {
           "role": "Support",
           "name": "Odette",
           "element": "cryo",
-          "artifact": "HeartOfTheFurnace"
+          "artifact": "DisenchantmentInDeepShadow"
         },
         {
-          "role": "Support",
-          "name": "Alyosha",
-          "element": "electro",
-          "artifact": "NoblesseOblige",
-          "cons": "6"
+          "role": "Sub-DPS",
+          "name": "Anastasya",
+          "element": "cryo",
+          "artifact": "HeartOfTheFurnace",
+          "weapon": "BreezeborneRefrain"
         }
       ]
     },
@@ -208,6 +209,7 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "WanderersTroupe:2",
         "GildedDreams:2",
         "FlowerOfParadiseLost:2",

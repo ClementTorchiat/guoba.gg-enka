@@ -328,5 +328,20 @@
       "ScarletProof",
       "HeartOfTheFurnace"
     ]
+  },
+  {
+    "id": "shadow_scars",
+    "name": {
+      "fr": "Cicatrices d'ombre",
+      "en": "Shadow-Tarnished Scars"
+    },
+    "region": {
+      "fr": "Snezhnaya",
+      "en": "Snezhnaya"
+    },
+    "sets": [
+      "EpochalAdvent",
+      "EmpyreanSojourn"
+    ]
   }
 ]

@@ -112,7 +112,8 @@
       "hideUIStats": [],
       "showUIStats": [],
       "bestSets": [
-        "DisenchantmentInDeepShadow:4"
+        "DisenchantmentInDeepShadow:4",
+        "EpochalAdvent:4"
       ],
       "goodSets": [
         "GladiatorsFinale:2",
@@ -126,6 +127,7 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "WanderersTroupe:2",
         "GildedDreams:2",
         "FlowerOfParadiseLost:2",
@@ -149,10 +151,9 @@
         },
         {
           "role": "Sub-DPS",
-          "name": "Mitya",
+          "name": "Danica",
           "element": "electro",
-          "artifact": "NoblesseOblige",
-          "weapon": "ThrillingTalesOfDragonSlayers"
+          "artifact": "TenacityOfTheMillelith"
         }
       ]
     }

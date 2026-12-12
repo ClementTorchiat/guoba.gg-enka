@@ -1,0 +1,388 @@
+{
+    "isNew": true,
+    "color": "#4C88FF",
+    "portraitOffset": -35,
+    "talents": {
+        "auto": 1,
+        "skill": 10,
+        "burst": 10
+    },
+    "buffs": [
+        {
+            "category": {
+                "fr": "A1 : Le règne radieux de la nuit (Accolades)",
+                "en": "A1: The Radiant Reign of Night (Accolades)"
+            },
+            "selectMode": "exclusive",
+            "buffs": [
+                {
+                    "label": {
+                        "fr": "1 Accolade — Base / Mode Amour (DGT Crit)",
+                        "en": "1 Accolade — Base / Love Mode (Crit DMG)"
+                    },
+                    "maxCons": 0,
+                    "active": false,
+                    "stats": {
+                        "critDMG_": 0.12
+                    }
+                },
+                {
+                    "label": {
+                        "fr": "4 Accolades — Mode Honneur, 3 alliés scellés (DGT Crit)",
+                        "en": "4 Accolades — Honor Mode, 3 sealed allies (Crit DMG)"
+                    },
+                    "maxCons": 0,
+                    "active": true,
+                    "stats": {
+                        "critDMG_": 0.48
+                    }
+                },
+                {
+                    "label": {
+                        "fr": "1 Accolade — Base / Mode Amour (C1 - DGT Crit, ATQ%)",
+                        "en": "1 Accolade — Base / Love Mode (C1 - Crit DMG, ATK%)"
+                    },
+                    "cons": 1,
+                    "maxCons": 3,
+                    "active": false,
+                    "stats": {
+                        "critDMG_": 0.12,
+                        "atk_": 0.15
+                    }
+                },
+                {
+                    "label": {
+                        "fr": "4 Accolades — Mode Honneur, 3 alliés scellés (C1 - DGT Crit, ATQ%)",
+                        "en": "4 Accolades — Honor Mode, 3 sealed allies (C1 - Crit DMG, ATK%)"
+                    },
+                    "cons": 1,
+                    "maxCons": 3,
+                    "active": true,
+                    "stats": {
+                        "critDMG_": 0.48,
+                        "atk_": 0.6
+                    }
+                },
+                {
+                    "label": {
+                        "fr": "1 Accolade — Base / Mode Amour (C4 - DGT Crit, ATQ%)",
+                        "en": "1 Accolade — Base / Love Mode (C4 - Crit DMG, ATK%)"
+                    },
+                    "cons": 4,
+                    "active": false,
+                    "stats": {
+                        "critDMG_": 0.156,
+                        "atk_": 0.195
+                    }
+                },
+                {
+                    "label": {
+                        "fr": "4 Accolades — Mode Honneur, 3 alliés scellés (C4 - DGT Crit, ATQ%)",
+                        "en": "4 Accolades — Honor Mode, 3 sealed allies (C4 - Crit DMG, ATK%)"
+                    },
+                    "cons": 4,
+                    "active": true,
+                    "stats": {
+                        "critDMG_": 0.624,
+                        "atk_": 0.78
+                    }
+                }
+            ]
+        },
+        {
+            "category": "Constellations",
+            "buffs": [
+                {
+                    "label": {
+                        "fr": "C2 : À l'hiver, tous ceux qui en goûtent la morsure (Mode Amour - DGT CRIT pour les réactions Lueur astrale uniquement)",
+                        "en": "C2: To Winter, All Who Taste Its Bite (Love Mode - Crit DMG for Stellar Glimmer reactions only)"
+                    },
+                    "cons": 2,
+                    "active": false,
+                    "stats": {
+                        "critDMG_": 0.6
+                    }
+                }
+            ]
+        }
+    ],
+    "builds": {
+        "DPS Astroconduction": {
+            "name": {
+                "fr": "DPS Astroconduction",
+                "en": "Stellar-Conduct DPS"
+            },
+            "leaderboard_id": "anastasya_stellar_conduct_dps",
+            "weights": {
+                "critRate_": 1,
+                "critDMG_": 1,
+                "atk_": 0.8,
+                "atk": 0.1,
+                "hp_": 0,
+                "hp": 0,
+                "def_": 0,
+                "def": 0,
+                "eleMas": 0.4,
+                "enerRech_": 0.3,
+                "pyro_dmg_": 0,
+                "hydro_dmg_": 0,
+                "cryo_dmg_": 0,
+                "geo_dmg_": 0,
+                "anemo_dmg_": 0,
+                "electro_dmg_": 0,
+                "dendro_dmg_": 0,
+                "physical_dmg_": 0,
+                "heal_": 0
+            },
+            "idealMainStats": {
+                "EQUIP_SHOES": [
+                    "atk_",
+                    "eleMas"
+                ],
+                "EQUIP_RING": [
+                    "atk_",
+                    "eleMas"
+                ],
+                "EQUIP_DRESS": [
+                    "critRate_",
+                    "critDMG_"
+                ]
+            },
+            "hideUIStats": [],
+            "showUIStats": [],
+            "bestSets": [
+                "EpochalAdvent:4",
+                "DisenchantmentInDeepShadow:4"
+            ],
+            "goodSets": [
+                "GladiatorsFinale:2",
+                "ShimenawasReminiscence:2",
+                "VermillionHereafter:2",
+                "EchoesOfAnOffering:2",
+                "NighttimeWhispersInTheEchoingWoods:2",
+                "FragmentOfHarmonicWhimsy:2",
+                "UnfinishedReverie:2",
+                "ADayCarvedFromRisingWinds:2",
+                "DisenchantmentInDeepShadow:2",
+                "ScarletProof:2",
+                "HeartOfTheFurnace:2",
+                "EpochalAdvent:2",
+                "WanderersTroupe:2",
+                "GildedDreams:2",
+                "FlowerOfParadiseLost:2",
+                "NightOfTheSkysUnveiling:2",
+                "AubadeOfMorningstarAndMoon:2"
+            ],
+            "er_req": 120,
+            "slot": 1,
+            "team": [
+                {
+                    "role": "Sub-DPS",
+                    "name": "Yae",
+                    "element": "electro",
+                    "cons": "1",
+                    "artifact": "DisenchantmentInDeepShadow"
+                },
+                {
+                    "role": "Support",
+                    "name": "Odette",
+                    "element": "cryo",
+                    "artifact": "HeartOfTheFurnace"
+                },
+                {
+                    "role": "Sub-DPS",
+                    "name": "Danica",
+                    "element": "electro",
+                    "artifact": "TenacityOfTheMillelith"
+                }
+            ]
+        },
+        "Sub-DPS Astroconduction": {
+            "name": {
+                "fr": "Sub-DPS Astroconduction",
+                "en": "Stellar-Conduct Sub-DPS"
+            },
+            "leaderboard_id": "anastasya_stellar_conduct_subdps",
+            "weights": {
+                "critRate_": 1,
+                "critDMG_": 1,
+                "atk_": 0.8,
+                "atk": 0.1,
+                "hp_": 0,
+                "hp": 0,
+                "def_": 0,
+                "def": 0,
+                "eleMas": 0.4,
+                "enerRech_": 0.6,
+                "pyro_dmg_": 0,
+                "hydro_dmg_": 0,
+                "cryo_dmg_": 0,
+                "geo_dmg_": 0,
+                "anemo_dmg_": 0,
+                "electro_dmg_": 0,
+                "dendro_dmg_": 0,
+                "physical_dmg_": 0,
+                "heal_": 0
+            },
+            "idealMainStats": {
+                "EQUIP_SHOES": [
+                    "atk_",
+                    "eleMas"
+                ],
+                "EQUIP_RING": [
+                    "atk_",
+                    "eleMas"
+                ],
+                "EQUIP_DRESS": [
+                    "critRate_",
+                    "critDMG_"
+                ]
+            },
+            "hideUIStats": [],
+            "showUIStats": [],
+            "bestSets": [
+                "HeartOfTheFurnace:4",
+                "TenacityOfTheMillelith:4"
+            ],
+            "goodSets": [
+                "GladiatorsFinale:2",
+                "ShimenawasReminiscence:2",
+                "VermillionHereafter:2",
+                "EchoesOfAnOffering:2",
+                "NighttimeWhispersInTheEchoingWoods:2",
+                "FragmentOfHarmonicWhimsy:2",
+                "UnfinishedReverie:2",
+                "ADayCarvedFromRisingWinds:2",
+                "DisenchantmentInDeepShadow:2",
+                "ScarletProof:2",
+                "HeartOfTheFurnace:2",
+                "EpochalAdvent:2",
+                "WanderersTroupe:2",
+                "GildedDreams:2",
+                "FlowerOfParadiseLost:2",
+                "NightOfTheSkysUnveiling:2",
+                "AubadeOfMorningstarAndMoon:2",
+                "EmblemOfSeveredFate:2",
+                "SilkenMoonsSerenade:2",
+                "CelestialGift:2",
+                "EmpyreanSojourn:2"
+            ],
+            "er_req": 150,
+            "slot": 2,
+            "team": [
+                {
+                    "role": "DPS",
+                    "name": "MarionetteNew",
+                    "element": "cryo",
+                    "artifact": "DisenchantmentInDeepShadow"
+                },
+                {
+                    "role": "Support",
+                    "name": "Odette",
+                    "element": "cryo",
+                    "artifact": "DisenchantmentInDeepShadow"
+                },
+                {
+                    "role": "Sub-DPS",
+                    "name": "Danica",
+                    "element": "electro",
+                    "artifact": "TenacityOfTheMillelith"
+                }
+            ]
+        },
+        "Sub-DPS Astrodispersion": {
+            "name": {
+                "fr": "Sub-DPS Astrodispersion",
+                "en": "Stellar-Swirl Sub-DPS"
+            },
+            "leaderboard_id": "anastasya_stellar_swirl_subdps",
+            "weights": {
+                "critRate_": 1,
+                "critDMG_": 1,
+                "atk_": 0.8,
+                "atk": 0.1,
+                "hp_": 0,
+                "hp": 0,
+                "def_": 0,
+                "def": 0,
+                "eleMas": 0.4,
+                "enerRech_": 0.6,
+                "pyro_dmg_": 0,
+                "hydro_dmg_": 0,
+                "cryo_dmg_": 0,
+                "geo_dmg_": 0,
+                "anemo_dmg_": 0,
+                "electro_dmg_": 0,
+                "dendro_dmg_": 0,
+                "physical_dmg_": 0,
+                "heal_": 0
+            },
+            "idealMainStats": {
+                "EQUIP_SHOES": [
+                    "atk_",
+                    "eleMas"
+                ],
+                "EQUIP_RING": [
+                    "atk_",
+                    "eleMas"
+                ],
+                "EQUIP_DRESS": [
+                    "critRate_",
+                    "critDMG_"
+                ]
+            },
+            "hideUIStats": [],
+            "showUIStats": [],
+            "bestSets": [
+                "HeartOfTheFurnace:4",
+                "TenacityOfTheMillelith:4"
+            ],
+            "goodSets": [
+                "GladiatorsFinale:2",
+                "ShimenawasReminiscence:2",
+                "VermillionHereafter:2",
+                "EchoesOfAnOffering:2",
+                "NighttimeWhispersInTheEchoingWoods:2",
+                "FragmentOfHarmonicWhimsy:2",
+                "UnfinishedReverie:2",
+                "ADayCarvedFromRisingWinds:2",
+                "DisenchantmentInDeepShadow:2",
+                "ScarletProof:2",
+                "HeartOfTheFurnace:2",
+                "EpochalAdvent:2",
+                "WanderersTroupe:2",
+                "GildedDreams:2",
+                "FlowerOfParadiseLost:2",
+                "NightOfTheSkysUnveiling:2",
+                "AubadeOfMorningstarAndMoon:2",
+                "EmblemOfSeveredFate:2",
+                "SilkenMoonsSerenade:2",
+                "CelestialGift:2",
+                "EmpyreanSojourn:2"
+            ],
+            "er_req": 160,
+            "slot": 2,
+            "team": [
+                {
+                    "role": "DPS",
+                    "name": "Vesna",
+                    "element": "anemo",
+                    "artifact": "ScarletProof"
+                },
+                {
+                    "role": "Support",
+                    "name": "Odette",
+                    "element": "cryo",
+                    "artifact": "EpochalAdvent"
+                },
+                {
+                    "role": "Support",
+                    "name": "Vodyanitsa",
+                    "element": "hydro",
+                    "weapon": "ThrillingTalesOfDragonSlayers",
+                    "artifact": "TenacityOfTheMillelith"
+                }
+            ]
+        }
+    }
+}

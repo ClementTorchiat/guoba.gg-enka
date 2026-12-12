@@ -5038,5 +5038,65 @@
       },
       "icon": "UI_ItemIcon_112146"
     }
+  },
+  "Silverdawn": {
+    "rarity": 5,
+    "materialKey": "frost_emperor",
+    "eliteMat": {
+      "id": 112158,
+      "name": {
+        "fr": "Éclat de cœur né enneigé",
+        "en": "Snowborn Heartshard"
+      },
+      "icon": "UI_ItemIcon_112158"
+    },
+    "commonMat": {
+      "id": 112146,
+      "name": {
+        "fr": "Paillette éthérée",
+        "en": "Ethereal Glimmershard"
+      },
+      "icon": "UI_ItemIcon_112146"
+    }
+  },
+  "TorrentsOfSpring": {
+    "rarity": 5,
+    "materialKey": "pale_star",
+    "eliteMat": {
+      "id": 112152,
+      "name": {
+        "fr": "Fragment sédimenté",
+        "en": "Accreted Fragment"
+      },
+      "icon": "UI_ItemIcon_112152"
+    },
+    "commonMat": {
+      "id": 112149,
+      "name": {
+        "fr": "Graine chimérique",
+        "en": "Chimeric Core"
+      },
+      "icon": "UI_ItemIcon_112149"
+    }
+  },
+  "BlazingLionfang": {
+    "rarity": 4,
+    "materialKey": "blazing_heart",
+    "eliteMat": {
+      "id": 112158,
+      "name": {
+        "fr": "Éclat de cœur né enneigé",
+        "en": "Snowborn Heartshard"
+      },
+      "icon": "UI_ItemIcon_112158"
+    },
+    "commonMat": {
+      "id": 112149,
+      "name": {
+        "fr": "Graine chimérique",
+        "en": "Chimeric Core"
+      },
+      "icon": "UI_ItemIcon_112149"
+    }
   }
 }

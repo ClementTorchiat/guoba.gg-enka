@@ -1,5 +1,4 @@
 {
-    "isNew": true,
     "color": "#4234C5",
     "portraitOffset": -37,
     "talents": {
@@ -317,7 +316,8 @@
                 "AubadeOfMorningstarAndMoon:2",
                 "EmblemOfSeveredFate:2",
                 "SilkenMoonsSerenade:2",
-                "CelestialGift:2"
+                "CelestialGift:2",
+                "EmpyreanSojourn:2"
             ],
             "er_req": 120,
             "slot": 4,

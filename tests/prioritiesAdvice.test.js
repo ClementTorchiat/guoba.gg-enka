@@ -301,8 +301,8 @@ describe('PrioritiesAdvice — exact resin, urgency tiers, ROI vs score, actions
         expect(topMhDouble[0].type).toBe('EQUIP_BRACER');
         expect(topMhDouble[0].action.kind).toBe('domain_efficient');
 
-        // 4. Recent set NOT in Strongbox (ADayCarvedFromRisingWinds) -> Domain Only (never Strongbox)
-        const recentPerso = makeFlowerBuild('ADayCarvedFromRisingWinds');
+        // 4. Recent set NOT in Strongbox (EpochalAdvent) -> Domain Only (never Strongbox)
+        const recentPerso = makeFlowerBuild('EpochalAdvent');
         const topRecent = getPriorities(recentPerso, recentPerso.charConfig, {
             sortMode: 'roi',
             characters: [recentPerso]

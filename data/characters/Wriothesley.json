@@ -136,7 +136,10 @@
         "FragmentOfHarmonicWhimsy:2",
         "UnfinishedReverie:2",
         "ADayCarvedFromRisingWinds:2",
-        "DisenchantmentInDeepShadow:2"
+        "DisenchantmentInDeepShadow:2",
+        "ScarletProof:2",
+        "HeartOfTheFurnace:2",
+        "EpochalAdvent:2"
       ],
       "er_req": 110,
       "team": [
@@ -220,6 +223,9 @@
         "UnfinishedReverie:2",
         "ADayCarvedFromRisingWinds:2",
         "DisenchantmentInDeepShadow:2",
+        "ScarletProof:2",
+        "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "WanderersTroupe:2",
         "GildedDreams:2",
         "FlowerOfParadiseLost:2",
@@ -293,7 +299,8 @@
       "showUIStats": [],
       "bestSets": [
         "DisenchantmentInDeepShadow:4",
-        "MarechausseeHunter:4"
+        "MarechausseeHunter:4",
+        "EpochalAdvent:4"
       ],
       "goodSets": [
         "GladiatorsFinale:2",
@@ -307,6 +314,7 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "WanderersTroupe:2",
         "GildedDreams:2",
         "FlowerOfParadiseLost:2",
@@ -331,11 +339,10 @@
           "artifact": "DisenchantmentInDeepShadow"
         },
         {
-          "role": "Sub-DPS",
-          "name": "Mitya",
+          "role": "Support",
+          "name": "Danica",
           "element": "electro",
-          "artifact": "NoblesseOblige",
-          "weapon": "ThrillingTalesOfDragonSlayers"
+          "artifact": "TenacityOfTheMillelith"
         }
       ]
     }

@@ -1,5 +1,4 @@
 {
-    "isNew": true,
     "color": "#51559F",
     "portraitOffset": -35,
     "talents": {
@@ -113,6 +112,7 @@
                 "DisenchantmentInDeepShadow:2",
                 "ScarletProof:2",
                 "HeartOfTheFurnace:2",
+                "EpochalAdvent:2",
                 "ADayCarvedFromRisingWinds:4",
                 "HeartOfTheFurnace:4"
             ],
@@ -120,7 +120,8 @@
                 "NoblesseOblige:4",
                 "EmblemOfSeveredFate:2",
                 "SilkenMoonsSerenade:2",
-                "CelestialGift:2"
+                "CelestialGift:2",
+                "EmpyreanSojourn:2"
             ],
             "er_req": 140,
             "slot": 4,

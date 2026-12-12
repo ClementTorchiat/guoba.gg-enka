@@ -70,6 +70,7 @@
         "EmblemOfSeveredFate:2",
         "SilkenMoonsSerenade:2",
         "CelestialGift:2",
+        "EmpyreanSojourn:2",
         "GladiatorsFinale:2",
         "ShimenawasReminiscence:2",
         "VermillionHereafter:2",
@@ -80,7 +81,8 @@
         "ADayCarvedFromRisingWinds:2",
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
-        "HeartOfTheFurnace:2"
+        "HeartOfTheFurnace:2",
+        "EpochalAdvent:2"
       ],
       "er_req": 200,
       "slot": 3,
@@ -166,9 +168,11 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "EmblemOfSeveredFate:2",
         "SilkenMoonsSerenade:2",
         "CelestialGift:2",
+        "EmpyreanSojourn:2",
         "HeartOfDepth:2",
         "NymphsDream:2"
       ],
@@ -254,7 +258,8 @@
         "AubadeOfMorningstarAndMoon:2",
         "EmblemOfSeveredFate:2",
         "SilkenMoonsSerenade:2",
-        "CelestialGift:2"
+        "CelestialGift:2",
+        "EmpyreanSojourn:2"
       ],
       "er_req": 200,
       "team": [
@@ -335,9 +340,11 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "EmblemOfSeveredFate:2",
         "SilkenMoonsSerenade:2",
         "CelestialGift:2",
+        "EmpyreanSojourn:2",
         "HeartOfDepth:2",
         "NymphsDream:2"
       ],

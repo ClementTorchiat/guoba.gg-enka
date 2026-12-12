@@ -552,6 +552,48 @@ window.TEAMMATE_BUFFS = {
                 stats: { critDMG_: 0.40 }
             }
         ]
+    },
+    "Danica": {
+        element: "electro",
+        buffs: [
+            {
+                label: { fr: "Déchaînement : Rite de purification du monde (ATQ)", en: "Burst: Rite to Cleanse the World (ATK)" },
+                active: true,
+                stats: { atk: 400 }
+            }
+            /*
+            {
+                label: { fr: "C1 : Service au palais gelé (ATQ supplémentaire)", en: "C1: Service in the Frozen Palace (Additional ATK)" },
+                cons: 1,
+                active: true,
+                stats: { atk: 400 }
+            }
+            */
+        ]
+    },
+    "Anastasya": {
+        element: "cryo",
+        buffs: [
+            {
+                label: { fr: "A1 : Le règne radieux de la nuit (Mode Amour scellé - DGT Crit)", en: "A1: The Radiant Reign of Night (Love Mode sealed - Crit DMG)" },
+                active: true,
+                stats: { critDMG_: 0.16 }
+            }
+            /*
+            {
+                label: { fr: "C1 : Accolades partagées 300% (DGT Crit supplémentaire + 30% ATQ Cryo / 120 EM autres)", en: "C1: 300% shared Accolades (Additional Crit DMG + 30% ATK Cryo / 120 EM others)" },
+                cons: 1,
+                active: true,
+                stats: { critDMG_: 0.08 }
+            },
+            {
+                label: { fr: "C2 : À l'hiver, tous ceux qui en goûtent la morsure (Mode Amour - DGT Crit Lueur astrale uniquement)", en: "C2: To Winter, All Who Taste Its Bite (Love Mode - Stellar Glimmer Crit DMG only)" },
+                cons: 2,
+                active: true,
+                stats: { critDMG_: 0.60 }
+            }
+            */
+        ]
     }
 };
 

@@ -1,0 +1,143 @@
+{
+    "isNew": true,
+    "color": "#2F7B9B",
+    "portraitOffset": -39,
+    "talents": {
+        "auto": 1,
+        "skill": 9,
+        "burst": 10
+    },
+    "buffs": [
+        {
+            "category": "Passifs",
+            "buffs": [
+                {
+                    "label": {
+                        "fr": "A4 : L'heure du grand ménage (Après Volonté de protection - ATQ%)",
+                        "en": "A4: Time to Clean House (After Will to Protect - ATK%)"
+                    },
+                    "active": true,
+                    "stats": {
+                        "atk_": 0.2
+                    }
+                }
+            ]
+        },
+        {
+            "category": "Constellations",
+            "buffs": [
+                {
+                    "label": {
+                        "fr": "C6 : L'étoile qui s'éveille avant l'aube (Forme Servante : Nettoyeuse - Volonté de purge uniquement - Taux Crit, DGT Crit)",
+                        "en": "C6: The Star That Wakes Ere Dawn Breaks (Maid: Cleaner - Will to Purge only - Crit Rate, Crit DMG)"
+                    },
+                    "cons": 6,
+                    "active": false,
+                    "stats": {
+                        "critRate__bonus_scaling": {
+                            "source": "atk",
+                            "percent": 0.005,
+                            "max": 10
+                        },
+                        "critDMG__bonus_scaling": {
+                            "source": "atk",
+                            "percent": 0.05,
+                            "max": 100
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "builds": {
+        "Sub-DPS Astroconduction": {
+            "name": {
+                "fr": "Sub-DPS Astroconduction",
+                "en": "Stellar-Conduct Sub-DPS"
+            },
+            "leaderboard_id": "danica_stellar_conduct_subdps",
+            "weights": {
+                "critRate_": 0.4,
+                "critDMG_": 0.4,
+                "atk_": 1,
+                "atk": 0.8,
+                "hp_": 0,
+                "hp": 0,
+                "def_": 0,
+                "def": 0,
+                "eleMas": 0,
+                "enerRech_": 1,
+                "pyro_dmg_": 0,
+                "hydro_dmg_": 0,
+                "cryo_dmg_": 0,
+                "geo_dmg_": 0,
+                "anemo_dmg_": 0,
+                "electro_dmg_": 0,
+                "dendro_dmg_": 0,
+                "physical_dmg_": 0,
+                "heal_": 0
+            },
+            "idealMainStats": {
+                "EQUIP_SHOES": [
+                    "atk_",
+                    "enerRech_"
+                ],
+                "EQUIP_RING": [
+                    "atk_"
+                ],
+                "EQUIP_DRESS": [
+                    "atk_",
+                    "critRate_"
+                ]
+            },
+            "hideUIStats": [],
+            "showUIStats": [],
+            "bestSets": [
+                "TenacityOfTheMillelith:4",
+                "HeartOfTheFurnace:4"
+            ],
+            "goodSets": [
+                "NoblesseOblige:4",
+                "GladiatorsFinale:2",
+                "ShimenawasReminiscence:2",
+                "VermillionHereafter:2",
+                "EchoesOfAnOffering:2",
+                "NighttimeWhispersInTheEchoingWoods:2",
+                "FragmentOfHarmonicWhimsy:2",
+                "UnfinishedReverie:2",
+                "ADayCarvedFromRisingWinds:2",
+                "DisenchantmentInDeepShadow:2",
+                "ScarletProof:2",
+                "HeartOfTheFurnace:2",
+                "EpochalAdvent:2",
+                "EmblemOfSeveredFate:2",
+                "SilkenMoonsSerenade:2",
+                "CelestialGift:2",
+                "EmpyreanSojourn:2"
+            ],
+            "er_req": 200,
+            "slot": 4,
+            "team": [
+                {
+                    "role": "DPS",
+                    "name": "MarionetteNew",
+                    "element": "cryo",
+                    "artifact": "DisenchantmentInDeepShadow"
+                },
+                {
+                    "role": "Sub-DPS",
+                    "name": "Yae",
+                    "element": "electro",
+                    "cons": "1",
+                    "artifact": "DisenchantmentInDeepShadow"
+                },
+                {
+                    "role": "Sub-DPS",
+                    "name": "Odette",
+                    "element": "cryo",
+                    "artifact": "HeartOfTheFurnace"
+                }
+            ]
+        }
+    }
+}

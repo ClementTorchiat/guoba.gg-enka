@@ -26,14 +26,14 @@ describe('scripts/search-characters — recherche automatisée', () => {
         });
     });
 
-    it('trouve Alyosha comme coéquipier dans Traveler_Cryo.json avec son numéro de ligne', () => {
-        const { results } = searchCharacters({ teammate: 'Alyosha' });
+    it('trouve Odette comme coéquipier dans Traveler_Cryo.json avec son numéro de ligne', () => {
+        const { results } = searchCharacters({ teammate: 'Odette' });
         const travelerMatch = results.find((r) => r.character === 'Traveler_Cryo');
         expect(travelerMatch).toBeDefined();
         expect(travelerMatch.kind).toBe('team');
         expect(travelerMatch.file).toBe('data/characters/Traveler_Cryo.json');
         expect(travelerMatch.line).toBeGreaterThan(1);
-        expect(travelerMatch.member.name).toBe('Alyosha');
+        expect(travelerMatch.member.name).toBe('Odette');
     });
 
     it('résout les alias FR/EN <-> clés Enka (Sandrone <-> MarionetteNew)', () => {
