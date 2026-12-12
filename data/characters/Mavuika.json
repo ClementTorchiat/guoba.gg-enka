@@ -123,20 +123,35 @@
           "name": "Citlali",
           "element": "cryo",
           "weapon": "ThrillingTalesOfDragonSlayers",
-          "artifact": "Instructor"
+          "artifact": "Instructor",
+          "alternatives": [
+            "Escoffier_Noblesse",
+            "Rosaria_Noblesse",
+            "Kaeya_Noblesse",
+            "Diona_Noblesse"
+          ]
         },
         {
           "role": "Support",
           "name": "Xilonen",
           "element": "geo",
-          "artifact": "ScrollOfTheHeroOfCinderCity"
+          "artifact": "ScrollOfTheHeroOfCinderCity",
+          "alternatives": [
+            "Iansan_Scroll",
+            "Kazuha_VV",
+            "Sucrose_VV_TTDS"
+          ]
         },
         {
           "role": "Support",
           "name": "Bennett",
           "element": "pyro",
           "artifact": "NoblesseOblige",
-          "cons": "6"
+          "cons": "6",
+          "alternatives": [
+            "Iansan_Scroll",
+            "Diona_Noblesse"
+          ]
         }
       ]
     },

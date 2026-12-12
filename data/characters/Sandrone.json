@@ -141,19 +141,41 @@
           "name": "Yae",
           "element": "electro",
           "cons": "1",
-          "artifact": "DisenchantmentInDeepShadow"
+          "artifact": "DisenchantmentInDeepShadow",
+          "alternatives": [
+            "Fischl_ToM",
+            "Beidou_Noblesse",
+            "Danica_ToM"
+          ]
         },
         {
           "role": "Sub-DPS",
           "name": "Odette",
           "element": "cryo",
-          "artifact": "HeartOfTheFurnace"
+          "artifact": "HeartOfTheFurnace",
+          "alternatives": [
+            "Anastasya_SubDPS",
+            "Mitya_Noblesse_TTDS",
+            "Alyosha_Noblesse",
+            "Qiqi_ToM",
+            "Diona_Noblesse"
+          ]
         },
         {
           "role": "Sub-DPS",
           "name": "Danica",
           "element": "electro",
-          "artifact": "TenacityOfTheMillelith"
+          "artifact": "TenacityOfTheMillelith",
+          "alternatives": [
+            "Mitya_Noblesse_TTDS",
+            "Alyosha_Noblesse",
+            "Anastasya_SubDPS",
+            "Qiqi_ToM",
+            "Diona_Noblesse",
+            "Fischl_ToM",
+            "Sucrose_VV_TTDS",
+            "Beidou_Noblesse"
+          ]
         }
       ]
     }

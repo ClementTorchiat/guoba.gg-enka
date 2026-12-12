@@ -102,20 +102,42 @@
           "role": "Sub-DPS",
           "name": "Furina",
           "element": "hydro",
-          "artifact": "GoldenTroupe"
+          "artifact": "GoldenTroupe",
+          "alternatives": [
+            "Yelan_Emblem",
+            "Mona_Noblesse_TTDS",
+            "Xingqiu_Emblem"
+          ]
         },
         {
           "role": "Sub-DPS",
           "name": "Escoffier",
           "element": "cryo",
-          "artifact": "NoblesseOblige"
+          "artifact": "NoblesseOblige",
+          "alternatives": [
+            "Shenhe_Noblesse",
+            "Citlali_Scroll_TTDS",
+            "Rosaria_Noblesse",
+            "Diona_Noblesse",
+            "Layla_ToM"
+          ]
         },
         {
           "role": "Support",
           "name": "Vodyanitsa",
           "element": "hydro",
           "weapon": "ThrillingTalesOfDragonSlayers",
-          "artifact": "TenacityOfTheMillelith"
+          "artifact": "TenacityOfTheMillelith",
+          "alternatives": [
+            "Shenhe_Noblesse",
+            "Yelan_Emblem",
+            "Citlali_Scroll_TTDS",
+            "Mona_Noblesse_TTDS",
+            "Xingqiu_Emblem",
+            "Rosaria_Noblesse",
+            "Diona_Noblesse",
+            "Layla_ToM"
+          ]
         }
       ]
     }

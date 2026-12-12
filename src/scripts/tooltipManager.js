@@ -392,6 +392,13 @@ window.showTeammateTooltip = function (element) {
             </div>
 
             ${buffsHtml}
+            ${data.canCustomize ? `
+                <div style="height:1px; background:var(--divider-subtle); margin:9px 0 7px 0;"></div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:10.5px; color:var(--status-info);">
+                    <span style="display:inline-flex; align-items:center; gap:5px;"><svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.1 2.7a.85.85 0 0 1 1.45-.6l3.35 3.35a.92.92 0 0 1 0 1.3l-3.35 3.35a.85.85 0 0 1-1.45-.6V7.3H3.6a1.2 1.2 0 1 1 0-2.4h9.5V2.7Z"/><path d="M6.9 17.3a.85.85 0 0 1-1.45.6L2.1 14.55a.92.92 0 0 1 0-1.3L5.45 9.9a.85.85 0 0 1 1.45.6v2.2h9.5a1.2 1.2 0 1 1 0 2.4H6.9v2.2Z"/></svg>${(window.t && window.t('ui.teamCustom.tooltipHint')) || 'Cliquer pour remplacer cet allié'}</span>
+                    ${data.isCustomized ? `<span style="font-size:9.5px; padding:1px 6px; border-radius:4px; background:var(--status-info-bg); color:var(--status-info);">${(window.t && window.t('ui.teamCustom.customBadge')) || 'Modifié'}</span>` : ''}
+                </div>
+            ` : ''}
         </div>
     `;
 

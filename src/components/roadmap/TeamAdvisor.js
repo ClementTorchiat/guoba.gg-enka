@@ -5,6 +5,12 @@ import DPS_LIST from '../../data/dps_list.json';
 import CONFIG_NAME_ALIASES_EN_TO_FR from '../../data/config_name_aliases_en_to_fr.json';
 import TEAMMATE_NAME_ALIASES from '../../data/teammate_name_aliases.json';
 import { ALL_GAME_CHARACTERS, ENKA_ICON_MAP } from './allCharactersSetData.js';
+import {
+    getEffectiveTeam,
+    hasTeamAlternatives,
+    hasSlotAlternatives,
+    getSlotTeamPool
+} from '../../scripts/teamCustomization.js';
 
 const resolveTeammate = (name, element = null) => {
     if (!name) return name;
@@ -103,11 +109,13 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
             };
             const translatedBuildName = resolveBuildName(buildConfig, buildName);
 
+            const buildWithKey = buildConfig.key ? buildConfig : { ...buildConfig, key: buildName };
+
             allCandidates.push({
                 dps: c,
                 dpsInternal,
                 buildName,
-                buildConfig,
+                buildConfig: buildWithKey,
                 translatedBuildName,
                 score
             });
@@ -132,22 +140,24 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
             currentTeamInternals.add('__TRAVELER__');
         }
 
-        const rawSlots = (buildConfig.team || []).filter(slot => {
-            if (!slot || !slot.name) return false;
-            if (Array.isArray(slot.name)) {
-                return slot.name.some(n => typeof n === 'string' && n.trim().length > 0);
-            }
-            return typeof slot.name === 'string' && slot.name.trim().length > 0;
-        });
-        const resolvedSlots = [];
+        const effectiveTeam = getEffectiveTeam(dps, buildConfig);
+        const rawSlots = (effectiveTeam || [])
+            .map((slot, teamIdx) => ({ slot, teamIdx }))
+            .filter(({ slot }) => {
+                if (!slot || !slot.name) return false;
+                if (Array.isArray(slot.name)) {
+                    return slot.name.some(n => typeof n === 'string' && n.trim().length > 0);
+                }
+                return typeof slot.name === 'string' && slot.name.trim().length > 0;
+            });
 
-        for (const slot of rawSlots) {
-            const names = Array.isArray(slot.name)
-                ? slot.name.filter(n => typeof n === 'string' && n.trim().length > 0)
-                : [slot.name];
-            const elems = slot.element ? (Array.isArray(slot.element) ? slot.element : [slot.element]) : [];
-
-            const availableCandidates = [];
+        const collectAvailableFromMate = (mate) => {
+            if (!mate || !mate.name) return [];
+            const names = Array.isArray(mate.name)
+                ? mate.name.filter(n => typeof n === 'string' && n.trim().length > 0)
+                : [mate.name];
+            const elems = mate.element ? (Array.isArray(mate.element) ? mate.element : [mate.element]) : [];
+            const available = [];
 
             for (let i = 0; i < names.length; i++) {
                 const n = names[i];
@@ -166,9 +176,10 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
                     if (onlyOwned && !ownedChar) {
                         continue;
                     }
-                    availableCandidates.push({
+                    available.push({
                         name: n,
                         element: e,
+                        role: mate.role || '',
                         internal,
                         isTraveler,
                         ownedChar,
@@ -177,21 +188,125 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
                     });
                 }
             }
+            return available;
+        };
+
+        // Passe 1 : résoudre en priorité les alliés directs (personnalisés ou par défaut)
+        // afin d'éviter qu'un slot manquant ne vole un allié déjà prévu sur un slot suivant.
+        const resolvedSlots = new Array(rawSlots.length).fill(null);
+        const unresolvedIndices = [];
+
+        for (let idx = 0; idx < rawSlots.length; idx++) {
+            const { slot } = rawSlots[idx];
+            const availableCandidates = collectAvailableFromMate(slot);
 
             if (availableCandidates.length === 0) {
-                return null; // Aucun équipier possible pour ce slot sans créer de doublon
+                unresolvedIndices.push(idx);
+                continue;
             }
 
             // Privilégier un personnage possédé dans la vitrine, sinon le premier choix de la liste
             const chosen = { ...(availableCandidates.find(cand => cand.inShowcase) || availableCandidates[0]), slot: slot.slot };
-            resolvedSlots.push(chosen);
+            resolvedSlots[idx] = chosen;
             currentTeamInternals.add(chosen.internal);
             if (chosen.isTraveler) {
                 currentTeamInternals.add('__TRAVELER__');
             }
         }
 
+        // Passe 2 : compléter les slots manquants/bloqués via les alternatives propres à chaque slot
+        // (backtracking léger sur max 3 slots pour résoudre les persos polyvalents partagés entre 2 slots)
+        if (unresolvedIndices.length > 0) {
+            if (!hasTeamAlternatives(buildConfig)) {
+                return null;
+            }
+
+            const candidatesBySlot = new Map();
+
+            for (const idx of unresolvedIndices) {
+                const { teamIdx } = rawSlots[idx];
+                if (!hasSlotAlternatives(buildConfig, teamIdx)) {
+                    return null;
+                }
+
+                const slotPool = getSlotTeamPool(buildConfig, teamIdx);
+                const fallbackCandidates = [];
+                const seenInternals = new Set();
+
+                slotPool.forEach((mate, poolIdx) => {
+                    const avail = collectAvailableFromMate(mate);
+                    for (const cand of avail) {
+                        if (seenInternals.has(cand.internal)) continue;
+                        seenInternals.add(cand.internal);
+                        fallbackCandidates.push({
+                            ...cand,
+                            poolIdx
+                        });
+                    }
+                });
+
+                if (fallbackCandidates.length === 0) {
+                    return null; // Aucun équipier alternatif disponible pour ce slot
+                }
+
+                // Priorité : possédé -> ordre de priorité déclaré dans les alternatives du slot
+                fallbackCandidates.sort((a, b) =>
+                    ((a.inShowcase ? 0 : 1) - (b.inShowcase ? 0 : 1)) ||
+                    (a.poolIdx - b.poolIdx)
+                );
+
+                candidatesBySlot.set(idx, fallbackCandidates);
+            }
+
+            const backtrack = (depth) => {
+                if (depth === unresolvedIndices.length) return true;
+                const idx = unresolvedIndices[depth];
+                const { slot } = rawSlots[idx];
+                const cands = candidatesBySlot.get(idx) || [];
+
+                for (const cand of cands) {
+                    const isUsed = currentTeamInternals.has(cand.internal) ||
+                        (cand.isTraveler && currentTeamInternals.has('__TRAVELER__'));
+                    if (isUsed) continue;
+
+                    resolvedSlots[idx] = { ...cand, slot: slot.slot, isAlternative: true };
+                    currentTeamInternals.add(cand.internal);
+                    if (cand.isTraveler) currentTeamInternals.add('__TRAVELER__');
+
+                    if (backtrack(depth + 1)) return true;
+
+                    resolvedSlots[idx] = null;
+                    currentTeamInternals.delete(cand.internal);
+                    if (cand.isTraveler) currentTeamInternals.delete('__TRAVELER__');
+                }
+                return false;
+            };
+
+            if (!backtrack(0)) {
+                return null;
+            }
+        }
+
         const showcaseCount = 1 + resolvedSlots.filter(s => s.inShowcase).length;
+
+        // Simule -10% d'efficacité (uniquement dans ce module) pour chaque allié hors des 3 par défaut de `build.team`
+        const defaultTeamInternals = new Set();
+        (buildConfig.team || []).forEach(slot => {
+            if (!slot || !slot.name) return;
+            const names = Array.isArray(slot.name) ? slot.name : [slot.name];
+            const elems = slot.element ? (Array.isArray(slot.element) ? slot.element : [slot.element]) : [];
+            names.forEach((n, i) => {
+                if (typeof n !== 'string' || !n.trim()) return;
+                const e = elems[i] || elems[0];
+                const resolved = resolveTeammate(n, e);
+                const internal = getInternalName(resolved) || getInternalName(n);
+                if (internal) defaultTeamInternals.add(internal);
+            });
+        });
+
+        const nonDefaultCount = resolvedSlots.filter(s => s && !defaultTeamInternals.has(s.internal)).length;
+        const altPenalty = nonDefaultCount * 10;
+        const adjustedScore = parseFloat(Math.max(0, score - altPenalty).toFixed(1));
 
         let containsFocus = false;
         if (focusCharNom) {
@@ -203,14 +318,20 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
         return {
             dps,
             dpsInternal,
-            score,
+            score: adjustedScore,
+            rawScore: score,
+            altPenalty,
+            nonDefaultCount,
             showcaseCount,
             containsFocus,
             allInternalNames: Array.from(currentTeamInternals),
             build: {
                 name: translatedBuildName,
                 config: buildConfig,
-                score,
+                score: adjustedScore,
+                rawScore: score,
+                altPenalty,
+                nonDefaultCount,
                 showcaseCount,
                 containsFocus,
                 resolvedSlots
@@ -218,23 +339,26 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
         };
     };
 
+    const compareResolvedTeams = (a, b) => (b.score - a.score) || (b.rawScore - a.rawScore);
+
+    const MAX_RECOMMENDED_TEAMS = 9;
     let topTeams = [];
 
     if (!noDuplicates) {
         // MODE NORMAL (doublons autorisés) :
-        // Pour chaque DPS, on ne retient que son unique meilleur build
+        // Résoudre tous les builds candidats, trier par efficacité ajustée puis ne retenir que le meilleur build par DPS
+        const resolvedAll = allCandidates
+            .map(cand => tryResolveTeam(cand, new Set()))
+            .filter(Boolean)
+            .sort(compareResolvedTeams);
+
         const dpsBestTeams = [];
         const seenDps = new Set();
 
-        const sortedCandidates = [...allCandidates].sort((a, b) => b.score - a.score);
-
-        sortedCandidates.forEach(cand => {
-            if (seenDps.has(cand.dpsInternal)) return;
-            const resolved = tryResolveTeam(cand, new Set());
-            if (resolved) {
-                dpsBestTeams.push(resolved);
-                seenDps.add(cand.dpsInternal);
-            }
+        resolvedAll.forEach(resolved => {
+            if (seenDps.has(resolved.dpsInternal)) return;
+            dpsBestTeams.push(resolved);
+            seenDps.add(resolved.dpsInternal);
         });
 
         // Si focusCharNom, priorité à l'équipe le contenant
@@ -246,39 +370,43 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
             }
         }
 
-        topTeams = dpsBestTeams.slice(0, 6);
+        topTeams = dpsBestTeams.slice(0, MAX_RECOMMENDED_TEAMS);
     } else {
         // MODE SANS DOUBLONS ("Éviter les doublons") :
         const blockedInternalNames = new Set();
         const usedDpsInternals = new Set();
 
-        // 1. Si focusCharNom présent, on sélectionne en priorité absolue sa meilleure équipe
+        // 1. Si focusCharNom présent, on sélectionne en priorité absolue sa meilleure équipe ajustée
         if (focusCharNom) {
-            const sortedForFocus = [...allCandidates].sort((a, b) => b.score - a.score);
-            for (const cand of sortedForFocus) {
-                const resolved = tryResolveTeam(cand, new Set());
-                if (resolved && resolved.containsFocus) {
-                    topTeams.push(resolved);
-                    usedDpsInternals.add(resolved.dpsInternal);
-                    resolved.allInternalNames.forEach(id => blockedInternalNames.add(id));
-                    break;
-                }
+            const focusResolved = allCandidates
+                .map(cand => tryResolveTeam(cand, new Set()))
+                .filter(resolved => resolved && resolved.containsFocus)
+                .sort(compareResolvedTeams);
+
+            if (focusResolved.length > 0) {
+                const bestFocus = focusResolved[0];
+                topTeams.push(bestFocus);
+                usedDpsInternals.add(bestFocus.dpsInternal);
+                bestFocus.allInternalNames.forEach(id => blockedInternalNames.add(id));
             }
         }
 
-        // 2. On parcourt tous les candidats triés par score décroissant pour compléter les équipes
-        const sortedCandidates = [...allCandidates].sort((a, b) => b.score - a.score);
+        // 2. Sélection gloutonne : à chaque étape, on choisit l'équipe libre avec la meilleure efficacité ajustée
+        while (topTeams.length < MAX_RECOMMENDED_TEAMS) {
+            let bestNext = null;
+            for (const cand of allCandidates) {
+                if (usedDpsInternals.has(cand.dpsInternal)) continue; // 1 team max par DPS
+                const resolved = tryResolveTeam(cand, blockedInternalNames);
+                if (!resolved) continue;
+                if (!bestNext || compareResolvedTeams(resolved, bestNext) < 0) {
+                    bestNext = resolved;
+                }
+            }
+            if (!bestNext) break;
 
-        for (const cand of sortedCandidates) {
-            if (topTeams.length >= 6) break;
-            if (usedDpsInternals.has(cand.dpsInternal)) continue; // 1 team max par DPS
-
-            const resolved = tryResolveTeam(cand, blockedInternalNames);
-            if (!resolved) continue; // Conflit de doublons : on examine le build suivant
-
-            topTeams.push(resolved);
-            usedDpsInternals.add(cand.dpsInternal);
-            resolved.allInternalNames.forEach(id => blockedInternalNames.add(id));
+            topTeams.push(bestNext);
+            usedDpsInternals.add(bestNext.dpsInternal);
+            bestNext.allInternalNames.forEach(id => blockedInternalNames.add(id));
         }
     }
 
@@ -385,9 +513,10 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
                                     </span>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:4px;">
-                                    <span style="font-size:12px; font-weight:normal; color:var(--accent-gold);">
-                                        ${build.score}%
-                                    </span>
+                                    ${build.altPenalty > 0 ? (() => {
+                                        const penaltyTip = t('roadmap.teams.altPenaltyTooltip', build.rawScore, build.altPenalty, build.nonDefaultCount).replace(/"/g, '&quot;');
+                                        return `<span data-tooltip="${penaltyTip}" onmouseenter="if(window.showGlobalTooltip)window.showGlobalTooltip(this,this.getAttribute('data-tooltip'),'rgba(255,255,255,0.4)')" onmouseleave="if(window.hideGlobalTooltip)window.hideGlobalTooltip()" onfocus="if(window.showGlobalTooltip)window.showGlobalTooltip(this,this.getAttribute('data-tooltip'),'rgba(255,255,255,0.4)')" onblur="if(window.hideGlobalTooltip)window.hideGlobalTooltip()" tabindex="0" style="font-size:12px; font-weight:normal; color:var(--accent-gold); cursor:pointer; text-decoration:underline dotted rgba(244, 211, 148, 0.55); text-underline-offset:3px;">${build.score}%</span>`;
+                                    })() : `<span style="font-size:12px; font-weight:normal; color:var(--accent-gold);">${build.score}%</span>`}
                                 </div>
                             </div>
                             

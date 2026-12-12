@@ -3,6 +3,7 @@
 import { idbGet, idbSet, idbDel } from './db.js';
 import { loadCharacterConfig } from './configLoader.js';
 import { calculateCharacterScore, calculateMaxTheoreticalScore } from './scoring.js';
+import { getEffectiveTeam } from './teamCustomization.js';
 
 export function getCharacterKey(perso) {
     if (!perso) return '';
@@ -222,11 +223,12 @@ export async function syncArchivedCharacterConfig(archivedPerso) {
 
     // Mise à jour des résonances et des buffs de coéquipiers si disponibles
     if (typeof window !== 'undefined' && archivedPerso.activeBuild?.team) {
+        const effectiveTeam = getEffectiveTeam(archivedPerso);
         if (typeof window.updateResonanceBuffs === 'function') {
-            window.updateResonanceBuffs(archivedPerso, archivedPerso.activeBuild.team);
+            window.updateResonanceBuffs(archivedPerso, effectiveTeam);
         }
         if (typeof window.updateTeammateBuffs === 'function') {
-            window.updateTeammateBuffs(archivedPerso, archivedPerso.activeBuild.team);
+            window.updateTeammateBuffs(archivedPerso, effectiveTeam);
         }
     }
 

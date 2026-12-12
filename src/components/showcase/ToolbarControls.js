@@ -2,6 +2,7 @@
 import { t } from '../../scripts/i18n.js';
 import { calculateCharacterScore, calculateMaxTheoreticalScore } from '../../scripts/scoring.js';
 import { getLabel } from '../../scripts/data.js';
+import { getEffectiveTeam, hasTeamAlternatives, hasSlotAlternatives, isSlotCustomized } from '../../scripts/teamCustomization.js';
 
 const ICON_BASE_PATH = "/assets/simulator/icons/";
 
@@ -48,6 +49,8 @@ export function renderToolbarControls(persoObj, charIndex) {
     // Team rendering
     let teamHtml = '';
     if (persoObj.activeBuild && persoObj.activeBuild.team) {
+        const effectiveTeam = getEffectiveTeam(persoObj);
+        const canCustomizeTeam = hasTeamAlternatives(persoObj.activeBuild);
         const charElement = persoObj.combatStats?.dmgBonusKey ? persoObj.combatStats.dmgBonusKey.replace('_dmg_', '') : 'pyro';
         const charBg = ELEMENT_COLORS[charElement] || '#333';
         const charImg = persoObj.image ? persoObj.image.replace('Side_', '') : '';
@@ -55,7 +58,7 @@ export function renderToolbarControls(persoObj, charIndex) {
 
         const resolveTeammateNameFn = (typeof window !== 'undefined' && window.resolveTeammateName) ? window.resolveTeammateName : (n => n);
 
-        const matesItems = persoObj.activeBuild.team.map(mate => {
+        const matesItems = effectiveTeam.map((mate, mateIdx) => {
             const ARCHETYPE_ROLES = new Set(["Hexerei", "Lunar", "Stellar"]);
 
             const getIconUrl = (name, elem, role) => {
@@ -169,6 +172,8 @@ export function renderToolbarControls(persoObj, charIndex) {
             const resolvedName = names[0] ? resolveTeammateNameFn(names[0]) : (elemName ? `${mate.role} ${elemName}` : mate.role);
             const secondaryResolvedName = names[1] ? resolveTeammateNameFn(names[1]) : secondaryElemName;
 
+            const slotCanCustomize = canCustomizeTeam && hasSlotAlternatives(persoObj.activeBuild, mateIdx);
+            const slotCustomized = slotCanCustomize && isSlotCustomized(persoObj, mateIdx);
             const matePayload = {
                 names: names,
                 resolvedName: resolvedName,
@@ -187,22 +192,37 @@ export function renderToolbarControls(persoObj, charIndex) {
                 artifactName: artifactName,
                 artifactIcon: artifactIcon,
                 color: ELEMENT_COLORS[elems[0]] || '#333',
-                bgStyle: bgStyle
+                bgStyle: bgStyle,
+                canCustomize: slotCanCustomize,
+                isCustomized: slotCustomized
             };
             const jsonPayload = encodeURIComponent(JSON.stringify(matePayload));
+
+            const swapAttrs = slotCanCustomize
+                ? `onclick="openTeamCustomizer(${charIndex}, ${mateIdx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamCustomizer(${charIndex}, ${mateIdx});}" aria-label="${(t('ui.teamCustom.swapAria', resolvedName) || `Remplacer ${resolvedName}`).replace(/"/g, '&quot;')}"`
+                : '';
+            const swapClasses = slotCanCustomize
+                ? ` is-swappable${slotCustomized ? ' is-customized' : ''}`
+                : '';
+            const swapIconSvg = `<svg class="tcm-swap-icon" width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.1 2.7a.85.85 0 0 1 1.45-.6l3.35 3.35a.92.92 0 0 1 0 1.3l-3.35 3.35a.85.85 0 0 1-1.45-.6V7.3H3.6a1.2 1.2 0 1 1 0-2.4h9.5V2.7Z"/><path d="M6.9 17.3a.85.85 0 0 1-1.45.6L2.1 14.55a.92.92 0 0 1 0-1.3L5.45 9.9a.85.85 0 0 1 1.45.6v2.2h9.5a1.2 1.2 0 1 1 0 2.4H6.9v2.2Z"/></svg>`;
+            const swapOverlayHtml = slotCanCustomize
+                ? `<span class="tm-swap-overlay" aria-hidden="true">${swapIconSvg}</span>${slotCustomized ? '<span class="tm-custom-dot" aria-hidden="true"></span>' : ''}`
+                : '';
 
             return {
                 slot: mate.slot,
                 html: `
-                <div class="team-mate-slot"
+                <div class="team-mate-slot${swapClasses}"
                      data-teammate="${jsonPayload}"
                      onmouseenter="showTeammateTooltip(this)"
                      onmouseleave="hideTeammateTooltip()"
+                     ${swapAttrs}
                      style="position:relative; width:40px; height:40px; border-radius:5px; ${bgStyle} overflow:hidden;">
                     ${innerHtml}
                     ${weaponBadge}
                     ${artifactBadge}
                     ${consBadge}
+                    ${swapOverlayHtml}
                 </div>
             `
             };

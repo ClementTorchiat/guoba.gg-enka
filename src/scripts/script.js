@@ -22,7 +22,20 @@ import './mobileAccordion.js';
 import { renderShowcaseComponent } from '../components/showcase/ShowcaseContainer.js';
 import { renderToolbarControls } from '../components/showcase/ToolbarControls.js';
 import { renderCombatStatsList, updateCombatStatsDOM, getStatBuffBreakdown } from '../components/showcase/CombatStatsList.js';
-import { renderBuffsPanel, updateBuffsPanelDOM } from '../components/showcase/BuffsPanel.js';
+import { renderBuffsPanel, renderActiveBuffsSection, updateBuffsPanelDOM } from '../components/showcase/BuffsPanel.js';
+import { updateSpiderChartDOM } from '../components/showcase/SpiderChart.js';
+import {
+    getEffectiveTeam,
+    setCustomTeammate,
+    resetCustomTeam,
+    adaptTeamToOwnedBox
+} from './teamCustomization.js';
+import {
+    openTeamCustomizerModal,
+    refreshTeamCustomizerModal,
+    setTeamCustomizerSlot,
+    closeTeamCustomizerModal
+} from '../components/showcase/TeamCustomizerModal.js';
 import { initCompareModule } from '../components/showcase/CompareSpiderChart.js';
 import { renderAdviceSection } from '../components/advice/AdviceSection.js';
 import { renderCombatStatsAdviceCards } from '../components/advice/CombatStatsSection.js';
@@ -1742,8 +1755,9 @@ async function processData(data, uid = null) {
         };
 
         if (activeBuild && activeBuild.team) {
-            updateResonanceBuffs(persoObj, activeBuild.team);
-            updateTeammateBuffs(persoObj, activeBuild.team);
+            const effectiveTeam = getEffectiveTeam(persoObj);
+            updateResonanceBuffs(persoObj, effectiveTeam);
+            updateTeammateBuffs(persoObj, effectiveTeam);
         }
 
         const potentialMax = calculateMaxTheoreticalScore(persoObj, scoringConfig);
@@ -1907,8 +1921,9 @@ function switchBuild(charIndex, buildKey) {
     const newScoringConfig = { ...p.charConfig, ...newBuild };
     p.weights = newScoringConfig.weights;
 
-    updateResonanceBuffs(p, newBuild.team);
-    updateTeammateBuffs(p, newBuild.team);
+    const effectiveTeam = getEffectiveTeam(p);
+    updateResonanceBuffs(p, effectiveTeam);
+    updateTeammateBuffs(p, effectiveTeam);
 
     const potentialMax = calculateMaxTheoreticalScore(p, newScoringConfig);
     p.evaluation = calculateCharacterScore(p, newScoringConfig, potentialMax.totalRolls);
@@ -1920,6 +1935,84 @@ function switchBuild(charIndex, buildKey) {
     if (effectiveUid) {
         updateSnapshotCharacter(effectiveUid, p);
     }
+}
+
+function applyCustomTeamUpdate(charIndex) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p || !p.activeBuild) return;
+
+    const effectiveTeam = getEffectiveTeam(p);
+    updateResonanceBuffs(p, effectiveTeam);
+    updateTeammateBuffs(p, effectiveTeam);
+
+    renderToolbar(idx);
+    updateCombatStatsDOM(p, idx);
+    updateSpiderChartDOM(p);
+
+    const activeBuffsEl = document.getElementById('active-buffs-section');
+    if (activeBuffsEl) {
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = renderActiveBuffsSection(p, idx);
+        const newSection = wrapper.querySelector('#active-buffs-section');
+        if (newSection) {
+            activeBuffsEl.replaceWith(newSection);
+        }
+    }
+
+    let config = p.charConfig || {};
+    if (p.activeBuild) config = { ...config, ...p.activeBuild };
+    const cardsContainer = document.getElementById('combat-stats-advice-cards');
+    if (cardsContainer) {
+        cardsContainer.innerHTML = renderCombatStatsAdviceCards(p, config);
+    }
+
+    refreshTeamCustomizerModal(p, globalPersoData);
+}
+
+function openTeamCustomizer(charIndex, slotIndex = 0) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p) return;
+    openTeamCustomizerModal(p, idx, parseInt(slotIndex, 10) || 0, globalPersoData);
+}
+
+function selectTeamCustomizerSlot(charIndex, slotIndex) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p) return;
+    setTeamCustomizerSlot(p, idx, parseInt(slotIndex, 10) || 0, globalPersoData);
+}
+
+function selectCustomTeammate(charIndex, slotIndex, candidateKey) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p) return;
+    if (setCustomTeammate(p, parseInt(slotIndex, 10), candidateKey)) {
+        applyCustomTeamUpdate(idx);
+    }
+}
+
+function resetCustomTeamAction(charIndex) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p) return;
+    if (resetCustomTeam(p)) {
+        applyCustomTeamUpdate(idx);
+    }
+}
+
+function adaptCustomTeamToBox(charIndex) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p) return;
+    if (adaptTeamToOwnedBox(p, globalPersoData) > 0) {
+        applyCustomTeamUpdate(idx);
+    }
+}
+
+function closeTeamCustomizer() {
+    closeTeamCustomizerModal();
 }
 
 function updateResonanceBuffs(p, teamData) {
@@ -3083,4 +3176,10 @@ if (typeof window !== 'undefined') {
     window.exportBuildAsImage = exportBuildAsImage;
     window.copyBuildAsImage = copyBuildAsImage;
     window.syncRemovedArchivedCharacters = syncRemovedArchivedCharacters;
+    window.openTeamCustomizer = openTeamCustomizer;
+    window.selectTeamCustomizerSlot = selectTeamCustomizerSlot;
+    window.selectCustomTeammate = selectCustomTeammate;
+    window.resetCustomTeamAction = resetCustomTeamAction;
+    window.adaptCustomTeamToBox = adaptCustomTeamToBox;
+    window.closeTeamCustomizer = closeTeamCustomizer;
 }

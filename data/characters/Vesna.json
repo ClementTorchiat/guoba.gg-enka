@@ -195,20 +195,45 @@
           "name": "Anastasya",
           "element": "cryo",
           "artifact": "HeartOfTheFurnace",
-          "weapon": "BreezeborneRefrain"
+          "weapon": "BreezeborneRefrain",
+          "alternatives": [
+            "Traveler_Cryo_Noblesse",
+            "Escoffier_Noblesse",
+            "Shenhe_Noblesse",
+            "Rosaria_Noblesse",
+            "Diona_Noblesse"
+          ]
         },
         {
           "role": "Support",
           "name": "Vodyanitsa",
           "element": "hydro",
           "weapon": "ThrillingTalesOfDragonSlayers",
-          "artifact": "TenacityOfTheMillelith"
+          "artifact": "TenacityOfTheMillelith",
+          "alternatives": [
+            "Faruzan_VV_Breezeborne",
+            "Sucrose_VV_TTDS",
+            "Traveler_Cryo_Noblesse",
+            "Escoffier_Noblesse",
+            "Shenhe_Noblesse",
+            "Rosaria_Noblesse",
+            "Diona_Noblesse"
+          ]
         },
         {
           "role": "Support",
           "name": "Odette",
           "element": "cryo",
-          "artifact": "EpochalAdvent"
+          "artifact": "EpochalAdvent",
+          "alternatives": [
+            "Traveler_Cryo_Noblesse",
+            "Faruzan_VV_Breezeborne",
+            "Escoffier_Noblesse",
+            "Shenhe_Noblesse",
+            "Rosaria_Noblesse",
+            "Diona_Noblesse",
+            "Sucrose_VV_TTDS"
+          ]
         }
       ]
     }

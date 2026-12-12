@@ -366,6 +366,85 @@ const enLogs = await Promise.all(
             font-family: "Courier New", monospace;
         }
 
+        /* ── Callouts Markdown (> [!NOTE], > [!TIP], > [!IMPORTANT], > [!WARNING]) ── */
+        .changelog-card blockquote {
+            margin: 12px 0 16px 0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: none;
+            background: var(--bg-card);
+            color: var(--text-grey);
+            font-size: 0.88rem;
+            line-height: 1.65;
+        }
+
+        .changelog-card blockquote p:last-child {
+            margin-bottom: 0;
+        }
+
+        .changelog-callout {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border: none;
+            background: var(--callout-bg, var(--bg-card));
+        }
+
+        .changelog-callout-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.82rem;
+            letter-spacing: 0.03em;
+            color: var(--callout-accent, var(--text-primary));
+        }
+
+        .changelog-callout-header svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .changelog-callout-body {
+            color: var(--text-grey);
+            font-size: 0.88rem;
+            line-height: 1.65;
+        }
+
+        .changelog-callout-body p {
+            margin: 0 0 6px 0;
+        }
+
+        .changelog-callout-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .changelog-callout--note {
+            --callout-accent: var(--text-strong);
+            --callout-bg: var(--status-neutral-bg);
+        }
+
+        .changelog-callout--tip {
+            --callout-accent: var(--status-info);
+            --callout-bg: var(--status-info-bg);
+        }
+
+        .changelog-callout--important {
+            --callout-accent: var(--status-success);
+            --callout-bg: var(--status-success-bg);
+        }
+
+        .changelog-callout--warning,
+        .changelog-callout--caution {
+            --callout-accent: var(--status-warning);
+            --callout-bg: var(--status-warning-bg);
+        }
+
         /* ── Sommaire interactif à droite (TOC) ── */
         .changelog-toc-sidebar {
             position: sticky;
@@ -772,8 +851,91 @@ const enLogs = await Promise.all(
             });
         }
 
+        function enhanceChangelogCallouts() {
+            const CALLOUT_META = {
+                note: {
+                    fr: "Note",
+                    en: "Note",
+                    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+                },
+                tip: {
+                    fr: "Note",
+                    en: "Tip",
+                    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
+                },
+                important: {
+                    fr: "Important",
+                    en: "Important",
+                    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2z"/></svg>',
+                },
+                warning: {
+                    fr: "Attention",
+                    en: "Warning",
+                    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+                },
+                caution: {
+                    fr: "Attention",
+                    en: "Caution",
+                    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+                },
+            };
+
+            document.querySelectorAll(".changelog-markdown-body blockquote").forEach((bq) => {
+                if (bq.dataset.calloutReady) return;
+                const firstP = bq.querySelector("p");
+                if (!firstP || !firstP.firstChild || firstP.firstChild.nodeType !== Node.TEXT_NODE) return;
+
+                const rawText = firstP.firstChild.textContent || "";
+                const tagMatch = rawText.match(/^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i);
+                if (!tagMatch) return;
+
+                bq.dataset.calloutReady = "true";
+                const type = tagMatch[1].toLowerCase();
+                const meta = CALLOUT_META[type] || CALLOUT_META.note;
+                const isEn = Boolean(bq.closest(".lang-en"));
+
+                const afterTag = rawText.slice(tagMatch[0].length);
+                const nlIdx = afterTag.search(/\r?\n/);
+                let customTitle = "";
+
+                if (nlIdx !== -1) {
+                    customTitle = afterTag.slice(0, nlIdx).trim();
+                    firstP.firstChild.textContent = afterTag.slice(nlIdx).replace(/^\r?\n/, "");
+                } else if (firstP.childNodes.length === 1 && firstP.nextElementSibling) {
+                    customTitle = afterTag.trim();
+                    firstP.remove();
+                } else {
+                    firstP.firstChild.textContent = afterTag.replace(/^[ \t]+/, "");
+                }
+
+                // Supprimer un premier <p> devenu vide
+                if (firstP.parentNode === bq && firstP.childNodes.length === 1 && firstP.firstChild.nodeType === Node.TEXT_NODE && !firstP.firstChild.textContent.trim()) {
+                    firstP.remove();
+                }
+
+                const bodyNodes = Array.from(bq.childNodes);
+                bq.innerHTML = "";
+                bq.classList.add("changelog-callout", `changelog-callout--${type}`);
+
+                const header = document.createElement("div");
+                header.className = "changelog-callout-header";
+                header.innerHTML = meta.icon;
+                const titleSpan = document.createElement("span");
+                titleSpan.textContent = customTitle || (isEn ? meta.en : meta.fr);
+                header.appendChild(titleSpan);
+
+                const body = document.createElement("div");
+                body.className = "changelog-callout-body";
+                bodyNodes.forEach((n) => body.appendChild(n));
+
+                bq.appendChild(header);
+                bq.appendChild(body);
+            });
+        }
+
         function setup() {
             wrapChangelogCards();
+            enhanceChangelogCallouts();
 
             const scrollContainer = document.getElementById("main-container") || window;
 

@@ -3,6 +3,7 @@ import { t } from '../../scripts/i18n.js';
 import { getLabel } from '../../scripts/data.js';
 import { renderSpiderChartContent, updateSpiderChartDOM } from './SpiderChart.js';
 import { isMobileSectionOpen, getMobileAccordionClass, renderMobileAccordionHeader } from '../../scripts/mobileAccordion.js';
+import { getEffectiveTeam, hasTeamAlternatives, isTeamCustomized } from '../../scripts/teamCustomization.js';
 
 export function renderBuffsPanel(persoObj, charIndex) {
     return `
@@ -20,7 +21,9 @@ export function renderBuffsPanel(persoObj, charIndex) {
 }
 
 export function renderActiveBuffsSection(persoObj, charIndex) {
-    if (!persoObj || !persoObj.buffs || persoObj.buffs.length === 0) return '';
+    const canCustomizeTeam = hasTeamAlternatives(persoObj?.activeBuild);
+    if (!persoObj || ((!persoObj.buffs || persoObj.buffs.length === 0) && !canCustomizeTeam)) return '';
+    const effectiveTeam = getEffectiveTeam(persoObj);
 
     // Grouping by Character > Origin
     const characters = {};
@@ -61,7 +64,7 @@ export function renderActiveBuffsSection(persoObj, charIndex) {
             charImg = `https://enka.network/ui/UI_AvatarIcon_${internalName}.png`;
             charSplash = `https://enka.network/ui/UI_Gacha_AvatarImg_${internalName}.webp`;
 
-            const mate = persoObj.activeBuild?.team?.find(m =>
+            const mate = effectiveTeam.find(m =>
                 Array.isArray(m.name) ? m.name.includes(internalName) : m.name === internalName
             );
             charRole = (mate && mate.role) || '';
@@ -156,9 +159,28 @@ export function renderActiveBuffsSection(persoObj, charIndex) {
     delete characters[resonanceKey];
 
     const isBuffsOpen = isMobileSectionOpen('buffs');
-    const buffsHeaderHtml = `<h2 style="color: var(--text-primary); font-size: 24px; margin-top: 0; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-weight: normal;">
-                ${t('ui.char.buffsTitle') || 'Buffs Actifs'}
-            </h2>`;
+    const teamCustomized = canCustomizeTeam && isTeamCustomized(persoObj);
+    const swapIconSvg = `<svg class="tcm-swap-icon" width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.1 2.7a.85.85 0 0 1 1.45-.6l3.35 3.35a.92.92 0 0 1 0 1.3l-3.35 3.35a.85.85 0 0 1-1.45-.6V7.3H3.6a1.2 1.2 0 1 1 0-2.4h9.5V2.7Z"/><path d="M6.9 17.3a.85.85 0 0 1-1.45.6L2.1 14.55a.92.92 0 0 1 0-1.3L5.45 9.9a.85.85 0 0 1 1.45.6v2.2h9.5a1.2 1.2 0 1 1 0 2.4H6.9v2.2Z"/></svg>`;
+    const customizeControlsHtml = canCustomizeTeam ? `
+        <div class="buffs-team-customizer-actions" onclick="event.stopPropagation()">
+            <button type="button" class="buffs-team-custom-btn ${teamCustomized ? 'is-customized' : ''}" onclick="event.stopPropagation(); openTeamCustomizer(${charIndex}, 0)">
+                ${swapIconSvg}
+                <span>${t('ui.teamCustom.customizeBtn') || "Personnaliser l'équipe"}</span>
+                ${teamCustomized ? `<span class="buffs-team-custom-tag">${t('ui.teamCustom.customBadge') || 'Modifiée'}</span>` : ''}
+            </button>
+            ${teamCustomized ? `
+                <button type="button" class="buffs-team-reset-btn" onclick="event.stopPropagation(); resetCustomTeamAction(${charIndex})" title="${t('ui.teamCustom.reset') || 'Par défaut'}">
+                    ↺ ${t('ui.teamCustom.reset') || 'Par défaut'}
+                </button>
+            ` : ''}
+        </div>
+    ` : '';
+    const buffsHeaderHtml = `<div class="buffs-section-title-row">
+                <h2 style="color: var(--text-primary); font-size: 24px; margin: 0; display: flex; align-items: center; gap: 10px; font-weight: normal;">
+                    ${t('ui.char.buffsTitle') || 'Buffs Actifs'}
+                </h2>
+                ${customizeControlsHtml}
+            </div>`;
 
     let html = `
         <style>

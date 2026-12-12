@@ -119,9 +119,10 @@
         },
         {
           "role": "Support",
-          "name": "Shenhe",
-          "element": "cryo",
-          "artifact": "NoblesseOblige"
+          "name": "Vodyanitsa",
+          "element": "hydro",
+          "weapon": "ThrillingTalesOfDragonSlayers",
+          "artifact": "TenacityOfTheMillelith"
         }
       ]
     },
