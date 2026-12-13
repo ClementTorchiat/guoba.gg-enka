@@ -3489,15 +3489,6 @@ main {
     cursor: pointer;
 }
 
-.talent-icon-item.enka-tooltip-trigger {
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
-}
-
-.talent-icon-item.enka-tooltip-trigger:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-}
-
 .artifact-card .item-header.enka-tooltip-trigger {
     border-radius: 6px;
     padding: 2px 4px;
@@ -3862,9 +3853,6 @@ html.reduce-transparency #enka-tooltip-host[data-tooltip-context="showcase"] .Am
 @media (prefers-reduced-motion: reduce) {
     .AmbrTooltip {
         animation: none;
-    }
-    .talent-icon-item.enka-tooltip-trigger {
-        transition: none;
     }
 }
 
