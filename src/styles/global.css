@@ -8802,6 +8802,54 @@ html.reduce-transparency .modern-splash-tint {
     background: rgba(88, 39, 31, 0.4) !important;
 }
 
+.stygian-reaction-icon {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.stygian-reaction-half {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.stygian-reaction-half img {
+    position: absolute;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+
+.stygian-reaction-half.is-first {
+    clip-path: polygon(0 0, 63% 0, 26% 100%, 0 100%);
+}
+
+.stygian-reaction-half.is-first img {
+    top: 0;
+    left: 0;
+}
+
+.stygian-reaction-half.is-second {
+    clip-path: polygon(76% 0, 100% 0, 100% 100%, 39% 100%);
+}
+
+.stygian-reaction-half.is-second img {
+    right: 0;
+    bottom: 0;
+}
+
+.stygian-reaction-slash {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.55));
+}
+
 .stygian-upcoming-badge {
     font-size: 10px;
     line-height: 1.2;
@@ -8895,16 +8943,131 @@ html.reduce-transparency .modern-splash-tint {
     animation: dashFadeIn 0.35s ease;
 }
 
+@property --dash-dots-fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --dash-dots-fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+.dash-carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.dash-carousel-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dash-carousel-nav:hover {
+    background: var(--shadow-subtle);
+    color: var(--text-primary);
+}
+
+.dash-carousel-nav:focus-visible {
+    outline: 2px solid var(--accent-blue, #4f8cff);
+    outline-offset: 1px;
+}
+
+.dash-carousel-counter {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 2px;
+}
+
 .dash-dots {
     display: flex;
     gap: 6px;
     align-items: center;
-    height: 10px;
+    height: 18px;
+    padding: 0 4px;
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 1 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 24px;
+    touch-action: manipulation;
+    box-sizing: border-box;
+    --fade-size: 20px;
+    --fade-dir: right;
+    --fade-start-pos: 0;
+    --fade-end-pos: 100%;
+    mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--dash-dots-fade-start) 100% no-repeat no-clip,
+        linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--dash-dots-fade-end) 100% no-repeat no-clip;
+    animation: dashDotsRevealStart linear both, dashDotsHideEnd linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+}
+
+.dash-dots::-webkit-scrollbar {
+    display: none;
+}
+
+@keyframes dashDotsRevealStart {
+    to {
+        --dash-dots-fade-start: var(--fade-size);
+    }
+}
+
+@keyframes dashDotsHideEnd {
+    from {
+        --dash-dots-fade-end: var(--fade-size);
+    }
+}
+
+@supports not (animation-timeline: scroll()) {
+    .dash-dots {
+        transition: --dash-dots-fade-start 0.2s, --dash-dots-fade-end 0.2s;
+    }
+
+    .dash-dots.more-start {
+        --dash-dots-fade-start: var(--fade-size);
+    }
+
+    .dash-dots.more-end {
+        --dash-dots-fade-end: var(--fade-size);
+    }
 }
 
 .dash-dot {
     width: 6px;
     height: 6px;
+    padding: 0;
+    border: none;
+    appearance: none;
+    display: block;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.25);
     cursor: pointer;
@@ -8912,6 +9075,12 @@ html.reduce-transparency .modern-splash-tint {
     position: relative;
     overflow: hidden;
     flex-shrink: 0;
+    touch-action: manipulation;
+}
+
+.dash-dot:focus-visible {
+    outline: 2px solid var(--accent-blue, #4f8cff);
+    outline-offset: 2px;
 }
 
 .dash-dot:hover:not(.active) {
@@ -8928,6 +9097,7 @@ html.reduce-transparency .modern-splash-tint {
 }
 
 .dash-dot-fill {
+    display: block;
     width: 0%;
     height: 100%;
     border-radius: 3px;
@@ -8970,7 +9140,9 @@ html.reduce-transparency .modern-splash-tint {
     }
 
     .dash-col-right {
-        min-width: 100% !important;
+        min-width: 0 !important;
+        width: 100%;
+        max-width: 100%;
     }
 
     .dash-recent-list-wrapper {

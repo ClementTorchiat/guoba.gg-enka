@@ -226,6 +226,7 @@ function getStygianRotationBoundsUtcMs(rotation, offsetHours) {
  * - bonusEnd (optionnel) : date de fin du bonus d'artéfacts. Si omis, start + 10 jours jusqu'à 03:59:59.
  * - end (optionnel) : date de fin de rotation. Si omis, start + 34 jours jusqu'à 03:59:59 (5 semaines).
  * - bosses : tableau des 3 boss avec images et conseils modulaires (tips).
+ *   Dans tips (en/fr) : {pyro} affiche un élément simple ; {pyro+anemo} (ou {pyro/anemo}) affiche une icône splittée de réaction.
  */
 export const STYGIAN_ROTATIONS = [
     {
@@ -237,7 +238,7 @@ export const STYGIAN_ROTATIONS = [
             {
                 nameFr: 'Tisseur de vagues',
                 nameEn: 'Wavebinder',
-                image: '/assets/endgame/boss_wavebinder.png',
+                image: '/assets/endgame/boss_wavebinder.webp',
                 fallbackIcon: '/assets/simulator/icons/stygian_difficulty_6.webp',
                 tips: [
                     {
@@ -250,7 +251,7 @@ export const STYGIAN_ROTATIONS = [
             {
                 nameFr: 'Empereur du feu et du fer',
                 nameEn: 'Emperor of Fire and Iron',
-                image: '/assets/endgame/boss_emperor_fire_iron.png',
+                image: '/assets/endgame/boss_emperor_fire_iron.webp',
                 fallbackIcon: '/assets/simulator/icons/stygian_difficulty_6.webp',
                 tips: [
                     {
@@ -268,13 +269,65 @@ export const STYGIAN_ROTATIONS = [
             {
                 nameFr: 'Gecko lunaire radiant',
                 nameEn: 'Radiant Moongecko',
-                image: '/assets/endgame/boss_radiant_moongecko.png',
+                image: '/assets/endgame/boss_radiant_moongecko.webp',
                 fallbackIcon: '/assets/simulator/icons/stygian_difficulty_6.webp',
                 tips: [
                     {
                         type: 'good',
                         en: '{geo} | Heal',
                         fr: '{geo} | Soins'
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        id: '7.3',
+        start: '2026-12-23T10:00:00',
+        bonusEnd: '2027-01-02T03:59:59',
+        end: '2027-01-26T03:59:59',
+        bosses: [
+            {
+                nameFr: 'Fileur de coquille chimérique',
+                nameEn: 'Chimeric Shellspinner',
+                image: '/assets/endgame/boss_chimera_starlutra.webp',
+                fallbackIcon: '/assets/simulator/icons/stygian_difficulty_6.webp',
+                tips: [
+                    {
+                        type: 'good',
+                        en: '{cryo} | Stellar Glimmer | High-frequency',
+                        fr: '{cryo} | Lueur stellaire | Haute fréquence'
+                    },
+                    {
+                        type: 'bad',
+                        en: 'Low-frequency',
+                        fr: 'Basse fréquence'
+                    }
+                ]
+            },
+            {
+                nameFr: 'Lame gardienne de la neige flottante',
+                nameEn: 'Guardian Blade of Drifting Snow',
+                image: '/assets/endgame/boss_snegurochka_contessa.webp',
+                fallbackIcon: '/assets/simulator/icons/stygian_difficulty_6.webp',
+                tips: [
+                    {
+                        type: 'good',
+                        en: 'Stellar Glimmer | {pyro}',
+                        fr: 'Lueur stellaire | {pyro}'
+                    }
+                ]
+            },
+            {
+                nameFr: 'Loup solitaire nostalgique',
+                nameEn: 'Homesick Lone Wolf',
+                image: '/assets/endgame/boss_magbeast_steppenwolf.webp',
+                fallbackIcon: '/assets/simulator/icons/stygian_difficulty_6.webp',
+                tips: [
+                    {
+                        type: 'good',
+                        en: '{pyro+anemo} {electro+anemo}',
+                        fr: '{pyro+anemo} {electro+anemo}'
                     }
                 ]
             }
@@ -299,7 +352,7 @@ export const THEATER_SCHEDULES = [
     },
     {
         month: '2027-01', // Janvier 2027
-        elements: ['pyro', 'dendro', 'electro']
+        elements: ['electro', 'cryo', 'anemo']
     }
 ];
 

@@ -184,6 +184,7 @@ const DID_YOU_KNOW_TIPS = [
 let sessionTipIndex = null;
 let dashResetTimerInterval = null;
 let dashStygianCountdownInterval = null;
+let dashDotsFadeObserver = null;
 
 /**
  * Formate une durée de compte à rebours pour les lecteurs d'écran via Intl.DurationFormat
@@ -302,44 +303,102 @@ function formatMora(num) {
     return num.toLocaleString();
 }
 
+const ELEMENT_META = {
+    pyro:    { icon: 'icon_pyro.webp',    color: '#FF9955', labelFr: 'Pyro',    labelEn: 'Pyro' },
+    hydro:   { icon: 'icon_hydro.webp',   color: '#4CC2F1', labelFr: 'Hydro',   labelEn: 'Hydro' },
+    cryo:    { icon: 'icon_cryo.webp',    color: '#99F0FF', labelFr: 'Cryo',    labelEn: 'Cryo' },
+    electro: { icon: 'icon_electro.webp', color: '#B380FF', labelFr: 'Électro', labelEn: 'Electro' },
+    anemo:   { icon: 'icon_anemo.webp',   color: '#74F2CE', labelFr: 'Anémo',   labelEn: 'Anemo' },
+    geo:     { icon: 'icon_geo.webp',     color: '#F5C75B', labelFr: 'Géo',     labelEn: 'Geo' },
+    dendro:  { icon: 'icon_dendro.webp',  color: '#A5E04F', labelFr: 'Dendro',  labelEn: 'Dendro' }
+};
+
+let reactionGradientSeq = 0;
+
 /**
  * Génère le tag HTML pour une icône d'élément.
  */
 function elementIconHtml(elemKey, size = 18) {
     const clean = String(elemKey || '').toLowerCase().trim();
-    const map = {
-        pyro: 'icon_pyro.webp',
-        hydro: 'icon_hydro.webp',
-        cryo: 'icon_cryo.webp',
-        electro: 'icon_electro.webp',
-        anemo: 'icon_anemo.webp',
-        geo: 'icon_geo.webp',
-        dendro: 'icon_dendro.webp'
-    };
-    const iconName = map[clean] || 'icon_pyro.webp';
-    return `<img src="${ICON_PATH}${iconName}" alt="${clean}" style="width:${size}px; height:${size}px; object-fit:contain; flex-shrink:0;">`;
+    const meta = ELEMENT_META[clean] || ELEMENT_META.pyro;
+    return `<img src="${ICON_PATH}${meta.icon}" alt="${clean}" style="width:${size}px; height:${size}px; object-fit:contain; flex-shrink:0;">`;
+}
+
+/**
+ * Génère une icône combinée diagonale représentant une réaction entre deux éléments
+ * (ex: {pyro+anemo} -> Pyro en haut-gauche / slash dégradé / Anémo en bas-droite).
+ */
+export function elementReactionIconHtml(el1Key, el2Key, size = 16, lang = 'fr') {
+    const k1 = String(el1Key || '').toLowerCase().trim();
+    const k2 = String(el2Key || '').toLowerCase().trim();
+    const m1 = ELEMENT_META[k1];
+    const m2 = ELEMENT_META[k2];
+    if (!m1 || !m2) {
+        return elementIconHtml(k1 || k2, Math.max(13, size - 3));
+    }
+
+    const width = Math.round(size * 1.38);
+    const iconSize = Math.round(size * 0.8);
+    const gradId = `stygian-react-grad-${++reactionGradientSeq}`;
+    const label1 = lang === 'en' ? m1.labelEn : m1.labelFr;
+    const label2 = lang === 'en' ? m2.labelEn : m2.labelFr;
+    const ariaLabel = `${label1} + ${label2}`;
+
+    return `
+        <span class="stygian-reaction-icon" style="width:${width}px; height:${size}px;" role="img" aria-label="${escapeHtml(ariaLabel)}" title="${escapeHtml(ariaLabel)}">
+            <span class="stygian-reaction-half is-first">
+                <img src="${ICON_PATH}${m1.icon}" alt="" style="width:${iconSize}px; height:${iconSize}px;">
+            </span>
+            <span class="stygian-reaction-half is-second">
+                <img src="${ICON_PATH}${m2.icon}" alt="" style="width:${iconSize}px; height:${iconSize}px;">
+            </span>
+            <svg class="stygian-reaction-slash" viewBox="0 0 22 16" aria-hidden="true">
+                <defs>
+                    <linearGradient id="${gradId}" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="${m1.color}" />
+                        <stop offset="100%" stop-color="${m2.color}" />
+                    </linearGradient>
+                </defs>
+                <polygon points="15.3,0.5 11.8,8.3 7.1,15.5 10.6,7.7" fill="url(#${gradId})" />
+            </svg>
+        </span>
+    `.trim();
 }
 
 /**
  * Rendu modulaire d'une pastille (pill) de conseil pour un boss du Carnage.
- * Supporte : 👍 / 👎, texte, balises d'éléments {hydro}, {electro}, etc., ou icône seule.
+ * Supporte : 👍 / 👎, texte, éléments simples {hydro}, ou réactions splittées {pyro+anemo} / {pyro/anemo}.
  */
-function renderBossTipPill(tip, lang = 'fr') {
+export function renderBossTipPill(tip, lang = 'fr') {
     const isGood = tip.type !== 'bad';
     const iconSrc = isGood ? '/assets/endgame/stygian_good.png' : '/assets/endgame/stygian_bad.png';
     const textRaw = (lang === 'en' ? (tip.en || tip.text) : (tip.fr || tip.text || tip.en)) || '';
 
-    // Remplacement des balises d'éléments {element} par l'icône correspondante
-    const renderedText = textRaw.replace(/\{(\w+)\}/g, (match, el) => {
-        return elementIconHtml(el.toLowerCase(), 13);
+    const formatElemName = (el) => {
+        const meta = ELEMENT_META[String(el || '').toLowerCase().trim()];
+        if (!meta) return el;
+        return lang === 'en' ? meta.labelEn : meta.labelFr;
+    };
+
+    // Remplacement des balises d'éléments {element} et de réactions {el1+el2} / {el1/el2}
+    const renderedText = textRaw.replace(/\{(\w+)(?:\s*[+/]\s*(\w+))?\}/g, (match, el1, el2) => {
+        if (el2) {
+            return elementReactionIconHtml(el1, el2, 16, lang);
+        }
+        return elementIconHtml(el1.toLowerCase(), 13);
     });
 
-    const tooltipText = textRaw.replace(/\{(\w+)\}/g, '$1');
+    const tooltipText = escapeHtml(textRaw.replace(/\{(\w+)(?:\s*[+/]\s*(\w+))?\}/g, (match, el1, el2) => {
+        if (el2) {
+            return `${formatElemName(el1)} + ${formatElemName(el2)}`;
+        }
+        return formatElemName(el1);
+    }));
 
     return `
         <span class="stygian-tip-pill ${isGood ? 'good' : 'bad'}" title="${tooltipText}" style="display:inline-flex; font-weight:normal; align-items:center; gap:5px; backdrop-filter:blur(4px); border-radius:999px; padding:2px 7px; font-size:10px; color:var(--text-always-white); line-height:1.2; max-width:100%; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
             <img src="${iconSrc}" alt="" style="width:13px; height:13px; object-fit:contain; flex-shrink:0;">
-            ${renderedText ? `<span style="display:inline-flex; align-items:center; gap:3px; overflow:hidden; text-overflow:ellipsis;">${renderedText}</span>` : ''}
+            ${renderedText ? `<span style="display:inline-flex; align-items:center; gap:4px; overflow:hidden; text-overflow:ellipsis;">${renderedText}</span>` : ''}
         </span>
     `;
 }
@@ -1414,7 +1473,7 @@ export function renderHomeDashboardHtml(data) {
                 <!-- COLONNE DROITE : WIDGETS DU COCKPIT -->
                 <div class="dash-col-right" style="flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: 12px;">
                 <!-- WIDGET 1 : AUJOURD'HUI (CARROUSEL AUTO) -->
-                <div id="dash-farming-carousel" class="dash-widget" style="background:var(--bg-panel); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:12px; position:relative;">
+                <div id="dash-farming-carousel" class="dash-widget" style="background:var(--bg-panel); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:12px; position:relative; min-width:0; max-width:100%; box-sizing:border-box;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                         <h3 style="margin:0; font-size:15px; color:var(--text-primary); font-weight:normal;">
                             <span>${t('home.today')} (${dayName.toLowerCase()})</span>
@@ -1443,20 +1502,33 @@ export function renderHomeDashboardHtml(data) {
                     </div>
 
                     <!-- SLIDES CONTAINER -->
-                    <div class="dash-slides-container" style="min-height:166px;">
+                    <div class="dash-slides-container" style="min-height:166px; min-width:0;">
                         ${slidesHtml}
                     </div>
 
-                    <!-- CONTRÔLES DU CARROUSEL : POINTS PROGRESSIFS CLIQUABLES -->
+                    <!-- CONTRÔLES DU CARROUSEL : NAVIGATION & POINTS PROGRESSIFS -->
                     ${slides.length > 1 ? `
-                        <div style="display:flex; justify-content:center; align-items:center;">
-                            <div class="dash-dots">
+                        <div class="dash-carousel-controls">
+                            <button type="button" class="dash-carousel-nav" onclick="prevFarmingSlide()" aria-label="${t('home.prevSlide')}" title="${t('home.prevSlide')}">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                            </button>
+                            <nav class="dash-dots" aria-label="${t('home.today')}">
                                 ${slides.map((_, i) => `
-                                    <div class="dash-dot ${i === 0 ? 'active' : ''}" data-dot-index="${i}" onclick="goToFarmingSlide(${i})" title="${i + 1} / ${slides.length}">
-                                        <div class="dash-dot-fill"></div>
-                                    </div>
+                                    <button type="button" class="dash-dot ${i === 0 ? 'active' : ''}" data-dot-index="${i}" onclick="goToFarmingSlide(${i})" title="${i + 1} / ${slides.length}" aria-label="${i + 1} / ${slides.length}" ${i === 0 ? 'aria-current="true"' : ''}>
+                                        <span class="dash-dot-fill"></span>
+                                    </button>
                                 `).join('')}
-                            </div>
+                            </nav>
+                            <button type="button" class="dash-carousel-nav" onclick="nextFarmingSlide()" aria-label="${t('home.nextSlide')}" title="${t('home.nextSlide')}">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+                            ${slides.length > 10 ? `
+                                <span class="dash-carousel-counter" aria-live="off">1 / ${slides.length}</span>
+                            ` : ''}
                         </div>
                     ` : ''}
                 </div>
@@ -1476,11 +1548,37 @@ export function renderHomeDashboardHtml(data) {
  * Initialise les comportements interactifs du Dashboard (Carrousel automatique avec remplissage progressif).
  */
 export function initHomeDashboardInteractions() {
-    let currentSlide = 0;
-    const slides = document.querySelectorAll('.dash-farming-slide');
-    const dots = document.querySelectorAll('.dash-dot');
+    if (dashDotsFadeObserver) {
+        dashDotsFadeObserver.disconnect();
+        dashDotsFadeObserver = null;
+    }
 
-    function showSlide(index) {
+    let currentSlide = 0;
+    const carousel = document.getElementById('dash-farming-carousel');
+    const slides = carousel ? carousel.querySelectorAll('.dash-farming-slide') : document.querySelectorAll('.dash-farming-slide');
+    const dotsContainer = carousel ? carousel.querySelector('.dash-dots') : document.querySelector('.dash-dots');
+    const dots = carousel ? carousel.querySelectorAll('.dash-dot') : document.querySelectorAll('.dash-dot');
+    const counterEl = carousel ? carousel.querySelector('.dash-carousel-counter') : null;
+
+    function scrollActiveDotIntoView(index, instant = false) {
+        if (!dotsContainer || dotsContainer.scrollWidth <= dotsContainer.clientWidth + 1) return;
+        const styles = getComputedStyle(dotsContainer);
+        const padLeft = parseFloat(styles.paddingLeft) || 0;
+        const gap = parseFloat(styles.columnGap) || parseFloat(styles.gap) || 6;
+        const inactiveDotWidth = 6;
+        const activeDotWidth = 24;
+        const dotCenter = padLeft + index * (inactiveDotWidth + gap) + activeDotWidth / 2;
+        const maxScroll = Math.max(0, dotsContainer.scrollWidth - dotsContainer.clientWidth);
+        const targetScrollLeft = Math.max(0, Math.min(maxScroll, dotCenter - dotsContainer.clientWidth / 2));
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        dotsContainer.scrollTo({
+            left: targetScrollLeft,
+            behavior: (instant || prefersReducedMotion) ? 'auto' : 'smooth'
+        });
+    }
+
+    function showSlide(index, options = {}) {
         if (!slides || slides.length <= 1) return;
         currentSlide = (index + slides.length) % slides.length;
 
@@ -1492,6 +1590,7 @@ export function initHomeDashboardInteractions() {
             const fill = d.querySelector('.dash-dot-fill');
             if (i === currentSlide) {
                 d.classList.add('active');
+                d.setAttribute('aria-current', 'true');
                 if (fill) {
                     fill.style.animation = 'none';
                     void fill.offsetWidth; // Forcer le reflow pour redémarrer l'animation
@@ -1499,11 +1598,18 @@ export function initHomeDashboardInteractions() {
                 }
             } else {
                 d.classList.remove('active');
+                d.removeAttribute('aria-current');
                 if (fill) {
                     fill.style.animation = 'none';
                 }
             }
         });
+
+        if (counterEl) {
+            counterEl.textContent = `${currentSlide + 1} / ${slides.length}`;
+        }
+
+        scrollActiveDotIntoView(currentSlide, Boolean(options.instant));
     }
 
     if (slides.length > 1) {
@@ -1518,8 +1624,21 @@ export function initHomeDashboardInteractions() {
             }
         });
 
+        // Repli IntersectionObserver pour les bords fondus sur les navigateurs sans scroll-driven animations
+        if (dotsContainer && dots.length > 1 && !(window.CSS && CSS.supports('animation-timeline', 'scroll()'))) {
+            const firstDot = dots[0];
+            const lastDot = dots[dots.length - 1];
+            dashDotsFadeObserver = new IntersectionObserver((entries) => {
+                for (const { target, intersectionRatio } of entries) {
+                    dotsContainer.classList.toggle(target === firstDot ? 'more-start' : 'more-end', intersectionRatio < 1);
+                }
+            }, { root: dotsContainer, threshold: 1, rootMargin: '1px' });
+            dashDotsFadeObserver.observe(firstDot);
+            dashDotsFadeObserver.observe(lastDot);
+        }
+
         // Démarre la première slide et son animation de progression
-        showSlide(0);
+        showSlide(0, { instant: true });
     }
 
     // Rafraîchissement périodique du timer de reset quotidien + bascule auto à 04:00 heure serveur

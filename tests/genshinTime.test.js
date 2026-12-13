@@ -4,6 +4,7 @@ import {
     getCountdownParts,
     getEndgameCyclesInfo
 } from '../src/scripts/genshinTime.js';
+import { renderBossTipPill } from '../src/components/home/HomeDashboard.js';
 
 describe('genshinTime — Stygian Onslaught upcoming countdown', () => {
     it('convertit correctement une date/heure serveur en timestamp UTC', () => {
@@ -125,5 +126,22 @@ describe('genshinTime — Stygian Onslaught upcoming countdown', () => {
         expect(info.stygian.isUpcoming).toBe(false);
         expect(info.stygian.isEnded).toBe(true);
         expect(info.stygian.isBonusActive).toBe(false);
+    });
+
+    it('rend une pastille de réaction diagonale pour {el1+el2} et {el1/el2} avec des IDs de dégradé uniques', () => {
+        const html = renderBossTipPill(
+            { type: 'good', fr: '{pyro+anemo} {electro/anemo}', en: '{pyro+anemo} {electro/anemo}' },
+            'fr'
+        );
+
+        expect(html).toContain('stygian-reaction-icon');
+        expect(html).toContain('icon_pyro.webp');
+        expect(html).toContain('icon_electro.webp');
+        expect(html).toContain('icon_anemo.webp');
+        expect(html).toContain('title="Pyro + Anémo Électro + Anémo"');
+
+        const gradIds = [...html.matchAll(/id="(stygian-react-grad-\d+)"/g)].map(m => m[1]);
+        expect(gradIds).toHaveLength(2);
+        expect(new Set(gradIds).size).toBe(2);
     });
 });
