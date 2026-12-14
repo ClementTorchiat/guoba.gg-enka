@@ -1,8 +1,8 @@
 {
   "name": "guoba.gg",
   "type": "module",
-  "version": "2.1.2",
-  "gameVersion": "7.2",
+  "version": "2.2.0",
+  "gameVersion": "7.3",
   "scripts": {
     "predev": "node scripts/generate_buckets.js",
     "dev": "astro dev --host",

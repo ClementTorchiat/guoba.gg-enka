@@ -445,6 +445,320 @@ const enLogs = await Promise.all(
             --callout-bg: var(--status-warning-bg);
         }
 
+        /* ── Captures d'écran & galeries Markdown ── */
+        .changelog-figure {
+            margin: 12px 0 4px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .changelog-img-trigger {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: fit-content;
+            max-width: 100%;
+            padding: 0;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .changelog-img-trigger:focus-visible {
+            outline: 2px solid var(--text-primary);
+            outline-offset: 2px;
+        }
+
+        .changelog-img-trigger img {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            height: auto;
+            max-height: 520px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .changelog-img-zoom-badge {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: rgba(10, 12, 18, 0.72);
+            color: var(--text-primary);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            transform: scale(0.92);
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            pointer-events: none;
+        }
+
+        .changelog-img-zoom-badge svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .changelog-img-trigger:hover .changelog-img-zoom-badge,
+        .changelog-img-trigger:focus-visible .changelog-img-zoom-badge {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .changelog-figure--portrait .changelog-img-trigger {
+            max-width: min(100%, 380px);
+        }
+
+        .changelog-figure--portrait .changelog-img-trigger img {
+            max-height: 480px;
+        }
+
+        .changelog-figcaption {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-align: center;
+            line-height: 1.45;
+            max-width: 92%;
+        }
+
+        /* Galeries côte à côte (2 ou 3 images consécutives en Markdown) */
+        .changelog-gallery {
+            display: grid;
+            gap: 14px;
+            margin: 12px 0 4px 0;
+            align-items: start;
+        }
+
+        .changelog-gallery--2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .changelog-gallery--3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .changelog-gallery .changelog-figure {
+            margin: 0;
+            width: 100%;
+        }
+
+        .changelog-gallery .changelog-img-trigger img {
+            max-height: 440px;
+        }
+
+        .changelog-gallery .changelog-figure--portrait .changelog-img-trigger {
+            max-width: 100%;
+        }
+
+        .changelog-gallery .changelog-figure--portrait .changelog-img-trigger img {
+            max-height: 480px;
+        }
+
+        /* Fallback brut si JS désactivé */
+        .changelog-card > p > img,
+        .changelog-card li img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        /* ── Lightbox native (<dialog>) ── */
+        dialog.changelog-lightbox {
+            margin: auto;
+            padding: 0;
+            border: none;
+            background: transparent;
+            max-width: min(94vw, 1360px);
+            max-height: 94dvh;
+            overflow: visible;
+            color: var(--text-primary);
+            opacity: 0;
+            transition-property: opacity, transform, display, overlay;
+            transition-duration: 0.24s;
+            transition-timing-function: ease-out;
+            transition-behavior: allow-discrete;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            dialog.changelog-lightbox {
+                transform: scale(0.96);
+            }
+        }
+
+        dialog.changelog-lightbox:modal {
+            overscroll-behavior: contain;
+        }
+
+        dialog.changelog-lightbox::backdrop {
+            background-color: rgba(0, 0, 0, 0);
+            backdrop-filter: blur(6px);
+            overflow: hidden;
+            overscroll-behavior: contain;
+            transition-property: background-color, display, overlay;
+            transition-duration: 0.24s;
+            transition-timing-function: ease-out;
+            transition-behavior: allow-discrete;
+        }
+
+        dialog.changelog-lightbox[open]:where(:not([data-closing])) {
+            opacity: 1;
+
+            @starting-style {
+                opacity: 0;
+            }
+
+            @media (prefers-reduced-motion: no-preference) {
+                transform: scale(1);
+
+                @starting-style {
+                    transform: scale(0.96);
+                }
+            }
+
+            &::backdrop {
+                background-color: rgba(0, 0, 0, 0.84);
+
+                @starting-style {
+                    background-color: rgba(0, 0, 0, 0);
+                }
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            dialog.changelog-lightbox,
+            dialog.changelog-lightbox::backdrop {
+                transition-duration: 0.1s;
+            }
+        }
+
+        .changelog-lightbox-shell {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 14px;
+            background: var(--bg-panel);
+            border: none;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+        }
+
+        .changelog-lightbox-topbar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 40px;
+        }
+
+        .changelog-lightbox-counter {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .changelog-lightbox-close {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            background: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .changelog-lightbox-close:focus-visible,
+        .changelog-lightbox-nav:focus-visible {
+            outline: 2px solid var(--text-primary);
+            outline-offset: 2px;
+        }
+
+        .changelog-lightbox-stage {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 100%;
+        }
+
+        .changelog-lightbox-img {
+            display: block;
+            max-width: min(88vw, 1260px);
+            max-height: calc(84dvh - 88px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 8px;
+            background: var(--bg-card);
+        }
+
+        .changelog-lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 999px;
+            background: rgba(10, 12, 18, 0.78);
+            color: var(--text-primary);
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            transition: background 0.15s ease;
+        }
+
+        .changelog-lightbox-nav:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .changelog-lightbox-nav[hidden] {
+            display: none;
+        }
+
+        .changelog-lightbox-nav--prev {
+            left: 10px;
+        }
+
+        .changelog-lightbox-nav--next {
+            right: 10px;
+        }
+
+        .changelog-lightbox-caption {
+            margin: 0;
+            font-size: 0.86rem;
+            color: var(--text-grey);
+            text-align: center;
+            line-height: 1.5;
+            max-width: min(84vw, 900px);
+        }
+
+        .changelog-lightbox-caption:empty {
+            display: none;
+        }
+
         /* ── Sommaire interactif à droite (TOC) ── */
         .changelog-toc-sidebar {
             position: sticky;
@@ -603,6 +917,25 @@ const enLogs = await Promise.all(
                 overflow-wrap: anywhere;
                 max-width: 100%;
                 overflow-x: auto;
+            }
+
+            .changelog-gallery--2,
+            .changelog-gallery--3 {
+                grid-template-columns: 1fr;
+            }
+
+            .changelog-img-zoom-badge {
+                opacity: 0.85;
+                transform: scale(1);
+            }
+
+            .changelog-lightbox-shell {
+                padding: 10px;
+            }
+
+            .changelog-lightbox-img {
+                max-width: 90vw;
+                max-height: calc(82dvh - 80px);
             }
         }
     </style>
@@ -784,6 +1117,34 @@ const enLogs = await Promise.all(
                 </div>
             </div>
         </div>
+
+        <dialog id="changelog-lightbox" class="changelog-lightbox" closedby="any" aria-label="Image preview">
+            <div class="changelog-lightbox-shell">
+                <div class="changelog-lightbox-topbar">
+                    <span class="changelog-lightbox-counter" id="changelog-lightbox-counter"></span>
+                    <button type="button" class="modal-close-btn changelog-lightbox-close" id="changelog-lightbox-close" aria-label="Fermer">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="changelog-lightbox-stage">
+                    <button type="button" class="changelog-lightbox-nav changelog-lightbox-nav--prev" id="changelog-lightbox-prev" aria-label="Précédent" hidden>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                    </button>
+                    <img class="changelog-lightbox-img" id="changelog-lightbox-img" src="" alt="" />
+                    <button type="button" class="changelog-lightbox-nav changelog-lightbox-nav--next" id="changelog-lightbox-next" aria-label="Suivant" hidden>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                    </button>
+                </div>
+                <p class="changelog-lightbox-caption" id="changelog-lightbox-caption"></p>
+            </div>
+        </dialog>
     </StaticLayout>
 </Layout>
 
@@ -933,9 +1294,269 @@ const enLogs = await Promise.all(
             });
         }
 
+        let supportsDisplayTransition;
+        function canTransitionDisplay() {
+            if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+            if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+                return false;
+            }
+            const probe = document.createElement("div");
+            probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+            document.body.appendChild(probe);
+            getComputedStyle(probe).display;
+            probe.style.display = "none";
+            supportsDisplayTransition = getComputedStyle(probe).display === "block";
+            probe.remove();
+            return supportsDisplayTransition;
+        }
+
+        function supportsTopLayerExit() {
+            return Boolean(window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay());
+        }
+
+        async function closeTopLayerDialog(dialog) {
+            if (!dialog || !dialog.open) return;
+            if (!supportsTopLayerExit()) {
+                dialog.setAttribute("data-closing", "");
+                const animations = dialog.getAnimations({ subtree: true });
+                if (animations.length > 0) {
+                    await Promise.race([
+                        Promise.allSettled(animations.map((a) => a.finished)),
+                        new Promise((r) => setTimeout(r, 1000)),
+                    ]);
+                }
+                if (!dialog.hasAttribute("data-closing")) return;
+                dialog.removeAttribute("data-closing");
+            }
+            dialog.close();
+        }
+
+        let lightboxState = { items: [], index: 0 };
+
+        function initChangelogLightbox() {
+            const dialog = document.getElementById("changelog-lightbox");
+            if (!dialog || dialog.dataset.lightboxReady) return;
+            dialog.dataset.lightboxReady = "true";
+
+            const imgEl = document.getElementById("changelog-lightbox-img");
+            const captionEl = document.getElementById("changelog-lightbox-caption");
+            const counterEl = document.getElementById("changelog-lightbox-counter");
+            const closeBtn = document.getElementById("changelog-lightbox-close");
+            const prevBtn = document.getElementById("changelog-lightbox-prev");
+            const nextBtn = document.getElementById("changelog-lightbox-next");
+
+            function renderCurrent() {
+                const { items, index } = lightboxState;
+                const current = items[index];
+                if (!current || !imgEl) return;
+
+                const isEn = document.documentElement.lang === "en";
+                dialog.setAttribute("aria-label", isEn ? "Image preview" : "Aperçu de l'image");
+                if (closeBtn) closeBtn.setAttribute("aria-label", isEn ? "Close" : "Fermer");
+                if (prevBtn) prevBtn.setAttribute("aria-label", isEn ? "Previous image" : "Image précédente");
+                if (nextBtn) nextBtn.setAttribute("aria-label", isEn ? "Next image" : "Image suivante");
+
+                imgEl.src = current.src;
+                imgEl.alt = current.alt;
+                if (captionEl) captionEl.textContent = current.alt;
+
+                const hasMultiple = items.length > 1;
+                if (counterEl) {
+                    counterEl.textContent = hasMultiple ? `${index + 1} / ${items.length}` : "";
+                }
+                if (prevBtn) prevBtn.hidden = !hasMultiple;
+                if (nextBtn) nextBtn.hidden = !hasMultiple;
+            }
+
+            function step(delta) {
+                const count = lightboxState.items.length;
+                if (count <= 1) return;
+                lightboxState.index = (lightboxState.index + delta + count) % count;
+                renderCurrent();
+            }
+
+            dialog._openAt = (items, index) => {
+                lightboxState = { items, index };
+                dialog.removeAttribute("data-closing");
+                renderCurrent();
+                if (!dialog.open) {
+                    dialog.showModal();
+                }
+            };
+
+            closeBtn?.addEventListener("click", () => closeTopLayerDialog(dialog));
+            prevBtn?.addEventListener("click", () => step(-1));
+            nextBtn?.addEventListener("click", () => step(1));
+
+            dialog.addEventListener("cancel", (event) => {
+                event.preventDefault();
+                closeTopLayerDialog(dialog);
+            });
+
+            // Fallback light-dismiss pour les navigateurs sans support de closedby (ex. Safari)
+            if (!("closedBy" in HTMLDialogElement.prototype)) {
+                dialog.addEventListener("click", (event) => {
+                    if (event.target !== dialog) return;
+                    const rect = dialog.getBoundingClientRect();
+                    const isDialogContent =
+                        rect.top <= event.clientY &&
+                        event.clientY <= rect.top + rect.height &&
+                        rect.left <= event.clientX &&
+                        event.clientX <= rect.left + rect.width;
+                    if (isDialogContent) return;
+                    closeTopLayerDialog(dialog);
+                });
+            }
+
+            dialog.addEventListener("keydown", (event) => {
+                if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    step(-1);
+                } else if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    step(1);
+                }
+            });
+        }
+
+        function enhanceChangelogMedia() {
+            const ZOOM_ICON =
+                '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
+
+            function buildFigure(img, isHiddenView, isEn) {
+                const rawSrc = img.getAttribute("src") || "";
+                const explicitPortrait = /#(mobile|portrait)\b/i.test(rawSrc);
+                const cleanSrc = explicitPortrait ? rawSrc.replace(/#(mobile|portrait)\b/i, "") : rawSrc;
+                if (explicitPortrait) {
+                    img.setAttribute("src", cleanSrc);
+                }
+
+                img.loading = "lazy";
+                img.decoding = "async";
+                if (isHiddenView) {
+                    img.setAttribute("fetchpriority", "low");
+                } else {
+                    img.removeAttribute("fetchpriority");
+                }
+
+                const figure = document.createElement("figure");
+                figure.className = "changelog-figure";
+                if (explicitPortrait) {
+                    figure.classList.add("changelog-figure--portrait");
+                }
+
+                const applyOrientation = () => {
+                    if (img.naturalWidth > 0 && img.naturalHeight >= img.naturalWidth * 0.95) {
+                        figure.classList.add("changelog-figure--portrait");
+                    }
+                };
+                if (img.complete) {
+                    applyOrientation();
+                } else {
+                    img.addEventListener("load", applyOrientation, { once: true });
+                }
+
+                const trigger = document.createElement("button");
+                trigger.type = "button";
+                trigger.className = "changelog-img-trigger";
+                const altText = (img.getAttribute("alt") || "").trim();
+                trigger.setAttribute(
+                    "aria-label",
+                    altText
+                        ? isEn
+                            ? `Enlarge image: ${altText}`
+                            : `Agrandir l'image : ${altText}`
+                        : isEn
+                          ? "Enlarge image"
+                          : "Agrandir l'image",
+                );
+
+                trigger.appendChild(img);
+
+                const zoomBadge = document.createElement("span");
+                zoomBadge.className = "changelog-img-zoom-badge";
+                zoomBadge.setAttribute("aria-hidden", "true");
+                zoomBadge.innerHTML = ZOOM_ICON;
+                trigger.appendChild(zoomBadge);
+
+                trigger.addEventListener("click", () => {
+                    const dialog = document.getElementById("changelog-lightbox");
+                    if (!dialog || typeof dialog._openAt !== "function") return;
+                    const view = trigger.closest(".changelog-version-view") || document;
+                    const allImgs = Array.from(view.querySelectorAll(".changelog-img-trigger img"));
+                    const items = allImgs.map((el) => ({
+                        src: el.currentSrc || el.getAttribute("src") || "",
+                        alt: (el.getAttribute("alt") || "").trim(),
+                    }));
+                    const clickedIdx = Math.max(0, allImgs.indexOf(img));
+                    dialog._openAt(items, clickedIdx);
+                });
+
+                figure.appendChild(trigger);
+
+                if (altText) {
+                    const caption = document.createElement("figcaption");
+                    caption.className = "changelog-figcaption";
+                    caption.textContent = altText;
+                    figure.appendChild(caption);
+                }
+
+                return figure;
+            }
+
+            document.querySelectorAll(".changelog-markdown-body").forEach((container) => {
+                if (container.dataset.mediaReady) return;
+                container.dataset.mediaReady = "true";
+
+                const versionView = container.closest(".changelog-version-view");
+                const isHiddenView = Boolean(versionView && !versionView.classList.contains("is-active"));
+                const isEn = Boolean(container.closest(".lang-en"));
+
+                // 1. Paragraphes composés uniquement d'images (image seule ou galerie côte à côte)
+                container.querySelectorAll("p").forEach((p) => {
+                    const imgs = Array.from(p.querySelectorAll("img"));
+                    if (imgs.length === 0) return;
+
+                    const onlyMedia = Array.from(p.childNodes).every(
+                        (node) =>
+                            (node.nodeType === Node.ELEMENT_NODE && (node.tagName === "IMG" || node.tagName === "BR")) ||
+                            (node.nodeType === Node.TEXT_NODE && !node.textContent.trim()),
+                    );
+
+                    if (!onlyMedia) return;
+
+                    if (imgs.length === 1) {
+                        const figure = buildFigure(imgs[0], isHiddenView, isEn);
+                        p.replaceWith(figure);
+                    } else {
+                        const gallery = document.createElement("div");
+                        const cols = imgs.length >= 3 ? 3 : 2;
+                        gallery.className = `changelog-gallery changelog-gallery--${cols}`;
+                        imgs.forEach((img) => {
+                            gallery.appendChild(buildFigure(img, isHiddenView, isEn));
+                        });
+                        p.replaceWith(gallery);
+                    }
+                });
+
+                // 2. Images restantes (ex. imbriquées dans un <li> avec du texte)
+                container.querySelectorAll("img").forEach((img) => {
+                    if (img.closest(".changelog-figure")) return;
+                    const parent = img.parentNode;
+                    if (!parent) return;
+                    const placeholder = document.createComment("changelog-figure");
+                    parent.insertBefore(placeholder, img);
+                    const figure = buildFigure(img, isHiddenView, isEn);
+                    parent.replaceChild(figure, placeholder);
+                });
+            });
+        }
+
         function setup() {
             wrapChangelogCards();
             enhanceChangelogCallouts();
+            initChangelogLightbox();
+            enhanceChangelogMedia();
 
             const scrollContainer = document.getElementById("main-container") || window;
 
@@ -956,6 +1577,11 @@ const enLogs = await Promise.all(
                 document.querySelectorAll("[data-version-view]").forEach((view) => {
                     const match = view.getAttribute("data-version-view") === version;
                     view.classList.toggle("is-active", match);
+                    if (match) {
+                        view.querySelectorAll(".changelog-img-trigger img[fetchpriority='low']").forEach((img) => {
+                            img.removeAttribute("fetchpriority");
+                        });
+                    }
                 });
 
                 // Mettre à jour l'URL sans rechargement
