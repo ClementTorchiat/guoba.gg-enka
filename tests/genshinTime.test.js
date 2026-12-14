@@ -5,6 +5,7 @@ import {
     getEndgameCyclesInfo
 } from '../src/scripts/genshinTime.js';
 import { renderBossTipPill } from '../src/components/home/HomeDashboard.js';
+import { T } from '../src/scripts/i18n.js';
 
 describe('genshinTime — Stygian Onslaught upcoming countdown', () => {
     it('convertit correctement une date/heure serveur en timestamp UTC', () => {
@@ -143,5 +144,15 @@ describe('genshinTime — Stygian Onslaught upcoming countdown', () => {
         const gradIds = [...html.matchAll(/id="(stygian-react-grad-\d+)"/g)].map(m => m[1]);
         expect(gradIds).toHaveLength(2);
         expect(new Set(gradIds).size).toBe(2);
+    });
+
+    it('formate correctement le temps restant (jours + heures, heures seules, moins d\'1h)', () => {
+        expect(T.fr['home.remainingTime'](1, 13)).toBe('Reste 1j 13h');
+        expect(T.fr['home.remainingTime'](0, 13)).toBe('Reste 13h');
+        expect(T.fr['home.remainingTime'](0, 0)).toBe('Reste < 1h');
+
+        expect(T.en['home.remainingTime'](1, 13)).toBe('1d 13h left');
+        expect(T.en['home.remainingTime'](0, 13)).toBe('13h left');
+        expect(T.en['home.remainingTime'](0, 0)).toBe('< 1h left');
     });
 });

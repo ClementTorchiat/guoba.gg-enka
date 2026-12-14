@@ -1174,13 +1174,14 @@ export function renderHomeDashboardHtml(data) {
         showIfEmpty: true
     });
 
+    const isStygianEndingSoon = !cycles.stygian?.isUpcoming && !cycles.stygian?.isEnded && (cycles.stygian?.cycleDaysLeft ?? 99) < 3;
     const isAbyssEndingSoon = (cycles.abyss?.daysLeft ?? 99) < 3;
     const isTheaterEndingSoon = (cycles.theater?.daysLeft ?? 99) < 3;
 
     function renderRemainingTimeBadge(daysLeft, hoursLeft, isEndingSoon) {
         if (isEndingSoon) {
             return `
-                <span style="font-size:11px; color:var(--status-warning); display:inline-flex; align-items:center; gap:4px;">
+                <span style="font-size:11px; color:var(--status-warning); font-weight:normal; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;">
                     <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="var(--status-warning)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
                         <circle cx="12" cy="12" r="10"></circle>
                         <polyline points="12 6 12 12 16 14"></polyline>
@@ -1190,7 +1191,7 @@ export function renderHomeDashboardHtml(data) {
             `;
         }
         return `
-            <span style="font-size:11px; color:var(--text-muted); display:inline-flex; align-items:center; gap:4px;">
+            <span style="font-size:11px; color:var(--text-muted); font-weight:normal; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;">
                 ${t('home.remainingTime', daysLeft, hoursLeft)}
             </span>
         `;
@@ -1251,11 +1252,7 @@ export function renderHomeDashboardHtml(data) {
                         <span style="font-size:11px; color:var(--text-muted); font-weight:normal; white-space:nowrap;">
                             ${t('home.stygianEnded')}
                         </span>
-                    ` : `
-                        <span style="font-size:11px; color:var(--text-muted); font-weight:normal; white-space:nowrap;">
-                            ${t('home.remainingDays', cycles.stygian.cycleDaysLeft)}
-                        </span>
-                    `}
+                    ` : renderRemainingTimeBadge(cycles.stygian.cycleDaysLeft, cycles.stygian.cycleHoursLeft, isStygianEndingSoon)}
                 </div>
 
                 <!-- COMPTE À REBOURS AVANT OUVERTURE (Première semaine d'un patch) -->
