@@ -37,7 +37,7 @@ export function computeGlobalBadgeStats(playerInfo, globalPersoData, uidStr = ''
         "Sigewinne", "Yaoyao", "Charlotte", "Diona", "Jean", "Mika", "Chevreuse", "Xianyun",
         "Kuki Shinobu", "Sayu", "Dori"
     ];
-    const archonNames = ["Venti", "Zhongli", "Raiden", "Shogun Raiden", "Raiden Shogun", "Nahida", "Furina", "Mavuika"];
+    const archonNames = ["Venti", "Zhongli", "Raiden", "Shogun Raiden", "Raiden Shogun", "Nahida", "Furina", "Mavuika", "Anastasya"];
     const starterPackNames = ["Amber", "Kaeya", "Lisa"];
     let starterCount = 0;
     let hasSandrone = false;

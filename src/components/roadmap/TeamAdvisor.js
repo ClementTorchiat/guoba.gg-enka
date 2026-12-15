@@ -498,11 +498,11 @@ export function renderTeamAdvisor(characters, focusCharNom = null) {
         const dpsIconPath = dps.image ? dps.image.replace('Side_', '') : `https://enka.network/ui/UI_AvatarIcon_${dps.nom}.png`;
 
         const isFocusTeam = focusCharNom && build.containsFocus && index === 0;
-        const cardBg = isFocusTeam ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)';
-        const cardBorder = isFocusTeam ? '1px solid rgba(59,130,246,0.4)' : '1px solid rgba(255,255,255,0)';
+        const cardBg = isFocusTeam ? 'var(--focus-bg)' : 'var(--bg-panel)';
+        const cardBorder = isFocusTeam ? '1px solid var(--focus-border)' : '1px solid rgba(255,255,255,0)';
 
         return `
-                        <div class="ob-grid-card" style="padding:16px; display:flex; flex-direction:column; gap:16px; background:${cardBg}; border-radius:10px; border: ${cardBorder}; position:relative;">
+                        <div class="ob-grid-card${isFocusTeam ? ' roadmap-focus-active' : ''}" style="padding:16px; display:flex; flex-direction:column; gap:16px; background:${cardBg}; border-radius:10px; border: ${cardBorder}; position:relative;">
                             <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                                 <div style="display:flex; align-items:center; gap:8px;">
                                     <span style="font-size:14px; font-weight:normal; color:var(--text-primary);">

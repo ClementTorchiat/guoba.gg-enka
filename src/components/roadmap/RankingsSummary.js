@@ -93,10 +93,10 @@ export function renderRankingsSummary(characters, focusCharNom = null) {
 
         const isFocus = focusCharNom && c.nom === focusCharNom;
         const modernBorderColor = `oklch(from ${charColor} 0.78 calc(c * 1.2) h / 0.4)`;
-        const cardBorder = isFocus ? 'border: 1px solid #60a5fa;' : `border: 1px solid var(--char-card-border, ${modernBorderColor});`;
-        const cardShadow = isFocus ? 'box-shadow: 0 0 10px rgba(96, 165, 250, 0.5);' : '';
-        const imgBorder = isFocus ? '1px solid #60a5fa' : 'none';
-        const nameColor = isFocus ? '#60a5fa' : 'var(--text-primary)';
+        const cardBorder = isFocus ? 'border: 1px solid var(--focus-accent);' : `border: 1px solid var(--char-card-border, ${modernBorderColor});`;
+        const cardShadow = isFocus ? 'box-shadow: 0 0 10px var(--focus-glow);' : '';
+        const imgBorder = isFocus ? '1px solid var(--focus-accent)' : 'none';
+        const nameColor = isFocus ? 'var(--focus-text)' : 'var(--text-primary)';
         const cardTitle = t('roadmap.rankings.cardTooltip', c.nom);
 
         return `

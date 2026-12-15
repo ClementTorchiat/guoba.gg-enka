@@ -370,7 +370,7 @@ export function renderGlobalSwapAdvisorInner(characters, focusCharNom = null, fi
                                     </div>
                                     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
                                         ${swap.isFocusGain ? `
-                                            <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:rgba(59,130,246,0.2); color:#60a5fa; border:none; white-space:nowrap;">
+                                            <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:var(--focus-bg-pill); color:var(--focus-text); border:none; white-space:nowrap;">
                                                 ${t('roadmap.swaps.focusGain', focusCharNom)}
                                             </span>
                                         ` : ''}
@@ -392,7 +392,7 @@ export function renderGlobalSwapAdvisorInner(characters, focusCharNom = null, fi
                                              style="display:flex; align-items:center; gap:8px; min-width:0; cursor:pointer;">
                                             <img src="${swap.charA.image}" alt="${swap.charA.nom}" style="width:38px; height:38px; border-radius:6px; object-fit:cover; flex-shrink:0; background:var(--bg-panel); pointer-events:none;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                             <div style="min-width:0; overflow:hidden; pointer-events:none;">
-                                                <div style="font-size:13px; font-weight:normal; color:${swap.charA.isFocus ? '#60a5fa' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                                <div style="font-size:13px; font-weight:normal; color:${swap.charA.isFocus ? 'var(--focus-text)' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                                     ${swap.charA.nom}
                                                 </div>
                                                 <div style="font-size:11px; font-weight:normal; color:${swap.charA.delta >= 0 ? 'var(--status-success)' : 'var(--status-danger)'}; white-space:nowrap;">
@@ -420,7 +420,7 @@ export function renderGlobalSwapAdvisorInner(characters, focusCharNom = null, fi
                                              title="${t('roadmap.rankings.cardTooltip', swap.charB.nom).replace(/"/g, '&quot;')}"
                                              style="display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:0; text-align:right; cursor:pointer;">
                                             <div style="min-width:0; overflow:hidden; pointer-events:none;">
-                                                <div style="font-size:13px; font-weight:normal; color:${swap.charB.isFocus ? '#60a5fa' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                                <div style="font-size:13px; font-weight:normal; color:${swap.charB.isFocus ? 'var(--focus-text)' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                                     ${swap.charB.nom}
                                                 </div>
                                                 <div style="font-size:11px; font-weight:normal; color:${swap.charB.delta >= 0 ? 'var(--status-success)' : 'var(--status-danger)'}; white-space:nowrap;">

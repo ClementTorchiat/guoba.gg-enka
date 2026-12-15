@@ -185,7 +185,7 @@ export function renderStrongboxAdvisorInner(
         const nonVitrine = showAllChars ? getNonVitrineCharactersForSet(rec.setKey, characters) : [];
 
         return `
-                            <div style="background:${rec.isFocusTarget ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${rec.isFocusTarget ? '1px solid rgba(59,130,246,0.4)' : 'none'}; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px; position:relative; flex-grow: 1;">
+                            <div${rec.isFocusTarget ? ' class="roadmap-focus-active"' : ''} style="background:${rec.isFocusTarget ? 'var(--focus-bg)' : 'var(--bg-panel)'}; border:${rec.isFocusTarget ? '1px solid var(--focus-border)' : 'none'}; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px; position:relative; flex-grow: 1;">
                                 <div style="display:flex; justify-content:space-between; align-items:center;">
                                     ${(() => {
             const setAttrs = getArtifactTooltipAttrs(extractRelicSetId(rec.icon), 'EQUIP_BRACER', null, 5);
@@ -198,7 +198,7 @@ export function renderStrongboxAdvisorInner(
         })()}
                                     <div style="display:flex; align-items:center; gap:4px;">
                                         ${rec.isFocusTarget ? `
-                                            <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:rgba(59,130,246,0.2); color:#60a5fa; border:none; white-space:nowrap;">
+                                            <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:var(--focus-bg-pill); color:var(--focus-text); border:none; white-space:nowrap;">
                                                 ${t('roadmap.focus.strongboxPriority')}
                                             </span>
                                         ` : ''}
@@ -221,12 +221,12 @@ export function renderStrongboxAdvisorInner(
                                                  data-char-nom="${c.nom.replace(/"/g, '&quot;')}"
                                                  role="button"
                                                  tabindex="0"
-                                                 style="display:flex; align-items:center; gap:5px; background:${c.isFocus ? 'rgba(59,130,246,0.15)' : 'var(--shadow-subtle)'}; padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
+                                                 style="display:flex; align-items:center; gap:5px; background:${c.isFocus ? 'var(--focus-bg-soft)' : 'var(--shadow-subtle)'}; padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid var(--focus-accent)' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
                                                  onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.nom.replace(/'/g, "\\'")}', '${rec.setKey}')"
                                                  onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                 <img src="${c.image}" alt="${c.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                                 <div style="display:flex; flex-direction:column; line-height:1.15;">
-                                                    <span style="font-size:11px; color:${c.isFocus ? '#93c5fd' : 'var(--text-primary)'}; font-weight:normal;">${c.nom}</span>
+                                                    <span style="font-size:11px; color:${c.isFocus ? 'var(--focus-text)' : 'var(--text-primary)'}; font-weight:normal;">${c.nom}</span>
                                                     <span style="font-size:9px; color:${c.need?.status === 'optimized' ? 'var(--status-success)' : (c.need?.status === 'incomplete' ? 'var(--status-info)' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
                                                 </div>
                                             </div>

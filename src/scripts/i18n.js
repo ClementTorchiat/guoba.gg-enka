@@ -10,6 +10,25 @@ if (typeof window !== 'undefined') {
     window.GUOBA_LANG = LANG;
 }
 
+// Icônes natives du site (Bluvitae / Genshin) partagées pour l'onboarding FR & EN
+const OB_ICONS = {
+    score: `<img src="/assets/simulator/icons/icon_score_white.webp" alt="" width="18" height="18">`,
+    dice: `<img src="/assets/badges/badge_casino.svg" alt="" width="18" height="18">`,
+    critRate: `<img src="/assets/simulator/icons/icon_crit_rate.webp" alt="" width="16" height="16">`,
+    artifact: `<img src="/assets/simulator/icons/icon_empty_slot.svg" alt="" width="18" height="18">`,
+    sword: `<img src="/assets/simulator/icons/icon_sword.webp" alt="" width="17" height="17">`,
+    starTip: `<svg viewBox="0 0 365 365" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M57.3418 2.53686C58.6712 -0.845623 63.458 -0.845618 64.7874 2.53687L79.6123 40.2572C80.0188 41.2917 80.8375 42.1103 81.8719 42.5169L119.592 57.3418C122.975 58.6712 122.975 63.458 119.592 64.7874L81.8719 79.6123C80.8375 80.0188 80.0188 80.8375 79.6123 81.8719L64.7874 119.592C63.458 122.975 58.6712 122.975 57.3418 119.592L42.5169 81.8719C42.1103 80.8375 41.2917 80.0188 40.2572 79.6123L2.53686 64.7874C-0.845623 63.458 -0.845618 58.6712 2.53687 57.3418L40.2572 42.5169C41.2917 42.1103 42.1103 41.2917 42.5169 40.2572L57.3418 2.53686Z" fill="currentColor"></path><path d="M185.633 24.0344C188.06 18.3853 196.069 18.3853 198.496 24.0344L245.957 134.503C246.665 136.151 247.978 137.464 249.626 138.172L360.095 185.633C365.744 188.06 365.744 196.069 360.095 198.496L249.626 245.957C247.978 246.665 246.665 247.978 245.957 249.626L198.496 360.095C196.069 365.744 188.06 365.744 185.633 360.095L138.172 249.626C137.464 247.978 136.151 246.665 134.503 245.957L24.0344 198.496C18.3853 196.069 18.3853 188.06 24.0344 185.633L134.503 138.172C136.151 137.464 137.464 136.151 138.172 134.503L185.633 24.0344Z" fill="currentColor"></path></svg>`,
+    secOverview: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 754.56 635.09" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M152.14,280.13c-45.74-14.28-136.26-1.61-146.52-.11-3.56,.51-6.01,3.71-5.57,7.27,12.14,99.94,68.85,320.92,71.26,330.28,.63,2.46,2.66,4.36,5.16,4.83,13.37,2.51,27.14,3.35,39.61,3.35,21.67,0,39.4-2.54,44.21-3.3,3.24-.51,5.62-3.38,5.53-6.67l-9.07-329.54c-.08-2.82-1.93-5.27-4.61-6.11Z"/><path d="M488.13,401.94c-12.4-1.82-29-4.27-33.88-6.82,1.17-1.49,4.93-3.63,13.95-5.28,10.92-2,25.76-2.67,40.1-3.33,13.81-.63,26.86-1.22,36.89-2.92,18.83-3.19,35.46-33.57,32.35-59.1-5.24-43.06-56.32-43.96-78.05-42.34-80.25,5.97-148.87,3.48-182.59,1.46,75.26-40.96,85.34-108.22,85.34-163.28,0-27.93-13.12-54.71-36.01-73.47-14.99-12.28-32.07-19.14-42.51-17.05-15.94,3.19-15.86,22.85-15.75,50.05,.06,14.32,.12,30.55-1.81,48.27-6.65,60.81-119.62,142.3-124.43,145.74-1.72,1.23-2.72,3.15-2.74,5.26-.1,10.25-2.33,251.52,.01,300.8,2.48,52.06,63.99,53.27,118.26,54.34,3.96,.08,7.9,.16,11.81,.25,16.02,.39,30.52,.57,43.69,.57,103.31,0,123.21-11.31,127.96-22.76,5.82-14.02-6.58-25.37-14.79-32.89-1.72-1.57-3.87-3.54-5.24-5.05,1.39-.4,3.69-.88,7.41-1.28,27.88-3.04,48.73-12.29,58.71-26.06,5.97-8.24,7.89-17.69,5.7-28.09-3.43-16.28-25.07-18.72-42.47-20.67-6.32-.71-12.86-1.45-15.25-2.67-2.02-1.03-3.14-2.91-2.98-3.53,.02-.06,2.74-6.03,29.12-5.29,29.07,.81,44.26-8.82,51.87-17.05,8.52-9.21,12.42-21.88,10.97-35.66-2.25-21.35-41.26-27.09-75.67-32.15Z"/><path d="M667.93,99.97c-11.92-3.68-21.92-6.5-30.45-8.96-20.22-5.8-31.34-8.96-36.1-13.72-4.76-4.76-7.92-15.88-13.72-36.1-2.45-8.48-5.33-18.52-8.96-30.45-1.98-6.41-7.87-10.75-14.56-10.75s-12.58,4.38-14.56,10.75c-3.68,11.92-6.5,21.92-8.96,30.45-5.8,20.22-8.96,31.34-13.72,36.1-4.76,4.76-15.88,7.92-36.1,13.72-8.48,2.4-18.52,5.28-30.45,8.96-6.41,1.98-10.75,7.87-10.75,14.56s4.34,12.58,10.75,14.56c11.92,3.68,21.92,6.55,30.45,8.96,20.22,5.8,31.34,8.96,36.1,13.72,4.76,4.76,7.92,15.88,13.72,36.1,2.45,8.48,5.28,18.52,8.96,30.45,1.98,6.36,7.87,10.75,14.56,10.75h0c6.69,0,12.58-4.34,14.56-10.75,3.68-11.92,6.55-21.92,8.96-30.4,5.8-20.22,9-31.34,13.72-36.1s15.88-7.92,36.1-13.72c8.48-2.45,18.52-5.33,30.45-8.96,6.41-1.98,10.75-7.87,10.75-14.56s-4.38-12.58-10.75-14.56v-.05Z"/><path d="M747.44,466.99c-7.9-2.44-14.52-4.31-20.17-5.93-13.4-3.84-20.77-5.93-23.92-9.09-3.15-3.15-5.25-10.52-9.09-23.92-1.62-5.62-3.53-12.27-5.93-20.17-1.31-4.25-5.21-7.12-9.65-7.12s-8.34,2.9-9.65,7.12c-2.44,7.9-4.31,14.52-5.93,20.17-3.84,13.4-5.93,20.77-9.09,23.92-3.15,3.15-10.52,5.25-23.92,9.09-5.62,1.59-12.27,3.5-20.17,5.93-4.25,1.31-7.12,5.21-7.12,9.65s2.87,8.34,7.12,9.65c7.9,2.44,14.52,4.34,20.17,5.93,13.4,3.84,20.77,5.93,23.92,9.09,3.15,3.15,5.25,10.52,9.09,23.92,1.62,5.62,3.5,12.27,5.93,20.17,1.31,4.22,5.21,7.12,9.65,7.12h0c4.43,0,8.34-2.87,9.65-7.12,2.44-7.9,4.34-14.52,5.93-20.14,3.84-13.4,5.96-20.77,9.09-23.92,3.12-3.15,10.52-5.25,23.92-9.09,5.62-1.62,12.27-3.53,20.17-5.93,4.25-1.31,7.12-5.21,7.12-9.65s-2.9-8.34-7.12-9.65v-.03Z"/></svg>`,
+    secAnalysis: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 749.25 721.43" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M743.17,42.66c-7.94-29.87-21.11-39.99-25.59-42.66H171.87c10.13,33.12,26.62,115.66-5.37,242.29-16.64,65.87-32.06,97.84-44.45,123.53-17.95,37.23-31.08,64.44-36.55,176.91,6.76,.91,13.9,1.97,21.46,3.09,40.26,5.98,95.4,14.17,167.05,9.63,37.38-2.37,73.01-5.1,107.47-7.75,80.43-6.17,144.07-11.06,188.15-8.64,27.61,1.52,47.55,5.89,59.12,14.62,39.6,29.85,33.77,58.95,29.91,78.21-.26,1.3-.52,2.58-.75,3.83-1.11,5.86-6.24,10.11-12.19,10.11l-95.41-.76c.34,1.76,.74,3.5,1.22,5.24,7.28,26.9,30.02,51.44,54.79,58.36,13.17,3.68,32.57,3.87,50.82-15.64,7.21-12.99,9.83-36.14,11.46-66.23,.3-5.45,.56-11.13,.81-17.02,.22-5.17,.43-10.5,.65-15.99,2.92-73.49,7.34-184.54,48.54-323.83,20.42-69.05,41.26-164.53,24.56-227.32Zm-516.67,7.4c1.33-1.21,3.06-1.88,4.86-1.88h129.05c5.5,0,10.53,3.44,12.52,8.57,2.15,5.55,.39,11.83-4.6,16.39-1.33,1.21-3.06,1.88-4.86,1.88H234.42c-5.5,0-10.53-3.44-12.52-8.57-2.15-5.55-.39-11.83,4.6-16.39Zm55.36,158.86c-1.33,1.21-3.06,1.88-4.86,1.88h-39.54c-5.5,0-10.53-3.44-12.52-8.57-2.15-5.55-.39-11.83,4.6-16.39,1.33-1.21,3.06-1.88,4.86-1.88h39.54c5.5,0,10.53,3.44,12.52,8.57,2.15,5.55,.39,11.83-4.6,16.39Zm89.52-67.89c-1.33,1.21-3.06,1.88-4.86,1.88H237.47c-5.5,0-10.53-3.44-12.52-8.57-2.15-5.55-.39-11.83,4.6-16.39,1.33-1.21,3.06-1.88,4.86-1.88h129.05c5.5,0,10.53,3.44,12.52,8.57,2.15,5.55,.39,11.83-4.6,16.39Zm143.32-.71c-1.34,1.65-3.31,2.6-5.41,2.6h-95.3c-4.25,0-8.15-2.63-10.17-6.87-2.6-5.46-1.62-12.28,2.5-17.37,1.34-1.65,3.31-2.6,5.41-2.6h95.3c4.25,0,8.15,2.63,10.17,6.87,2.6,5.46,1.62,12.28-2.5,17.37Z"/><path d="M527.21,649.43c-.19-.99-.33-1.98-.48-2.96-.8-5.09-1.14-10.18-1.03-15.27,.43-20.33,7.99-40.55,22.37-59.33,2.7-3.52,5.45-6.75,8.14-9.67-3.49-.07-7.1-.11-10.82-.11-43.62-.03-101.93,4.44-162.11,9.06-34.53,2.65-70.24,5.39-107.78,7.77-15.63,.99-30.47,1.39-44.57,1.36-52.73-.11-94.83-6.36-127.43-11.2-58.51-8.69-79.45-10.43-93.2,14.53-16.55,30.03-9.54,58.76-3.89,73.21,9.61,24.58,26.4,39.91,37.93,43.75,9.9,3.3,64.49-.1,117.28-3.39,57.26-3.56,126.26-7.86,188.79-7.86,50.41,0,96.61,2.79,129.11,11,46.57,11.76,76.33,18.77,98.1,21.11-24.99-15.3-44.79-42.66-50.41-72.01Z"/><path d="M614.61,572.46c-5.11-3.85-14.12-6.46-26.19-8.1-7.79,6.06-32.71,27.48-38.18,57.2l86.36,.69c2.86-15.61,3.12-30.86-21.99-49.79Z"/></svg>`,
+    secPlan: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 827 754" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M516.366 94.2002C543.104 89.196 578.89 86.7057 623.411 87.0322V261.93C623.411 263.163 623.574 265.105 624.502 267.271C627.3 273.775 633.434 277.869 640.271 277.869C644.517 277.869 648.684 276.26 651.859 273.259L687.471 239.613L725.277 265.187C734.135 271.179 746.365 267.604 750.573 257.258C751.502 254.904 751.602 253.058 751.602 252.09V93.834C768.961 95.2766 785.817 96.6407 796.852 97.6162V608.779H494.302C483.963 608.779 473.685 613.928 466.071 618.668V115C468.757 111.59 473.751 107.719 482.235 103.968C490.777 100.191 502.094 96.8713 516.366 94.2002Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M241.396 87.1367C290.199 86.3788 329.067 88.8567 357.618 94.2002C371.89 96.8713 383.207 100.191 391.749 103.968C400.234 107.719 405.227 111.59 407.913 115V618.668C400.3 613.928 390.022 608.779 379.683 608.779H88.1328V97.4033C99.1881 96.1598 115.98 94.3944 136.295 92.668L237.966 87.1943L241.396 87.1367ZM255.372 128.07C252.915 121.31 243.355 121.31 240.897 128.07L213.95 202.208C213.172 204.35 211.484 206.037 209.343 206.815L135.205 233.762C128.445 236.219 128.445 245.78 135.205 248.237L209.343 275.185C211.484 275.963 213.172 277.65 213.95 279.792L240.897 353.93C243.355 360.69 252.915 360.69 255.372 353.93L282.319 279.792C283.098 277.65 284.785 275.963 286.927 275.185L361.064 248.237C367.825 245.78 367.825 236.219 361.064 233.762L286.927 206.815C284.785 206.037 283.098 204.35 282.319 202.208L255.372 128.07Z"/><path d="M476.133 674.5C462.933 684.5 444.633 686.667 437.133 686.5C429.643 686.668 411.369 684.501 398.187 674.501C388.7 667.304 395.191 666.501 376.717 666.501C358.242 666.501 130.559 669.001 114.581 667.001C110.087 666.439 95.1078 651.001 87.6183 644.501C82.2036 639.802 78.8278 636.927 77.4908 635.801C77.2639 635.61 77.1328 635.33 77.1328 635.033V630.501C77.1328 629.949 77.5805 629.501 78.1328 629.501H376.891C378.435 629.501 379.981 629.63 381.469 630.046C389.538 632.299 406.168 639.717 423.152 656.001C424.65 657.437 428.645 657.001 428.645 647.501V113.5C429.477 113 432.339 112 437.133 112C441.933 112 444.799 113 445.633 113.5V647.5C445.633 657 449.633 657.436 451.133 656C468.145 639.712 484.802 632.295 492.88 630.043C494.366 629.629 495.91 629.5 497.452 629.5H796.633C797.185 629.5 797.633 629.948 797.633 630.5V635.032C797.633 635.328 797.501 635.609 797.274 635.8C795.935 636.926 792.555 639.801 787.133 644.5C779.633 651 764.633 666.438 760.133 667C744.133 669 516.133 666.5 497.633 666.5C479.133 666.5 485.633 667.303 476.133 674.5Z"/></svg>`,
+    secIdeal: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 719" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M405.85 503.18C405.69 502.99 405.34 502.66 404.77 502.62L318.72 496.92C314.18 496.62 309.92 494.07 308.01 489.94C305.97 485.52 306.75 480.45 309.97 476.87L522.79 239.9C523.01 239.66 523.13 239.34 523.13 239.02V44.99C523.13 20.14 502.99 0 478.14 0H44.99C20.14 0 0 20.14 0 44.99V653.06C0 677.91 20.14 698.05 44.99 698.05H305.24C305.61 698.05 305.95 697.91 306.2 697.64C338.85 662.84 395.97 590.83 406.17 504.19C406.22 503.73 406.03 503.38 405.85 503.17V503.18ZM280.15 438.88C277.64 447.04 270.11 452.61 261.57 452.61C253.04 452.61 245.5 447.04 243 438.88C238.33 423.68 234.67 410.88 231.57 400.02C224.19 374.21 220.12 359.98 214.05 353.92C207.99 347.85 193.76 343.78 167.93 336.39C157.07 333.28 144.27 329.62 129.06 324.94C120.9 322.43 115.33 314.9 115.33 306.36C115.33 297.82 120.9 290.29 129.06 287.78C144.27 283.11 157.08 279.44 167.93 276.35C193.76 268.96 207.98 264.9 214.04 258.84C220.1 252.77 224.17 238.55 231.55 212.72C234.65 201.87 238.31 189.06 242.98 173.85C245.49 165.69 253.02 160.12 261.56 160.12C270.1 160.12 277.63 165.69 280.14 173.85C284.81 189.05 288.48 201.86 291.59 212.72C298.99 238.55 303.06 252.78 309.12 258.84C315.18 264.9 329.4 268.97 355.21 276.35C366.07 279.46 378.87 283.11 394.08 287.78C402.23 290.29 407.81 297.82 407.81 306.36C407.81 314.9 402.24 322.43 394.08 324.94C378.88 329.62 366.08 333.28 355.22 336.39C329.41 343.79 315.18 347.85 309.12 353.92C303.06 359.99 298.98 374.21 291.59 400.03C288.48 410.88 284.82 423.68 280.14 438.88H280.15Z"/><path d="M668.757 476.087L644.437 474.474L643.637 474.433C629.316 473.847 615.332 480.928 607.608 493.807C599.136 507.93 566.822 558.704 514.948 605.574L510.002 609.968C508.284 611.471 506.63 612.907 505.007 614.291C474.763 640.044 444.268 658.982 413.725 671.5C408.031 673.799 403.775 675.39 399.513 676.862L384.174 681.636C378.393 683.23 372.597 684.602 366.789 685.757C399.265 643.339 435.941 581.225 444.478 508.714C445.753 497.773 442.503 486.941 435.51 478.529C428.525 470.126 418.334 464.877 407.349 464.143L375.169 462.011L544.394 273.579L668.757 476.087Z"/></svg>`,
+    secReroll: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 182 171" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M13.0645 1.08594C23.3112 1.84257 29.7244 6.67809 33.6514 11.5215C37.2843 16.0024 38.7966 20.5009 39.1836 21.8076L40.9121 28.5283L42.8799 28.3301L43.21 21.7598C43.2204 21.5271 43.339 19.0575 43.2441 15.9238C43.1672 13.3828 42.9482 10.3437 42.3955 7.69531C46.6228 8.93647 54.0464 11.3693 61.0088 14.9092C65.0046 16.9408 68.8092 19.3177 71.7646 22.0146C74.7256 24.7168 76.7615 27.6732 77.3682 30.8574L78.7676 38.1934L81.9287 29.1182C85.7723 32.3671 93.9013 40.8642 96.4238 56.291L96.7783 59.0098L98.7217 59.1992C99.2843 57.4711 99.9174 55.4264 100.408 53.625L100.955 51.4297C102.731 53.3484 105.099 56.2924 107.618 59.6094C110.739 63.719 114.038 68.3291 116.631 72.0908C115.723 76.1862 114.917 80.8624 114.626 85.4873C112.677 84.6836 109.724 83.3589 106.271 81.4678C105.651 78.2197 103.091 76.1876 100.501 74.9414C97.9073 73.6937 95.0668 73.1216 93.4268 72.8721L89.9336 70.0088C88.6877 68.7667 87.0647 67.3076 85.1562 65.6924C75.1109 57.3026 59.8493 46.2576 46.9131 37.1494L23.3105 20.8311L22.1455 22.4561L88.3945 72.793L90.5068 75.709C90.6837 77.2338 91.124 79.7677 92.207 82.1768C93.302 84.6124 95.1208 87.058 98.1123 88.0684C99.1693 90.1136 100.086 92.1465 100.693 93.9844C94.8014 94.2342 79.9421 95.098 70.8896 97.666C66.0998 95.3933 60.4951 91.5634 56.5264 88.6699L52.9023 85.9453L53.9717 85.2881L51.6494 84.7188C46.1424 83.3681 42.4466 80.6943 40.1006 78.2803C42.4668 78.7969 46.7817 79.206 48.6934 78.5098C50.4506 77.8696 51.745 76.6799 52.4785 74.9883C53.3563 72.9643 52.8298 71.3891 52.1621 70.4385C51.1464 68.9784 49.238 68.147 47.3037 67.6416C46.0379 67.3109 44.6611 67.0957 43.3135 66.958C44.0461 66.0672 44.55 65.1531 44.8916 64.3672L45.6816 61.4668L44.7344 59.4727C37.5009 44.6303 30.455 37.6423 23.918 34.6943C17.1505 31.6427 11.1345 33.0259 6.58984 34.0547L5.27734 34.3535C2.96484 34.5869 1.7476 34.3424 1.49219 34.0596C1.03223 33.3471 1.00822 32.3089 1.01367 32.0957C2.96643 32.7526 4.71506 32.8782 6.25098 32.3193C8.83968 31.3803 9.87334 28.867 10.626 27.1328C11.5166 25.3076 12.0731 24.5994 12.2754 24.5176C13.605 23.9825 14.7654 24.2262 15.6416 24.6357C16.5328 25.0524 17.0807 25.6232 17.0811 25.623L21.834 30.6963L20.5127 23.8896C18.7687 14.9001 15.06 5.66786 13.0645 1.08594Z"/><path d="M99.373 82.1074C103.56 84.6025 111.827 88.7475 114.523 89.7998L114.596 91.7939C113.367 91.7115 112.419 91.6904 110.504 91.6904L108.742 91.751L108.519 95.1602C108.601 97.774 108.767 99.5311 109.254 101.528C110.278 105.73 112.364 108.861 115.453 110.578L113.312 114.119C111.592 114.356 107.983 114.751 103.93 114.594C99.4869 114.421 94.677 113.591 91.2139 111.316C84.4852 106.765 76.8635 103.469 71.9883 101.552C79.6403 99.7328 86.863 98.9669 92.7764 98.5176L105.672 97.8799L105.23 95.5723C104.682 92.6329 103.185 89.1775 99.373 82.1074Z"/><path d="M155.28 147.46C155.66 149.51 156.17 153.52 155.26 156.87C159.4 158.66 174.15 165.22 181.79 170.59L165.88 153.45C165.88 153.45 175.33 162.34 180.65 168.34C177.05 161.16 171.97 150.75 170.97 147.12C169.59 146.64 165.92 145.23 163.22 143.09L163.85 148.16L155.27 147.45Z"/><path d="M133.961 116.355C134.608 116.406 135.361 116.42 136.195 116.366C137.179 118.439 138.841 120.557 140.789 122.584C145.56 127.063 152.852 132.731 159.427 136.851L160.426 144.873L151.397 144.134C150.876 141.943 149.72 139.626 148.265 137.359C144.571 132.255 138.709 125.689 132.855 120.414C133.375 119.176 133.744 117.822 133.961 116.355Z"/><path d="M124.345 72.1318C125.297 74.008 126.342 76.0804 127.654 78.7617C129.411 82.3391 130.264 86.737 130.642 90.7021C130.918 93.6017 130.931 96.1884 130.889 97.918L128.928 98.5713C128.492 97.7498 127.905 96.8727 127.115 96.0098C126.012 94.7996 124.698 93.849 123.253 93.0762L121.243 92.1572L119.51 89.0684V88.415C119.616 85.6637 119.703 84.4163 119.838 83.1875C120.232 79.4 121.737 72.2637 122.623 68.6982Z"/><path d="M112.544 95.6582C115.801 95.9209 121.443 97.7607 122.668 98.627C124.812 101.488 125.191 102.895 125.191 102.895L125.372 106.22L128.218 104.496C131.494 102.938 134.312 102.347 137.934 102.738C141.242 103.771 143.552 106.477 144.676 108.081C142.476 110.319 140.251 111.426 138.336 111.953L136.054 112.354L130.298 111.324L130.181 113.919C130.114 115.511 129.85 116.907 129.433 118.14C128.418 120.28 126.498 122.419 124.718 123.795C122.484 124.39 118.768 124.753 116.309 124.552C115.525 121.45 115.805 118.895 116.47 116.884L117.843 114.029L123.608 108.725L119.408 107.784C116.282 107.092 114.558 104.769 113.601 102.064C112.785 99.7601 112.577 97.2943 112.544 95.6582Z"/></svg>`,
+    roadmap: `<svg width="17" height="17" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.2465 5.26137C12.4541 4.49144 13.5462 4.49138 13.7536 5.26137L15.119 10.3301C15.1913 10.5987 15.4008 10.8089 15.6694 10.8812L20.7388 12.2458C21.5088 12.4532 21.5087 13.5461 20.7388 13.7536L15.6694 15.119C15.4009 15.1913 15.1914 15.401 15.119 15.6694L13.7536 20.7388C13.5462 21.5089 12.454 21.5088 12.2465 20.7388L10.8812 15.6694C10.8089 15.401 10.5991 15.1914 10.3308 15.119L5.26137 13.7536C4.49115 13.5463 4.49115 12.4532 5.26137 12.2458L10.3308 10.8812C10.5992 10.8087 10.8089 10.5985 10.8812 10.3301L12.2465 5.26137ZM12.9997 11.0482C11.9222 11.0483 11.0484 11.9222 11.0482 12.9997C11.0482 14.0774 11.922 14.9511 12.9997 14.9513C14.0774 14.9512 14.9513 14.0775 14.9513 12.9997C14.951 11.9221 14.0773 11.0483 12.9997 11.0482Z" fill="currentColor"></path><path d="M7.98592 16.4469C8.09727 16.1969 8.42502 16.1359 8.61864 16.3295L9.7263 17.4379C9.92001 17.6317 9.85927 17.9595 9.6089 18.0707L7.61543 18.9557C7.28894 19.1007 6.9553 18.7677 7.1001 18.4412L7.98592 16.4469Z" fill="currentColor"></path><path d="M17.4372 16.3295C17.6308 16.1359 17.9586 16.1969 18.0699 16.4469L18.9557 18.4412C19.1005 18.7677 18.7669 19.1007 18.4404 18.9557L16.4469 18.0707C16.1966 17.9595 16.1358 17.6317 16.3295 17.4379L17.4372 16.3295Z" fill="currentColor"></path><path d="M7.1001 7.61543C6.95505 7.28886 7.28886 6.95505 7.61543 7.1001L9.6089 7.98515C9.85927 8.09635 9.92001 8.42417 9.7263 8.61788L8.61864 9.7263C8.42498 9.91996 8.0972 9.85911 7.98592 9.6089L7.1001 7.61543Z" fill="currentColor"></path><path d="M18.4404 7.1001C18.767 6.95505 19.1008 7.28886 18.9557 7.61543L18.0699 9.6089C17.9586 9.85911 17.6309 9.91996 17.4372 9.7263L16.3295 8.61788C16.1358 8.42417 16.1966 8.09635 16.4469 7.98515L18.4404 7.1001Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M12.2465 0.577666C12.4539 -0.192555 13.5463 -0.192555 13.7536 0.577666L14.0631 1.7303C19.4653 2.23329 23.7639 6.53302 24.2684 11.9347L25.4225 12.2465C26.1925 12.4541 26.1925 13.5462 25.4225 13.7536L24.2691 14.0639C23.7656 19.4665 19.4659 23.7652 14.0631 24.2684L13.7536 25.4225C13.5462 26.1925 12.4541 26.1925 12.2465 25.4225L11.9355 24.2684C6.18375 23.7316 1.68161 18.8925 1.68151 13.0005C1.68151 7.08181 6.22427 2.22439 12.0133 1.7242L12.2465 0.577666ZM13.0005 3.24274C7.61143 3.24274 3.24274 7.61143 3.24274 13.0005C3.24285 18.3894 7.61149 22.7582 13.0005 22.7582C18.3895 22.7582 22.7581 18.3894 22.7582 13.0005C22.7582 7.61143 18.3895 3.24274 13.0005 3.24274Z" fill="currentColor"></path><path d="M1.72954 11.9363C1.69691 12.2863 1.67999 12.6411 1.67998 12.9997C1.67999 13.3582 1.69693 13.7132 1.72954 14.0631L0.577666 13.7536C-0.192555 13.5463 -0.192555 12.4539 0.577666 12.2465L1.72954 11.9363Z" fill="currentColor"></path></svg>`,
+    leaderboards: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 469.11 402.49" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M313.04,77.24c-9.19-2.82-16.78-4.99-23.47-6.91-17.32-4.95-26.01-7.44-30.94-12.37-4.93-4.93-7.42-13.62-12.38-30.95-1.92-6.69-4.09-14.28-6.92-23.48C238.69,1.43,236.75,0,234.55,0s-4.13,1.43-4.78,3.53c-2.82,9.2-4.99,16.78-6.91,23.48-4.95,17.33-7.44,26.02-12.37,30.95-4.93,4.93-13.62,7.41-30.95,12.37-6.69,1.91-14.28,4.08-23.48,6.91-2.1,.64-3.53,2.58-3.53,4.78s1.43,4.14,3.53,4.78c9.2,2.83,16.78,5,23.48,6.92,17.33,4.96,26.02,7.45,30.95,12.38,4.93,4.93,7.41,13.62,12.37,30.94,1.91,6.69,4.08,14.28,6.91,23.47,.65,2.1,2.58,3.53,4.78,3.53h0c2.19,0,4.13-1.43,4.78-3.53,2.83-9.19,5-16.78,6.92-23.47,4.96-17.32,7.45-26.01,12.38-30.94s13.62-7.42,30.94-12.38c6.69-1.92,14.28-4.09,23.47-6.92,2.1-.65,3.53-2.58,3.53-4.78s-1.43-4.13-3.53-4.78Z"></path><g><path d="M130.16,309.05v-48.67c0-7.98-6.47-14.45-14.45-14.45H14.51c-7.98,0-14.45,6.47-14.45,14.45v40.73c0,2.18,0,4.37,0,6.55v21.82c-.03,9.41-.1,18.82,0,28.23v30.23c0,7.98,6.47,14.45,14.45,14.45H53.55c7.58,.13,15.16,.13,22.73,0h39.42c7.98,0,14.45-6.47,14.45-14.45v-48.7c.07-10.06,.07-20.13,0-30.19Z"></path><path d="M469.03,345.63v-33.14c0-7.98-6.47-14.45-14.45-14.45h-101.2c-7.98,0-14.45,6.47-14.45,14.45v23.63c-.03,.61-.05,1.22-.05,1.83-.03,8.25-.1,16.51,.02,24.76,0,.28,.02,.55,.03,.83v24.4c0,7.98,6.47,14.45,14.45,14.45h101.2c7.98,0,14.45-6.47,14.45-14.45v-31.75c.12-3.51,.12-7.04,0-10.55Z"></path><path d="M285.14,193.8h-101.2c-7.98,0-14.45,6.47-14.45,14.45v24.8c0,.17-.01,.33-.01,.5-.05,21.28-.01,42.57,0,63.85,0,16.45-.1,32.91-.05,49.36,.01,3.59,.04,7.19,.07,10.78v30.29c0,7.98,6.47,14.45,14.45,14.45h33.68c11.11,.27,22.23,.27,33.34,0h34.18c7.98,0,14.45-6.47,14.45-14.45V208.25c0-7.98-6.47-14.45-14.45-14.45Z"></path></g></svg>`,
+    worldCompass: `<svg width="18" height="18" viewBox="0 0 388 388" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M34.5654 228.481C48.0202 290.734 97.0345 339.749 159.287 353.204L172.92 387.77C81.9713 378.047 9.72168 305.798 0 214.85L34.5654 228.481Z" fill="currentColor"></path><path d="M387.771 214.85C378.049 305.799 305.8 378.048 214.851 387.77L228.482 353.204C290.736 339.749 339.75 290.735 353.205 228.481L387.771 214.85Z" fill="currentColor"></path><path d="M241.403 146.367L361.886 193.885L241.403 241.402L193.886 361.885L146.368 241.402L25.8857 193.885L146.368 146.367L193.886 25.8848L241.403 146.367Z" fill="currentColor"></path><path d="M159.287 34.5645C97.0351 48.0198 48.0207 97.0341 34.5654 159.286L0 172.919C9.72208 81.9706 81.9716 9.72213 172.92 0L159.287 34.5645Z" fill="currentColor"></path><path d="M214.851 0C305.799 9.72172 378.048 81.9703 387.771 172.919L353.205 159.286C339.75 97.0336 290.735 48.0192 228.482 34.5645L214.851 0Z" fill="currentColor"></path></svg>`,
+    privacyShield: `<svg width="16" height="16" viewBox="0 0 267 291" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M133.5 0C239.1 0 266.5 9.33333 267 14V173C267 190.5 192.5 260 133.5 290.5C74.5 260 0 190.5 0 173V14C0.5 9.33333 27.9 0 133.5 0ZM133.5 24C56.3 24 34.6667 30 33.5 33V157.5C33.5 170 92 226.5 133.5 248V24Z" fill="currentColor"></path></svg>`
+};
+
 // ─────────────────────────────────────────────────────────
 //  DICTIONNAIRES
 // ─────────────────────────────────────────────────────────
@@ -1070,7 +1089,7 @@ export const T = {
         <p>Chaque build est évalué avec <strong>deux métriques complémentaires</strong> :</p>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-target"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
+                ${OB_ICONS.score}
             </div>
             <div class="ob-metric-body">
                 <strong>Le Score — votre puissance réelle</strong>
@@ -1079,7 +1098,7 @@ export const T = {
         </div>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-dice"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="8.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="12" cy="12" r=".5" fill="currentColor"></circle></svg>
+                ${OB_ICONS.dice}
             </div>
             <div class="ob-metric-body">
                 <strong>Le Grade (F → ARCHON) — votre chance au RNG</strong>
@@ -1087,7 +1106,7 @@ export const T = {
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bulb"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"></path><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"></path><path d="M9.7 17l4.6 0"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.starTip}</span>
             <span class="ob-note-content">Un Grade élevé avec un Score moyen ? Vous avez eu de la chance, mais les pièces ne sont pas optimales. L'inverse ? Bon build, RNG difficile. Les deux ensemble ? C'est le Saint-Graal.</span>
         </div>`,
                 image: "assets/onboarding/step2.webp",
@@ -1110,8 +1129,8 @@ export const T = {
                 html: `
         <p>Avant de passer à la partie <strong>conseils</strong>, vérifiez la carte <strong>Buffs Actifs</strong>, en bas à droite de la fiche personnage.</p>
         <p>Certains personnages bénéficient de buffs situationnels — constellation, résonance d'équipe, passifs conditionnels — qui peuvent faire varier les conseils et les stats de combat de façon significative.</p>
-        <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-alert-triangle"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"></path></svg></span>
+        <div class="ob-note-blue ob-note-warning">
+            <span class="ob-note-icon">${OB_ICONS.critRate}</span>
             <span class="ob-note-content">Votre score peut être impacté par un overcap de Taux Critique. Ce malus restera même si vous désactivez les buffs liés au Taux Critique.</span>
         </div>`,
                 image: "assets/onboarding/step4.webp",
@@ -1123,33 +1142,45 @@ export const T = {
         <p>Accessible depuis la fiche de chaque personnage, cette section se décompose en <strong>6 parties</strong> :</p>
         <div class="ob-grid-2x2">
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-chart-bar"><path d="M3 12m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M9 8m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M15 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M4 20l14 0"></path></svg></span>
-                <span class="ob-gc-title">1. Vue d'ensemble</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secOverview}</span>
+                    <span class="ob-gc-title">1. Vue d'ensemble</span>
+                </div>
                 <span class="ob-gc-desc">Efficacité du build, facteur chance RNG et score potentiel maximum.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-search"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg></span>
-                <span class="ob-gc-title">2. Analyse stratégique</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secAnalysis}</span>
+                    <span class="ob-gc-title">2. Analyse stratégique</span>
+                </div>
                 <span class="ob-gc-desc">Taux critique, recharge d'énergie, rolls utiles/morts et pièce hors-set.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-map"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"></path><path d="M9 4v13"></path><path d="M15 7v13"></path></svg></span>
-                <span class="ob-gc-title">3. Plan d'action</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secPlan}</span>
+                    <span class="ob-gc-title">3. Plan d'action</span>
+                </div>
                 <span class="ob-gc-desc">Feuille de route : échanges entre persos, niveau, arme, aptitudes et mainstat.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-sparkles"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z"></path></svg></span>
-                <span class="ob-gc-title">4. Projection idéale</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secIdeal}</span>
+                    <span class="ob-gc-title">4. Projection idéale</span>
+                </div>
                 <span class="ob-gc-desc">Simulez ce que vos artéfacts donneraient si vos stats inutiles devenaient optimales.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-dice"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="8.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="12" cy="12" r=".5" fill="currentColor"></circle></svg></span>
-                <span class="ob-gc-title">5. Détails des rolls</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.dice}</span>
+                    <span class="ob-gc-title">5. Détails des rolls</span>
+                </div>
                 <span class="ob-gc-desc">La qualité exacte de chaque roll par artéfact, lue dans le code source du jeu.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-refresh"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg></span>
-                <span class="ob-gc-title">6. Simulateur de reroll</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secReroll}</span>
+                    <span class="ob-gc-title">6. Simulateur de reroll</span>
+                </div>
                 <span class="ob-gc-desc">Estimez si passer une pièce à l'Offrande Mystique vaut vraiment le risque.</span>
             </div>
         </div>`,
@@ -1162,28 +1193,36 @@ export const T = {
         <p>Accessible depuis le bouton <strong>Bilan du compte</strong> en haut de la barre latérale, cette vue offre une <strong>stratégie globale d'optimisation</strong> pour votre compte :</p>
         <div class="ob-grid-2x2">
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bolt"><path d="M13 3l-2 9h4l-3 9l8 -11h-4l3 -7z"></path></svg></span>
-                <span class="ob-gc-title">Plan d'action & Quick Wins</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.roadmap}</span>
+                    <span class="ob-gc-title">Plan d'action & Quick Wins</span>
+                </div>
                 <span class="ob-gc-desc">Gains immédiats garantis : niveaux 90, armes, aptitudes clés et corrections de mainstat.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-arrows-exchange"><path d="M17 10h-14l4 -4"></path><path d="M7 14h14l-4 4"></path></svg></span>
-                <span class="ob-gc-title">Échanges d'artéfacts</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.artifact}</span>
+                    <span class="ob-gc-title">Échanges d'artéfacts</span>
+                </div>
                 <span class="ob-gc-desc">Réorganise intelligemment vos meilleures pièces entre personnages pour maximiser le score global.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-users"><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"></path></svg></span>
-                <span class="ob-gc-title">Équipes recommandées</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.sword}</span>
+                    <span class="ob-gc-title">Équipes recommandées</span>
+                </div>
                 <span class="ob-gc-desc">Suggestions des meilleures compositions basées sur les DPS et supports de votre box.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-target"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span>
-                <span class="ob-gc-title">Priorités de farm</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.score}</span>
+                    <span class="ob-gc-title">Priorités de farm</span>
+                </div>
                 <span class="ob-gc-desc">Audit des pièces faibles à remplacer, planning de donjons et conseils d'Offrande Mystique.</span>
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bulb"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"></path><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"></path><path d="M9.7 17l4.6 0"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.starTip}</span>
             <span class="ob-note-content">Astuce : Le bilan analyse l'ensemble des personnages de votre vitrine et de votre archive pour vous fournir des conseils transversaux.</span>
         </div>`,
                 image: "assets/onboarding/step6.webp",
@@ -1195,7 +1234,7 @@ export const T = {
         <p>Mesurez vos builds face à la communauté grâce aux <strong>Classements</strong> (accessibles via le menu de navigation ou directement depuis la fiche de chaque personnage) :</p>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-trophy"><path d="M8 21l8 0"></path><path d="M12 17l0 4"></path><path d="M7 4l10 0"></path><path d="M17 4v8a5 5 0 0 1 -10 0v-8"></path><path d="M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path></svg>
+                ${OB_ICONS.leaderboards}
             </div>
             <div class="ob-metric-body">
                 <strong>Classements par archétype</strong>
@@ -1204,7 +1243,7 @@ export const T = {
         </div>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-world"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path><path d="M3.6 9h16.8"></path><path d="M3.6 15h16.8"></path><path d="M11.5 3a17 17 0 0 0 0 18"></path><path d="M12.5 3a17 17 0 0 1 0 18"></path></svg>
+                ${OB_ICONS.worldCompass}
             </div>
             <div class="ob-metric-body">
                 <strong>Explorez le top mondial</strong>
@@ -1212,7 +1251,7 @@ export const T = {
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-lock"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path><path d="M8 11v-4a4 4 0 0 1 8 0v4"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.privacyShield}</span>
             <span class="ob-note-content">Respect de la vie privée : Vous préférez rester discret ? L'option d'opt-out dans vos paramètres de compte vous permet de vous retirer des classements publics à tout moment.</span>
         </div>`,
                 image: "assets/onboarding/step7.webp",
@@ -2602,7 +2641,7 @@ export const T = {
         <p>Each build is evaluated with <strong>two complementary metrics</strong>:</p>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-target"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
+                ${OB_ICONS.score}
             </div>
             <div class="ob-metric-body">
                 <strong>The Score — your actual power</strong>
@@ -2611,7 +2650,7 @@ export const T = {
         </div>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-dice"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="8.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="12" cy="12" r=".5" fill="currentColor"></circle></svg>
+                ${OB_ICONS.dice}
             </div>
             <div class="ob-metric-body">
                 <strong>The Grade (F → ARCHON) — your RNG luck</strong>
@@ -2619,7 +2658,7 @@ export const T = {
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bulb"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"></path><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"></path><path d="M9.7 17l4.6 0"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.starTip}</span>
             <span class="ob-note-content">High Grade but average Score? You got lucky, but the pieces aren't optimal. The opposite? Good build, rough RNG. Both together? That's the Holy Grail.</span>
         </div>`,
                 image: "assets/onboarding/step2.webp",
@@ -2642,8 +2681,8 @@ export const T = {
                 html: `
         <p>Before heading to the <strong>tips</strong> section, check the <strong>Active Buffs</strong> card in the bottom right of the character sheet.</p>
         <p>Some characters benefit from situational buffs — constellations, team resonance, conditional passives — which can significantly affect the tips and combat stats shown.</p>
-        <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-alert-triangle"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"></path></svg></span>
+        <div class="ob-note-blue ob-note-warning">
+            <span class="ob-note-icon">${OB_ICONS.critRate}</span>
             <span class="ob-note-content">Your score can be affected by a Crit Rate overcap. This penalty will persist even if you disable the buffs related to Crit Rate.</span>
         </div>`,
                 image: "assets/onboarding/step4.webp",
@@ -2655,33 +2694,45 @@ export const T = {
         <p>Accessible from each character's sheet, this section is broken down into <strong>6 parts</strong>:</p>
         <div class="ob-grid-2x2">
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-chart-bar"><path d="M3 12m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M9 8m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M15 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M4 20l14 0"></path></svg></span>
-                <span class="ob-gc-title">1. Overview</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secOverview}</span>
+                    <span class="ob-gc-title">1. Overview</span>
+                </div>
                 <span class="ob-gc-desc">Build efficiency, RNG luck factor, and maximum potential score.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-search"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg></span>
-                <span class="ob-gc-title">2. Strategic Analysis</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secAnalysis}</span>
+                    <span class="ob-gc-title">2. Strategic Analysis</span>
+                </div>
                 <span class="ob-gc-desc">Crit rate, energy recharge, useful/wasted rolls, and off-set piece.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-map"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"></path><path d="M9 4v13"></path><path d="M15 7v13"></path></svg></span>
-                <span class="ob-gc-title">3. Action Plan</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secPlan}</span>
+                    <span class="ob-gc-title">3. Action Plan</span>
+                </div>
                 <span class="ob-gc-desc">Roadmap: character swaps, level, weapon, talents, and main stat.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-sparkles"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z"></path></svg></span>
-                <span class="ob-gc-title">4. Ideal Projection</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secIdeal}</span>
+                    <span class="ob-gc-title">4. Ideal Projection</span>
+                </div>
                 <span class="ob-gc-desc">Simulate what your artifacts would look like if wasted stats became optimal ones.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-dice"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="8.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="12" cy="12" r=".5" fill="currentColor"></circle></svg></span>
-                <span class="ob-gc-title">5. Roll Details</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.dice}</span>
+                    <span class="ob-gc-title">5. Roll Details</span>
+                </div>
                 <span class="ob-gc-desc">The exact quality of each roll per artifact, read directly from the game's source code.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-refresh"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg></span>
-                <span class="ob-gc-title">6. Reroll Simulator</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secReroll}</span>
+                    <span class="ob-gc-title">6. Reroll Simulator</span>
+                </div>
                 <span class="ob-gc-desc">Estimate whether converting a piece via Mystic Offering is actually worth the risk.</span>
             </div>
         </div>`,
@@ -2694,28 +2745,36 @@ export const T = {
         <p>Accessible from the <strong>Account Review</strong> button at the top of the sidebar, this view delivers a <strong>global optimization strategy</strong> for your roster:</p>
         <div class="ob-grid-2x2">
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bolt"><path d="M13 3l-2 9h4l-3 9l8 -11h-4l3 -7z"></path></svg></span>
-                <span class="ob-gc-title">Action Plan & Quick Wins</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.roadmap}</span>
+                    <span class="ob-gc-title">Action Plan & Quick Wins</span>
+                </div>
                 <span class="ob-gc-desc">Guaranteed immediate upgrades: level 90 milestones, weapons, key talents, and mainstat fixes.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-arrows-exchange"><path d="M17 10h-14l4 -4"></path><path d="M7 14h14l-4 4"></path></svg></span>
-                <span class="ob-gc-title">Artifact Swaps</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.artifact}</span>
+                    <span class="ob-gc-title">Artifact Swaps</span>
+                </div>
                 <span class="ob-gc-desc">Smart gear transfers across your characters to maximize overall account performance.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-users"><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"></path></svg></span>
-                <span class="ob-gc-title">Recommended Teams</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.sword}</span>
+                    <span class="ob-gc-title">Recommended Teams</span>
+                </div>
                 <span class="ob-gc-desc">Optimal team suggestions built around your top DPS and available roster.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-target"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span>
-                <span class="ob-gc-title">Farming Priorities</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.score}</span>
+                    <span class="ob-gc-title">Farming Priorities</span>
+                </div>
                 <span class="ob-gc-desc">Weakest pieces audit, daily domain planner, and Mystic Offering recommendations.</span>
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bulb"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"></path><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"></path><path d="M9.7 17l4.6 0"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.starTip}</span>
             <span class="ob-note-content">Tip: The review analyzes both your active showcase and local archive characters for cross-team synergy.</span>
         </div>`,
                 image: "assets/onboarding/step6.webp",
@@ -2727,7 +2786,7 @@ export const T = {
         <p>Compare your builds against the community with <strong>Leaderboards</strong> (available from the navigation sidebar or directly on each character card):</p>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-trophy"><path d="M8 21l8 0"></path><path d="M12 17l0 4"></path><path d="M7 4l10 0"></path><path d="M17 4v8a5 5 0 0 1 -10 0v-8"></path><path d="M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path></svg>
+                ${OB_ICONS.leaderboards}
             </div>
             <div class="ob-metric-body">
                 <strong>Ranked by team archetype</strong>
@@ -2736,7 +2795,7 @@ export const T = {
         </div>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-world"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path><path d="M3.6 9h16.8"></path><path d="M3.6 15h16.8"></path><path d="M11.5 3a17 17 0 0 0 0 18"></path><path d="M12.5 3a17 17 0 0 1 0 18"></path></svg>
+                ${OB_ICONS.worldCompass}
             </div>
             <div class="ob-metric-body">
                 <strong>Inspect top builds</strong>
@@ -2744,7 +2803,7 @@ export const T = {
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-lock"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path><path d="M8 11v-4a4 4 0 0 1 8 0v4"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.privacyShield}</span>
             <span class="ob-note-content">Privacy First: Prefer to keep your builds private? You can opt out of public leaderboards at any time in your account settings.</span>
         </div>`,
                 image: "assets/onboarding/step7.webp",

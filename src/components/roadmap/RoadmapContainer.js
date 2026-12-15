@@ -1,5 +1,6 @@
 // src/components/roadmap/RoadmapContainer.js
 import { t } from '../../scripts/i18n.js';
+import ELEMENT_COLORS from '../../data/element_colors.json';
 import { renderRankingsSummary } from './RankingsSummary.js';
 import { renderMaturityBarometer } from './MaturityBarometer.js';
 import { renderQuickWinsPlan } from './QuickWinsPlan.js';
@@ -798,9 +799,21 @@ export function renderRoadmapContainer(
     `;
 
     const activeGradeColor = getGradeColor(targetGrade);
+    const activeFocusChar = focusCharNom ? characters.find(c => c.nom === focusCharNom) : null;
+    const focusCharHex = (() => {
+        if (!activeFocusChar) return null;
+        const cfg = activeFocusChar.activeBuild
+            ? { ...(activeFocusChar.charConfig || {}), ...activeFocusChar.activeBuild }
+            : (activeFocusChar.charConfig || {});
+        const skinOverride = (cfg.skins && activeFocusChar.costumeId && cfg.skins[activeFocusChar.costumeId])
+            ? cfg.skins[activeFocusChar.costumeId]
+            : null;
+        const elemKey = (cfg.element || activeFocusChar.element || '').toLowerCase();
+        return skinOverride?.color || cfg.color || ELEMENT_COLORS[elemKey] || null;
+    })();
 
     return `
-        <div class="roadmap-main-wrapper" style="display:flex; flex-direction:column; gap:40px; width:100%; max-width:1400px; margin:0 auto; padding-bottom:8px;">          
+        <div class="roadmap-main-wrapper" style="${focusCharHex ? `--focus-char-hex: ${focusCharHex}; ` : ''}display:flex; flex-direction:column; gap:40px; width:100%; max-width:1400px; margin:0 auto; padding-bottom:8px;">          
             <div class="roadmap-header" style="padding:20px 20px 0 20px; display:flex; flex-direction:column; margin-bottom: -15px;">
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--text-primary); padding-bottom:20px;">
                     <div>
@@ -860,8 +873,8 @@ export function renderRoadmapContainer(
                 return `
                             <button data-action="toggle-roadmap-focus-dropdown"
                                     type="button"
-                                    class="hover-bg-hover"
-                                    style="display:inline-flex; align-items:center; gap:6px; height:36px; padding:3px 12px 3px 4px; box-sizing:border-box; border-radius:8px; font-size:12px; cursor:pointer; transition:all 0.2s ease; border:1px solid rgba(59, 130, 246, 0.4); background:rgba(59, 130, 246, 0.08); color:var(--text-primary); box-shadow:none; backdrop-filter:blur(4px);">
+                                    class="hover-bg-hover roadmap-focus-active"
+                                    style="display:inline-flex; align-items:center; gap:6px; height:36px; padding:3px 12px 3px 4px; box-sizing:border-box; border-radius:8px; font-size:12px; cursor:pointer; transition:all 0.2s ease; border:1px solid var(--focus-border); background:var(--focus-bg); color:var(--text-primary); box-shadow:none; backdrop-filter:blur(4px);">
                                 <img src="${activeChar.image ? activeChar.image.replace(/_Side_/g, '_').replace(/Side_/g, '') : ''}" alt="${activeChar.nom}" style="width:26px; height:26px; border-radius:6px; object-fit:cover; pointer-events:none;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                 <span style="white-space:nowrap; pointer-events:none;">${activeChar.nom}</span>
                                 <svg class="focus-chevron" style="width:14px; height:14px; transition:transform 0.2s ease; margin-left:4px; opacity:0.6; pointer-events:none;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>

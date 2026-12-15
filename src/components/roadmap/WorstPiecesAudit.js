@@ -191,8 +191,8 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
                              role="button"
                              tabindex="0"
                              ${artAttrs ? `aria-label="${cardTitleText}"` : `title="${cardTitleText}"`}
-                             class="roadmap-piece-row"
-                             style="background:${p.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid rgba(59,130,246,0.25)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:72px; box-sizing:border-box; cursor:pointer;">
+                             class="roadmap-piece-row${p.isFocus ? ' roadmap-focus-active' : ''}"
+                             style="background:${p.isFocus ? 'var(--focus-bg)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid var(--focus-border-subtle)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:72px; box-sizing:border-box; cursor:pointer;">
                             <!-- Gauche : Icône, Type, Set, Perso & Stat -->
                             <div class="roadmap-piece-left${artAttrs ? ' enka-tooltip-trigger' : ''}" ${artAttrs} style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
                                 ${p.icon ? `<img src="${p.icon}" alt="${p.typeName}" style="width:34px; height:34px; border-radius:4px; object-fit:contain; flex-shrink:0; background:var(--shadow-subtle);">` : ''}
@@ -206,7 +206,7 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
                                     </div>
                                     <div class="roadmap-piece-meta" style="display:flex; align-items:center; gap:6px; margin-top:3px; min-width:0; font-size:11px;">
                                         <img src="${p.persoImage}" style="width:16px; height:16px; border-radius:2px; background:var(--shadow-subtle); flex-shrink:0;">
-                                        <span style="font-weight:normal; color:${p.isFocus ? '#60a5fa' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:115px; flex-shrink:0;" title="${p.persoNom}">${p.persoNom}</span>
+                                        <span style="font-weight:normal; color:${p.isFocus ? 'var(--focus-text)' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:115px; flex-shrink:0;" title="${p.persoNom}">${p.persoNom}</span>
                                         <span style="color:var(--text-grey); flex-shrink:0;">•</span>
                                         <div style="display:flex; align-items:center; gap:3px; min-width:0; flex-shrink:1;">
                                             <img src="${ICON_BASE_PATH}${ICON_MAP[p.mainStatKey] || ICON_MAP['unknown']}" style="width:12px; height:12px; flex-shrink:0;" alt="">

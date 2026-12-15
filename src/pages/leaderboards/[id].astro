@@ -310,7 +310,7 @@ function buildOrderedLeaderboardTeam(mainMember: any, allyMembers: any[]) {
           });
         </script>
 
-        <div class="leaderboard-info" style={`display: flex; flex-direction: row; position:relative; padding:7px; overflow:hidden; background-color: var(--char-bg-alpha, rgb(from ${charColor} calc(r / 3.5) calc(g / 3.5) calc(b / 3.5) / 0.765)); margin-top: 8px; border-radius: 8px;`}>
+        <div class="leaderboard-info" style={`--char-hex: ${charColor}; display: flex; flex-direction: row; position:relative; padding:7px; overflow:hidden; background-color: var(--char-bg-alpha, rgb(from ${charColor} calc(r / 3.5) calc(g / 3.5) calc(b / 3.5) / 0.765)); margin-top: 8px; border-radius: 8px;`}>
           <div class="background-splash-art" style={`position: absolute; inset: 0; background-image: url('${enkaGachaImg}'); background-position: center center; background-repeat: no-repeat; background-size: 200%; z-index: 0; filter: blur(10px) brightness(0.7) saturate(0.8);`}></div>
           <div style={`position: absolute; inset: 0; background-color: var(--char-bg-alpha, rgb(from ${charColor} calc(r / 3.5) calc(g / 3.5) calc(b / 3.5) / 0.765)); transition: background-color 0.35s; z-index: 1;`}></div>
 
@@ -1352,26 +1352,25 @@ function buildOrderedLeaderboardTeam(mainMember: any, allyMembers: any[]) {
   }
 
   .er-filter-btn {
-    border: 1px solid rgba(255,255,255,0);
-    background: var(--shadow-subtle);
+    border: 1px solid rgba(255, 255, 255, 0);
+    background: rgba(0, 0, 0, 0.35);
   }
 
   .er-filter-btn:hover {
-    background: var(--bg-hover);
-    transform: translateY(-1px);
+    background: color-mix(in srgb, var(--char-hex, var(--roadmap-accent)) 14%, rgba(0, 0, 0, 0.45));
   }
 
   .er-filter-btn.active-er-btn {
-    background: rgba(59,130,246,0.18);
-    border-color: #3b82f6;
+    background: color-mix(in srgb, var(--char-hex, var(--roadmap-accent)) 24%, rgba(0, 0, 0, 0.35));
+    border-color: oklch(from var(--char-hex, var(--roadmap-accent)) 0.80 min(0.20, calc(c * 1.15)) h / 0.75);
   }
 
   .er-filter-btn.active-er-btn:hover {
-    background: rgba(59, 130, 246, 0.25);
+    background: color-mix(in srgb, var(--char-hex, var(--roadmap-accent)) 32%, rgba(0, 0, 0, 0.35));
   }
 
   .er-filter-btn.active-er-btn span {
-    color: #60a5fa;
+    color: oklch(from var(--char-hex, var(--roadmap-accent)) 0.88 min(0.20, calc(c * 1.1)) h);
   }
 </style>
 

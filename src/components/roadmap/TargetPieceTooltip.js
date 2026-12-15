@@ -490,7 +490,7 @@ export function showTargetPieceTooltip(element, charNom, setKey, forceAll = fals
         toggleBtnHtml = `
             <button type="button" 
                     onclick="window.toggleTargetPieceTooltipShowAll && window.toggleTargetPieceTooltipShowAll()"
-                    style="background:none; border:none; color:#60a5fa; cursor:pointer; font-size:10px; padding:0; text-decoration:underline; font-family:'ShinShin', sans-serif;">
+                    style="background:none; border:none; color:var(--roadmap-accent); cursor:pointer; font-size:10px; padding:0; text-decoration:underline; font-family:'ShinShin', sans-serif;">
                 ${t('roadmap.tooltip.showAll', 'Voir les 5 pièces')}
             </button>
         `;
@@ -498,7 +498,7 @@ export function showTargetPieceTooltip(element, charNom, setKey, forceAll = fals
         toggleBtnHtml = `
             <button type="button" 
                     onclick="window.toggleTargetPieceTooltipShowAll && window.toggleTargetPieceTooltipShowAll()"
-                    style="background:none; border:none; color:#60a5fa; cursor:pointer; font-size:10px; padding:0; text-decoration:underline; font-family:'ShinShin', sans-serif;">
+                    style="background:none; border:none; color:var(--roadmap-accent); cursor:pointer; font-size:10px; padding:0; text-decoration:underline; font-family:'ShinShin', sans-serif;">
                 ${t('roadmap.tooltip.showTarget', 'Pièces ciblées uniquement')}
             </button>
         `;

@@ -616,7 +616,7 @@ export function renderDomainPlannerInner(
             : (horizon.statusKey === 'moderate' ? 'var(--status-warning-bg)' : 'var(--status-danger-bg)');
 
         return `
-                            <div style="background:${d.isFocusTarget ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${d.isFocusTarget ? '1px solid rgba(59,130,246,0.4)' : 'none'}; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:12px; position:relative; flex-grow: 1;">
+                            <div${d.isFocusTarget ? ' class="roadmap-focus-active"' : ''} style="background:${d.isFocusTarget ? 'var(--focus-bg)' : 'var(--bg-panel)'}; border:${d.isFocusTarget ? '1px solid var(--focus-border)' : 'none'}; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:12px; position:relative; flex-grow: 1;">
                                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
                                     <div style="display:flex; align-items:center; gap:10px;">
                                         ${renderDomainSplitIcon(d.set1.icon, d.set2.icon, d.set1.name, d.set2.name)}
@@ -627,7 +627,7 @@ export function renderDomainPlannerInner(
                                     </div>
                                     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
                                         ${d.isFocusTarget ? `
-                                            <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:rgba(59,130,246,0.2); color:#60a5fa; border:none; white-space:nowrap;">
+                                            <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:var(--focus-bg-pill); color:var(--focus-text); border:none; white-space:nowrap;">
                                                 ${t('roadmap.focus.domainPriority')}
                                             </span>
                                         ` : ''}
@@ -682,12 +682,12 @@ export function renderDomainPlannerInner(
                                                          data-char-nom="${c.perso.nom.replace(/"/g, '&quot;')}"
                                                          role="button"
                                                          tabindex="0"
-                                                         style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
+                                                         style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid var(--focus-accent)' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
                                                          onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.perso.nom.replace(/'/g, "\\'")}', '${d.set1.key}')"
                                                          onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                         <img src="${c.perso.image}" alt="${c.perso.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                                         <div style="display:flex; flex-direction:column; line-height:1.15;">
-                                                            <span style="font-size:11px; color:${c.isFocus ? '#93c5fd' : 'var(--text-primary)'}; font-weight:normal;">${c.perso.nom}</span>
+                                                            <span style="font-size:11px; color:${c.isFocus ? 'var(--focus-text)' : 'var(--text-primary)'}; font-weight:normal;">${c.perso.nom}</span>
                                                             <span style="font-size:9px; color:${c.need?.status === 'optimized' ? 'var(--status-success)' : (c.need?.status === 'incomplete' ? 'var(--status-info)' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
                                                         </div>
                                                     </div>
@@ -726,12 +726,12 @@ export function renderDomainPlannerInner(
                                                          data-char-nom="${c.perso.nom.replace(/"/g, '&quot;')}"
                                                          role="button"
                                                          tabindex="0"
-                                                         style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
+                                                         style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid var(--focus-accent)' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
                                                          onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.perso.nom.replace(/'/g, "\\'")}', '${d.set2.key}')"
                                                          onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                         <img src="${c.perso.image}" alt="${c.perso.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                                         <div style="display:flex; flex-direction:column; line-height:1.15;">
-                                                            <span style="font-size:11px; color:${c.isFocus ? '#93c5fd' : 'var(--text-primary)'}; font-weight:normal;">${c.perso.nom}</span>
+                                                            <span style="font-size:11px; color:${c.isFocus ? 'var(--focus-text)' : 'var(--text-primary)'}; font-weight:normal;">${c.perso.nom}</span>
                                                             <span style="font-size:9px; color:${c.need?.status === 'optimized' ? 'var(--status-success)' : (c.need?.status === 'incomplete' ? 'var(--status-info)' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
                                                         </div>
                                                     </div>

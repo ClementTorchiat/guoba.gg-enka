@@ -337,7 +337,7 @@ export function renderNextGradeAdvisorInner(
             ` : `
                 <div class="roadmap-swaps-grid">
                     ${candidates.map(c => `
-                        <div style="background:${c.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${c.isFocus ? '1px solid rgba(59,130,246,0.4)' : '1px solid rgba(255,255,255,0)'}; border-radius:10px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; box-sizing:border-box; min-width:0; height:100%;">
+                        <div${c.isFocus ? ' class="roadmap-focus-active"' : ''} style="background:${c.isFocus ? 'var(--focus-bg)' : 'var(--bg-panel)'}; border:${c.isFocus ? '1px solid var(--focus-border)' : '1px solid rgba(255,255,255,0)'}; border-radius:10px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; box-sizing:border-box; min-width:0; height:100%;">
                             <!-- Ligne 1 : Perso + Transition de Grade -->
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                                 <div data-action="open-character-showcase"
@@ -346,14 +346,14 @@ export function renderNextGradeAdvisorInner(
                                      tabindex="0"
                                      title="${t('roadmap.rankings.cardTooltip', c.persoNom).replace(/"/g, '&quot;')}"
                                      style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; cursor:pointer;">
-                                    <img src="${c.persoImage}" alt="${c.persoNom}" style="width:36px; height:36px; border-radius:6px; background:var(--shadow-subtle); flex-shrink:0; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; object-fit:cover; pointer-events:none;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
+                                    <img src="${c.persoImage}" alt="${c.persoNom}" style="width:36px; height:36px; border-radius:6px; background:var(--shadow-subtle); flex-shrink:0; border:${c.isFocus ? '1px solid var(--focus-accent)' : 'none'}; object-fit:cover; pointer-events:none;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                     <div style="min-width:0; flex:1; pointer-events:none;">
                                         <div style="display:flex; align-items:center; gap:6px;">
-                                            <span style="font-size:13px; font-weight:normal; color:${c.isFocus ? '#60a5fa' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                            <span style="font-size:13px; font-weight:normal; color:${c.isFocus ? 'var(--focus-text)' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                                 ${c.persoNom}
                                             </span>
                                             ${c.isFocus ? `
-                                                <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:rgba(59,130,246,0.2); color:#60a5fa; border:none; flex-shrink:0; white-space:nowrap;">
+                                                <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:var(--focus-bg-pill); color:var(--focus-text); border:none; flex-shrink:0; white-space:nowrap;">
                                                     ${t('roadmap.elixir.focusPriority')}
                                                 </span>
                                             ` : ''}

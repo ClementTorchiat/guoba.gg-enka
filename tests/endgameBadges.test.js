@@ -376,7 +376,7 @@ describe('badgesConfig — custom icons & emoji fallback integrity', () => {
         }]);
         expect(erNeededStats.asthmatic).toBe(true);
 
-        // 4. Archons count Shogun Raiden (FR) and Raiden Shogun (EN)
+        // 4. Archons count Shogun Raiden (FR), Raiden Shogun (EN), and Anastasya
         const archonFrStats = computeGlobalBadgeStats({}, [
             { id: 10000022, nom: 'Venti', rarity: 5, level: 90 },
             { id: 10000030, nom: 'Zhongli', rarity: 5, level: 90 },
@@ -391,6 +391,14 @@ describe('badgesConfig — custom icons & emoji fallback integrity', () => {
             { id: 10000089, nom: 'Furina', rarity: 5, level: 90 }
         ]);
         expect(archonEnStats.archonCount).toBe(4);
+        const archonAnastasyaChars = [
+            { id: 10000073, nom: 'Nahida', rarity: 5, level: 90 },
+            { id: 10000089, nom: 'Furina', rarity: 5, level: 90 },
+            { id: 10000106, nom: 'Mavuika', rarity: 5, level: 90 },
+            { id: 10000149, nom: 'Anastasya', rarity: 5, level: 90 }
+        ];
+        expect(computeGlobalBadgeStats({}, archonAnastasyaChars).archonCount).toBe(4);
+        expect(getActiveIds({}, archonAnastasyaChars)).toContain('divine');
 
         // 5. Level 95/100 support for asocial, hipster, tiersMonde
         const lvl100Ids = getActiveIds({}, [{
