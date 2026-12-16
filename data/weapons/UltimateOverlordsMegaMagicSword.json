@@ -1,0 +1,17 @@
+{
+  "buffs": [
+    {
+      "label": {
+        "fr": "Bonus maximal des Mélusines aidées au village Mérusea (ATQ%)",
+        "en": "Maximum bonus from helped Melusines in Merusea Village (ATK%)"
+      },
+      "active": true,
+      "stats": {
+        "atk_": [
+          0.12,
+          0.03
+        ]
+      }
+    }
+  ]
+}
