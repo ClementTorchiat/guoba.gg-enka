@@ -1061,7 +1061,7 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
 
         } catch (e) {
             clearTimeout(timeoutId);
-            if (loader) loader.innerText = t('error.generic');
+            if (loader) loader.innerText = "";
 
             if (e.name === 'AbortError') {
                 alert(t('error.timeout'));
@@ -1076,6 +1076,7 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
             } else {
                 alert(t('error.generic'));
             }
+            clearSearch();
         }
     })().finally(() => {
         if (inflightUid === uid) {

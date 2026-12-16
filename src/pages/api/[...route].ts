@@ -171,17 +171,23 @@ const handlePlayer = async (c: any) => {
       enkaData = await enkaRes.json();
 
       if (edgeCache && enkaData) {
-        const ttlSec = (typeof enkaData.ttl === 'number' && enkaData.ttl > 0) ? enkaData.ttl : 60;
-        const responseToCache = new Response(JSON.stringify(enkaData), {
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': `public, max-age=${ttlSec}`
+        try {
+          const ttlSec = (typeof enkaData.ttl === 'number' && enkaData.ttl > 0) ? enkaData.ttl : 60;
+          const responseToCache = new Response(JSON.stringify(enkaData), {
+            headers: {
+              'Content-Type': 'application/json',
+              'Cache-Control': `public, max-age=${ttlSec}`
+            }
+          });
+          const putPromise = edgeCache.put(cacheKey, responseToCache).catch(() => { });
+          let execCtx: any = null;
+          try {
+            execCtx = c.executionCtx;
+          } catch (_) { }
+          if (execCtx && typeof execCtx.waitUntil === 'function') {
+            execCtx.waitUntil(putPromise);
           }
-        });
-        const putPromise = edgeCache.put(cacheKey, responseToCache).catch(() => { });
-        if (c.executionCtx && typeof c.executionCtx.waitUntil === 'function') {
-          c.executionCtx.waitUntil(putPromise);
-        }
+        } catch (_) { }
       }
     }
 
@@ -467,6 +473,7 @@ const handlePlayer = async (c: any) => {
     });
 
   } catch (err) {
+    console.error('[API /player] Erreur lors du traitement:', err);
     return c.json({
       status: 'erreur_serveur',
       message: 'Une erreur est survenue lors du fetch vers Enka.'
@@ -711,7 +718,9 @@ app.post('/ranks/:uid', async (c) => {
 });
 
 export const ALL: APIRoute = (context) => {
-  // On passe l'environnement Cloudflare à Hono pour qu'il puisse y accéder via `c.env`
-  const env = (context.locals as any)?.runtime?.env || {};
-  return app.fetch(context.request, env);
+  // On passe l'environnement et l'ExecutionContext Cloudflare à Hono pour qu'il puisse y accéder via `c.env` et `c.executionCtx`
+  const runtime = (context.locals as any)?.runtime;
+  const env = runtime?.env || {};
+  const ctx = runtime?.ctx;
+  return app.fetch(context.request, env, ctx);
 };
