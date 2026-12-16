@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="sp-blue" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <!-- Connecting pentagon -->
+  <path d="M12 4.2L19.4 9.6L16.6 18.4H7.4L4.6 9.6L12 4.2Z" stroke="#BAE6FD" stroke-width="1.1" stroke-linejoin="round" fill="rgba(56,189,248,0.18)"/>
+  <!-- 5 symmetric artifact diamonds -->
+  <path d="M12 1.8L13.9 4.2L12 6.6L10.1 4.2Z" fill="url(#sp-blue)" stroke="#FFFFFF" stroke-width="0.7"/>
+  <path d="M19.4 7.3L21.3 9.6L19.4 11.9L17.5 9.6Z" fill="url(#sp-blue)" stroke="#FFFFFF" stroke-width="0.7"/>
+  <path d="M16.6 16.1L18.5 18.4L16.6 20.7L14.7 18.4Z" fill="url(#sp-blue)" stroke="#FFFFFF" stroke-width="0.7"/>
+  <path d="M7.4 16.1L9.3 18.4L7.4 20.7L5.5 18.4Z" fill="url(#sp-blue)" stroke="#FFFFFF" stroke-width="0.7"/>
+  <path d="M4.6 7.3L6.5 9.6L4.6 11.9L2.7 9.6Z" fill="url(#sp-blue)" stroke="#FFFFFF" stroke-width="0.7"/>
+  <!-- Center 5-point spark -->
+  <circle cx="12" cy="12" r="2" fill="#FFFFFF"/>
+</svg>

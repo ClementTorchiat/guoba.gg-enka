@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="og-gold" x1="5" y1="2" x2="19" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="50%" stop-color="#E5C169"/>
+      <stop offset="100%" stop-color="#9A7228"/>
+    </linearGradient>
+  </defs>
+  <!-- Sands of Eon / Istaroth ancient hourglass -->
+  <rect x="5.5" y="2.4" width="13" height="2" rx="1" fill="url(#og-gold)"/>
+  <rect x="5.5" y="19.6" width="13" height="2" rx="1" fill="url(#og-gold)"/>
+  <path d="M7 4.4H17C17 8.2 14.2 10.6 12 12C9.8 10.6 7 8.2 7 4.4Z" fill="#FFFFFF" fill-opacity="0.18" stroke="url(#og-gold)" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M7 19.6H17C17 15.8 14.2 13.4 12 12C9.8 13.4 7 15.8 7 19.6Z" fill="#FFFFFF" fill-opacity="0.18" stroke="url(#og-gold)" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Flowing golden sand -->
+  <path d="M9.2 6.8H14.8L12 10.4L9.2 6.8Z" fill="#FDE68A"/>
+  <path d="M8.8 18.4H15.2L12 14.6L8.8 18.4Z" fill="#F59E0B"/>
+  <line x1="12" y1="11.2" x2="12" y2="15" stroke="#FEF08A" stroke-width="1.1"/>
+</svg>

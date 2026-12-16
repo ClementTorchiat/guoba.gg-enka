@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="hc-blade1" x1="11" y1="3" x2="17" y2="13" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="hc-blade2" x1="11" y1="8" x2="21" y2="13" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="55%" stop-color="#F9A8D4"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <linearGradient id="hc-handle" x1="3" y1="12" x2="12" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <!-- Upper blade & shank (Arm 2: lower-right ring -> pivot -> upper blade) -->
+  <path d="M10.2 11.4L16.3 2.8C16.8 4.4 16.2 6.8 14.5 9.5L12.1 12.6L10.2 11.4Z" fill="url(#hc-blade1)" stroke="#FFFFFF" stroke-width="0.65" stroke-linejoin="round"/>
+  <path d="M11.4 12.1L9.5 16.1" stroke="url(#hc-handle)" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Lower blade & shank (Arm 1: upper-left ring -> pivot -> right blade) -->
+  <path d="M11.2 10.8L21.0 8.5C19.8 10.3 17.5 11.7 14.5 12.5L11.6 13.0L11.2 10.8Z" fill="url(#hc-blade2)" stroke="#FFFFFF" stroke-width="0.65" stroke-linejoin="round"/>
+  <path d="M11.4 12.1L7.4 13.5" stroke="url(#hc-handle)" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Two finger rings -->
+  <circle cx="5.4" cy="14.3" r="2.3" stroke="url(#hc-handle)" stroke-width="1.5" fill="rgba(254,240,138,0.15)"/>
+  <circle cx="8.6" cy="18.3" r="2.3" stroke="#F9A8D4" stroke-width="1.5" fill="rgba(249,168,212,0.15)"/>
+  <!-- Pivot screw -->
+  <circle cx="11.5" cy="12.0" r="1.25" fill="#FFFFFF" stroke="#B45309" stroke-width="0.65"/>
+  <!-- Couture sparkle -->
+  <path d="M6.2 4.2L6.8 5.8L8.4 6.4L6.8 7.0L6.2 8.6L5.6 7.0L4.0 6.4L5.6 5.8L6.2 4.2Z" fill="#FEF08A"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="og-prism" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5D0FE"/>
+      <stop offset="45%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#FACC15"/>
+    </linearGradient>
+    <linearGradient id="og-rim" x1="6" y1="4" x2="18" y2="15" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FEF08A"/>
+    </linearGradient>
+  </defs>
+  <!-- On-set elemental goblet -->
+  <path d="M7 4.5H17V9.4C17 12.6 14.8 14.8 12 14.8C9.2 14.8 7 12.6 7 9.4V4.5Z" fill="url(#og-prism)" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M12 14.8V19.2M8.6 20.3H15.4" stroke="url(#og-rim)" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- 4-piece set diamond halo around goblet -->
+  <path d="M12 1.8L12.8 3.2L12 4L11.2 3.2Z" fill="#FEF08A"/>
+  <path d="M3.2 8.5L4.8 9.2L3.2 9.9L2.2 9.2Z" fill="#7DD3FC"/>
+  <path d="M20.8 8.5L21.8 9.2L20.8 9.9L19.2 9.2Z" fill="#F0ABFC"/>
+  <!-- Radiant 4-point star inside goblet -->
+  <path d="M12 6.8L12.75 8.65L14.6 9.4L12.75 10.15L12 12L11.25 10.15L9.4 9.4L11.25 8.65L12 6.8Z" fill="#FFFFFF"/>
+</svg>

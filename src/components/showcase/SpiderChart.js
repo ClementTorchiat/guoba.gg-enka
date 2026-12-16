@@ -16,6 +16,8 @@ if (typeof window !== 'undefined') {
             || getComputedStyle(element).getPropertyValue('--char-hex')
             || 'var(--accent-gold)';
         tooltip.style.setProperty('--char-hex', charHex);
+        tooltip.classList.toggle('is-mode-dark', Boolean(showcaseWrapper?.classList.contains('mode-dark')));
+        tooltip.classList.toggle('is-mode-modern', Boolean(showcaseWrapper?.classList.contains('mode-modern')));
 
         const typeLabel = type === 'base' ? 'Stat de base' : type === 'combat' ? 'Stat de combat' : 'Stat de base & combat';
 

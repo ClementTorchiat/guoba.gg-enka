@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="nv-body" x1="2" y1="6" x2="21" y2="19" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0E7FF"/>
+      <stop offset="45%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <linearGradient id="nv-horn" x1="15" y1="3" x2="22" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5D0FE"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+  <!-- All-Devouring Narwhal (Fontaine) silhouette with cosmic horn -->
+  <path d="M16.2 9.2L22.2 3.2L17.9 10.9Z" fill="url(#nv-horn)" stroke="#FFFFFF" stroke-width="0.5" stroke-linejoin="round"/>
+  <path d="M4.2 15.8C2.4 15.2 1.8 13.4 2.2 11.4C3.5 12.6 4.7 13.1 5.8 13C6.8 9.2 10.6 7.4 14.8 8.3C17.4 8.9 19.2 10.8 19.2 13.1C19.2 16 16.4 18.2 12 18.2C8.9 18.2 6.8 17.2 5.4 16.1C4.4 17.2 3.1 17.9 1.9 18.1C2.5 17 3.4 16.3 4.2 15.8Z" fill="url(#nv-body)" stroke="#E0E7FF" stroke-width="0.85" stroke-linejoin="round"/>
+  <!-- Cosmic constellations on the Narwhal -->
+  <circle cx="15.2" cy="11.9" r="1" fill="#FDE047"/>
+  <circle cx="11.2" cy="12.6" r="0.8" fill="#F5D0FE"/>
+  <circle cx="9.2" cy="14.2" r="0.65" fill="#FFFFFF"/>
+  <path d="M13 15.1C14.8 15.4 16.4 15 17.6 14.3" stroke="#C4B5FD" stroke-width="0.9" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="rc-fork" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="55%" stop-color="#C4B5FD"/>
+      <stop offset="100%" stop-color="#6D28D9"/>
+    </linearGradient>
+  </defs>
+  <!-- The Catch (Inazuma fishing pitchfork + electro spark) -->
+  <path d="M4.6 19.4L15.4 8.6" stroke="url(#rc-fork)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M12.2 5.4L18.6 11.8" stroke="#E0F2FE" stroke-width="1.4" stroke-linecap="round"/>
+  <!-- 3 fishing tines -->
+  <path d="M15.4 8.6L20.4 3.6M13.2 6.4L17.4 2.2M17.6 10.8L21.8 6.6" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Electro lightning spark -->
+  <path d="M7.6 4.4L5.6 8.2H7.8L6.8 11.6L10.2 7.2H8L9.2 4.4H7.6Z" fill="#E9D5FF"/>
+</svg>

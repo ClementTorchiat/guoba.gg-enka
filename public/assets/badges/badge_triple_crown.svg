@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="tc-gold" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="50%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+  <!-- Crown of Insight with 3 glowing talent stars -->
+  <path d="M4.2 18.5L2.8 9.2L8 12.5L12 5.2L16 12.5L21.2 9.2L19.8 18.5H4.2Z" fill="url(#tc-gold)" stroke="#FFFBEB" stroke-width="0.85" stroke-linejoin="round"/>
+  <rect x="4.5" y="18.3" width="15" height="2.2" rx="1.1" fill="url(#tc-gold)" stroke="#FFFBEB" stroke-width="0.65"/>
+  <!-- 3 Crowned Talent Diamonds (NA / Skill / Burst) -->
+  <path d="M7.5 4.2L8.4 6L7.5 7.8L6.6 6L7.5 4.2Z" fill="#FFFFFF"/>
+  <path d="M12 1.6L13.1 3.7L12 5.8L10.9 3.7L12 1.6Z" fill="#FFFFFF"/>
+  <path d="M16.5 4.2L17.4 6L16.5 7.8L15.6 6L16.5 4.2Z" fill="#FFFFFF"/>
+</svg>

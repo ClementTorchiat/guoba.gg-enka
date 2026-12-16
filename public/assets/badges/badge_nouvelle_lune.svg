@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="nl-outer" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="55%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="nl-mid" x1="3" y1="3" x2="18" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="50%" stop-color="#93C5FD"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="nl-inner" x1="8" y1="8" x2="17" y2="17" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F0F9FF"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+  </defs>
+  <!-- Three seamlessly superimposed moons (inspired by icon_role_lunar, zero gaps) -->
+  <!-- 1. Outer moon (visible as deep indigo crescent on bottom-right) -->
+  <circle cx="12" cy="12" r="9.4" fill="url(#nl-outer)" stroke="#E0F2FE" stroke-width="0.7" stroke-opacity="0.8"/>
+  <!-- 2. Middle moon nested flush toward top-left (visible as luminous blue crescent on top-left) -->
+  <circle cx="10.4" cy="10.4" r="7.1" fill="url(#nl-mid)" stroke="#FFFFFF" stroke-width="0.65" stroke-opacity="0.85"/>
+  <!-- 3. Inner bright full moon nested flush toward bottom-right of middle moon -->
+  <circle cx="12.7" cy="12.7" r="3.9" fill="url(#nl-inner)" stroke="#FFFFFF" stroke-width="0.6"/>
+</svg>

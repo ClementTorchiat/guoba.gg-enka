@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="vt-gold" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="50%" stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+  <!-- Adventurers' Guild 4-point compass star & ring (AR60 Veteran) -->
+  <circle cx="12" cy="12" r="8.2" stroke="url(#vt-gold)" stroke-width="1.4" stroke-dasharray="3.2 2.2"/>
+  <path d="M12 2.2L14.2 9.8L21.8 12L14.2 14.2L12 21.8L9.8 14.2L2.2 12L9.8 9.8L12 2.2Z" fill="url(#vt-gold)" stroke="#FFFFFF" stroke-width="0.7" stroke-linejoin="round"/>
+  <circle cx="12" cy="12" r="2.2" fill="#FFFBEB" stroke="#B45309" stroke-width="0.8"/>
+</svg>

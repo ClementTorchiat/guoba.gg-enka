@@ -181,6 +181,7 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "WanderersTroupe:2",
         "GildedDreams:2",
         "FlowerOfParadiseLost:2",
@@ -191,23 +192,48 @@
       "team": [
         {
           "role": "Sub-DPS",
-          "name": "PlayerBoy",
+          "name": "Anastasya",
           "element": "cryo",
-          "artifact": "NoblesseOblige",
-          "cons": "6"
+          "artifact": "HeartOfTheFurnace",
+          "weapon": "BreezeborneRefrain",
+          "alternatives": [
+            "Traveler_Cryo_Noblesse",
+            "Escoffier_Noblesse",
+            "Shenhe_Noblesse",
+            "Rosaria_Noblesse",
+            "Diona_Noblesse"
+          ]
         },
         {
           "role": "Support",
           "name": "Vodyanitsa",
           "element": "hydro",
           "weapon": "ThrillingTalesOfDragonSlayers",
-          "artifact": "TenacityOfTheMillelith"
+          "artifact": "TenacityOfTheMillelith",
+          "alternatives": [
+            "Faruzan_VV_Breezeborne",
+            "Sucrose_VV_TTDS",
+            "Traveler_Cryo_Noblesse",
+            "Escoffier_Noblesse",
+            "Shenhe_Noblesse",
+            "Rosaria_Noblesse",
+            "Diona_Noblesse"
+          ]
         },
         {
           "role": "Support",
           "name": "Odette",
           "element": "cryo",
-          "artifact": "HeartOfTheFurnace"
+          "artifact": "EpochalAdvent",
+          "alternatives": [
+            "Traveler_Cryo_Noblesse",
+            "Faruzan_VV_Breezeborne",
+            "Escoffier_Noblesse",
+            "Shenhe_Noblesse",
+            "Rosaria_Noblesse",
+            "Diona_Noblesse",
+            "Sucrose_VV_TTDS"
+          ]
         }
       ]
     }

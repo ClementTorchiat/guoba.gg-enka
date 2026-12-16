@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="hg-gold" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="45%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+  <!-- 5-star Goblet of Eonothem (Holy Grail) -->
+  <path d="M6.5 4.2H17.5V9.6C17.5 12.8 15.1 15 12 15C8.9 15 6.5 12.8 6.5 9.6V4.2Z" fill="url(#hg-gold)" stroke="#FFFFFF" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M6.5 6H4.2C4.2 8.8 5.2 10.6 7.1 11.2" stroke="url(#hg-gold)" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M17.5 6H19.8C19.8 8.8 18.8 10.6 16.9 11.2" stroke="url(#hg-gold)" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M12 15V19.2M8.4 20.4H15.6" stroke="url(#hg-gold)" stroke-width="1.9" stroke-linecap="round"/>
+  <!-- Radiant star on goblet -->
+  <path d="M12 6.6L12.7 8.4L14.5 9.1L12.7 9.8L12 11.6L11.3 9.8L9.5 9.1L11.3 8.4L12 6.6Z" fill="#FFFFFF"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="hh-hat" x1="5" y1="4" x2="19" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3F3F46"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <linearGradient id="hh-red" x1="6" y1="13" x2="18" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCA5A5"/>
+      <stop offset="50%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </linearGradient>
+  </defs>
+  <!-- House of the Hearth top hat with crimson Balemoon band -->
+  <path d="M6.8 5.2H17.2L16.2 16.2H7.8L6.8 5.2Z" fill="url(#hh-hat)" stroke="#F5F5F4" stroke-width="0.9" stroke-linejoin="round"/>
+  <rect x="7.4" y="12.6" width="9.2" height="2.8" fill="url(#hh-red)"/>
+  <path d="M3.2 16.5C7 17.8 17 17.8 20.8 16.5" stroke="#F5F5F4" stroke-width="2" stroke-linecap="round"/>
+  <!-- Crimson X / star emblem -->
+  <path d="M12 7.2L12.7 9.1L14.6 9.8L12.7 10.5L12 12.4L11.3 10.5L9.4 9.8L11.3 9.1L12 7.2Z" fill="#EF4444"/>
+</svg>

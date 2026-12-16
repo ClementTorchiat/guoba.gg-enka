@@ -408,12 +408,16 @@ export function generateScoreBar(totalRolls, currentGrade, maxPossibleRolls = 45
         markersHtml += `<div class="score-marker" style="left: ${left}%;">${m.label}</div>`;
     });
 
+    const cursorLabelTransform = percent < 14
+        ? 'translateX(-15%)'
+        : (percent > 84 ? 'translateX(-85%)' : 'translateX(-50%)');
+
     return `
         <div class="score-bar-container">
             <div class="score-bar-track">
                 ${markersHtml}
                 <div class="score-cursor" style="left: ${percent}%;">
-                    <div class="score-cursor-label" style="background:none; padding:0; border:none; box-shadow:none; display:flex; align-items:baseline; gap:6px; white-space:nowrap; transform: translateX(-50%); bottom: 25px;">
+                    <div class="score-cursor-label" style="background:none; padding:0; border:none; box-shadow:none; display:flex; align-items:baseline; gap:6px; white-space:nowrap; transform: ${cursorLabelTransform}; bottom: 25px;">
                         <span style="font-size:1.2rem; font-weight:normal; color:var(--accent-gold); line-height:1;">${currentGrade}</span>
                         <span style="font-size:0.85rem; color:#ddd;">(${totalRolls} Rolls)</span>
                     </div>
@@ -579,8 +583,8 @@ export function calculateRNGQuality(persoObj, config) {
     const maxRolls = (typeof window !== 'undefined' && window.MAX_ROLLS) ? window.MAX_ROLLS : MAX_ROLLS;
     const maxRolls4 = (typeof window !== 'undefined' && window.MAX_ROLLS_4) ? window.MAX_ROLLS_4 : MAX_ROLLS_4;
     if (!config || !config.weights || !maxRolls) return 0;
-    let totalPct = 0;
-    let count = 0;
+    let weightedPctSum = 0;
+    let totalRolls = 0;
     (persoObj.artefacts || []).forEach(art => {
         (art.subStats || []).forEach(sub => {
             let w = config.weights[sub.key];
@@ -591,15 +595,15 @@ export function calculateRNGQuality(persoObj, config) {
                 if (maxVal) {
                     const rolls = getRollCount(sub.key, sub.value, art.stars || 5);
                     if (rolls > 0) {
-                        const theoreticalMax = rolls * maxVal;
-                        totalPct += (sub.value / theoreticalMax);
-                        count++;
+                        const avgRollPct = Math.min(1.02, sub.value / (rolls * maxVal));
+                        weightedPctSum += avgRollPct * rolls;
+                        totalRolls += rolls;
                     }
                 }
             }
         });
     });
-    return count > 0 ? (totalPct / count) * 100 : 0;
+    return totalRolls > 0 ? (weightedPctSum / totalRolls) * 100 : 0;
 }
 
 export function simulateDeadStatReplacements(persoObj, config) {
@@ -688,116 +692,6 @@ export function simulateDeadStatReplacements(persoObj, config) {
     return suggestions;
 }
 
-export function calculateRerollMetrics(artifact, config) {
-    const maxRolls = (typeof window !== 'undefined' && window.MAX_ROLLS) ? window.MAX_ROLLS : MAX_ROLLS;
-    if (!config || !config.weights || !maxRolls) return null;
-
-    if ((artifact.stars || 5) < 4) {
-        return {
-            potential: 0,
-            risk: 0,
-            badge: {
-                text: t('reroll.na.stars', artifact.stars ?? '?'),
-                color: "var(--status-neutral)"
-            }
-        };
-    }
-
-    if ((artifact.stars || 5) === 4) {
-        return {
-            potential: 0,
-            risk: 0,
-            badge: {
-                text: t('reroll.na.stars', 4),
-                color: "var(--status-neutral)"
-            }
-        };
-    }
-
-    if ((artifact.level || 0) < 20) {
-        return {
-            potential: 0,
-            risk: 0,
-            badge: {
-                text: t('reroll.na.level', artifact.level ?? 0),
-                color: "var(--status-neutral)"
-            }
-        };
-    }
-
-    let totalRolls = 0;
-    let terrainWeights = [];
-    let upgradeTokens = [];
-    let maxWeightOnArtifact = 0;
-
-    (artifact.subStats || []).forEach(sub => {
-        const rolls = getRollCount(sub.key, sub.value, artifact.stars || 5);
-        totalRolls += rolls;
-
-        let w = config.weights[sub.key];
-        if (w === undefined && sub.key.includes("_dmg_")) w = config.weights["elemental_dmg_"];
-        const weight = (w && w > 0) ? w : 0;
-
-        terrainWeights.push(weight);
-        if (weight > maxWeightOnArtifact) maxWeightOnArtifact = weight;
-
-        if (rolls > 1) {
-            for (let i = 0; i < rolls - 1; i++) {
-                upgradeTokens.push(weight);
-            }
-        }
-    });
-
-    const totalTokensAvailable = Math.max(4, totalRolls - 4);
-    const currentUpgradeValue = upgradeTokens.reduce((a, b) => a + b, 0);
-
-    const sortedTerrain = [...terrainWeights].sort((a, b) => b - a);
-    const top2Avg = ((sortedTerrain[0] || 0) + (sortedTerrain[1] || 0)) / 2;
-    const bot2Avg = ((sortedTerrain[2] || 0) + (sortedTerrain[3] || 0)) / 2;
-
-    const guaranteedTokens = Math.min(2, totalTokensAvailable);
-    const rngTokens = totalTokensAvailable - guaranteedTokens;
-
-    const expectedValue = (guaranteedTokens * top2Avg) + (rngTokens * ((top2Avg + bot2Avg) / 2));
-
-    const maxTheoreticalGain = totalTokensAvailable * maxWeightOnArtifact;
-
-    let potential = 0;
-    if (maxTheoreticalGain > 0) {
-        const valueGain = expectedValue - currentUpgradeValue;
-        if (valueGain > 0) {
-            potential = (valueGain / maxTheoreticalGain) * 100 * 2.0;
-        }
-    }
-
-    let saturation = (maxTheoreticalGain > 0) ? (currentUpgradeValue / maxTheoreticalGain) : 0;
-    let risk = Math.pow(saturation, 3.5) * 100;
-
-    if (potential > 100) potential = 100;
-    if (risk > 99) risk = 99;
-    if (risk < 1) risk = 1;
-
-    let badge = { text: t('reroll.neutral'), color: "var(--status-neutral)" };
-
-    if ((sortedTerrain[0] || 0) === 0 && (sortedTerrain[1] || 0) === 0) {
-        badge = { text: t("reroll.trash"), color: "var(--status-neutral)" };
-    } else if (risk > 75) {
-        badge = { text: t("reroll.tooRisky"), color: "var(--status-danger)" };
-    } else if (potential > 40 && risk < 35) {
-        badge = { text: t("reroll.recommended"), color: "var(--status-success)" };
-    } else if (potential > 15) {
-        badge = { text: t("reroll.optimizable"), color: "var(--status-warning)" };
-    } else {
-        badge = { text: t("reroll.notWorth"), color: "var(--status-danger)" };
-    }
-
-    return {
-        potential: Math.round(potential),
-        risk: Math.round(risk),
-        badge: badge
-    };
-}
-
 if (typeof window !== 'undefined') {
     window.calculateCharacterScore = calculateCharacterScore;
     window.calculateMainStatBonus = calculateMainStatBonus;
@@ -809,11 +703,11 @@ if (typeof window !== 'undefined') {
     window.SCORING_NORMS = SCORING_NORMS;
     window.getRollDetails = getRollDetails;
     window.getRollCount = getRollCount;
+    window.generateScoreBar = generateScoreBar;
     window.getMaxTheoreticalScoreForPiece = getMaxTheoreticalScoreForPiece;
     window.calculateMaxTheoreticalScore = calculateMaxTheoreticalScore;
     window.calculateRollDistribution = calculateRollDistribution;
     window.calculateDeadRolls = calculateDeadRolls;
     window.calculateRNGQuality = calculateRNGQuality;
     window.simulateDeadStatReplacements = simulateDeadStatReplacements;
-    window.calculateRerollMetrics = calculateRerollMetrics;
 }

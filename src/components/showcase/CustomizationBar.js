@@ -1,6 +1,17 @@
 // src/components/showcase/CustomizationBar.js
 import { t } from '../../scripts/i18n.js';
 import { openCustomColorPicker } from './CustomColorPicker.js';
+import {
+    getShowcaseCustomization,
+    setShowcaseMode,
+    getShowcaseModeFlags,
+    setShowcaseHex,
+    getPortraitCustomization,
+    setPortraitValue,
+    resetPortraitValue,
+    setPortraitSplash,
+    resetPortraitAll
+} from '../../stores/appStore.js';
 
 function normalizeHex(hex) {
     if (!hex) return '#4B5563';
@@ -25,66 +36,25 @@ export function renderCustomizationBar(persoObj, defaultColor, charIndex, config
         : null;
     const defaultOffset = skinOverride?.portraitOffset ?? (resolvedConfig?.portraitOffset ?? -35);
 
-    let currentOffsetX = defaultOffset;
-    let currentOffsetY = 0;
-    let currentScale = 100;
-
-    if (typeof window !== 'undefined') {
-        const savedOffsetX = window.customizationState?.customOffsets?.[charKey] ??
-            (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_custom_offset_' + charKey) : null);
-        if (savedOffsetX !== null && savedOffsetX !== undefined) {
-            currentOffsetX = Number(savedOffsetX);
-        }
-
-        const savedOffsetY = window.customizationState?.customOffsetsY?.[charKey] ??
-            (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_custom_offset_y_' + charKey) : null);
-        if (savedOffsetY !== null && savedOffsetY !== undefined) {
-            currentOffsetY = Number(savedOffsetY);
-        }
-
-        const savedScale = window.customizationState?.customScales?.[charKey] ??
-            (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_custom_scale_' + charKey) : null);
-        if (savedScale !== null && savedScale !== undefined) {
-            currentScale = Number(savedScale);
-        }
-    }
+    const { offsetX: currentOffsetX, offsetY: currentOffsetY, scale: currentScale } =
+        getPortraitCustomization(charKey, defaultOffset);
 
     const safeDefaultSplash = (persoObj?.splashArt || '').replace(/'/g, "\\'");
 
-    const isModern = (typeof window !== 'undefined') &&
-        (window.customizationState?.cardDesignMode === 'modern' ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_card_design') === 'modern'));
-    const isTransparent = (typeof window !== 'undefined') &&
-        (window.customizationState?.styleMode === 'transparent' ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_style_mode') === 'transparent'));
-    const isDark = (typeof window !== 'undefined') &&
-        (window.customizationState?.themeMode === 'dark' ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_theme_mode') === 'dark'));
-    const hasNoBgSplash = (typeof window !== 'undefined') &&
-        (window.customizationState?.bgSplashMode === 'no-splash' ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_bgsplash_mode') === 'no-splash'));
-    const savedShadow = (typeof window !== 'undefined') ? (window.customizationState?.shadowMode || (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_shadow_mode'))) : null;
-    const shadowMode = (savedShadow === 'no-shadow' || savedShadow === 'glow') ? savedShadow : (savedShadow === 'shadow' ? 'shadow' : (isModern ? 'no-shadow' : 'shadow'));
-    const hasNoBorder = (typeof window !== 'undefined') &&
-        (window.customizationState?.borderMode === 'no-border' ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_border_mode') === 'no-border'));
-    const isSquareCorners = (typeof window !== 'undefined') &&
-        (window.customizationState?.cornerMode === 'square' ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_corner_mode') === 'square'));
-    const hasNoRarity = (typeof window !== 'undefined') &&
-        (window.customizationState?.rarityMode === 'no-rarity' ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_rarity_mode') === 'no-rarity'));
-    const rollDotsMode = (typeof window !== 'undefined')
-        ? (window.customizationState?.rollDotsMode || (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_custom_rolldots_mode') : null) || 'dots')
-        : (typeof localStorage !== 'undefined' ? (localStorage.getItem('guoba_custom_rolldots_mode') || 'dots') : 'dots');
-    const savedDeadDim = (typeof window !== 'undefined') ? (window.customizationState?.deadDimMode || (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_deaddim_mode'))) : null;
-    const deadDimMode = (savedDeadDim === 'no-dim' || savedDeadDim === 'strike') ? savedDeadDim : 'dim';
-    const isScoreRolls = (typeof window !== 'undefined') &&
-        (window.customizationState?.scoreMode === 'rolls' ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_score_mode') === 'rolls'));
-    const isArtifactCv = (typeof window !== 'undefined') &&
-        (window.customizationState?.artScoreMode === 'cv' ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_artscore_mode') === 'cv'));
+    const {
+        isModern,
+        isTransparent,
+        isDark,
+        hasNoBgSplash,
+        shadowMode,
+        hasNoBorder,
+        isSquareCorners,
+        hasNoRarity,
+        rollDotsMode,
+        deadDimMode,
+        isScoreRolls,
+        isArtifactCv
+    } = getShowcaseModeFlags();
 
     return `
         <div class="customization-bar">
@@ -351,59 +321,13 @@ export function renderCustomizationBar(persoObj, defaultColor, charIndex, config
 }
 
 if (typeof window !== 'undefined') {
-    if (!window.customizationState) {
-        const savedCardDesign = localStorage.getItem('guoba_custom_card_design');
-        const savedMode = localStorage.getItem('guoba_custom_style_mode');
-        const savedTheme = localStorage.getItem('guoba_custom_theme_mode');
-        const savedBgSplash = localStorage.getItem('guoba_custom_bgsplash_mode');
-        const savedShadow = localStorage.getItem('guoba_custom_shadow_mode');
-        const savedBorder = localStorage.getItem('guoba_custom_border_mode');
-        const savedCorner = localStorage.getItem('guoba_custom_corner_mode');
-        const savedRarity = localStorage.getItem('guoba_custom_rarity_mode');
-        const savedRollDots = localStorage.getItem('guoba_custom_rolldots_mode');
-        const savedDeadDim = localStorage.getItem('guoba_custom_deaddim_mode');
-        const savedScore = localStorage.getItem('guoba_custom_score_mode');
-        const savedArtScore = localStorage.getItem('guoba_custom_artscore_mode');
-        window.customizationState = {
-            cardDesignMode: savedCardDesign === 'modern' ? 'modern' : 'classic',
-            styleMode: savedMode === 'transparent' ? 'transparent' : 'frost',
-            themeMode: savedTheme === 'dark' ? 'dark' : 'light',
-            bgSplashMode: savedBgSplash === 'no-splash' ? 'no-splash' : 'splash',
-            shadowMode: (savedShadow === 'no-shadow' || savedShadow === 'glow') ? savedShadow : 'shadow',
-            borderMode: savedBorder === 'no-border' ? 'no-border' : 'border',
-            cornerMode: savedCorner === 'square' ? 'square' : 'rounded',
-            rarityMode: savedRarity === 'no-rarity' ? 'no-rarity' : 'rarity',
-            rollDotsMode: (savedRollDots === 'no-dots' || savedRollDots === 'colored') ? savedRollDots : 'dots',
-            deadDimMode: (savedDeadDim === 'no-dim' || savedDeadDim === 'strike') ? savedDeadDim : 'dim',
-            scoreMode: savedScore === 'rolls' ? 'rolls' : 'ranking',
-            artScoreMode: savedArtScore === 'cv' ? 'cv' : 'score',
-            customSplashes: {},
-            customOffsets: {},
-            customOffsetsY: {},
-            customScales: {}
-        };
-    } else {
-        window.customizationState.customSplashes = window.customizationState.customSplashes || {};
-        window.customizationState.customOffsets = window.customizationState.customOffsets || {};
-        window.customizationState.customOffsetsY = window.customizationState.customOffsetsY || {};
-        window.customizationState.customScales = window.customizationState.customScales || {};
-    }
-
     window.openCustomImagePicker = function () {
         const input = document.getElementById('custom-image-input');
         if (input) input.click();
     };
 
     window.applyCustomSplash = function (charKey, dataUrl) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.customSplashes = window.customizationState.customSplashes || {};
-        window.customizationState.customSplashes[charKey] = dataUrl;
-
-        try {
-            localStorage.setItem('guoba_custom_splash_' + charKey, dataUrl);
-        } catch (e) {
-            console.warn('Storage quota exceeded for custom splash, saved in memory only:', e);
-        }
+        setPortraitSplash(charKey, dataUrl);
 
         const portraitImg = document.querySelector('.character-portrait');
         if (portraitImg) {
@@ -471,17 +395,22 @@ if (typeof window !== 'undefined') {
         input.value = '';
     };
 
+    function updateDisplayElement(id, text) {
+        const el = document.getElementById(id);
+        if (el) {
+            if ('value' in el) el.value = text;
+            el.textContent = text;
+        }
+    }
+
+    const PORTRAIT_UI_MAP = {
+        offsetX: { displayId: 'custom-offset-value', shiftMult: 5 },
+        offsetY: { displayId: 'custom-offset-y-value', shiftMult: 5 },
+        scale:   { displayId: 'custom-scale-value', shiftMult: 3 }
+    };
+
     window.applyPortraitTransform = function (charKey, defaultOffsetX) {
-        const defX = typeof defaultOffsetX === 'number' ? defaultOffsetX : -35;
-        const offsetX = window.customizationState?.customOffsets?.[charKey] ??
-            (localStorage.getItem('guoba_custom_offset_' + charKey) !== null ? Number(localStorage.getItem('guoba_custom_offset_' + charKey)) : defX);
-
-        const offsetY = window.customizationState?.customOffsetsY?.[charKey] ??
-            (localStorage.getItem('guoba_custom_offset_y_' + charKey) !== null ? Number(localStorage.getItem('guoba_custom_offset_y_' + charKey)) : 0);
-
-        const scale = window.customizationState?.customScales?.[charKey] ??
-            (localStorage.getItem('guoba_custom_scale_' + charKey) !== null ? Number(localStorage.getItem('guoba_custom_scale_' + charKey)) : 100);
-
+        const { offsetX, offsetY, scale } = getPortraitCustomization(charKey, defaultOffsetX);
         const portraitImg = document.querySelector('.character-portrait');
         if (portraitImg) {
             portraitImg.style.transform = `translateX(${offsetX}%) translateY(${offsetY}%) scale(${scale / 100})`;
@@ -489,35 +418,7 @@ if (typeof window !== 'undefined') {
     };
 
     window.resetCustomImage = function (charKey, defaultSplash, defaultOffsetX) {
-        window.customizationState = window.customizationState || {};
-
-        if (window.customizationState.customSplashes) {
-            delete window.customizationState.customSplashes[charKey];
-        }
-        try {
-            localStorage.removeItem('guoba_custom_splash_' + charKey);
-        } catch (e) { }
-
-        if (window.customizationState.customOffsets) {
-            delete window.customizationState.customOffsets[charKey];
-        }
-        try {
-            localStorage.removeItem('guoba_custom_offset_' + charKey);
-        } catch (e) { }
-
-        if (window.customizationState.customOffsetsY) {
-            delete window.customizationState.customOffsetsY[charKey];
-        }
-        try {
-            localStorage.removeItem('guoba_custom_offset_y_' + charKey);
-        } catch (e) { }
-
-        if (window.customizationState.customScales) {
-            delete window.customizationState.customScales[charKey];
-        }
-        try {
-            localStorage.removeItem('guoba_custom_scale_' + charKey);
-        } catch (e) { }
+        resetPortraitAll(charKey);
 
         const defX = typeof defaultOffsetX === 'number' ? defaultOffsetX : -35;
 
@@ -536,226 +437,62 @@ if (typeof window !== 'undefined') {
             bgSplash.nextElementSibling.src = defaultSplash;
         }
 
-        function updateDisplayElement(id, text) {
-            const el = document.getElementById(id);
-            if (el) {
-                if ('value' in el) el.value = text;
-                el.textContent = text;
-            }
-        }
-
         updateDisplayElement('custom-offset-value', `${defX}%`);
         updateDisplayElement('custom-offset-y-value', '0%');
         updateDisplayElement('custom-scale-value', '100%');
     };
 
-    function updateDisplayElement(id, text) {
-        const el = document.getElementById(id);
-        if (el) {
-            if ('value' in el) el.value = text;
-            el.textContent = text;
+    function adjustPortraitField(type, charKey, delta, defaultOffset, event) {
+        const ui = PORTRAIT_UI_MAP[type];
+        if (!ui) return;
+        const currentState = getPortraitCustomization(charKey, defaultOffset);
+        const actualDelta = (event && event.shiftKey) ? delta * ui.shiftMult : delta;
+        const nextVal = setPortraitValue(type, charKey, currentState[type] + actualDelta);
+        if (nextVal !== null) {
+            window.applyPortraitTransform(charKey, defaultOffset);
+            updateDisplayElement(ui.displayId, `${nextVal}%`);
         }
     }
 
-    window.adjustPortraitOffset = function (charKey, delta, defaultOffset, event) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.customOffsets = window.customizationState.customOffsets || {};
-
-        let current = window.customizationState.customOffsets[charKey];
-        if (typeof current !== 'number') {
-            const saved = localStorage.getItem('guoba_custom_offset_' + charKey);
-            current = saved !== null ? Number(saved) : defaultOffset;
-        }
-
-        const actualDelta = (event && event.shiftKey) ? delta * 5 : delta;
-        let nextOffset = Math.round((current + actualDelta) * 10) / 10;
-        nextOffset = Math.max(-200, Math.min(200, nextOffset));
-
-        window.customizationState.customOffsets[charKey] = nextOffset;
-        try {
-            localStorage.setItem('guoba_custom_offset_' + charKey, nextOffset.toString());
-        } catch (e) { }
-
+    function resetPortraitField(type, charKey, defaultOffset, defaultDisplay) {
+        const ui = PORTRAIT_UI_MAP[type];
+        if (!ui) return;
+        resetPortraitValue(type, charKey);
         window.applyPortraitTransform(charKey, defaultOffset);
+        updateDisplayElement(ui.displayId, defaultDisplay);
+    }
 
-        updateDisplayElement('custom-offset-value', `${nextOffset}%`);
-    };
-
-    window.resetPortraitOffset = function (charKey, defaultOffset) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.customOffsets = window.customizationState.customOffsets || {};
-        delete window.customizationState.customOffsets[charKey];
-        try {
-            localStorage.removeItem('guoba_custom_offset_' + charKey);
-        } catch (e) { }
-
-        window.applyPortraitTransform(charKey, defaultOffset);
-
-        updateDisplayElement('custom-offset-value', `${defaultOffset}%`);
-    };
-
-    window.adjustPortraitOffsetY = function (charKey, delta, defaultOffset, event) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.customOffsetsY = window.customizationState.customOffsetsY || {};
-
-        let current = window.customizationState.customOffsetsY[charKey];
-        if (typeof current !== 'number') {
-            const saved = localStorage.getItem('guoba_custom_offset_y_' + charKey);
-            current = saved !== null ? Number(saved) : 0;
-        }
-
-        const actualDelta = (event && event.shiftKey) ? delta * 5 : delta;
-        let nextOffset = Math.round((current + actualDelta) * 10) / 10;
-        nextOffset = Math.max(-200, Math.min(200, nextOffset));
-
-        window.customizationState.customOffsetsY[charKey] = nextOffset;
-        try {
-            localStorage.setItem('guoba_custom_offset_y_' + charKey, nextOffset.toString());
-        } catch (e) { }
-
-        window.applyPortraitTransform(charKey, defaultOffset);
-
-        updateDisplayElement('custom-offset-y-value', `${nextOffset}%`);
-    };
-
-    window.resetPortraitOffsetY = function (charKey, defaultOffset) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.customOffsetsY = window.customizationState.customOffsetsY || {};
-        delete window.customizationState.customOffsetsY[charKey];
-        try {
-            localStorage.removeItem('guoba_custom_offset_y_' + charKey);
-        } catch (e) { }
-
-        window.applyPortraitTransform(charKey, defaultOffset);
-
-        updateDisplayElement('custom-offset-y-value', '0%');
-    };
-
-    window.adjustPortraitScale = function (charKey, delta, defaultOffset, event) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.customScales = window.customizationState.customScales || {};
-
-        let current = window.customizationState.customScales[charKey];
-        if (typeof current !== 'number') {
-            const saved = localStorage.getItem('guoba_custom_scale_' + charKey);
-            current = saved !== null ? Number(saved) : 100;
-        }
-
-        const actualDelta = (event && event.shiftKey) ? delta * 3 : delta;
-        let nextScale = Math.round((current + actualDelta) * 10) / 10;
-        nextScale = Math.max(20, Math.min(300, nextScale));
-
-        window.customizationState.customScales[charKey] = nextScale;
-        try {
-            localStorage.setItem('guoba_custom_scale_' + charKey, nextScale.toString());
-        } catch (e) { }
-
-        window.applyPortraitTransform(charKey, defaultOffset);
-
-        updateDisplayElement('custom-scale-value', `${nextScale}%`);
-    };
-
-    window.resetPortraitScale = function (charKey, defaultOffset) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.customScales = window.customizationState.customScales || {};
-        delete window.customizationState.customScales[charKey];
-        try {
-            localStorage.removeItem('guoba_custom_scale_' + charKey);
-        } catch (e) { }
-
-        window.applyPortraitTransform(charKey, defaultOffset);
-
-        updateDisplayElement('custom-scale-value', '100%');
-    };
+    window.adjustPortraitOffset = (charKey, delta, defaultOffset, event) => adjustPortraitField('offsetX', charKey, delta, defaultOffset, event);
+    window.resetPortraitOffset = (charKey, defaultOffset) => resetPortraitField('offsetX', charKey, defaultOffset, `${defaultOffset}%`);
+    window.adjustPortraitOffsetY = (charKey, delta, defaultOffset, event) => adjustPortraitField('offsetY', charKey, delta, defaultOffset, event);
+    window.resetPortraitOffsetY = (charKey, defaultOffset) => resetPortraitField('offsetY', charKey, defaultOffset, '0%');
+    window.adjustPortraitScale = (charKey, delta, defaultOffset, event) => adjustPortraitField('scale', charKey, delta, defaultOffset, event);
+    window.resetPortraitScale = (charKey, defaultOffset) => resetPortraitField('scale', charKey, defaultOffset, '100%');
 
     window.handlePortraitInput = function (type, charKey, inputEl, defaultOffset) {
-        if (!inputEl) return;
-        window.customizationState = window.customizationState || {};
-
-        let raw = inputEl.value.trim().replace('%', '').replace(',', '.');
-        let num = parseFloat(raw);
+        if (!inputEl || !PORTRAIT_UI_MAP[type]) return;
+        const num = parseFloat(inputEl.value.trim().replace('%', '').replace(',', '.'));
         if (isNaN(num)) return;
-
-        if (type === 'offsetX') {
-            num = Math.round(num * 10) / 10;
-            num = Math.max(-200, Math.min(200, num));
-            window.customizationState.customOffsets = window.customizationState.customOffsets || {};
-            window.customizationState.customOffsets[charKey] = num;
-            try { localStorage.setItem('guoba_custom_offset_' + charKey, num.toString()); } catch (e) { }
-            window.applyPortraitTransform(charKey, defaultOffset);
-        } else if (type === 'offsetY') {
-            num = Math.round(num * 10) / 10;
-            num = Math.max(-200, Math.min(200, num));
-            window.customizationState.customOffsetsY = window.customizationState.customOffsetsY || {};
-            window.customizationState.customOffsetsY[charKey] = num;
-            try { localStorage.setItem('guoba_custom_offset_y_' + charKey, num.toString()); } catch (e) { }
-            window.applyPortraitTransform(charKey, defaultOffset);
-        } else if (type === 'scale') {
-            num = Math.round(num * 10) / 10;
-            num = Math.max(20, Math.min(300, num));
-            window.customizationState.customScales = window.customizationState.customScales || {};
-            window.customizationState.customScales[charKey] = num;
-            try { localStorage.setItem('guoba_custom_scale_' + charKey, num.toString()); } catch (e) { }
-            window.applyPortraitTransform(charKey, defaultOffset);
-        }
+        setPortraitValue(type, charKey, num);
+        window.applyPortraitTransform(charKey, defaultOffset);
     };
 
     window.commitPortraitInput = function (type, charKey, inputEl, defaultOffset) {
-        if (!inputEl) return;
-        window.customizationState = window.customizationState || {};
-
-        let raw = inputEl.value.trim().replace('%', '').replace(',', '.');
-        let num = parseFloat(raw);
-
+        if (!inputEl || !PORTRAIT_UI_MAP[type]) return;
+        const num = parseFloat(inputEl.value.trim().replace('%', '').replace(',', '.'));
         if (isNaN(num)) {
             window.revertPortraitInput(type, charKey, inputEl, defaultOffset);
             return;
         }
-
-        if (type === 'offsetX') {
-            num = Math.round(num * 10) / 10;
-            num = Math.max(-200, Math.min(200, num));
-            window.customizationState.customOffsets = window.customizationState.customOffsets || {};
-            window.customizationState.customOffsets[charKey] = num;
-            try { localStorage.setItem('guoba_custom_offset_' + charKey, num.toString()); } catch (e) { }
-            window.applyPortraitTransform(charKey, defaultOffset);
-            inputEl.value = `${num}%`;
-        } else if (type === 'offsetY') {
-            num = Math.round(num * 10) / 10;
-            num = Math.max(-200, Math.min(200, num));
-            window.customizationState.customOffsetsY = window.customizationState.customOffsetsY || {};
-            window.customizationState.customOffsetsY[charKey] = num;
-            try { localStorage.setItem('guoba_custom_offset_y_' + charKey, num.toString()); } catch (e) { }
-            window.applyPortraitTransform(charKey, defaultOffset);
-            inputEl.value = `${num}%`;
-        } else if (type === 'scale') {
-            num = Math.round(num * 10) / 10;
-            num = Math.max(20, Math.min(300, num));
-            window.customizationState.customScales = window.customizationState.customScales || {};
-            window.customizationState.customScales[charKey] = num;
-            try { localStorage.setItem('guoba_custom_scale_' + charKey, num.toString()); } catch (e) { }
-            window.applyPortraitTransform(charKey, defaultOffset);
-            inputEl.value = `${num}%`;
-        }
+        const saved = setPortraitValue(type, charKey, num);
+        window.applyPortraitTransform(charKey, defaultOffset);
+        if (saved !== null) inputEl.value = `${saved}%`;
     };
 
     window.revertPortraitInput = function (type, charKey, inputEl, defaultOffset) {
-        if (!inputEl) return;
-        window.customizationState = window.customizationState || {};
-
-        if (type === 'offsetX') {
-            const cur = window.customizationState.customOffsets?.[charKey] ??
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_offset_' + charKey) !== null ? Number(localStorage.getItem('guoba_custom_offset_' + charKey)) : defaultOffset);
-            inputEl.value = `${cur}%`;
-        } else if (type === 'offsetY') {
-            const cur = window.customizationState.customOffsetsY?.[charKey] ??
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_offset_y_' + charKey) !== null ? Number(localStorage.getItem('guoba_custom_offset_y_' + charKey)) : 0);
-            inputEl.value = `${cur}%`;
-        } else if (type === 'scale') {
-            const cur = window.customizationState.customScales?.[charKey] ??
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_scale_' + charKey) !== null ? Number(localStorage.getItem('guoba_custom_scale_' + charKey)) : 100);
-            inputEl.value = `${cur}%`;
-        }
+        if (!inputEl || !PORTRAIT_UI_MAP[type]) return;
+        const currentState = getPortraitCustomization(charKey, defaultOffset);
+        inputEl.value = `${currentState[type]}%`;
     };
 
     window.handlePortraitInputKey = function (type, charKey, inputEl, defaultOffset, event) {
@@ -768,16 +505,12 @@ if (typeof window !== 'undefined') {
         } else if (event.key === 'ArrowUp') {
             event.preventDefault();
             const step = type === 'scale' ? 5 : 2;
-            if (type === 'offsetX') window.adjustPortraitOffset(charKey, step, defaultOffset, event);
-            else if (type === 'offsetY') window.adjustPortraitOffsetY(charKey, step, defaultOffset, event);
-            else if (type === 'scale') window.adjustPortraitScale(charKey, step, defaultOffset, event);
+            adjustPortraitField(type, charKey, step, defaultOffset, event);
             setTimeout(() => inputEl.select(), 10);
         } else if (event.key === 'ArrowDown') {
             event.preventDefault();
             const step = type === 'scale' ? -5 : -2;
-            if (type === 'offsetX') window.adjustPortraitOffset(charKey, step, defaultOffset, event);
-            else if (type === 'offsetY') window.adjustPortraitOffsetY(charKey, step, defaultOffset, event);
-            else if (type === 'scale') window.adjustPortraitScale(charKey, step, defaultOffset, event);
+            adjustPortraitField(type, charKey, step, defaultOffset, event);
             setTimeout(() => inputEl.select(), 10);
         }
     };
@@ -794,9 +527,7 @@ if (typeof window !== 'undefined') {
     window.updateCharHex = function (color) {
         if (!color) return;
         const normalized = normalizeHex(color);
-
-        window.customizationState = window.customizationState || {};
-        window.customizationState.activeHex = normalized;
+        setShowcaseHex(normalized);
 
         const wrapper = document.querySelector('.showcase-wrapper');
         if (wrapper) {
@@ -829,303 +560,82 @@ if (typeof window !== 'undefined') {
     function toggleShowcaseClass(cls, add) {
         const wrapper = document.querySelector('.showcase-wrapper');
         const topRow = document.querySelector('.top-row');
-        if (add) {
-            if (wrapper) wrapper.classList.add(cls);
-            if (topRow) topRow.classList.add(cls);
-        } else {
-            if (wrapper) wrapper.classList.remove(cls);
-            if (topRow) topRow.classList.remove(cls);
+        if (wrapper) wrapper.classList.toggle(cls, add);
+        if (topRow) topRow.classList.toggle(cls, add);
+    }
+
+    function applyCustomizationMode(field, mode, classRules, buttonRules) {
+        setShowcaseMode(field, mode);
+        const resolvedMode = getShowcaseCustomization()[field];
+        for (const [val, cls] of Object.entries(classRules)) {
+            toggleShowcaseClass(cls, resolvedMode === val);
+        }
+        for (const [val, btnId] of Object.entries(buttonRules)) {
+            const btn = document.getElementById(btnId);
+            if (btn) btn.classList.toggle('active', resolvedMode === val);
         }
     }
 
-    window.setStyleMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.styleMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_style_mode', mode);
-        } catch (e) { }
+    window.setStyleMode = (mode) => applyCustomizationMode('styleMode', mode,
+        { transparent: 'mode-transparent' },
+        { frost: 'btn-style-frost', transparent: 'btn-style-transparent' }
+    );
 
-        const btnFrost = document.getElementById('btn-style-frost');
-        const btnTransp = document.getElementById('btn-style-transparent');
+    window.setThemeMode = (mode) => applyCustomizationMode('themeMode', mode,
+        { dark: 'mode-dark' },
+        { light: 'btn-theme-light', dark: 'btn-theme-dark' }
+    );
 
-        if (mode === 'transparent') {
-            toggleShowcaseClass('mode-transparent', true);
-            if (btnFrost) btnFrost.classList.remove('active');
-            if (btnTransp) btnTransp.classList.add('active');
-        } else {
-            toggleShowcaseClass('mode-transparent', false);
-            if (btnFrost) btnFrost.classList.add('active');
-            if (btnTransp) btnTransp.classList.remove('active');
-        }
-    };
+    window.setBgSplashMode = (mode) => applyCustomizationMode('bgSplashMode', mode,
+        { 'no-splash': 'mode-no-bg-splash' },
+        { splash: 'btn-bgsplash-on', 'no-splash': 'btn-bgsplash-off' }
+    );
 
-    window.setThemeMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.themeMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_theme_mode', mode);
-        } catch (e) { }
+    window.setShadowMode = (mode) => applyCustomizationMode('shadowMode', mode,
+        { 'no-shadow': 'mode-no-shadow', glow: 'mode-glow-shadow' },
+        { shadow: 'btn-shadow-on', glow: 'btn-shadow-glow', 'no-shadow': 'btn-shadow-off' }
+    );
 
-        const btnLight = document.getElementById('btn-theme-light');
-        const btnDark = document.getElementById('btn-theme-dark');
+    window.setBorderMode = (mode) => applyCustomizationMode('borderMode', mode,
+        { 'no-border': 'mode-no-border' },
+        { border: 'btn-border-on', 'no-border': 'btn-border-off' }
+    );
 
-        if (mode === 'dark') {
-            toggleShowcaseClass('mode-dark', true);
-            if (btnLight) btnLight.classList.remove('active');
-            if (btnDark) btnDark.classList.add('active');
-        } else {
-            toggleShowcaseClass('mode-dark', false);
-            if (btnLight) btnLight.classList.add('active');
-            if (btnDark) btnDark.classList.remove('active');
-        }
-    };
+    window.setCornerMode = (mode) => applyCustomizationMode('cornerMode', mode,
+        { square: 'mode-square-corners' },
+        { rounded: 'btn-corners-rounded', square: 'btn-corners-square' }
+    );
 
-    window.setBgSplashMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.bgSplashMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_bgsplash_mode', mode);
-        } catch (e) { }
+    window.setRarityMode = (mode) => applyCustomizationMode('rarityMode', mode,
+        { 'no-rarity': 'mode-no-rarity' },
+        { rarity: 'btn-rarity-on', 'no-rarity': 'btn-rarity-off' }
+    );
 
-        const btnOn = document.getElementById('btn-bgsplash-on');
-        const btnOff = document.getElementById('btn-bgsplash-off');
+    window.setRollDotsMode = (mode) => applyCustomizationMode('rollDotsMode', mode,
+        { 'no-dots': 'mode-no-roll-dots', colored: 'mode-colored-roll-dots' },
+        { dots: 'btn-rolldots-on', colored: 'btn-rolldots-colored', 'no-dots': 'btn-rolldots-off' }
+    );
 
-        if (mode === 'no-splash') {
-            toggleShowcaseClass('mode-no-bg-splash', true);
-            if (btnOn) btnOn.classList.remove('active');
-            if (btnOff) btnOff.classList.add('active');
-        } else {
-            toggleShowcaseClass('mode-no-bg-splash', false);
-            if (btnOn) btnOn.classList.add('active');
-            if (btnOff) btnOff.classList.remove('active');
-        }
-    };
+    window.setDeadDimMode = (mode) => applyCustomizationMode('deadDimMode', mode,
+        { 'no-dim': 'mode-no-dead-dim', strike: 'mode-strike-dead-dim' },
+        { dim: 'btn-deaddim-on', strike: 'btn-deaddim-strike', 'no-dim': 'btn-deaddim-off' }
+    );
 
-    window.setShadowMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.shadowMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_shadow_mode', mode);
-        } catch (e) { }
+    window.setScoreDisplayMode = (mode) => applyCustomizationMode('scoreMode', mode,
+        { rolls: 'mode-score-rolls' },
+        { ranking: 'btn-score-ranking', rolls: 'btn-score-rolls' }
+    );
 
-        const btnOn = document.getElementById('btn-shadow-on');
-        const btnGlow = document.getElementById('btn-shadow-glow');
-        const btnOff = document.getElementById('btn-shadow-off');
+    window.setArtifactScoreMode = (mode) => applyCustomizationMode('artScoreMode', mode,
+        { cv: 'mode-artifact-cv' },
+        { score: 'btn-artscore-score', cv: 'btn-artscore-cv' }
+    );
 
-        if (mode === 'no-shadow') {
-            toggleShowcaseClass('mode-no-shadow', true);
-            toggleShowcaseClass('mode-glow-shadow', false);
-            if (btnOn) btnOn.classList.remove('active');
-            if (btnGlow) btnGlow.classList.remove('active');
-            if (btnOff) btnOff.classList.add('active');
-        } else if (mode === 'glow') {
-            toggleShowcaseClass('mode-no-shadow', false);
-            toggleShowcaseClass('mode-glow-shadow', true);
-            if (btnOn) btnOn.classList.remove('active');
-            if (btnGlow) btnGlow.classList.add('active');
-            if (btnOff) btnOff.classList.remove('active');
-        } else {
-            toggleShowcaseClass('mode-no-shadow', false);
-            toggleShowcaseClass('mode-glow-shadow', false);
-            if (btnOn) btnOn.classList.add('active');
-            if (btnGlow) btnGlow.classList.remove('active');
-            if (btnOff) btnOff.classList.remove('active');
-        }
-    };
-
-    window.setBorderMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.borderMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_border_mode', mode);
-        } catch (e) { }
-
-        const btnOn = document.getElementById('btn-border-on');
-        const btnOff = document.getElementById('btn-border-off');
-
-        if (mode === 'no-border') {
-            toggleShowcaseClass('mode-no-border', true);
-            if (btnOn) btnOn.classList.remove('active');
-            if (btnOff) btnOff.classList.add('active');
-        } else {
-            toggleShowcaseClass('mode-no-border', false);
-            if (btnOn) btnOn.classList.add('active');
-            if (btnOff) btnOff.classList.remove('active');
-        }
-    };
-
-    window.setCornerMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.cornerMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_corner_mode', mode);
-        } catch (e) { }
-
-        const btnRounded = document.getElementById('btn-corners-rounded');
-        const btnSquare = document.getElementById('btn-corners-square');
-
-        if (mode === 'square') {
-            toggleShowcaseClass('mode-square-corners', true);
-            if (btnRounded) btnRounded.classList.remove('active');
-            if (btnSquare) btnSquare.classList.add('active');
-        } else {
-            toggleShowcaseClass('mode-square-corners', false);
-            if (btnRounded) btnRounded.classList.add('active');
-            if (btnSquare) btnSquare.classList.remove('active');
-        }
-    };
-
-    window.setRarityMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.rarityMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_rarity_mode', mode);
-        } catch (e) { }
-
-        const btnOn = document.getElementById('btn-rarity-on');
-        const btnOff = document.getElementById('btn-rarity-off');
-
-        if (mode === 'no-rarity') {
-            toggleShowcaseClass('mode-no-rarity', true);
-            if (btnOn) btnOn.classList.remove('active');
-            if (btnOff) btnOff.classList.add('active');
-        } else {
-            toggleShowcaseClass('mode-no-rarity', false);
-            if (btnOn) btnOn.classList.add('active');
-            if (btnOff) btnOff.classList.remove('active');
-        }
-    };
-
-    window.setRollDotsMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.rollDotsMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_rolldots_mode', mode);
-        } catch (e) { }
-
-        const btnOn = document.getElementById('btn-rolldots-on');
-        const btnColored = document.getElementById('btn-rolldots-colored');
-        const btnOff = document.getElementById('btn-rolldots-off');
-
-        if (mode === 'no-dots') {
-            toggleShowcaseClass('mode-no-roll-dots', true);
-            toggleShowcaseClass('mode-colored-roll-dots', false);
-            if (btnOn) btnOn.classList.remove('active');
-            if (btnColored) btnColored.classList.remove('active');
-            if (btnOff) btnOff.classList.add('active');
-        } else if (mode === 'colored') {
-            toggleShowcaseClass('mode-no-roll-dots', false);
-            toggleShowcaseClass('mode-colored-roll-dots', true);
-            if (btnOn) btnOn.classList.remove('active');
-            if (btnColored) btnColored.classList.add('active');
-            if (btnOff) btnOff.classList.remove('active');
-        } else {
-            toggleShowcaseClass('mode-no-roll-dots', false);
-            toggleShowcaseClass('mode-colored-roll-dots', false);
-            if (btnOn) btnOn.classList.add('active');
-            if (btnColored) btnColored.classList.remove('active');
-            if (btnOff) btnOff.classList.remove('active');
-        }
-    };
-
-    window.setDeadDimMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.deadDimMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_deaddim_mode', mode);
-        } catch (e) { }
-
-        const btnOn = document.getElementById('btn-deaddim-on');
-        const btnStrike = document.getElementById('btn-deaddim-strike');
-        const btnOff = document.getElementById('btn-deaddim-off');
-
-        if (mode === 'no-dim') {
-            toggleShowcaseClass('mode-no-dead-dim', true);
-            toggleShowcaseClass('mode-strike-dead-dim', false);
-            if (btnOn) btnOn.classList.remove('active');
-            if (btnStrike) btnStrike.classList.remove('active');
-            if (btnOff) btnOff.classList.add('active');
-        } else if (mode === 'strike') {
-            toggleShowcaseClass('mode-no-dead-dim', false);
-            toggleShowcaseClass('mode-strike-dead-dim', true);
-            if (btnOn) btnOn.classList.remove('active');
-            if (btnStrike) btnStrike.classList.add('active');
-            if (btnOff) btnOff.classList.remove('active');
-        } else {
-            toggleShowcaseClass('mode-no-dead-dim', false);
-            toggleShowcaseClass('mode-strike-dead-dim', false);
-            if (btnOn) btnOn.classList.add('active');
-            if (btnStrike) btnStrike.classList.remove('active');
-            if (btnOff) btnOff.classList.remove('active');
-        }
-    };
-
-    window.setScoreDisplayMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.scoreMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_score_mode', mode);
-        } catch (e) { }
-
-        const btnRanking = document.getElementById('btn-score-ranking');
-        const btnRolls = document.getElementById('btn-score-rolls');
-
-        if (mode === 'rolls') {
-            toggleShowcaseClass('mode-score-rolls', true);
-            if (btnRanking) btnRanking.classList.remove('active');
-            if (btnRolls) btnRolls.classList.add('active');
-        } else {
-            toggleShowcaseClass('mode-score-rolls', false);
-            if (btnRanking) btnRanking.classList.add('active');
-            if (btnRolls) btnRolls.classList.remove('active');
-        }
-    };
-
-    window.setArtifactScoreMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.artScoreMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_artscore_mode', mode);
-        } catch (e) { }
-
-        const btnScore = document.getElementById('btn-artscore-score');
-        const btnCv = document.getElementById('btn-artscore-cv');
-
-        if (mode === 'cv') {
-            toggleShowcaseClass('mode-artifact-cv', true);
-            if (btnScore) btnScore.classList.remove('active');
-            if (btnCv) btnCv.classList.add('active');
-        } else {
-            toggleShowcaseClass('mode-artifact-cv', false);
-            if (btnScore) btnScore.classList.add('active');
-            if (btnCv) btnCv.classList.remove('active');
-        }
-    };
-
-    window.setCardDesignMode = function (mode) {
-        window.customizationState = window.customizationState || {};
-        window.customizationState.cardDesignMode = mode;
-        try {
-            localStorage.setItem('guoba_custom_card_design', mode);
-        } catch (e) { }
-
-        const btnClassic = document.getElementById('btn-card-design-classic');
-        const btnModern = document.getElementById('btn-card-design-modern');
-
-        if (mode === 'modern') {
-            toggleShowcaseClass('mode-modern', true);
-            if (btnClassic) btnClassic.classList.remove('active');
-            if (btnModern) btnModern.classList.add('active');
-            if (typeof window.setShadowMode === 'function') {
-                window.setShadowMode('no-shadow');
-            }
-        } else {
-            toggleShowcaseClass('mode-modern', false);
-            if (btnClassic) btnClassic.classList.add('active');
-            if (btnModern) btnModern.classList.remove('active');
-            if (typeof window.setShadowMode === 'function') {
-                window.setShadowMode('shadow');
-            }
-        }
+    window.setCardDesignMode = (mode) => {
+        applyCustomizationMode('cardDesignMode', mode,
+            { modern: 'mode-modern' },
+            { classic: 'btn-card-design-classic', modern: 'btn-card-design-modern' }
+        );
+        window.setShadowMode(mode === 'modern' ? 'no-shadow' : 'shadow');
     };
 }

@@ -137,9 +137,9 @@ function buildOrderedLeaderboardTeam(mainMember: any, allyMembers: any[]) {
 
       <div class="leaderboards-content" style="margin-top: 20px;">
         <div class="leaderboards-tools" style="display: flex; flex-direction: row; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-          <div style="display: flex; gap: 8px; align-items: center; flex: 1;">
+          <div class="leaderboards-tools-left" style="display: flex; gap: 8px; align-items: center; flex: 1;">
             <form id="searchForm" style="position: relative; width: 100%; max-width: 423px;">
-              <input id="searchInput" data-i18n-placeholder="lb.search.placeholder" style="width: 100%; background: var(--bg-panel); border: none; border-radius: 8px; font-family: 'ShinShin', sans-serif; font-size: 14px; padding-left: 15px; padding-top: 17px; padding-bottom: 14px; color: var(--text-primary);" placeholder="Rechercher par nom de personnage..." />
+              <input id="searchInput" data-i18n-placeholder="lb.search.placeholder" style="width: 100%; background: var(--bg-panel); border: none; border-radius: 8px; font-family: 'ShinShin', sans-serif; font-size: 14px; padding-left: 15px; padding-top: 17px; padding-bottom: 14px; color: var(--text-primary); box-sizing: border-box;" placeholder="Rechercher par nom de personnage..." />
               <button type="submit" class="search-btn" data-i18n-aria-label="ui.searchBtn" aria-label="Rechercher">
                 <img src="/assets/simulator/icons/icon_search_white.svg" alt="" style="width: 20px; height: 20px;" />
               </button>
@@ -168,7 +168,7 @@ function buildOrderedLeaderboardTeam(mainMember: any, allyMembers: any[]) {
             </div>
           </div>
 
-          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+          <div class="leaderboards-tools-right" style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
             <div style="display: flex; color: var(--text-grey); font-size: 12px; align-items: center; gap: 5px;">
               <p><span class="dynamic-i18n-count-lb" data-count={totalLeaderboards}>{totalLeaderboards} classements</span> |</p>
               <p><span class="dynamic-i18n-count-entries" data-count={totalEntries}>{totalEntries} entrées</span></p>
@@ -265,8 +265,8 @@ function buildOrderedLeaderboardTeam(mainMember: any, allyMembers: any[]) {
                       <a href={`/leaderboards/${lb.id}`} data-astro-prefetch="hover" style="text-decoration: none; color: inherit; display: block;">
                         <div class="leaderboard-list-row-details hover-highlight" style={`position: relative; overflow: hidden; padding: 8px; padding-right: 20px; padding-left: 20px; border-radius: 8px; background-color: ${bgColor}; display:flex; flex-direction: row; gap: 20px; align-items: center; transition: background-color 0.2s ease;`}>
                           
-                          <div style="z-index: 1; display: flex; flex-direction: row; justify-content: space-between; width: 100%; align-items: center;">
-                            <p style="font-size: 14px; flex: 1;" class="dynamic-i18n" data-fr={lbNameObj ? lbNameObj.fr : lbName} data-en={lbNameObj ? lbNameObj.en : lbName}>{lbName}</p>
+                          <div class="leaderboard-details-row-content" style="z-index: 1; display: flex; flex-direction: row; justify-content: space-between; width: 100%; align-items: center;">
+                            <p class="leaderboard-details-name dynamic-i18n" style="font-size: 14px; flex: 1;" data-fr={lbNameObj ? lbNameObj.fr : lbName} data-en={lbNameObj ? lbNameObj.en : lbName}>{lbName}</p>
                             
                             <div class="leaderboard-list-row-details-team" style="display:flex; flex-direction: row; justify-content: center; gap:5px; flex: 1;">
                               {(() => {
@@ -336,7 +336,7 @@ function buildOrderedLeaderboardTeam(mainMember: any, allyMembers: any[]) {
                               })()}
                             </div>
                             
-                            <p style="font-size: 14px; flex: 1; text-align: right;">{count}</p>
+                            <p class="leaderboard-details-count" style="font-size: 14px; flex: 1; text-align: right;">{count}</p>
                           </div>
                         </div>
                       </a>

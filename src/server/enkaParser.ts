@@ -1,4 +1,7 @@
 import SET_NAME_MAPPING from '../data/set_name_mapping.json';
+import locsData from '../../locs.json';
+import MIN_AVATARS from '../data/enka_avatars_min.json';
+import MIN_RELICS from '../data/enka_relics_min.json';
 
 const PROP_MAP: Record<string, string> = {
     "FIGHT_PROP_HP": "hp",
@@ -22,51 +25,100 @@ const PROP_MAP: Record<string, string> = {
     "FIGHT_PROP_GRASS_ADD_HURT": "dendro_dmg_"
 };
 
-let cachedAvatars: any = null;
+const ENKA_STORE_BASE = 'https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi';
+
+let cachedAvatars: Record<string, any> | null = null;
+let avatarsFallbackFetched = false;
 let HASH_TO_KEY: Record<string, string> = {};
 let ICON_TO_NAME_HASH: Record<string, string> = {};
+let relicsFallbackFetched = false;
 
-export async function getEnkaAvatars() {
-    if (!cachedAvatars) {
-        const res = await fetch('https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi/avatars.json');
-        cachedAvatars = await res.json();
+export async function fetchGithubEnkaJson(filename: string): Promise<any> {
+    const url = `${ENKA_STORE_BASE}/${filename}`;
+    const edgeCache = (typeof caches !== 'undefined' && (caches as any).default) ? (caches as any).default : null;
+    const cacheKey = new Request(url);
+
+    if (edgeCache) {
+        try {
+            const cached = await edgeCache.match(cacheKey);
+            if (cached) return await cached.json();
+        } catch (_) { }
     }
+
+    const res = await fetch(url);
+    if (!res.ok) {
+        throw new Error(`Impossible de charger ${filename} depuis GitHub (${res.status})`);
+    }
+    const json = await res.json();
+
+    if (edgeCache) {
+        try {
+            const responseToCache = new Response(JSON.stringify(json), {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Cache-Control': 'public, max-age=3600'
+                }
+            });
+            await edgeCache.put(cacheKey, responseToCache);
+        } catch (_) { }
+    }
+
+    return json;
+}
+
+export async function getEnkaAvatars(forceFallback = false) {
+    if (!cachedAvatars) {
+        cachedAvatars = { ...(MIN_AVATARS as Record<string, any>) };
+    }
+
+    if ((Object.keys(cachedAvatars).length === 0 || forceFallback) && !avatarsFallbackFetched) {
+        avatarsFallbackFetched = true;
+        try {
+            const remoteAvatars = await fetchGithubEnkaJson('avatars.json');
+            cachedAvatars = { ...cachedAvatars, ...remoteAvatars };
+        } catch (err) {
+            console.warn('[enkaParser] Fallback GitHub avatars.json échoué:', err);
+        }
+    }
+
     return cachedAvatars;
 }
 
-async function getIconToNameHash() {
+export async function getIconToNameHash(forceFallback = false) {
     if (Object.keys(ICON_TO_NAME_HASH).length === 0) {
-        const res = await fetch('https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi/relics.json');
-        const relics = await res.json();
-        if (relics && relics.Items && relics.Sets) {
-            Object.values(relics.Items).forEach((item: any) => {
-                if (item.Icon && item.SetId && relics.Sets[item.SetId]) {
-                    const iconName = item.Icon.split('/').pop().replace('.png', '');
-                    const nameHash = relics.Sets[item.SetId].Name;
-                    if (iconName && nameHash) {
-                        ICON_TO_NAME_HASH[iconName] = String(nameHash);
+        ICON_TO_NAME_HASH = { ...(MIN_RELICS as Record<string, string>) };
+    }
+
+    if ((Object.keys(ICON_TO_NAME_HASH).length === 0 || forceFallback) && !relicsFallbackFetched) {
+        relicsFallbackFetched = true;
+        try {
+            const relics = await fetchGithubEnkaJson('relics.json');
+            if (relics && relics.Items && relics.Sets) {
+                Object.values(relics.Items).forEach((item: any) => {
+                    if (item.Icon && item.SetId && relics.Sets[item.SetId]) {
+                        const iconName = String(item.Icon).split('/').pop()?.replace('.png', '');
+                        const nameHash = relics.Sets[item.SetId].Name;
+                        if (iconName && nameHash !== undefined) {
+                            ICON_TO_NAME_HASH[iconName] = String(nameHash);
+                        }
                     }
-                }
-            });
+                });
+            }
+        } catch (err) {
+            console.warn('[enkaParser] Fallback GitHub relics.json échoué:', err);
         }
     }
+
     return ICON_TO_NAME_HASH;
 }
 
-let LOC_FR: Record<string, string> = {};
-
-async function getLocFr() {
-    if (Object.keys(LOC_FR).length === 0) {
-        const res = await fetch('https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi/locs.json');
-        const loc = await res.json();
-        LOC_FR = loc["fr"] || {};
-    }
-    return LOC_FR;
+function getLocFr(): Record<string, string> {
+    return ((locsData as any)?.fr || {}) as Record<string, string>;
 }
 
 async function getHashToKey() {
     if (Object.keys(HASH_TO_KEY).length === 0) {
-        const frLoc = await getLocFr();
+        const frLoc = getLocFr();
         for (const [hash, nom] of Object.entries(frLoc)) {
             if ((SET_NAME_MAPPING as any)[nom as string]) {
                 HASH_TO_KEY[hash] = (SET_NAME_MAPPING as any)[nom as string];
@@ -84,9 +136,33 @@ export async function parseEnkaData(enkaRawData: any) {
         return [];
     }
 
-    const avatarsDb = await getEnkaAvatars();
+    let avatarsDb = await getEnkaAvatars();
     const hashToKeyDb = await getHashToKey();
-    const iconToNameHashDb = await getIconToNameHash();
+    let iconToNameHashDb = await getIconToNameHash();
+
+    // Si un personnage ou une relique est absent(e) du mini-snapshot local, déclenche le fallback GitHub une seule fois
+    const hasMissingAvatar = !avatarsFallbackFetched && enkaRawData.avatarInfoList.some((avatar: any) => {
+        const avatarId = String(avatar.avatarId);
+        let infoKey = avatarId;
+        if (["10000005", "10000007", "10000117", "10000118"].includes(avatarId) && avatar.skillDepotId) {
+            infoKey = `${avatarId}-${avatar.skillDepotId}`;
+        }
+        return !avatarsDb[infoKey] && !avatarsDb[avatarId];
+    });
+    if (hasMissingAvatar) {
+        avatarsDb = await getEnkaAvatars(true);
+    }
+
+    const hasMissingRelicIcon = !relicsFallbackFetched && enkaRawData.avatarInfoList.some((avatar: any) =>
+        (avatar.equipList || []).some((equip: any) => {
+            if (equip?.flat?.itemType !== "ITEM_RELIQUARY" || !equip.flat.icon) return false;
+            const iconClean = String(equip.flat.icon).replace('.png', '');
+            return !iconToNameHashDb[iconClean];
+        })
+    );
+    if (hasMissingRelicIcon) {
+        iconToNameHashDb = await getIconToNameHash(true);
+    }
 
     const persos = enkaRawData.avatarInfoList.map((avatar: any) => {
         // Enka stocke le taux critique total du perso à l'index "20"

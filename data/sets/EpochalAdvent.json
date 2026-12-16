@@ -1,0 +1,25 @@
+{
+    "4": [
+        {
+            "label": {
+                "fr": "Si le personnage possède une Étincelle stellaire (20% Taux CRIT - DGT Cryo uniquement)",
+                "en": "If the character holds a Starspark (20% Crit Rate - Cryo DMG only)"
+            },
+            "stats": {
+                "critRate_": 0.2
+            },
+            "active": true
+        },
+        {
+            "label": {
+                "fr": "Si ces dégâts sont des DGT de réaction Lueur astrale (40% Taux CRIT)",
+                "en": "If those DMG are Stellar Glimmer reaction DMG (40% Crit Rate)"
+            },
+            "stats": {
+                "critRate_": 0.2
+            },
+            "active": true
+        }
+    ],
+    "selectMode": "cumulative"
+}

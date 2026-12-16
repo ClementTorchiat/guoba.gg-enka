@@ -2,8 +2,10 @@
 import { t } from '../../scripts/i18n.js';
 import { formatValueDisplay } from '../../scripts/data.js';
 import { ICON_BASE_PATH, ICON_MAP } from '../../scripts/icons.js';
+import { getRollCount, getRollDetails } from '../../scripts/scoring.js';
 import STAT_LABELS from '../../data/stat_labels.json';
 import SUBSTAT_RANGES from '../../data/substat_ranges.json';
+import { isMobileSectionOpen, getMobileAccordionClass, renderMobileAccordionHeader } from '../../scripts/mobileAccordion.js';
 
 export function renderSubstatQualitySection(persoObj, config) {
     if (!persoObj || !persoObj.artefacts) return '';
@@ -46,9 +48,7 @@ export function renderSubstatQualitySection(persoObj, config) {
             let w = config?.weights?.[sub.key];
             if (w === undefined && sub.key.includes("_dmg_")) w = config?.weights?.["elemental_dmg_"];
             if (!w || w === 0) {
-                const rolls = (typeof window !== 'undefined' && window.getRollCount)
-                    ? window.getRollCount(sub.key, sub.value, art.stars || 5)
-                    : 1;
+                const rolls = getRollCount(sub.key, sub.value, art.stars || 5);
                 if (rolls > 0) deadStats.push({ key: sub.key, rolls });
             }
         });
@@ -199,9 +199,7 @@ export function renderSubstatQualitySection(persoObj, config) {
         const maxRollsRef = (art.stars === 4 && typeof window !== 'undefined' && window.MAX_ROLLS_4) ? window.MAX_ROLLS_4 : (typeof window !== 'undefined' ? window.MAX_ROLLS : {});
 
         const subsMaxHtml = (art.subStats || []).map((sub, idx) => {
-            const details = (typeof window !== 'undefined' && window.getRollDetails)
-                ? window.getRollDetails(sub.key, sub.value, art.stars || 5)
-                : { k: 1 };
+            const details = getRollDetails(sub.key, sub.value, art.stars || 5);
             const rollCount = details.k;
             const maxRollVal = maxRollsRef ? maxRollsRef[sub.key] : null;
 
@@ -274,9 +272,7 @@ export function renderSubstatQualitySection(persoObj, config) {
         if ((art.stars || 5) < 4) return;
         const maxRollsRef = (art.stars === 4 && typeof window !== 'undefined' && window.MAX_ROLLS_4) ? window.MAX_ROLLS_4 : (typeof window !== 'undefined' ? window.MAX_ROLLS : {});
         (art.subStats || []).forEach(sub => {
-            const details = (typeof window !== 'undefined' && window.getRollDetails)
-                ? window.getRollDetails(sub.key, sub.value, art.stars || 5)
-                : { k: 1 };
+            const details = getRollDetails(sub.key, sub.value, art.stars || 5);
             const maxRollVal = maxRollsRef ? maxRollsRef[sub.key] : null;
             if (!maxRollVal || details.k === 0) return;
             const delta = (maxRollVal * details.k) - sub.value;
@@ -322,20 +318,25 @@ export function renderSubstatQualitySection(persoObj, config) {
         `;
     }
 
-    return `
-        <div>
+    const isOpen = isMobileSectionOpen('s5');
+    const headingHtml = `
             <h3 style="color:var(--text-primary); font-size:24px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-weight: normal;">
                 ${headerSvg}
                 ${t('analysis.s4.title')}
-            </h3>
-            <p style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin-bottom: 24px;">${t('analysis.s4.desc')}</p>
+            </h3>`;
+
+    return `
+        <div class="${getMobileAccordionClass('s5')}" data-accordion-key="s5">
+            ${renderMobileAccordionHeader(headingHtml, isOpen)}
+            <div class="mobile-accordion-body">
+            <p class="mobile-accordion-desc" style="border-left: 3px solid var(--text-grey); padding-left: 12px; color: var(--text-grey); font-size: 16px; margin-bottom: 24px;">${t('analysis.s4.desc')}</p>
             
             <div style="padding-top: 10px;">
                 <p style="font-size:12px; color:var(--text-grey); text-transform:uppercase; margin-bottom:12px; letter-spacing:0.05em; margin-top:0;">${t('analysis.s5a.title')}</p>
                 <p style="font-size:13px; color:var(--text-grey); margin-bottom:16px;">${t('analysis.s5a.desc')}</p>
             </div>
 
-            <div style="display:flex; flex-direction:row; justify-content:space-between; gap:15px;">
+            <div class="advice-grid-5" style="display:flex; flex-direction:row; justify-content:space-between; gap:15px;">
                 ${partACards}
             </div>
             
@@ -345,11 +346,12 @@ export function renderSubstatQualitySection(persoObj, config) {
                 <p style="font-size:12px; color:var(--text-grey); text-transform:uppercase; margin-bottom:12px; letter-spacing:0.05em; margin-top:0;">${t('analysis.s5b.title')}</p>
                 <p style="font-size:13px; color:var(--text-grey); margin-bottom:16px;">${t('analysis.s5b.desc')}</p>
 
-                <div style="display:flex; flex-direction: row; justify-content: space-between; gap:15px;">
+                <div class="advice-grid-5" style="display:flex; flex-direction: row; justify-content: space-between; gap:15px;">
                     ${partBCards}
                 </div>
 
                 ${partBSummaryHtml}
+            </div>
             </div>
         </div>
     `;

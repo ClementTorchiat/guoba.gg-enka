@@ -850,5 +850,21 @@
   "valeriy_stellar_conduct_support": {
     "fr": "Support Astroconduction",
     "en": "Stellar-Conduct Support"
+  },
+  "danica_stellar_conduct_subdps": {
+    "fr": "Sub-DPS Astroconduction",
+    "en": "Stellar-Conduct Sub-DPS"
+  },
+  "anastasya_stellar_conduct_dps": {
+    "fr": "DPS Astroconduction",
+    "en": "Stellar-Conduct DPS"
+  },
+  "anastasya_stellar_conduct_subdps": {
+    "fr": "Sub-DPS Astroconduction",
+    "en": "Stellar-Conduct Sub-DPS"
+  },
+  "anastasya_stellar_swirl_subdps": {
+    "fr": "Sub-DPS Astrodispersion",
+    "en": "Stellar-Swirl Sub-DPS"
   }
 }

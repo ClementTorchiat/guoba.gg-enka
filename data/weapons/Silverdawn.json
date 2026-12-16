@@ -1,0 +1,20 @@
+{
+    "buffs": [
+        {
+            "label": {
+                "fr": "Après utilisation d'une compétence ou d'un déchaînement élémentaire (ATQ% et DGT CRIT uniquement pour les réactions astrales)",
+                "en": "After using an Elemental Skill or Elemental Burst (ATK% & Crit DMG only for Stellar Glimmer reactions)"
+            },
+            "stats": {
+                "atk_": [
+                    0.4,
+                    0.12
+                ],
+                "critDMG_": [
+                    0.4,
+                    0.12
+                ]
+            }
+        }
+    ]
+}

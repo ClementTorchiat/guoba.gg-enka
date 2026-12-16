@@ -1,36 +1,26 @@
 // src/components/roadmap/DomainPlanner.js
 import { t, LANG } from '../../scripts/i18n.js';
+import { getArtifactTooltipAttrs, extractRelicSetId } from '../../scripts/enkaTooltips.js';
 import ARTIFACT_DOMAINS from '../../data/artifact_domains.json';
 import SET_NAME_MAPPING from '../../data/set_name_mapping.json';
 import STRONGBOX_SETS from '../../data/strongbox_sets.json';
 import TEAMMATE_ASSETS from '../../data/teammate_assets.json';
 import { getNonVitrineCharactersForSet } from './allCharactersSetData.js';
+import {
+    TARGET_GRADE_OPTIONS,
+    DEFAULT_TARGET_GRADE,
+    TARGET_GRADE_STORAGE_KEY,
+    getRoadmapTargetGrade as getSavedTargetGrade
+} from '../../stores/appStore.js';
+import { computeDomainResinHorizon } from '../../scripts/artifactProbability.js';
+
+export { TARGET_GRADE_OPTIONS, DEFAULT_TARGET_GRADE, TARGET_GRADE_STORAGE_KEY, getSavedTargetGrade };
 
 export const GRADE_RANKS = {
     "F": 0, "F+": 1, "D": 2, "D+": 3, "C": 4, "C+": 5,
     "B": 6, "B+": 7, "A": 8, "A+": 9, "S": 10, "S+": 11,
     "SS": 12, "SS+": 13, "SSS": 14, "SSS+": 15, "WTF": 16, "WTF+": 17, "ARCHON": 18
 };
-
-export const TARGET_GRADE_OPTIONS = [
-    "A", "A+", "S", "S+", "SS", "SS+", "SSS", "SSS+", "WTF", "WTF+", "ARCHON"
-];
-
-export const DEFAULT_TARGET_GRADE = "A+";
-export const TARGET_GRADE_STORAGE_KEY = "guoba_roadmap_target_grade";
-
-export function getSavedTargetGrade() {
-    if (typeof window !== 'undefined' && window.roadmapTargetGrade && TARGET_GRADE_OPTIONS.includes(window.roadmapTargetGrade)) {
-        return window.roadmapTargetGrade;
-    }
-    if (typeof localStorage !== 'undefined') {
-        const stored = localStorage.getItem(TARGET_GRADE_STORAGE_KEY);
-        if (stored && TARGET_GRADE_OPTIONS.includes(stored)) {
-            return stored;
-        }
-    }
-    return DEFAULT_TARGET_GRADE;
-}
 
 export const VARIABLE_PIECES = ["EQUIP_SHOES", "EQUIP_RING", "EQUIP_DRESS"];
 
@@ -341,7 +331,9 @@ export function getSetIcon(setKey, characters = []) {
  */
 export function renderInlineSetBadge(setName, iconUrl, color = 'var(--status-success)') {
     if (!setName) return '';
-    return `<span style="display:inline-flex; align-items:center; vertical-align:middle; gap:4px; color:${color}; font-weight:500; border-bottom:1px solid ${color}; padding-bottom:1px; line-height:1.2;">${iconUrl ? `<img src="${iconUrl}" alt="" style="width:14px; height:14px; border-radius:3px; object-fit:contain; display:inline-block; vertical-align:middle; background:var(--shadow-subtle);" onerror="this.style.display='none'">` : ''}${setName}</span>`;
+    const setId = extractRelicSetId(iconUrl);
+    const tooltipAttrs = getArtifactTooltipAttrs(setId, 'EQUIP_BRACER', null, 5);
+    return `<span class="${tooltipAttrs ? 'enka-tooltip-trigger' : ''}" ${tooltipAttrs} style="display:inline-flex; align-items:center; vertical-align:middle; gap:4px; color:${color}; font-weight:500; border-bottom:1px solid ${color}; padding-bottom:1px; line-height:1.2;">${iconUrl ? `<img src="${iconUrl}" alt="" style="width:14px; height:14px; border-radius:3px; object-fit:contain; display:inline-block; vertical-align:middle; background:var(--shadow-subtle);" onerror="this.style.display='none'">` : ''}${setName}</span>`;
 }
 
 /**
@@ -563,7 +555,7 @@ export function calculateDomainRankings(characters, focusCharNom = null, scope =
     return domainResults;
 }
 
-export function renderDomainPlanner(
+export function renderDomainPlannerInner(
     characters,
     focusCharNom = null,
     scope = (typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities'),
@@ -573,7 +565,6 @@ export function renderDomainPlanner(
     const showAllChars = (scope === 'all');
 
     return `
-        <div class="roadmap-card" style="display:flex; flex-direction:column; gap:16px; height: 100%; box-sizing: border-box;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
                 <div>
                     <div style="display:flex; align-items:center; gap:8px;">
@@ -613,9 +604,19 @@ export function renderDomainPlanner(
                     ${domains.slice(0, 3).map(d => {
         const nonVitrine1 = showAllChars ? getNonVitrineCharactersForSet(d.set1.key, characters) : [];
         const nonVitrine2 = showAllChars ? getNonVitrineCharactersForSet(d.set2.key, characters) : [];
+        const horizon = computeDomainResinHorizon([
+            { setKey: d.set1.key, chars: d.set1.chars },
+            { setKey: d.set2.key, chars: d.set2.chars }
+        ]);
+        const horizonColor = horizon.statusKey === 'high'
+            ? 'var(--status-success)'
+            : (horizon.statusKey === 'moderate' ? 'var(--status-warning)' : 'var(--status-danger)');
+        const horizonBg = horizon.statusKey === 'high'
+            ? 'var(--status-success-bg)'
+            : (horizon.statusKey === 'moderate' ? 'var(--status-warning-bg)' : 'var(--status-danger-bg)');
 
         return `
-                            <div style="background:${d.isFocusTarget ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${d.isFocusTarget ? '1px solid rgba(59,130,246,0.4)' : 'none'}; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:12px; position:relative; flex-grow: 1;">
+                            <div${d.isFocusTarget ? ' class="roadmap-focus-active"' : ''} style="background:${d.isFocusTarget ? 'var(--focus-bg)' : 'var(--bg-panel)'}; border:${d.isFocusTarget ? '1px solid var(--focus-border)' : 'none'}; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:12px; position:relative; flex-grow: 1;">
                                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
                                     <div style="display:flex; align-items:center; gap:10px;">
                                         ${renderDomainSplitIcon(d.set1.icon, d.set2.icon, d.set1.name, d.set2.name)}
@@ -626,7 +627,7 @@ export function renderDomainPlanner(
                                     </div>
                                     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
                                         ${d.isFocusTarget ? `
-                                            <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:rgba(59,130,246,0.2); color:#60a5fa; border:none; white-space:nowrap;">
+                                            <span style="font-size:9px; font-weight:normal; padding:1px 6px; border-radius:4px; background:var(--focus-bg-pill); color:var(--focus-text); border:none; white-space:nowrap;">
                                                 ${t('roadmap.focus.domainPriority')}
                                             </span>
                                         ` : ''}
@@ -651,14 +652,29 @@ export function renderDomainPlanner(
                                     </div>
                                 ` : ''}
 
+                                ${horizon.hasHorizon ? `
+                                    <div title="${String(t('roadmap.domains.horizonHint', horizon)).replace(/"/g, '&quot;')}"
+                                         style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:6px 9px; border-radius:6px; background:var(--shadow-subtle); font-size:10.5px;">
+                                        <span style="color:var(--text-grey);">
+                                            ${t('roadmap.domains.horizonLabel')} <span style="color:var(--text-primary);">${t('roadmap.domains.horizonValue', horizon.medianResin, horizon.medianDays)}</span>
+                                        </span>
+                                        <span style="font-size:9.5px; padding:2px 7px; border-radius:4px; background:${horizonBg}; color:${horizonColor}; white-space:nowrap;">
+                                            ${t('roadmap.domains.horizonStatus.' + horizon.statusKey)}
+                                        </span>
+                                    </div>
+                                ` : ''}
+
                                 <!-- Détail des 2 sets -->
                                 <div style="display:flex; flex-direction:column; gap:8px; font-size:11px;">
                                     <!-- Set 1 -->
                                     <div style="background:var(--shadow-subtle); padding:8px; border-radius:6px; border:none;">
-                                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                        ${(() => {
+            const set1Attrs = getArtifactTooltipAttrs(extractRelicSetId(d.set1.icon), 'EQUIP_BRACER', null, 5);
+            return `<div class="${set1Attrs ? 'enka-tooltip-trigger' : ''}" ${set1Attrs} style="display:inline-flex; align-items:center; gap:8px; margin-bottom:6px;">
                                             ${d.set1.icon ? `<img src="${d.set1.icon}" alt="${d.set1.name}" style="width:22px; height:22px; border-radius:4px; object-fit:contain; background:var(--shadow-subtle);" onerror="this.style.display='none'">` : ''}
                                             <span style="font-weight:normal; color:var(--text-primary);">${d.set1.name}</span>
-                                        </div>
+                                        </div>`;
+        })()}
                                         ${(d.set1.chars.length > 0 || nonVitrine1.length > 0) ? `
                                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                                  ${d.set1.chars.map(c => `
@@ -666,12 +682,12 @@ export function renderDomainPlanner(
                                                          data-char-nom="${c.perso.nom.replace(/"/g, '&quot;')}"
                                                          role="button"
                                                          tabindex="0"
-                                                         style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
+                                                         style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid var(--focus-accent)' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
                                                          onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.perso.nom.replace(/'/g, "\\'")}', '${d.set1.key}')"
                                                          onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                         <img src="${c.perso.image}" alt="${c.perso.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                                         <div style="display:flex; flex-direction:column; line-height:1.15;">
-                                                            <span style="font-size:11px; color:${c.isFocus ? '#93c5fd' : 'var(--text-primary)'}; font-weight:normal;">${c.perso.nom}</span>
+                                                            <span style="font-size:11px; color:${c.isFocus ? 'var(--focus-text)' : 'var(--text-primary)'}; font-weight:normal;">${c.perso.nom}</span>
                                                             <span style="font-size:9px; color:${c.need?.status === 'optimized' ? 'var(--status-success)' : (c.need?.status === 'incomplete' ? 'var(--status-info)' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
                                                         </div>
                                                     </div>
@@ -696,10 +712,13 @@ export function renderDomainPlanner(
 
                                     <!-- Set 2 -->
                                     <div style="background:var(--shadow-subtle); padding:8px; border-radius:6px; border:none;">
-                                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                        ${(() => {
+            const set2Attrs = getArtifactTooltipAttrs(extractRelicSetId(d.set2.icon), 'EQUIP_BRACER', null, 5);
+            return `<div class="${set2Attrs ? 'enka-tooltip-trigger' : ''}" ${set2Attrs} style="display:inline-flex; align-items:center; gap:8px; margin-bottom:6px;">
                                             ${d.set2.icon ? `<img src="${d.set2.icon}" alt="${d.set2.name}" style="width:22px; height:22px; border-radius:4px; object-fit:contain; background:var(--shadow-subtle);" onerror="this.style.display='none'">` : ''}
                                             <span style="font-weight:normal; color:var(--text-primary);">${d.set2.name}</span>
-                                        </div>
+                                        </div>`;
+        })()}
                                         ${(d.set2.chars.length > 0 || nonVitrine2.length > 0) ? `
                                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                                 ${d.set2.chars.map(c => `
@@ -707,12 +726,12 @@ export function renderDomainPlanner(
                                                          data-char-nom="${c.perso.nom.replace(/"/g, '&quot;')}"
                                                          role="button"
                                                          tabindex="0"
-                                                         style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid #60a5fa' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
+                                                         style="display:flex; align-items:center; gap:5px; background:var(--shadow-subtle); padding:3px 7px 3px 3px; border-radius:6px; border:${c.isFocus ? '1px solid var(--focus-accent)' : 'none'}; cursor:pointer; transition:transform 0.15s ease;"
                                                          onmouseenter="window.showTargetPieceTooltip && window.showTargetPieceTooltip(this, '${c.perso.nom.replace(/'/g, "\\'")}', '${d.set2.key}')"
                                                          onmouseleave="window.scheduleHideTargetPieceTooltip && window.scheduleHideTargetPieceTooltip()">
                                                         <img src="${c.perso.image}" alt="${c.perso.nom}" style="width:24px; height:24px; border-radius:4px; background:var(--shadow-subtle);" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                                         <div style="display:flex; flex-direction:column; line-height:1.15;">
-                                                            <span style="font-size:11px; color:${c.isFocus ? '#93c5fd' : 'var(--text-primary)'}; font-weight:normal;">${c.perso.nom}</span>
+                                                            <span style="font-size:11px; color:${c.isFocus ? 'var(--focus-text)' : 'var(--text-primary)'}; font-weight:normal;">${c.perso.nom}</span>
                                                             <span style="font-size:9px; color:${c.need?.status === 'optimized' ? 'var(--status-success)' : (c.need?.status === 'incomplete' ? 'var(--status-info)' : 'var(--text-grey)')}; font-weight:${c.need?.status === 'optimized' ? '500' : 'normal'};">${c.label}</span>
                                                         </div>
                                                     </div>
@@ -740,6 +759,18 @@ export function renderDomainPlanner(
     }).join('')}
                 </div>
             `}
+    `;
+}
+
+export function renderDomainPlanner(
+    characters,
+    focusCharNom = null,
+    scope = (typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities'),
+    targetGrade = getSavedTargetGrade()
+) {
+    return `
+        <div id="roadmap-domain-planner" class="roadmap-card" style="display:flex; flex-direction:column; gap:16px; height: 100%; box-sizing: border-box;">
+            ${renderDomainPlannerInner(characters, focusCharNom, scope, targetGrade)}
         </div>
     `;
 }

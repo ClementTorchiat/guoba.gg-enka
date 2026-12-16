@@ -1,5 +1,6 @@
 // src/components/advice/MetaSetsAdvice.js
 import { t } from '../../scripts/i18n.js';
+import { getArtifactTooltipAttrs, extractRelicSetId } from '../../scripts/enkaTooltips.js';
 
 export function getMetaSetAdvice(persoObj, config) {
     if (!config || !config.bestSets || config.bestSets.length === 0) return null;
@@ -114,6 +115,8 @@ export function renderMetaSetsAdvice(persoObj, config) {
             }
         }
         const setIconUrl = baseIconStr ? `https://enka.network/ui/${baseIconStr}_${targetSet.required}.png` : ICON_BASE_PATH + "icon_unknown.webp";
+        const relicSetId = extractRelicSetId(baseIconStr);
+        const setTooltipAttrs = getArtifactTooltipAttrs(relicSetId, 'EQUIP_BRACER', targetSet.current, 5);
 
         let piecesHtml = '';
         for (let i = 0; i < targetSet.required; i++) {
@@ -123,7 +126,7 @@ export function renderMetaSetsAdvice(persoObj, config) {
         }
 
         return `
-            <div style="display:flex; align-items:center; gap: 15px;">
+            <div class="${setTooltipAttrs ? 'enka-tooltip-trigger' : ''}" ${setTooltipAttrs} style="display:flex; align-items:center; gap: 15px;">
                 <div style="width: 60px; height: 60px; border-radius: 8px; background: var(--shadow-subtle); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                     <img src="${setIconUrl}" style="width: 60px; height: 60px; object-fit: contain;" alt="">
                 </div>

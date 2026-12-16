@@ -9,6 +9,9 @@ export default defineConfig({
   adapter: cloudflare(),
   site: 'https://guoba.clement-torchiat.fr',
   integrations: [sitemap()],
+  devToolbar: {
+    enabled: false
+  },
   prefetch: {
     prefetchAll: true,
     defaultStrategy: 'hover'

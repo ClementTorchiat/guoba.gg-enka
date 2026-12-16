@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="cr-gold" x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF7D6"/>
+      <stop offset="45%" stop-color="#F6C860"/>
+      <stop offset="100%" stop-color="#C98A2B"/>
+    </linearGradient>
+    <linearGradient id="cr-gem" x1="12" y1="9" x2="12" y2="16.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F7FF"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <!-- Crown of Insight inspired silhouette -->
+  <path d="M4.5 18.5L3 8.5L8.2 12L12 4.5L15.8 12L21 8.5L19.5 18.5H4.5Z" fill="url(#cr-gold)" stroke="#FFF9E6" stroke-width="0.9" stroke-linejoin="round"/>
+  <rect x="4.5" y="18.2" width="15" height="2.2" rx="1.1" fill="url(#cr-gold)" stroke="#FFF9E6" stroke-width="0.7"/>
+  <!-- Top celestial tips -->
+  <circle cx="12" cy="3.6" r="1.3" fill="#FFF7D6"/>
+  <circle cx="2.9" cy="7.6" r="1" fill="#FDE68A"/>
+  <circle cx="21.1" cy="7.6" r="1" fill="#FDE68A"/>
+  <!-- Central sky-blue diamond gem -->
+  <path d="M12 10.2L14.3 13.5L12 16.5L9.7 13.5L12 10.2Z" fill="url(#cr-gem)" stroke="#FFFFFF" stroke-width="0.7"/>
+</svg>

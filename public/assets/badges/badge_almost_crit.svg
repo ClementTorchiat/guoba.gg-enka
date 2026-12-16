@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="ac-ring" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCA5A5"/>
+      <stop offset="55%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+  </defs>
+  <!-- Target rings -->
+  <circle cx="11.5" cy="12.5" r="8.2" stroke="url(#ac-ring)" stroke-width="1.6"/>
+  <circle cx="11.5" cy="12.5" r="4.8" stroke="#FECACA" stroke-width="1.2"/>
+  <circle cx="11.5" cy="12.5" r="1.5" fill="#FFFFFF"/>
+  <!-- Arrow stuck just off-center (99% = 50% miss!) -->
+  <path d="M19.8 4.2L13.7 10.3" stroke="#FEF08A" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M13.3 10.7L15.8 10.2L13.8 8.2L13.3 10.7Z" fill="#FFFFFF"/>
+  <path d="M18.2 3.2L19.8 4.2L20.8 5.8M16.8 4.6L18.4 5.6L19.4 7.2" stroke="#FDE047" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

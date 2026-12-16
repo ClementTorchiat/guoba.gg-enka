@@ -1,6 +1,7 @@
 // src/components/showcase/WeaponCard.js
 import { t } from '../../scripts/i18n.js';
 import { formatValueDisplay } from '../../scripts/data.js';
+import { getWeaponTooltipAttrs } from '../../scripts/enkaTooltips.js';
 import ICON_MAP from '../../data/icon_map.json';
 
 export function renderWeaponCard(persoObj) {
@@ -8,9 +9,10 @@ export function renderWeaponCard(persoObj) {
     const w = persoObj.weapon;
     const ICON_BASE_PATH = "/assets/simulator/icons/";
     const subStatIcon = (w.subStat && w.subStat.key) ? (ICON_MAP[w.subStat.key] || ICON_MAP['unknown']) : 'icon_unknown.webp';
+    const weaponTooltipAttrs = getWeaponTooltipAttrs(w);
 
     return `
-        <div class="card weapon-card" style="width: 350px; height: 128px; position: relative; overflow: hidden; z-index: 20; border-radius: 8px; border: 1px solid var(--char-card-border, rgba(255, 255, 255, 0.4)); box-shadow: rgb(0, 0, 0) 1px 1px 6px; box-sizing: border-box; transition: box-shadow .25s, border-color .25s !important; display: flex; padding: 10px;">
+        <div class="card weapon-card${weaponTooltipAttrs ? ' enka-tooltip-trigger' : ''}" ${weaponTooltipAttrs} style="width: 350px; height: 128px; position: relative; overflow: hidden; z-index: 20; border-radius: 8px; border: 1px solid var(--char-card-border, rgba(255, 255, 255, 0.4)); box-shadow: rgb(0, 0, 0) 1px 1px 6px; box-sizing: border-box; transition: box-shadow .25s, border-color .25s !important; display: flex; padding: 10px;">
             <img src="${w.icon}" class="item-img" width="106" height="106" crossorigin="anonymous" style="width: auto; height:100%; border-radius: 8px; border:2px solid ${w.stars === 5 ? 'var(--rarity-5)' : (w.stars === 4 ? 'var(--rarity-4)' : 'var(--rarity-3)')}" alt="${w.name}" decoding="async">
             <div style="flex:1; display: flex; flex-direction: column; overflow: hidden;">
                 <div style="font-size:16px; color: var(--text-always-white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${w.name}</div>

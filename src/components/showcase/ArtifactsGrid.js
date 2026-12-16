@@ -5,5 +5,5 @@ export function renderArtifactsGrid(persoObj, charIndex = 0) {
     if (!persoObj || !persoObj.artefacts || persoObj.artefacts.length === 0) return '';
     const weights = persoObj.weights || {};
 
-    return persoObj.artefacts.map((art, artIndex) => renderArtifactCard(art, weights, charIndex, artIndex)).join('');
+    return persoObj.artefacts.map((art, artIndex) => renderArtifactCard(art, weights, charIndex, artIndex, persoObj.setsCounter)).join('');
 }

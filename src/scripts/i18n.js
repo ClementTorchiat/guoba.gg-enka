@@ -10,6 +10,25 @@ if (typeof window !== 'undefined') {
     window.GUOBA_LANG = LANG;
 }
 
+// Icônes natives du site (Bluvitae / Genshin) partagées pour l'onboarding FR & EN
+const OB_ICONS = {
+    score: `<img src="/assets/simulator/icons/icon_score_white.webp" alt="" width="18" height="18">`,
+    dice: `<img src="/assets/badges/badge_casino.svg" alt="" width="18" height="18">`,
+    critRate: `<img src="/assets/simulator/icons/icon_crit_rate.webp" alt="" width="16" height="16">`,
+    artifact: `<img src="/assets/simulator/icons/icon_empty_slot.svg" alt="" width="18" height="18">`,
+    sword: `<img src="/assets/simulator/icons/icon_sword.webp" alt="" width="17" height="17">`,
+    starTip: `<svg viewBox="0 0 365 365" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M57.3418 2.53686C58.6712 -0.845623 63.458 -0.845618 64.7874 2.53687L79.6123 40.2572C80.0188 41.2917 80.8375 42.1103 81.8719 42.5169L119.592 57.3418C122.975 58.6712 122.975 63.458 119.592 64.7874L81.8719 79.6123C80.8375 80.0188 80.0188 80.8375 79.6123 81.8719L64.7874 119.592C63.458 122.975 58.6712 122.975 57.3418 119.592L42.5169 81.8719C42.1103 80.8375 41.2917 80.0188 40.2572 79.6123L2.53686 64.7874C-0.845623 63.458 -0.845618 58.6712 2.53687 57.3418L40.2572 42.5169C41.2917 42.1103 42.1103 41.2917 42.5169 40.2572L57.3418 2.53686Z" fill="currentColor"></path><path d="M185.633 24.0344C188.06 18.3853 196.069 18.3853 198.496 24.0344L245.957 134.503C246.665 136.151 247.978 137.464 249.626 138.172L360.095 185.633C365.744 188.06 365.744 196.069 360.095 198.496L249.626 245.957C247.978 246.665 246.665 247.978 245.957 249.626L198.496 360.095C196.069 365.744 188.06 365.744 185.633 360.095L138.172 249.626C137.464 247.978 136.151 246.665 134.503 245.957L24.0344 198.496C18.3853 196.069 18.3853 188.06 24.0344 185.633L134.503 138.172C136.151 137.464 137.464 136.151 138.172 134.503L185.633 24.0344Z" fill="currentColor"></path></svg>`,
+    secOverview: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 754.56 635.09" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M152.14,280.13c-45.74-14.28-136.26-1.61-146.52-.11-3.56,.51-6.01,3.71-5.57,7.27,12.14,99.94,68.85,320.92,71.26,330.28,.63,2.46,2.66,4.36,5.16,4.83,13.37,2.51,27.14,3.35,39.61,3.35,21.67,0,39.4-2.54,44.21-3.3,3.24-.51,5.62-3.38,5.53-6.67l-9.07-329.54c-.08-2.82-1.93-5.27-4.61-6.11Z"/><path d="M488.13,401.94c-12.4-1.82-29-4.27-33.88-6.82,1.17-1.49,4.93-3.63,13.95-5.28,10.92-2,25.76-2.67,40.1-3.33,13.81-.63,26.86-1.22,36.89-2.92,18.83-3.19,35.46-33.57,32.35-59.1-5.24-43.06-56.32-43.96-78.05-42.34-80.25,5.97-148.87,3.48-182.59,1.46,75.26-40.96,85.34-108.22,85.34-163.28,0-27.93-13.12-54.71-36.01-73.47-14.99-12.28-32.07-19.14-42.51-17.05-15.94,3.19-15.86,22.85-15.75,50.05,.06,14.32,.12,30.55-1.81,48.27-6.65,60.81-119.62,142.3-124.43,145.74-1.72,1.23-2.72,3.15-2.74,5.26-.1,10.25-2.33,251.52,.01,300.8,2.48,52.06,63.99,53.27,118.26,54.34,3.96,.08,7.9,.16,11.81,.25,16.02,.39,30.52,.57,43.69,.57,103.31,0,123.21-11.31,127.96-22.76,5.82-14.02-6.58-25.37-14.79-32.89-1.72-1.57-3.87-3.54-5.24-5.05,1.39-.4,3.69-.88,7.41-1.28,27.88-3.04,48.73-12.29,58.71-26.06,5.97-8.24,7.89-17.69,5.7-28.09-3.43-16.28-25.07-18.72-42.47-20.67-6.32-.71-12.86-1.45-15.25-2.67-2.02-1.03-3.14-2.91-2.98-3.53,.02-.06,2.74-6.03,29.12-5.29,29.07,.81,44.26-8.82,51.87-17.05,8.52-9.21,12.42-21.88,10.97-35.66-2.25-21.35-41.26-27.09-75.67-32.15Z"/><path d="M667.93,99.97c-11.92-3.68-21.92-6.5-30.45-8.96-20.22-5.8-31.34-8.96-36.1-13.72-4.76-4.76-7.92-15.88-13.72-36.1-2.45-8.48-5.33-18.52-8.96-30.45-1.98-6.41-7.87-10.75-14.56-10.75s-12.58,4.38-14.56,10.75c-3.68,11.92-6.5,21.92-8.96,30.45-5.8,20.22-8.96,31.34-13.72,36.1-4.76,4.76-15.88,7.92-36.1,13.72-8.48,2.4-18.52,5.28-30.45,8.96-6.41,1.98-10.75,7.87-10.75,14.56s4.34,12.58,10.75,14.56c11.92,3.68,21.92,6.55,30.45,8.96,20.22,5.8,31.34,8.96,36.1,13.72,4.76,4.76,7.92,15.88,13.72,36.1,2.45,8.48,5.28,18.52,8.96,30.45,1.98,6.36,7.87,10.75,14.56,10.75h0c6.69,0,12.58-4.34,14.56-10.75,3.68-11.92,6.55-21.92,8.96-30.4,5.8-20.22,9-31.34,13.72-36.1s15.88-7.92,36.1-13.72c8.48-2.45,18.52-5.33,30.45-8.96,6.41-1.98,10.75-7.87,10.75-14.56s-4.38-12.58-10.75-14.56v-.05Z"/><path d="M747.44,466.99c-7.9-2.44-14.52-4.31-20.17-5.93-13.4-3.84-20.77-5.93-23.92-9.09-3.15-3.15-5.25-10.52-9.09-23.92-1.62-5.62-3.53-12.27-5.93-20.17-1.31-4.25-5.21-7.12-9.65-7.12s-8.34,2.9-9.65,7.12c-2.44,7.9-4.31,14.52-5.93,20.17-3.84,13.4-5.93,20.77-9.09,23.92-3.15,3.15-10.52,5.25-23.92,9.09-5.62,1.59-12.27,3.5-20.17,5.93-4.25,1.31-7.12,5.21-7.12,9.65s2.87,8.34,7.12,9.65c7.9,2.44,14.52,4.34,20.17,5.93,13.4,3.84,20.77,5.93,23.92,9.09,3.15,3.15,5.25,10.52,9.09,23.92,1.62,5.62,3.5,12.27,5.93,20.17,1.31,4.22,5.21,7.12,9.65,7.12h0c4.43,0,8.34-2.87,9.65-7.12,2.44-7.9,4.34-14.52,5.93-20.14,3.84-13.4,5.96-20.77,9.09-23.92,3.12-3.15,10.52-5.25,23.92-9.09,5.62-1.62,12.27-3.53,20.17-5.93,4.25-1.31,7.12-5.21,7.12-9.65s-2.9-8.34-7.12-9.65v-.03Z"/></svg>`,
+    secAnalysis: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 749.25 721.43" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M743.17,42.66c-7.94-29.87-21.11-39.99-25.59-42.66H171.87c10.13,33.12,26.62,115.66-5.37,242.29-16.64,65.87-32.06,97.84-44.45,123.53-17.95,37.23-31.08,64.44-36.55,176.91,6.76,.91,13.9,1.97,21.46,3.09,40.26,5.98,95.4,14.17,167.05,9.63,37.38-2.37,73.01-5.1,107.47-7.75,80.43-6.17,144.07-11.06,188.15-8.64,27.61,1.52,47.55,5.89,59.12,14.62,39.6,29.85,33.77,58.95,29.91,78.21-.26,1.3-.52,2.58-.75,3.83-1.11,5.86-6.24,10.11-12.19,10.11l-95.41-.76c.34,1.76,.74,3.5,1.22,5.24,7.28,26.9,30.02,51.44,54.79,58.36,13.17,3.68,32.57,3.87,50.82-15.64,7.21-12.99,9.83-36.14,11.46-66.23,.3-5.45,.56-11.13,.81-17.02,.22-5.17,.43-10.5,.65-15.99,2.92-73.49,7.34-184.54,48.54-323.83,20.42-69.05,41.26-164.53,24.56-227.32Zm-516.67,7.4c1.33-1.21,3.06-1.88,4.86-1.88h129.05c5.5,0,10.53,3.44,12.52,8.57,2.15,5.55,.39,11.83-4.6,16.39-1.33,1.21-3.06,1.88-4.86,1.88H234.42c-5.5,0-10.53-3.44-12.52-8.57-2.15-5.55-.39-11.83,4.6-16.39Zm55.36,158.86c-1.33,1.21-3.06,1.88-4.86,1.88h-39.54c-5.5,0-10.53-3.44-12.52-8.57-2.15-5.55-.39-11.83,4.6-16.39,1.33-1.21,3.06-1.88,4.86-1.88h39.54c5.5,0,10.53,3.44,12.52,8.57,2.15,5.55,.39,11.83-4.6,16.39Zm89.52-67.89c-1.33,1.21-3.06,1.88-4.86,1.88H237.47c-5.5,0-10.53-3.44-12.52-8.57-2.15-5.55-.39-11.83,4.6-16.39,1.33-1.21,3.06-1.88,4.86-1.88h129.05c5.5,0,10.53,3.44,12.52,8.57,2.15,5.55,.39,11.83-4.6,16.39Zm143.32-.71c-1.34,1.65-3.31,2.6-5.41,2.6h-95.3c-4.25,0-8.15-2.63-10.17-6.87-2.6-5.46-1.62-12.28,2.5-17.37,1.34-1.65,3.31-2.6,5.41-2.6h95.3c4.25,0,8.15,2.63,10.17,6.87,2.6,5.46,1.62,12.28-2.5,17.37Z"/><path d="M527.21,649.43c-.19-.99-.33-1.98-.48-2.96-.8-5.09-1.14-10.18-1.03-15.27,.43-20.33,7.99-40.55,22.37-59.33,2.7-3.52,5.45-6.75,8.14-9.67-3.49-.07-7.1-.11-10.82-.11-43.62-.03-101.93,4.44-162.11,9.06-34.53,2.65-70.24,5.39-107.78,7.77-15.63,.99-30.47,1.39-44.57,1.36-52.73-.11-94.83-6.36-127.43-11.2-58.51-8.69-79.45-10.43-93.2,14.53-16.55,30.03-9.54,58.76-3.89,73.21,9.61,24.58,26.4,39.91,37.93,43.75,9.9,3.3,64.49-.1,117.28-3.39,57.26-3.56,126.26-7.86,188.79-7.86,50.41,0,96.61,2.79,129.11,11,46.57,11.76,76.33,18.77,98.1,21.11-24.99-15.3-44.79-42.66-50.41-72.01Z"/><path d="M614.61,572.46c-5.11-3.85-14.12-6.46-26.19-8.1-7.79,6.06-32.71,27.48-38.18,57.2l86.36,.69c2.86-15.61,3.12-30.86-21.99-49.79Z"/></svg>`,
+    secPlan: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 827 754" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M516.366 94.2002C543.104 89.196 578.89 86.7057 623.411 87.0322V261.93C623.411 263.163 623.574 265.105 624.502 267.271C627.3 273.775 633.434 277.869 640.271 277.869C644.517 277.869 648.684 276.26 651.859 273.259L687.471 239.613L725.277 265.187C734.135 271.179 746.365 267.604 750.573 257.258C751.502 254.904 751.602 253.058 751.602 252.09V93.834C768.961 95.2766 785.817 96.6407 796.852 97.6162V608.779H494.302C483.963 608.779 473.685 613.928 466.071 618.668V115C468.757 111.59 473.751 107.719 482.235 103.968C490.777 100.191 502.094 96.8713 516.366 94.2002Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M241.396 87.1367C290.199 86.3788 329.067 88.8567 357.618 94.2002C371.89 96.8713 383.207 100.191 391.749 103.968C400.234 107.719 405.227 111.59 407.913 115V618.668C400.3 613.928 390.022 608.779 379.683 608.779H88.1328V97.4033C99.1881 96.1598 115.98 94.3944 136.295 92.668L237.966 87.1943L241.396 87.1367ZM255.372 128.07C252.915 121.31 243.355 121.31 240.897 128.07L213.95 202.208C213.172 204.35 211.484 206.037 209.343 206.815L135.205 233.762C128.445 236.219 128.445 245.78 135.205 248.237L209.343 275.185C211.484 275.963 213.172 277.65 213.95 279.792L240.897 353.93C243.355 360.69 252.915 360.69 255.372 353.93L282.319 279.792C283.098 277.65 284.785 275.963 286.927 275.185L361.064 248.237C367.825 245.78 367.825 236.219 361.064 233.762L286.927 206.815C284.785 206.037 283.098 204.35 282.319 202.208L255.372 128.07Z"/><path d="M476.133 674.5C462.933 684.5 444.633 686.667 437.133 686.5C429.643 686.668 411.369 684.501 398.187 674.501C388.7 667.304 395.191 666.501 376.717 666.501C358.242 666.501 130.559 669.001 114.581 667.001C110.087 666.439 95.1078 651.001 87.6183 644.501C82.2036 639.802 78.8278 636.927 77.4908 635.801C77.2639 635.61 77.1328 635.33 77.1328 635.033V630.501C77.1328 629.949 77.5805 629.501 78.1328 629.501H376.891C378.435 629.501 379.981 629.63 381.469 630.046C389.538 632.299 406.168 639.717 423.152 656.001C424.65 657.437 428.645 657.001 428.645 647.501V113.5C429.477 113 432.339 112 437.133 112C441.933 112 444.799 113 445.633 113.5V647.5C445.633 657 449.633 657.436 451.133 656C468.145 639.712 484.802 632.295 492.88 630.043C494.366 629.629 495.91 629.5 497.452 629.5H796.633C797.185 629.5 797.633 629.948 797.633 630.5V635.032C797.633 635.328 797.501 635.609 797.274 635.8C795.935 636.926 792.555 639.801 787.133 644.5C779.633 651 764.633 666.438 760.133 667C744.133 669 516.133 666.5 497.633 666.5C479.133 666.5 485.633 667.303 476.133 674.5Z"/></svg>`,
+    secIdeal: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 719" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M405.85 503.18C405.69 502.99 405.34 502.66 404.77 502.62L318.72 496.92C314.18 496.62 309.92 494.07 308.01 489.94C305.97 485.52 306.75 480.45 309.97 476.87L522.79 239.9C523.01 239.66 523.13 239.34 523.13 239.02V44.99C523.13 20.14 502.99 0 478.14 0H44.99C20.14 0 0 20.14 0 44.99V653.06C0 677.91 20.14 698.05 44.99 698.05H305.24C305.61 698.05 305.95 697.91 306.2 697.64C338.85 662.84 395.97 590.83 406.17 504.19C406.22 503.73 406.03 503.38 405.85 503.17V503.18ZM280.15 438.88C277.64 447.04 270.11 452.61 261.57 452.61C253.04 452.61 245.5 447.04 243 438.88C238.33 423.68 234.67 410.88 231.57 400.02C224.19 374.21 220.12 359.98 214.05 353.92C207.99 347.85 193.76 343.78 167.93 336.39C157.07 333.28 144.27 329.62 129.06 324.94C120.9 322.43 115.33 314.9 115.33 306.36C115.33 297.82 120.9 290.29 129.06 287.78C144.27 283.11 157.08 279.44 167.93 276.35C193.76 268.96 207.98 264.9 214.04 258.84C220.1 252.77 224.17 238.55 231.55 212.72C234.65 201.87 238.31 189.06 242.98 173.85C245.49 165.69 253.02 160.12 261.56 160.12C270.1 160.12 277.63 165.69 280.14 173.85C284.81 189.05 288.48 201.86 291.59 212.72C298.99 238.55 303.06 252.78 309.12 258.84C315.18 264.9 329.4 268.97 355.21 276.35C366.07 279.46 378.87 283.11 394.08 287.78C402.23 290.29 407.81 297.82 407.81 306.36C407.81 314.9 402.24 322.43 394.08 324.94C378.88 329.62 366.08 333.28 355.22 336.39C329.41 343.79 315.18 347.85 309.12 353.92C303.06 359.99 298.98 374.21 291.59 400.03C288.48 410.88 284.82 423.68 280.14 438.88H280.15Z"/><path d="M668.757 476.087L644.437 474.474L643.637 474.433C629.316 473.847 615.332 480.928 607.608 493.807C599.136 507.93 566.822 558.704 514.948 605.574L510.002 609.968C508.284 611.471 506.63 612.907 505.007 614.291C474.763 640.044 444.268 658.982 413.725 671.5C408.031 673.799 403.775 675.39 399.513 676.862L384.174 681.636C378.393 683.23 372.597 684.602 366.789 685.757C399.265 643.339 435.941 581.225 444.478 508.714C445.753 497.773 442.503 486.941 435.51 478.529C428.525 470.126 418.334 464.877 407.349 464.143L375.169 462.011L544.394 273.579L668.757 476.087Z"/></svg>`,
+    secReroll: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 182 171" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M13.0645 1.08594C23.3112 1.84257 29.7244 6.67809 33.6514 11.5215C37.2843 16.0024 38.7966 20.5009 39.1836 21.8076L40.9121 28.5283L42.8799 28.3301L43.21 21.7598C43.2204 21.5271 43.339 19.0575 43.2441 15.9238C43.1672 13.3828 42.9482 10.3437 42.3955 7.69531C46.6228 8.93647 54.0464 11.3693 61.0088 14.9092C65.0046 16.9408 68.8092 19.3177 71.7646 22.0146C74.7256 24.7168 76.7615 27.6732 77.3682 30.8574L78.7676 38.1934L81.9287 29.1182C85.7723 32.3671 93.9013 40.8642 96.4238 56.291L96.7783 59.0098L98.7217 59.1992C99.2843 57.4711 99.9174 55.4264 100.408 53.625L100.955 51.4297C102.731 53.3484 105.099 56.2924 107.618 59.6094C110.739 63.719 114.038 68.3291 116.631 72.0908C115.723 76.1862 114.917 80.8624 114.626 85.4873C112.677 84.6836 109.724 83.3589 106.271 81.4678C105.651 78.2197 103.091 76.1876 100.501 74.9414C97.9073 73.6937 95.0668 73.1216 93.4268 72.8721L89.9336 70.0088C88.6877 68.7667 87.0647 67.3076 85.1562 65.6924C75.1109 57.3026 59.8493 46.2576 46.9131 37.1494L23.3105 20.8311L22.1455 22.4561L88.3945 72.793L90.5068 75.709C90.6837 77.2338 91.124 79.7677 92.207 82.1768C93.302 84.6124 95.1208 87.058 98.1123 88.0684C99.1693 90.1136 100.086 92.1465 100.693 93.9844C94.8014 94.2342 79.9421 95.098 70.8896 97.666C66.0998 95.3933 60.4951 91.5634 56.5264 88.6699L52.9023 85.9453L53.9717 85.2881L51.6494 84.7188C46.1424 83.3681 42.4466 80.6943 40.1006 78.2803C42.4668 78.7969 46.7817 79.206 48.6934 78.5098C50.4506 77.8696 51.745 76.6799 52.4785 74.9883C53.3563 72.9643 52.8298 71.3891 52.1621 70.4385C51.1464 68.9784 49.238 68.147 47.3037 67.6416C46.0379 67.3109 44.6611 67.0957 43.3135 66.958C44.0461 66.0672 44.55 65.1531 44.8916 64.3672L45.6816 61.4668L44.7344 59.4727C37.5009 44.6303 30.455 37.6423 23.918 34.6943C17.1505 31.6427 11.1345 33.0259 6.58984 34.0547L5.27734 34.3535C2.96484 34.5869 1.7476 34.3424 1.49219 34.0596C1.03223 33.3471 1.00822 32.3089 1.01367 32.0957C2.96643 32.7526 4.71506 32.8782 6.25098 32.3193C8.83968 31.3803 9.87334 28.867 10.626 27.1328C11.5166 25.3076 12.0731 24.5994 12.2754 24.5176C13.605 23.9825 14.7654 24.2262 15.6416 24.6357C16.5328 25.0524 17.0807 25.6232 17.0811 25.623L21.834 30.6963L20.5127 23.8896C18.7687 14.9001 15.06 5.66786 13.0645 1.08594Z"/><path d="M99.373 82.1074C103.56 84.6025 111.827 88.7475 114.523 89.7998L114.596 91.7939C113.367 91.7115 112.419 91.6904 110.504 91.6904L108.742 91.751L108.519 95.1602C108.601 97.774 108.767 99.5311 109.254 101.528C110.278 105.73 112.364 108.861 115.453 110.578L113.312 114.119C111.592 114.356 107.983 114.751 103.93 114.594C99.4869 114.421 94.677 113.591 91.2139 111.316C84.4852 106.765 76.8635 103.469 71.9883 101.552C79.6403 99.7328 86.863 98.9669 92.7764 98.5176L105.672 97.8799L105.23 95.5723C104.682 92.6329 103.185 89.1775 99.373 82.1074Z"/><path d="M155.28 147.46C155.66 149.51 156.17 153.52 155.26 156.87C159.4 158.66 174.15 165.22 181.79 170.59L165.88 153.45C165.88 153.45 175.33 162.34 180.65 168.34C177.05 161.16 171.97 150.75 170.97 147.12C169.59 146.64 165.92 145.23 163.22 143.09L163.85 148.16L155.27 147.45Z"/><path d="M133.961 116.355C134.608 116.406 135.361 116.42 136.195 116.366C137.179 118.439 138.841 120.557 140.789 122.584C145.56 127.063 152.852 132.731 159.427 136.851L160.426 144.873L151.397 144.134C150.876 141.943 149.72 139.626 148.265 137.359C144.571 132.255 138.709 125.689 132.855 120.414C133.375 119.176 133.744 117.822 133.961 116.355Z"/><path d="M124.345 72.1318C125.297 74.008 126.342 76.0804 127.654 78.7617C129.411 82.3391 130.264 86.737 130.642 90.7021C130.918 93.6017 130.931 96.1884 130.889 97.918L128.928 98.5713C128.492 97.7498 127.905 96.8727 127.115 96.0098C126.012 94.7996 124.698 93.849 123.253 93.0762L121.243 92.1572L119.51 89.0684V88.415C119.616 85.6637 119.703 84.4163 119.838 83.1875C120.232 79.4 121.737 72.2637 122.623 68.6982Z"/><path d="M112.544 95.6582C115.801 95.9209 121.443 97.7607 122.668 98.627C124.812 101.488 125.191 102.895 125.191 102.895L125.372 106.22L128.218 104.496C131.494 102.938 134.312 102.347 137.934 102.738C141.242 103.771 143.552 106.477 144.676 108.081C142.476 110.319 140.251 111.426 138.336 111.953L136.054 112.354L130.298 111.324L130.181 113.919C130.114 115.511 129.85 116.907 129.433 118.14C128.418 120.28 126.498 122.419 124.718 123.795C122.484 124.39 118.768 124.753 116.309 124.552C115.525 121.45 115.805 118.895 116.47 116.884L117.843 114.029L123.608 108.725L119.408 107.784C116.282 107.092 114.558 104.769 113.601 102.064C112.785 99.7601 112.577 97.2943 112.544 95.6582Z"/></svg>`,
+    roadmap: `<svg width="17" height="17" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.2465 5.26137C12.4541 4.49144 13.5462 4.49138 13.7536 5.26137L15.119 10.3301C15.1913 10.5987 15.4008 10.8089 15.6694 10.8812L20.7388 12.2458C21.5088 12.4532 21.5087 13.5461 20.7388 13.7536L15.6694 15.119C15.4009 15.1913 15.1914 15.401 15.119 15.6694L13.7536 20.7388C13.5462 21.5089 12.454 21.5088 12.2465 20.7388L10.8812 15.6694C10.8089 15.401 10.5991 15.1914 10.3308 15.119L5.26137 13.7536C4.49115 13.5463 4.49115 12.4532 5.26137 12.2458L10.3308 10.8812C10.5992 10.8087 10.8089 10.5985 10.8812 10.3301L12.2465 5.26137ZM12.9997 11.0482C11.9222 11.0483 11.0484 11.9222 11.0482 12.9997C11.0482 14.0774 11.922 14.9511 12.9997 14.9513C14.0774 14.9512 14.9513 14.0775 14.9513 12.9997C14.951 11.9221 14.0773 11.0483 12.9997 11.0482Z" fill="currentColor"></path><path d="M7.98592 16.4469C8.09727 16.1969 8.42502 16.1359 8.61864 16.3295L9.7263 17.4379C9.92001 17.6317 9.85927 17.9595 9.6089 18.0707L7.61543 18.9557C7.28894 19.1007 6.9553 18.7677 7.1001 18.4412L7.98592 16.4469Z" fill="currentColor"></path><path d="M17.4372 16.3295C17.6308 16.1359 17.9586 16.1969 18.0699 16.4469L18.9557 18.4412C19.1005 18.7677 18.7669 19.1007 18.4404 18.9557L16.4469 18.0707C16.1966 17.9595 16.1358 17.6317 16.3295 17.4379L17.4372 16.3295Z" fill="currentColor"></path><path d="M7.1001 7.61543C6.95505 7.28886 7.28886 6.95505 7.61543 7.1001L9.6089 7.98515C9.85927 8.09635 9.92001 8.42417 9.7263 8.61788L8.61864 9.7263C8.42498 9.91996 8.0972 9.85911 7.98592 9.6089L7.1001 7.61543Z" fill="currentColor"></path><path d="M18.4404 7.1001C18.767 6.95505 19.1008 7.28886 18.9557 7.61543L18.0699 9.6089C17.9586 9.85911 17.6309 9.91996 17.4372 9.7263L16.3295 8.61788C16.1358 8.42417 16.1966 8.09635 16.4469 7.98515L18.4404 7.1001Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M12.2465 0.577666C12.4539 -0.192555 13.5463 -0.192555 13.7536 0.577666L14.0631 1.7303C19.4653 2.23329 23.7639 6.53302 24.2684 11.9347L25.4225 12.2465C26.1925 12.4541 26.1925 13.5462 25.4225 13.7536L24.2691 14.0639C23.7656 19.4665 19.4659 23.7652 14.0631 24.2684L13.7536 25.4225C13.5462 26.1925 12.4541 26.1925 12.2465 25.4225L11.9355 24.2684C6.18375 23.7316 1.68161 18.8925 1.68151 13.0005C1.68151 7.08181 6.22427 2.22439 12.0133 1.7242L12.2465 0.577666ZM13.0005 3.24274C7.61143 3.24274 3.24274 7.61143 3.24274 13.0005C3.24285 18.3894 7.61149 22.7582 13.0005 22.7582C18.3895 22.7582 22.7581 18.3894 22.7582 13.0005C22.7582 7.61143 18.3895 3.24274 13.0005 3.24274Z" fill="currentColor"></path><path d="M1.72954 11.9363C1.69691 12.2863 1.67999 12.6411 1.67998 12.9997C1.67999 13.3582 1.69693 13.7132 1.72954 14.0631L0.577666 13.7536C-0.192555 13.5463 -0.192555 12.4539 0.577666 12.2465L1.72954 11.9363Z" fill="currentColor"></path></svg>`,
+    leaderboards: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 469.11 402.49" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M313.04,77.24c-9.19-2.82-16.78-4.99-23.47-6.91-17.32-4.95-26.01-7.44-30.94-12.37-4.93-4.93-7.42-13.62-12.38-30.95-1.92-6.69-4.09-14.28-6.92-23.48C238.69,1.43,236.75,0,234.55,0s-4.13,1.43-4.78,3.53c-2.82,9.2-4.99,16.78-6.91,23.48-4.95,17.33-7.44,26.02-12.37,30.95-4.93,4.93-13.62,7.41-30.95,12.37-6.69,1.91-14.28,4.08-23.48,6.91-2.1,.64-3.53,2.58-3.53,4.78s1.43,4.14,3.53,4.78c9.2,2.83,16.78,5,23.48,6.92,17.33,4.96,26.02,7.45,30.95,12.38,4.93,4.93,7.41,13.62,12.37,30.94,1.91,6.69,4.08,14.28,6.91,23.47,.65,2.1,2.58,3.53,4.78,3.53h0c2.19,0,4.13-1.43,4.78-3.53,2.83-9.19,5-16.78,6.92-23.47,4.96-17.32,7.45-26.01,12.38-30.94s13.62-7.42,30.94-12.38c6.69-1.92,14.28-4.09,23.47-6.92,2.1-.65,3.53-2.58,3.53-4.78s-1.43-4.13-3.53-4.78Z"></path><g><path d="M130.16,309.05v-48.67c0-7.98-6.47-14.45-14.45-14.45H14.51c-7.98,0-14.45,6.47-14.45,14.45v40.73c0,2.18,0,4.37,0,6.55v21.82c-.03,9.41-.1,18.82,0,28.23v30.23c0,7.98,6.47,14.45,14.45,14.45H53.55c7.58,.13,15.16,.13,22.73,0h39.42c7.98,0,14.45-6.47,14.45-14.45v-48.7c.07-10.06,.07-20.13,0-30.19Z"></path><path d="M469.03,345.63v-33.14c0-7.98-6.47-14.45-14.45-14.45h-101.2c-7.98,0-14.45,6.47-14.45,14.45v23.63c-.03,.61-.05,1.22-.05,1.83-.03,8.25-.1,16.51,.02,24.76,0,.28,.02,.55,.03,.83v24.4c0,7.98,6.47,14.45,14.45,14.45h101.2c7.98,0,14.45-6.47,14.45-14.45v-31.75c.12-3.51,.12-7.04,0-10.55Z"></path><path d="M285.14,193.8h-101.2c-7.98,0-14.45,6.47-14.45,14.45v24.8c0,.17-.01,.33-.01,.5-.05,21.28-.01,42.57,0,63.85,0,16.45-.1,32.91-.05,49.36,.01,3.59,.04,7.19,.07,10.78v30.29c0,7.98,6.47,14.45,14.45,14.45h33.68c11.11,.27,22.23,.27,33.34,0h34.18c7.98,0,14.45-6.47,14.45-14.45V208.25c0-7.98-6.47-14.45-14.45-14.45Z"></path></g></svg>`,
+    worldCompass: `<svg width="18" height="18" viewBox="0 0 388 388" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M34.5654 228.481C48.0202 290.734 97.0345 339.749 159.287 353.204L172.92 387.77C81.9713 378.047 9.72168 305.798 0 214.85L34.5654 228.481Z" fill="currentColor"></path><path d="M387.771 214.85C378.049 305.799 305.8 378.048 214.851 387.77L228.482 353.204C290.736 339.749 339.75 290.735 353.205 228.481L387.771 214.85Z" fill="currentColor"></path><path d="M241.403 146.367L361.886 193.885L241.403 241.402L193.886 361.885L146.368 241.402L25.8857 193.885L146.368 146.367L193.886 25.8848L241.403 146.367Z" fill="currentColor"></path><path d="M159.287 34.5645C97.0351 48.0198 48.0207 97.0341 34.5654 159.286L0 172.919C9.72208 81.9706 81.9716 9.72213 172.92 0L159.287 34.5645Z" fill="currentColor"></path><path d="M214.851 0C305.799 9.72172 378.048 81.9703 387.771 172.919L353.205 159.286C339.75 97.0336 290.735 48.0192 228.482 34.5645L214.851 0Z" fill="currentColor"></path></svg>`,
+    privacyShield: `<svg width="16" height="16" viewBox="0 0 267 291" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M133.5 0C239.1 0 266.5 9.33333 267 14V173C267 190.5 192.5 260 133.5 290.5C74.5 260 0 190.5 0 173V14C0.5 9.33333 27.9 0 133.5 0ZM133.5 24C56.3 24 34.6667 30 33.5 33V157.5C33.5 170 92 226.5 133.5 248V24Z" fill="currentColor"></path></svg>`
+};
+
 // ─────────────────────────────────────────────────────────
 //  DICTIONNAIRES
 // ─────────────────────────────────────────────────────────
@@ -69,6 +88,8 @@ export const T = {
         "ui.setPieces": (n) => `${n} pièces`,
         // ── Sidebar & navigation ──────────────────────────
         "ui.sidebar.collapse": "Réduire la barre latérale",
+        "ui.mobile.menu": "Ouvrir le menu",
+        "ui.mobile.closeMenu": "Fermer le menu",
         "ui.version": (ver, gi) => `Ver. ${ver} - Astro Build (GI Ver. ${gi})`,
         "ui.search.placeholder": "Entrez votre UID...",
         "ui.search.loading": "Chargement des données…",
@@ -85,6 +106,7 @@ export const T = {
         // ── Toolbar & menu principal ──────────────────────
         "ui.noArchetype": "Aucun archétype disponible",
         "ui.exportBtn": "Exporter image",
+        "ui.copyImageBtn": "Copier l'image",
         "ui.helpBtn": "Mode d'emploi",
         "ui.searchBtn": "Rechercher",
         "ui.refreshBtn": "Actualiser le profil",
@@ -134,6 +156,7 @@ export const T = {
         "buff.category.Constellations": "Constellations",
         "buff.category.Résonance": "Résonance",
         "buff.category.teammate": "Équipe",
+        "buff.nonStackable": "non cumulable",
         "ui.teammate.recommendedConfig": "Équipement recommandé",
         "ui.teammate.weapon": "Arme",
         "ui.teammate.artifact": "Set d'artéfacts",
@@ -141,6 +164,22 @@ export const T = {
         "ui.teammate.teamBuffs": "Buffs & effets apportés",
         "ui.teammate.constellationReq": (c) => `C${c} requis`,
         "ui.teammate.constellationRec": (c) => `C${c} recommandée`,
+        "ui.teamCustom.modalTitle": "Personnaliser l'équipe",
+        "ui.teamCustom.sidebarBetaBadge": "Bêta",
+        "ui.teamCustom.sidebarBetaTooltip": "Personnalisation d'équipe disponible en bêta : cliquez sur un allié dans la barre d'outils pour adapter l'équipe à votre box.",
+        "ui.teamCustom.customBadge": "Modifiée",
+        "ui.teamCustom.customizeBtn": "Personnaliser l'équipe",
+        "ui.teamCustom.mainChar": "Personnage",
+        "ui.teamCustom.replacingHint": (name) => `Remplacer <strong>${name}</strong> par :`,
+        "ui.teamCustom.adaptToBox": "Adapter à ma box",
+        "ui.teamCustom.reset": "Par défaut",
+        "ui.teamCustom.statusActive": "Actuel",
+        "ui.teamCustom.statusInTeam": "Échanger",
+        "ui.teamCustom.statusDefault": "Par défaut",
+        "ui.teamCustom.statusOwned": "Possédé",
+        "ui.teamCustom.tooltipHint": "Cliquer pour remplacer cet allié",
+        "ui.teamCustom.swapAria": (name) => `Remplacer ${name} dans l'équipe`,
+        "ui.teamCustom.localNote": "Simulation locale uniquement : vos statistiques et buffs s'ajustent en direct sans modifier votre classement mondial.",
         "ui.statTooltip.unbuffed": "Sans buffs",
         "ui.statTooltip.activeBuffs": "Buffs actifs",
         "ui.statTooltip.buffedTotal": "Total sous buffs",
@@ -285,9 +324,14 @@ export const T = {
 
         // ── Export image ──────────────────────────────────
         "export.processing": "Traitement...",
+        "export.copied": "Image copiée !",
+        "export.copyFail": "Impossible de copier l'image.",
+        "export.copyUnsupported": "Copie d'image non supportée sur ce navigateur.",
 
         // ── Section Analyse & Conseils — Titres ──────────
         "analysis.title": (nom) => `${nom} - Analyse & conseils`,
+        "ui.expandAll": "Tout ouvrir",
+        "ui.collapseAll": "Tout fermer",
         "analysis.s1.title": "Vue d'ensemble",
         "analysis.s1.desc": "Évaluez la qualité de vos sous-stats et ayez un aperçu réel du potentiel de vos artéfacts actuels.",
         "analysis.s1.buildEff": "Efficacité du Build",
@@ -317,9 +361,56 @@ export const T = {
         "analysis.s3.mainStatTitle": "Problème Statistique Principale",
         "analysis.s3.mainStatOk": "Statistiques Principales",
         "analysis.s3.top3": "Top 3 des artéfacts à changer par ordre de priorité",
+        "analysis.top3.mathTooltip": "Classement par priorité réelle : les problèmes structurels (slot vide, mauvaise stat principale, artéfact 4★ ou non maxé) passent en premier, suivis du meilleur retour sur résine (marge de progression divisée par l'effort médian exact calculé selon les taux réels de drop, le 80/20 3-liner/4-liner et vos poids de build). Le levier recommandé (Remodelage, Élixir, Hors-set ou Farm) est évalué automatiquement.",
+        "analysis.top3.sortRoi": "Priorité ROI",
+        "analysis.top3.sortRoiHint": "Classe par urgence structurelle puis meilleur rapport gain / résine estimée.",
+        "analysis.top3.sortScore": "Pire score",
+        "analysis.top3.sortScoreHint": "Classe simplement du score le plus bas au plus élevé.",
+        "analysis.top3.endgameBanner": "Build déjà très solide : ces 3 pièces sont déjà excellentes, les gains restants sont marginaux (optimisation endgame).",
+        "analysis.top3.emptyTarget": "Stat visée",
+        "analysis.top3.resinImmediate": "Gain immédiat (0 Résine)",
         "analysis.top3.tooltip.dropRate": (rate) => `Probabilité d'obtention de cette stat principale : ${rate}%`,
         "analysis.top3.tooltip.fixed": "Stat principale fixe ou garantie",
+        "analysis.top3.tooltip.difficultyImmediate": "Pièce déjà valide : montez-la simplement au niveau +20.",
+        "analysis.top3.tooltip.difficultyWithDrop": (resin, rate) => `Difficulté globale pour dépasser cette pièce (~${resin} Résines médianes ; taux de la main stat : ${rate}%).`,
+        "analysis.top3.tooltip.difficultyFixed": (resin) => `Difficulté globale pour dépasser cette pièce (~${resin} Résines médianes ; main stat fixe).`,
         "analysis.top3.tooltip.resin": "Estimation basée sur une génération naturelle de 180 Résines par jour.",
+        "analysis.top3.tooltip.resinExact": (probPct) => `Horizon médian exact (50% de chance d'amélioration) basé sur les taux réels du donjon (~${probPct}% par run de 20 Résines, 180 Résines/j).`,
+        "analysis.top3.tooltip.resinImmediate": "Montez simplement cette pièce au niveau +20 pour profiter de ses rolls restants sans farmer.",
+        "analysis.top3.reason.empty": "Slot vide",
+        "analysis.top3.reason.wrongMain": (target) => `Mauvaise main stat → ${target}`,
+        "analysis.top3.reason.lowRarity": (stars) => `Artéfact ${stars}★`,
+        "analysis.top3.reason.underleveled": (lvl) => `Non maxé (+${lvl})`,
+        "analysis.top3.reason.fiveOfFive": "5/5 set → remplaçable en hors-set",
+        "analysis.top3.reason.weakOffPiece": "Hors-set faible",
+        "analysis.top3.reason.badRolls": "Bon potentiel mal rollé",
+        "analysis.top3.reason.quickWin": "Quick win (Fleur/Plume)",
+        "analysis.top3.reason.endgame": "Optimisation endgame",
+        "analysis.top3.reason.substats": "Substats à améliorer",
+        "analysis.top3.action.equip": "Équiper une pièce",
+        "analysis.top3.action.level": (lvl) => `Monter +${lvl} → +20`,
+        "analysis.top3.action.swap5of5": "Passer en hors-set",
+        "analysis.top3.action.swapOffPiece": "Swap hors-set",
+        "analysis.top3.action.reroll": (chance) => `Remodelage (${chance}%)`,
+        "analysis.top3.action.elixir": (cost) => `Élixir (${cost})`,
+        "analysis.top3.action.strongbox": "Synthèse Mystique",
+        "analysis.top3.action.domainEfficient": "Donjon rentable",
+        "analysis.top3.action.domainOnly": "Donjon uniquement",
+        "analysis.top3.action.farmDomain": "Farm donjon",
+        "analysis.top3.actionTooltip.equip": "Aucun artéfact équipé sur ce slot : équipez en priorité une pièce avec la stat principale recommandée.",
+        "analysis.top3.actionTooltip.level": (lvl) => `Cette pièce 5★ possède la bonne stat principale mais n'est que niveau +${lvl}. Montez-la +20 avant de chercher un remplacement.`,
+        "analysis.top3.actionTooltip.swap5of5": "Vous portez 5 pièces du même set : remplacez celle-ci gratuitement par votre meilleure pièce hors-set de l'inventaire sans casser le bonus 4p.",
+        "analysis.top3.actionTooltip.swapOffPiece": "C'est votre pièce hors-set : vous pouvez la remplacer par n'importe quelle excellente pièce de n'importe quel set dans votre inventaire.",
+        "analysis.top3.actionTooltip.reroll": (chance, delta, cost, tier) => `Le Remodelage (Poussière d'illumination) est rentable : ${chance}% de chance d'amélioration (${delta >= 0 ? '+' : ''}${delta} pts espérés) pour ${cost} Poussière(s) au palier ${tier}+ garantis.`,
+        "analysis.top3.actionTooltip.elixir": (chance, delta, savedResin, cost) => `Bon candidat au Transmutateur (Élixir Sanctifiant, coût : ${cost}) : ${chance}% de chance d'amélioration (${delta >= 0 ? '+' : ''}${delta} pts espérés), soit ~${savedResin} Résines économisées.`,
+        "analysis.top3.actionTooltip.strongboxBoss": (setName) => `Set de boss sans donjon dédié : utilisez la Synthèse Mystique pour obtenir des pièces de ${setName} sans dépenser de résine sur des boss.`,
+        "analysis.top3.actionTooltip.strongboxDeadDomain": (domainName, otherSetName, setName) => `Donjon peu rentable (${domainName}) : personne dans votre vitrine n'a besoin de ${otherSetName}. Privilégiez la Synthèse Mystique pour ${setName} et farmez un donjon plus rentable.`,
+        "analysis.top3.actionTooltip.domainEfficientWithBox": (domainName, setName, otherSetName) => `Le donjon ${domainName} est doublement rentable (${setName} et ${otherSetName} sont utiles dans votre vitrine). Le farm direct en donjon est idéal, avec la Synthèse Mystique en complément.`,
+        "analysis.top3.actionTooltip.domainEfficientOnly": (domainName, setName, otherSetName) => `Le donjon ${domainName} est doublement rentable (${setName} et ${otherSetName} sont utiles dans votre vitrine). Ce set n'étant pas encore en Synthèse Mystique, farmez le donjon directement.`,
+        "analysis.top3.actionTooltip.domainOnly": (setName, domainName) => `${setName} n'est pas encore disponible en Synthèse Mystique : seul le donjon ${domainName} permet d'obtenir cette pièce.`,
+        "analysis.top3.actionTooltip.farmGeneric": "Farmez ce set en donjon pour améliorer vos substats.",
+        "analysis.top3.subMetric.delta": (delta) => `${delta >= 0 ? '+' : ''}${delta} pts esp.`,
+        "analysis.top3.subMetric.chance": (chance) => `${chance}% d'upgrade`,
         "analysis.top3.thisPiece": "Cette pièce",
         "analysis.top3.globalAvg": "Moy. Globale",
         "analysis.s3.noPriority": "Rien à signaler, excellent travail.",
@@ -328,7 +419,17 @@ export const T = {
             `Sur <b style="color: #aaa;">${piece}</b>, visez <span style="color:var(--accent-gold); font-weight:bold;">${better}</span> (Actuellement : <span style="color:var(--accent-gold);">${current}</span>).`,
         "analysis.s3.p2.title": "Ce qu'il faut viser",
         "analysis.s3.p3.title": "Échange avantageux",
-        "analysis.s3.swap.desc": "Ce système repère les artéfacts équipés sur vos autres personnages qui amélioreraient celui que vous regardez actuellement. Attention : procéder à cet échange optimisera ce personnage au maximum, mais cela réduira inévitablement les statistiques du personnage qui se fait emprunter sa pièce !",
+        "analysis.s3.swap.desc": "Repère les échanges d'artéfacts avantageux avec vos autres personnages sans casser vos bonus de sets ni dégrader fortement le personnage prêteur. Les badges vous alertent en cas d'impact notable sur le ratio CRIT ou la Recharge d'énergie.",
+        "analysis.s3.swap.badgeOvercap": "Overcap TC",
+        "analysis.s3.swap.badgeCritWorse": "Ratio TC/DC ↓",
+        "analysis.s3.swap.badgeOvercapReduced": "Overcap TC ↓",
+        "analysis.s3.swap.badgeCritBetter": "Ratio CRIT ↑",
+        "analysis.s3.swap.badgeERLow": "ER basse",
+        "analysis.s3.swap.badgeERBetter": "ER ↑",
+        "analysis.s3.swap.tooltipOvercap": (who, oldCr, newCr) => `${who} : Taux CRIT ${oldCr}% → ${newCr}% (dépassement > 100 %)`,
+        "analysis.s3.swap.tooltipOvercapReduced": (who, oldCr, newCr) => `${who} : Overcap Taux CRIT réduit (${oldCr}% → ${newCr}%)`,
+        "analysis.s3.swap.tooltipCritChange": (who, oldCr, oldCd, newCr, newCd) => `${who} : Ratio CRIT ${oldCr}% / ${oldCd}% → ${newCr}% / ${newCd}%`,
+        "analysis.s3.swap.tooltipERChange": (who, oldEr, newEr, targetEr) => `${who} : ER ${oldEr}% → ${newEr}% (recommandée : ${targetEr}%)`,
         "analysis.s3.lvl.1": "Niv. 1",
         "analysis.s3.lvl.max": (n) => `Niv. ${n}`,
         "analysis.s3.lvl.current": (n) => `Actuellement : Niv. ${n}`,
@@ -353,9 +454,18 @@ export const T = {
         "analysis.s5b.unavailable": (stars) => `Artéfact ${stars}★ — Analyse indisponible`,
 
         "analysis.s6.title": "Simulateur de reroll",
-        "analysis.s6.desc": "Évaluez s'il est rentable de redistribuer les valeurs des statistiques de vos artéfacts vers de meilleures valeurs.",
-        "analysis.s6.gainPotential": "Potentiel de gain",
+        "analysis.s6.desc": "Évaluez s'il est rentable de remodeler les rolls de vos artéfacts (Poussière d'illumination) selon les probabilités réelles.",
+        "analysis.s6.mathTooltip": "Plutôt que de recourir à un échantillonnage aléatoire, ce module construit la distribution de probabilité analytique exacte de chaque artéfact 5★ +20 en dissociant d'abord la contribution invariante de ses rolls initiaux (+0) de la fraction redistribuable issue de ses améliorations (+4 à +20), tout en inférant s'il provient d'une pièce à 3 lignes (4 améliorations) ou à 4 lignes (5 améliorations). En verrouillant automatiquement les deux substats les mieux pondérées pour votre build, le moteur applique la loi exacte du plancher de garantie K = max(G, Binomial(N, 0,5)) propre au palier sélectionné (2+, 3+ ou 4+ garantis), puis convolue l'ensemble des répartitions combinatoires avec les quatre paliers équiprobables de qualité de roll (70 %, 80 %, 90 % et 100 %) afin d'en déduire rigoureusement la probabilité d'amélioration, le risque de régression et l'espérance de gain sur 100.",
+        "analysis.s6.gainPotential": "Chances de gain",
         "analysis.s6.lossRisk": "Risque de perte",
+        "analysis.s6.tierLabel": "Palier garanti :",
+        "analysis.s6.tier2": "2+ garantis",
+        "analysis.s6.tier3": "3+ garantis",
+        "analysis.s6.tier4": "4+ garantis",
+        "analysis.s6.tierHint2": "Remodelage standard : au moins 2 améliorations garanties sur les 2 substats choisies.",
+        "analysis.s6.tierHint3": "Remodelage avancé (paliers 1 et 2 / 6 et 12 poussières) : au moins 3 améliorations garanties sur les 2 substats choisies.",
+        "analysis.s6.tierHint4": "Remodelage décrété (palier 3 / 18 poussières) : au moins 4 améliorations garanties sur les 2 substats choisies.",
+        "analysis.s6.expectedDelta": (delta) => `Espérance : ${delta >= 0 ? '+' : ''}${delta} pts`,
 
         // ── Messages des fonctions de conseil ─────────────
         // getCritAdvice
@@ -369,6 +479,29 @@ export const T = {
         "advice.crit.above70": "Taux CRIT passable (plus de 70%). Essayez de vous rapprocher des 80%.",
         "advice.crit.above60": "Taux CRIT insuffisant (plus de 60%). Vos grosses attaques rateront trop souvent leur coup critique.",
         "advice.crit.below60": "Taux CRIT largement insuffisant (moins de 60%). Fixez ce problème d'urgence avant de chercher d'autres stats.",
+        "advice.crit.preferCR": (cr, cd) => `Déséquilibre vers les DGT CRIT (${cr}% / ${cd}%) : priorisez désormais le Taux CRIT.`,
+        "advice.crit.preferCD": () => `Équilibre CRIT sain : priorisez désormais les DGT CRIT.`,
+        "advice.crit.preferCDLowCR": (cr) => `Ratio encore perfectible (${cr}% TC) : montez le DGT CRIT tout en visant 80%+ TC.`,
+        "advice.crit.balanced": () => `Ratio CRIT optimal : Taux CRIT et DGT CRIT apportent un gain équivalent.`,
+        "advice.crit.balancedClimb": () => `Ratio CRIT équilibré : continuez d'augmenter TC et DC ensemble.`,
+        "advice.crit.preferScaling": (statName) => `Saturation CRIT détectée : un roll de ${statName} devient plus rentable que du CRIT.`,
+        "advice.crit.marginalLabel": "Priorité (+1 roll)",
+        "advice.crit.marginalTooltip": (summary) => `Ordre de rentabilité calculé sur votre multiplicateur Base × CRIT (hors réactions et bonus plats) : ${summary}.`,
+        "advice.crit.pillTooltip": (statName, prefix, pct) => `1 roll moyen de ${statName} : ${prefix}${pct}% de DGT estimés (multiplicateur Base × CRIT).`,
+        "advice.crit.pillTooltipCapped": (statName) => `${statName} au plafond (100%) : aucun gain CRIT supplémentaire.`,
+        "advice.crit.rankMax": "Cap",
+        "advice.crit.marginalEmHint": "Ce build repose aussi sur la Maîtrise Élémentaire pour ses réactions, non chiffrée ici.",
+        "advice.crit.marginalPureEmHint": "Scaler EM pur : ~EM estime l'apport relatif d'un roll sur votre EM totale (hors courbe non linéaire des réactions).",
+        "advice.crit.marginalSplitHint": "Personnage en split-scaling : l'impact réel dépend aussi de sa statistique secondaire.",
+        "advice.crit.tagEm": "EM",
+        "advice.crit.tagSplit": "Split",
+        "advice.crit.tagSplitEm": "Split/EM",
+        "advice.crit.shortCR": "TC",
+        "advice.crit.shortCD": "DC",
+        "advice.crit.short_atk_": "ATQ%",
+        "advice.crit.short_hp_": "PV%",
+        "advice.crit.short_def_": "DÉF%",
+        "advice.crit.short_eleMas": "EM",
 
         // getSetRecommendation
         "advice.set.best": "Vous utilisez le meilleur set recommandé !",
@@ -389,7 +522,7 @@ export const T = {
             `Vous utilisez 5 pièces du set <b>${setName}</b>. Votre <b style="color: #aaa;">${piece}</b> étant statistiquement la plus faible (Score: ${score}), vous devriez la remplacer par une meilleure pièce hors-set.`,
         "advice.offPiece.good": (piece) => `Excellente pièce hors-set <b style="color: #aaa;">(${piece})</b>. Cette dernière porte votre build vers le haut.`,
         "advice.offPiece.ok": (piece) => `Votre pièce hors-set <b style="color: #aaa;">(${piece})</b> suffit pour l'instant en vue de la rareté de sa stat principale.`,
-        "advice.offPiece.bad": (piece) => `Votre pièce hors-set <b style="color: #aaa;">(${piece})</b> pourrait être beaucoup mieux. Vous devriez en chercher une autre dans votre inventaire ou permettre à une autre pièce d'être hors-set.`,
+        "advice.offPiece.bad": (piece) => `Votre pièce hors-set <b style="color: #aaa;">(${piece})</b> est sous la moyenne du score de votre build. Vous devriez en chercher une autre dans votre inventaire ou permettre à une autre pièce d'être hors-set.`,
 
         // getTalentAdvice
         "advice.talent.title": "Aptitudes",
@@ -465,9 +598,9 @@ export const T = {
         "reroll.na.stars": (stars) => `Artéfact ${stars}★ — Non applicable`,
         "reroll.na.level": (lvl) => `Niveau ${lvl}/20 — Montez l'artéfact avant d'analyser`,
         "reroll.neutral": "Neutre",
-        "reroll.trash": "Poubelle (Ne pas reroll)",
-        "reroll.tooRisky": "Trop risqué (Garder)",
-        "reroll.recommended": "Poussière Recommandée",
+        "reroll.trash": "Reroll pas pertinent",
+        "reroll.tooRisky": "Trop risqué",
+        "reroll.recommended": "Reroll recommandé",
         "reroll.optimizable": "Optimisable",
         "reroll.notWorth": "Peu rentable",
 
@@ -506,6 +639,8 @@ export const T = {
         "badge.legend.desc": "Carnage Chtonien Difficulté 6 complété en moins de 180s. Vous avez officiellement 'fini' le jeu.",
         "badge.carnagePlague.name": "Fléau du Carnage",
         "badge.carnagePlague.desc": "Difficulté 6 du Carnage Chtonien complétée. Les monstres vous craignent.",
+        "badge.arcanaMaster.name": "Oracle des Arcanes",
+        "badge.arcanaMaster.desc": "12 étoiles et 2 Arcanums au Théâtre de l'Imaginarium. Les cartes de Barbeloth n'ont plus aucun secret pour vous.",
         "badge.veteran.name": "Vétéran Endurci",
         "badge.veteran.desc": "Niveau d'aventure 60 atteint. Il est temps d'aller toucher de l'herbe.",
         "badge.perfection.name": "Perfection Inatteignable",
@@ -515,9 +650,9 @@ export const T = {
         "badge.hiddenCollection.name": "Collection Cachée",
         "badge.hiddenCollection.desc": "Moins de 12 personnages exposés. Vous gardez vos secrets.",
         "badge.whale.name": "Baleine",
-        "badge.whale.desc": "Un personnage 5 étoiles C6 détecté.",
+        "badge.whale.desc": "Un personnage 5 étoiles temporaire C6 détecté.",
         "badge.narval.name": "Le Narval",
-        "badge.narval.desc": "Plusieurs personnages 5 étoiles C6 détectés. Vous êtes un actionnaire HoyoVerse ou quoi ?",
+        "badge.narval.desc": "Plusieurs personnages 5 étoiles temporaires C6 détectés. Vous êtes un actionnaire HoyoVerse ou quoi ?",
         "badge.lucky.name": "Touché par la Grâce",
         "badge.lucky.desc": (rng) => `RNG moyenne exceptionnelle (${rng}%). Le jeu vous aime.`,
         "badge.cursed.name": "Maudit par la RNG",
@@ -527,7 +662,7 @@ export const T = {
         "badge.tripleCrown.name": "Triple Couronne",
         "badge.tripleCrown.desc": "Vous avez investi 3 couronnes sur un même personnage. Dévouement royal.",
         "badge.leviathan.name": "Léviathan",
-        "badge.leviathan.desc": "Personnage 5★ C6 avec arme 5★ R5 détecté. Merci de financer le jeu !",
+        "badge.leviathan.desc": "Personnage 5★ temporaire C6 avec arme 5★ R5 détecté. Merci de financer le jeu !",
         "badge.allInCrit.name": "All-in Crit",
         "badge.allInCrit.desc": "Plus de 300% de DGT CRIT détecté. Si ça critique, ça désintègre.",
         "badge.surgical.name": "Précision Chirurgicale",
@@ -648,15 +783,48 @@ export const T = {
         "badge.mermonia.desc": "La Cour de Fontaine est en session. La justice sera rendue avec la plus grande des théâtralités.",
         "badge.stellaFortuna.name": "Stella Fortuna",
         "badge.stellaFortuna.desc": "A dépensé 3 Masterless Stella Fortuna sur un personnage pour l'amener au niveau 100. La chance (ou le portefeuille) sourit aux audacieux.",
+        "badge.onsetGoblet.name": "Miracle On-Set",
+        "badge.onsetGoblet.desc": "Possède une Coupe élémentaire on-set (4 pièces) dépassant les 40 de Valeur Critique (CV). Une relique quasi mythique.",
+        "badge.almostCrit.name": "99% = 50%",
+        "badge.almostCrit.desc": "Un DPS bloqué entre 98% et 99,9% de Taux Critique. On sait tous que le prochain Déchaînement ne va pas crit.",
+        "badge.goldenRatio.name": "Le Ratio d'Or",
+        "badge.goldenRatio.desc": "Un DPS atteint l'équilibre parfait du ratio 1:2 (TC/DC à ±2% près, avec ≥60% TC). La perfection mathématique.",
+        "badge.setPurist.name": "Puriste du 5/5",
+        "badge.setPurist.desc": "Un personnage équipé de 5 pièces du même set. Les pièces hors-set ? Connais pas.",
+        "badge.flatDefMagnet.name": "Aimant à DEF Flat",
+        "badge.flatDefMagnet.desc": "Possède un artéfact +20 avec au moins 80 de DEF plate. La douleur a un chiffre.",
+        "badge.hauteCouture.name": "Haute Couture",
+        "badge.hauteCouture.desc": "Au moins 3 personnages portent une tenue alternative. Chiori valide officiellement votre garde-robe.",
+        "badge.crownHoarder.name": "Syndrome du 9/9/9",
+        "badge.crownHoarder.desc": "Un personnage bloqué à 9/9/9 d'aptitudes. Vous gardez vos couronnes pour « plus tard » depuis la 1.0.",
+        "badge.fourStarGlory.name": "Gloire aux 4★",
+        "badge.fourStarGlory.desc": "Un personnage 4 étoiles niveau 90+ et Triple Couronné. Pas besoin d'être 5★ pour régner.",
+        "badge.eliteAbsolute.name": "Élite Absolue",
+        "badge.eliteAbsolute.desc": "Au moins 8 personnages exposés et aucun build en dessous du rang S. L'excellence incarnée.",
+        "badge.fontainePrisoner.name": "Prisonnier de Fontaine",
+        "badge.fontainePrisoner.desc": "Au moins 3 personnages en 4 pièces Chasseur de la Maréchaussée ou Troupe Dorée. Vous avez élu domicile au donjon de Fontaine.",
+        "badge.tumaini.name": "Tumaini",
+        "badge.tumaini.desc": "Au moins 3 personnages en 4 pièces Codex d'obsidienne ou Parchemin du héros de la Cité de braise. Natlan coule dans vos veines.",
+        "badge.nouvelleLune.name": "Nouvelle Lune",
+        "badge.nouvelleLune.desc": "Au moins 3 personnages en 4 pièces Sérénade de la lune soyeuse ou Nuit de la révélation céleste. Béni par la lune de Nod-Krai.",
+        "badge.twinWeapons.name": "Jumeaux d'Armes",
+        "badge.twinWeapons.desc": "Au moins 2 personnages équipent exactement la même arme 5★. Pourquoi raffiner quand on peut équiper toute l'équipe ?",
+        "badge.knightsFavonius.name": "Ordre de Favonius",
+        "badge.knightsFavonius.desc": "Au moins 4 Chevaliers de Favonius réunis dans votre vitrine. Mondstadt peut dormir sur ses deux oreilles.",
 
         // ── Accessibilité (Balises Alt) ───────────────────
         "ui.alt.achievements": "Succès",
         "ui.alt.theater": "Théâtre de l'Imaginarium",
+        "ui.alt.arcanum": "Arcanum",
         "ui.alt.abyss": "Profondeurs spiralées",
         "ui.alt.stygian": "Carnage Chtonien",
         "ui.alt.kofi": "Icône Ko-fi",
         "ui.alt.weapon": "Arme",
         "ui.alt.avatar": "Avatar du joueur",
+        "ui.endgame.act": (n) => `Acte ${n}`,
+        "ui.endgame.arcanum": (n) => `${n} Arcanum`,
+        "ui.endgame.arcanums": (n) => `${n} Arcanums`,
+        "ui.endgame.diff": (n) => `Diff. ${n}`,
 
         // ── getText fallbacks ─────────────────────────────
         "data.unknown": "Inconnu",
@@ -789,6 +957,10 @@ export const T = {
         "home.stygianBonusActive": "Bonus d'artéfacts actif",
         "home.stygianBonusDesc": "+1 artéfact bonus toutes les 120 résines",
         "home.stygianBonusBadge": "+1 artéfact / 120 résines !",
+        "home.stygianUpcomingBadge": "Bientôt",
+        "home.stygianStartsIn": "Disponible dans",
+        "home.stygianUpcomingTooltip": (serverName) => `Ouverture prévue sur le serveur ${serverName}`,
+        "home.stygianEnded": "Entre deux cycles",
         "home.stygianRecord": "Record personnel",
         "home.stygianBosses": "Boss de la rotation",
         "home.imaginariumTheater": "Théâtre de l'imaginarium",
@@ -802,7 +974,7 @@ export const T = {
         "home.nextSlide": "Suivant",
         "home.currentEvent": "En ce moment",
         "home.remainingDays": (d) => `${d}j restants`,
-        "home.remainingTime": (d, h) => `Reste ${d}j ${h}h`,
+        "home.remainingTime": (d, h) => d > 0 ? `Reste ${d}j ${h}h` : (h > 0 ? `Reste ${h}h` : 'Reste < 1h'),
         "home.worldBossAndSpecialty": "Boss du monde & Spécialités",
         "home.recommendedArtifactDomain": "Donjon d'artéfacts conseillé",
         "home.freeDayArtifactDesc": "Rentabilité maximale pour vos personnages",
@@ -813,6 +985,22 @@ export const T = {
         "account.settings.clearSnapshots": "Effacer la réserve",
         "account.settings.clearSnapshotsConfirm": "Voulez-vous vraiment effacer tous les personnages archivés en réserve pour cet UID ? Cette action est irréversible.",
         "account.settings.clearSnapshotsSuccess": "La réserve de personnages a été effacée avec succès.",
+        "account.settings.manageArchive": "Gérer",
+        "account.settings.archiveManagerTitle": "Gérer la réserve",
+        "account.settings.archiveManagerDesc": "Sélectionnez les personnages à retirer définitivement de votre réserve locale.",
+        "account.settings.archiveSearchPlaceholder": "Rechercher un personnage...",
+        "account.settings.archiveSelectAll": "Tout sélectionner",
+        "account.settings.archiveDeselectAll": "Tout désélectionner",
+        "account.settings.archiveEmpty": "Aucun personnage en réserve.",
+        "account.settings.archiveNoResults": "Aucun personnage ne correspond à votre recherche.",
+        "account.settings.archiveRemoveSelected": (c = 0) => c > 0 ? `Retirer la sélection (${c})` : 'Retirer la sélection',
+        "account.settings.archiveRemoveOneAria": (name = '') => `Retirer ${name} de la réserve`,
+        "account.settings.archiveRemoveOneConfirm": (name = '') => `Voulez-vous vraiment retirer ${name} de la réserve ? Cette action est irréversible.`,
+        "account.settings.archiveRemoveSelectedConfirm": (c = 0) => c > 1 ? `Voulez-vous vraiment retirer ces ${c} personnages de la réserve ? Cette action est irréversible.` : `Voulez-vous vraiment retirer ce personnage de la réserve ? Cette action est irréversible.`,
+        "account.settings.archiveRemovedStatus": (c = 0) => c > 1 ? `${c} personnages retirés de la réserve.` : `1 personnage retiré de la réserve.`,
+        "account.settings.archiveClearAll": "Tout effacer",
+        "account.settings.archiveClose": "Fermer",
+        "account.settings.archiveSavedOn": (date = '') => `Archivé le ${date}`,
         "account.settings.logout": "Se déconnecter",
         "account.settings.updateDiscordAvatar": "Mettre à jour la photo de profil Discord",
         "account.auth.missingEnv": "⚠️ [Auth] Variables d'environnement Supabase manquantes pour le client (PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_ANON_KEY).",
@@ -828,8 +1016,10 @@ export const T = {
         "page.team.lead": "Les personnes INCROYABLES derrière ce projet !",
         "page.team.clem.role": "Fondateur & Développeur",
         "page.team.clem.bio": "Créateur du projet. Développement front-end, UX/UI, architecture, système de scoring et maintenance générale.",
-        "page.team.blu.role": "UI Artist & Conseillère",
+        "page.team.blu.role": "UI Artist",
         "page.team.blu.bio": "Conseillère générale et première testeuse. Soutien stratégique et création d'un bon nombre d'icônes de l'interface.",
+        "page.team.arya.role": "Bêta-testeuse des débuts",
+        "page.team.arya.bio": "Bêta-testeuse de longue date. Chasse aux bugs, tests en avant-première et suggestions d'amélioration régulières.",
         "page.team.copyUid": "Copier l'UID",
         "page.team.thanks.title": "Remerciements",
         "page.team.thanks.lead": "Ce projet n'existerait pas sans :",
@@ -899,7 +1089,7 @@ export const T = {
         <p>Chaque build est évalué avec <strong>deux métriques complémentaires</strong> :</p>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-target"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
+                ${OB_ICONS.score}
             </div>
             <div class="ob-metric-body">
                 <strong>Le Score — votre puissance réelle</strong>
@@ -908,7 +1098,7 @@ export const T = {
         </div>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-dice"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="8.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="12" cy="12" r=".5" fill="currentColor"></circle></svg>
+                ${OB_ICONS.dice}
             </div>
             <div class="ob-metric-body">
                 <strong>Le Grade (F → ARCHON) — votre chance au RNG</strong>
@@ -916,7 +1106,7 @@ export const T = {
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bulb"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"></path><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"></path><path d="M9.7 17l4.6 0"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.starTip}</span>
             <span class="ob-note-content">Un Grade élevé avec un Score moyen ? Vous avez eu de la chance, mais les pièces ne sont pas optimales. L'inverse ? Bon build, RNG difficile. Les deux ensemble ? C'est le Saint-Graal.</span>
         </div>`,
                 image: "assets/onboarding/step2.webp",
@@ -939,8 +1129,8 @@ export const T = {
                 html: `
         <p>Avant de passer à la partie <strong>conseils</strong>, vérifiez la carte <strong>Buffs Actifs</strong>, en bas à droite de la fiche personnage.</p>
         <p>Certains personnages bénéficient de buffs situationnels — constellation, résonance d'équipe, passifs conditionnels — qui peuvent faire varier les conseils et les stats de combat de façon significative.</p>
-        <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-alert-triangle"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"></path></svg></span>
+        <div class="ob-note-blue ob-note-warning">
+            <span class="ob-note-icon">${OB_ICONS.critRate}</span>
             <span class="ob-note-content">Votre score peut être impacté par un overcap de Taux Critique. Ce malus restera même si vous désactivez les buffs liés au Taux Critique.</span>
         </div>`,
                 image: "assets/onboarding/step4.webp",
@@ -952,33 +1142,45 @@ export const T = {
         <p>Accessible depuis la fiche de chaque personnage, cette section se décompose en <strong>6 parties</strong> :</p>
         <div class="ob-grid-2x2">
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-chart-bar"><path d="M3 12m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M9 8m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M15 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M4 20l14 0"></path></svg></span>
-                <span class="ob-gc-title">1. Vue d'ensemble</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secOverview}</span>
+                    <span class="ob-gc-title">1. Vue d'ensemble</span>
+                </div>
                 <span class="ob-gc-desc">Efficacité du build, facteur chance RNG et score potentiel maximum.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-search"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg></span>
-                <span class="ob-gc-title">2. Analyse stratégique</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secAnalysis}</span>
+                    <span class="ob-gc-title">2. Analyse stratégique</span>
+                </div>
                 <span class="ob-gc-desc">Taux critique, recharge d'énergie, rolls utiles/morts et pièce hors-set.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-map"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"></path><path d="M9 4v13"></path><path d="M15 7v13"></path></svg></span>
-                <span class="ob-gc-title">3. Plan d'action</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secPlan}</span>
+                    <span class="ob-gc-title">3. Plan d'action</span>
+                </div>
                 <span class="ob-gc-desc">Feuille de route : échanges entre persos, niveau, arme, aptitudes et mainstat.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-sparkles"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z"></path></svg></span>
-                <span class="ob-gc-title">4. Projection idéale</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secIdeal}</span>
+                    <span class="ob-gc-title">4. Projection idéale</span>
+                </div>
                 <span class="ob-gc-desc">Simulez ce que vos artéfacts donneraient si vos stats inutiles devenaient optimales.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-dice"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="8.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="12" cy="12" r=".5" fill="currentColor"></circle></svg></span>
-                <span class="ob-gc-title">5. Détails des rolls</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.dice}</span>
+                    <span class="ob-gc-title">5. Détails des rolls</span>
+                </div>
                 <span class="ob-gc-desc">La qualité exacte de chaque roll par artéfact, lue dans le code source du jeu.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-refresh"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg></span>
-                <span class="ob-gc-title">6. Simulateur de reroll</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secReroll}</span>
+                    <span class="ob-gc-title">6. Simulateur de reroll</span>
+                </div>
                 <span class="ob-gc-desc">Estimez si passer une pièce à l'Offrande Mystique vaut vraiment le risque.</span>
             </div>
         </div>`,
@@ -991,28 +1193,36 @@ export const T = {
         <p>Accessible depuis le bouton <strong>Bilan du compte</strong> en haut de la barre latérale, cette vue offre une <strong>stratégie globale d'optimisation</strong> pour votre compte :</p>
         <div class="ob-grid-2x2">
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bolt"><path d="M13 3l-2 9h4l-3 9l8 -11h-4l3 -7z"></path></svg></span>
-                <span class="ob-gc-title">Plan d'action & Quick Wins</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.roadmap}</span>
+                    <span class="ob-gc-title">Plan d'action & Quick Wins</span>
+                </div>
                 <span class="ob-gc-desc">Gains immédiats garantis : niveaux 90, armes, aptitudes clés et corrections de mainstat.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-arrows-exchange"><path d="M17 10h-14l4 -4"></path><path d="M7 14h14l-4 4"></path></svg></span>
-                <span class="ob-gc-title">Échanges d'artéfacts</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.artifact}</span>
+                    <span class="ob-gc-title">Échanges d'artéfacts</span>
+                </div>
                 <span class="ob-gc-desc">Réorganise intelligemment vos meilleures pièces entre personnages pour maximiser le score global.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-users"><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"></path></svg></span>
-                <span class="ob-gc-title">Équipes recommandées</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.sword}</span>
+                    <span class="ob-gc-title">Équipes recommandées</span>
+                </div>
                 <span class="ob-gc-desc">Suggestions des meilleures compositions basées sur les DPS et supports de votre box.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-target"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span>
-                <span class="ob-gc-title">Priorités de farm</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.score}</span>
+                    <span class="ob-gc-title">Priorités de farm</span>
+                </div>
                 <span class="ob-gc-desc">Audit des pièces faibles à remplacer, planning de donjons et conseils d'Offrande Mystique.</span>
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bulb"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"></path><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"></path><path d="M9.7 17l4.6 0"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.starTip}</span>
             <span class="ob-note-content">Astuce : Le bilan analyse l'ensemble des personnages de votre vitrine et de votre archive pour vous fournir des conseils transversaux.</span>
         </div>`,
                 image: "assets/onboarding/step6.webp",
@@ -1024,7 +1234,7 @@ export const T = {
         <p>Mesurez vos builds face à la communauté grâce aux <strong>Classements</strong> (accessibles via le menu de navigation ou directement depuis la fiche de chaque personnage) :</p>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-trophy"><path d="M8 21l8 0"></path><path d="M12 17l0 4"></path><path d="M7 4l10 0"></path><path d="M17 4v8a5 5 0 0 1 -10 0v-8"></path><path d="M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path></svg>
+                ${OB_ICONS.leaderboards}
             </div>
             <div class="ob-metric-body">
                 <strong>Classements par archétype</strong>
@@ -1033,7 +1243,7 @@ export const T = {
         </div>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-world"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path><path d="M3.6 9h16.8"></path><path d="M3.6 15h16.8"></path><path d="M11.5 3a17 17 0 0 0 0 18"></path><path d="M12.5 3a17 17 0 0 1 0 18"></path></svg>
+                ${OB_ICONS.worldCompass}
             </div>
             <div class="ob-metric-body">
                 <strong>Explorez le top mondial</strong>
@@ -1041,7 +1251,7 @@ export const T = {
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-lock"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path><path d="M8 11v-4a4 4 0 0 1 8 0v4"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.privacyShield}</span>
             <span class="ob-note-content">Respect de la vie privée : Vous préférez rester discret ? L'option d'opt-out dans vos paramètres de compte vous permet de vous retirer des classements publics à tout moment.</span>
         </div>`,
                 image: "assets/onboarding/step7.webp",
@@ -1063,6 +1273,7 @@ export const T = {
         "roadmap.teams.noDuplicates": "Éviter les doublons",
         "roadmap.teams.emptyOwnedTitle": "Aucune équipe complète avec vos personnages possédés",
         "roadmap.teams.emptyOwnedDesc": "Pour composer des équipes avec uniquement des personnages que vous possédez, Guoba a besoin de connaître vos supports. Astuce : changez les personnages de votre vitrine en jeu pour les ajouter à votre archive !",
+        "roadmap.teams.altPenaltyTooltip": (raw, pen, count) => `Efficacité simulée dans ce module : ${raw}% − ${pen}% (${count} ${count > 1 ? 'alliés alternatifs' : 'allié alternatif'} hors équipe par défaut)`,
         "roadmap.page.subtitle": (count) => `Synthèse et plan d'action d'optimisation pour les ${count} personnages de votre vitrine.`,
         "roadmap.nav.back": "Retour à la vitrine",
         "roadmap.focus.label": "Focus :",
@@ -1099,6 +1310,9 @@ export const T = {
         "roadmap.maturity.sets": "Sets d'Artéfacts",
         "roadmap.maturity.avgScore": "Score Moyen Vitrine",
         "roadmap.maturity.globalIndex": "Maturité Globale",
+        "roadmap.maturity.rngIndex": "Qualité Rolls",
+        "roadmap.maturity.rngPercentile": (p) => `${p}${p === 1 ? 'er' : 'e'}`,
+        "roadmap.maturity.rngTooltip": (rng) => `Cette métrique évalue la qualité intrinsèque moyenne des ${rng.totalRolls} rolls recensés sur vos ${rng.artifactCount} artéfacts 5★ +20 (${rng.avgRollQualityPct} %, soit un écart de ${rng.qualityDeltaPct >= 0 ? '+' : ''}${rng.qualityDeltaPct} % face à la moyenne théorique exacte de 85,0 % issue des quatre paliers équiprobables à 70 %, 80 %, 90 % et 100 %). Contrairement à la répartition entre substats utiles et mortes, cette grandeur demeure pratiquement exempte de biais de sélection sur les pièces équipées et situe la qualité pure de vos tirages autour du ${rng.qualityPercentile}${rng.qualityPercentile === 1 ? 'er' : 'e'} centile d'une distribution aléatoire non biaisée ; à titre complémentaire, ${rng.fourLinerPct} % de vos artéfacts analysés sont des 4-liners natifs.`,
 
         // Module 2 : Explications détaillées des 5 baromètres
         "roadmap.breakdown.title": "Plan d'Action des 5 Baromètres",
@@ -1181,7 +1395,7 @@ export const T = {
 
         // Module 3 : Optimiseur de Swaps Croisés
         "roadmap.swaps.title": "Optimiseur de Swaps Croisés",
-        "roadmap.swaps.desc": "Réallocations immédiates d'artéfacts entre vos personnages pour maximiser le score total du compte sans dépenser de résine.",
+        "roadmap.swaps.desc": "Échanges immédiats d'artéfacts entre vos personnages à 0 résine. Activez les 3 filtres pour ne garder que des gains directs sans compromis (aucune perte, ratio CRIT et ER préservés).",
         "roadmap.swaps.netGain": (gain) => `Gain net vitrine : +${gain} pts`,
         "roadmap.swaps.noSwaps": "Aucune permutation profitable détectée : vos artéfacts sont déjà distribués de manière optimale !",
         "roadmap.swaps.swapPiece": (charA, charB, pieceName) => `Échanger la ${pieceName} entre ${charA} et ${charB}`,
@@ -1189,10 +1403,25 @@ export const T = {
         "roadmap.swaps.focusGain": (char) => `Gain pour ${char}`,
         "roadmap.swaps.showAll": (c) => `Tout voir (${c} permutations)`,
         "roadmap.swaps.showLess": "Voir moins",
+        "roadmap.swaps.filterNoLoss": "Sans perte",
+        "roadmap.swaps.filterNoLossTooltip": "Masque les échanges où l'un des deux personnages perd des points.",
+        "roadmap.swaps.filterRespectCrit": "Ratio TC/DC & Overcap",
+        "roadmap.swaps.filterRespectCritTooltip": "Écarte les échanges qui créent ou aggravent un dépassement de 100 % TC ou un déséquilibre TC/DC.",
+        "roadmap.swaps.filterRespectER": "ER recommandée",
+        "roadmap.swaps.filterRespectERTooltip": "Écarte les échanges qui font passer un personnage sous son seuil d'ER recommandée (tolérance de -10 % incluse).",
+        "roadmap.swaps.noFilteredSwaps": "Aucun échange ne correspond aux filtres actifs.",
+        "roadmap.swaps.hiddenByFilters": (c) => `${c} ${c > 1 ? 'échanges masqués' : 'échange masqué'} par vos critères actuels.`,
 
         // Module 4 : Planificateur de Domaines
         "roadmap.domains.title": "Planificateur de Domaines",
         "roadmap.domains.desc": "Classement des domaines d'artéfacts selon le nombre de personnages de votre compte pouvant rentabiliser leurs sets.",
+        "roadmap.domains.mathTooltip": "Pour chaque domaine affiché, l'horizon de résine est dérivé analytiquement en évaluant, sur chacun des cinq emplacements des deux sets, la probabilité exacte qu'un artéfact 5★ aléatoire monté à +20 surpasse la contribution actuelle en rolls pondérés d'au moins un personnage du domaine. Le calcul combine les taux d'obtention réels de chaque stat principale acceptable, le tirage pondéré sans remise des quatre substats selon les poids officiels du jeu, la répartition naturelle de 80 % de 3-liners et 20 % de 4-liners ainsi que la convolution des quatre qualités de roll (70 % à 100 %), avant d'appliquer la loi géométrique du temps d'attente à raison de 1,065 artéfact 5★ par run de 20 résines pour obtenir la médiane à 50 % de chances d'amélioration (exprimée en résines et en jours à 180 résines naturelles quotidiennes).",
+        "roadmap.domains.horizonLabel": "Prochaine amélioration :",
+        "roadmap.domains.horizonValue": (resin, days) => `~${Number(resin).toLocaleString('fr-FR')} résines (~${days} j)`,
+        "roadmap.domains.horizonHint": (h) => `1 chance sur 2 d'améliorer une pièce en ce temps • ${h.probPerRun}% par run (20 résines) • Moyenne : ~${Number(h.expectedResin).toLocaleString('fr-FR')} résines`,
+        "roadmap.domains.horizonStatus.high": "Progrès rapide",
+        "roadmap.domains.horizonStatus.moderate": "Progrès moyen",
+        "roadmap.domains.horizonStatus.diminishing": "Fin de farm",
         "roadmap.domains.efficiency.veryHigh": "Rentabilité Exceptionnelle",
         "roadmap.domains.efficiency.high": "Haute Rentabilité",
         "roadmap.domains.efficiency.medium": "Rentabilité Modérée",
@@ -1261,11 +1490,18 @@ export const T = {
         // Module 7 : Conseiller d'Élixir Sanctifiant (Transmutateur de Natlan)
         "roadmap.elixir.title": "Conseiller d'Élixir Sanctifiant",
         "roadmap.elixir.desc": "Identifiez les crafts d'artéfacts les plus rentables (coût en élixirs vs gain espéré et rareté naturelle de drop en donjon).",
+        "roadmap.elixir.mathTooltip": "Pour chaque emplacement et personnage, ce module modélise analytiquement l'issue complète d'un façonnage au Transmutateur d'artéfacts en sélectionnant la stat principale idéale et les deux substats les plus rentables du build, puis en énumérant le tirage pondéré sans remise des deux substats aléatoires restantes selon les poids officiels du jeu. La distribution finale agrège exactement la proportion naturelle de 80 % de 3-liners (4 améliorations) et 20 % de 4-liners (5 améliorations), sous contrainte de 2 améliorations combinées garanties sur les deux substats choisies et par convolution des quatre qualités de roll (70 % à 100 %), avant d'être confrontée à votre pièce équipée pour mesurer gain espéré et probabilité d'amélioration. La résine économisée et le score de rentabilité incorporent enfin les probabilités réelles d'obtention de la stat principale et de présence simultanée des deux substats cibles en donjon, rapportées au coût en Élixirs Sanctifiants (1 à 4).",
         "roadmap.elixir.budget.all": "Tous",
         "roadmap.elixir.budget.1": "1 Élixir (Fleur / Plume)",
         "roadmap.elixir.budget.2": "2 Élixirs (Sablier)",
         "roadmap.elixir.budget.3": "3 Élixirs (Casque)",
         "roadmap.elixir.budget.4": "4 Élixirs (Coupe)",
+        "roadmap.elixir.sort.roi": "Rentabilité",
+        "roadmap.elixir.sort.roiHint": "Trier par meilleur retour sur investissement par Élixir (gain, chance et rareté)",
+        "roadmap.elixir.sort.gain": "Gain espéré",
+        "roadmap.elixir.sort.gainHint": "Trier par plus gros gain de score espéré (/100)",
+        "roadmap.elixir.sort.safety": "Sûreté",
+        "roadmap.elixir.sort.safetyHint": "Trier par plus forte chance d'amélioration",
         "roadmap.elixir.costBadge": (cost) => `${cost}`,
         "roadmap.elixir.costLabel": (cost) => `Coût : ${cost} élixir${cost > 1 ? 's' : ''}`,
         "roadmap.elixir.guaranteed": "Garanti :",
@@ -1273,7 +1509,8 @@ export const T = {
         "roadmap.elixir.currentPiece": "Pièce actuelle :",
         "roadmap.elixir.expectedGain": (pts) => `Gain espéré : +${pts}`,
         "roadmap.elixir.upgradeChance": (pct) => `${pct}% de chance d'amélioration`,
-        "roadmap.elixir.savedResin": (resin) => `~${resin} résines économisées`,
+        "roadmap.elixir.savedResin": (resin) => `~${Number(resin).toLocaleString('fr-FR')} résines économisées`,
+        "roadmap.elixir.unlocks5p": (slotName, grade) => `5p → Hors-Set libéré (${slotName} • ${grade})`,
         "roadmap.elixir.verdict.exceptional": "ROI Exceptionnel",
         "roadmap.elixir.verdict.high": "Très Rentable",
         "roadmap.elixir.verdict.safe": "Amélioration Sûre",
@@ -1283,8 +1520,13 @@ export const T = {
 
         // Module : Proche du Palier Suivant
         "roadmap.nextGrade.title": "Proche du Palier Suivant",
-        "roadmap.nextGrade.desc": "Les personnages les plus proches du grade supérieur selon le potentiel théorique propre à leur build.",
+        "roadmap.nextGrade.desc": "Les personnages les plus proches du grade supérieur selon le potentiel théorique propre à leur build, avec la probabilité exacte de franchir le palier dès le prochain Reroll ou Élixir.",
+        "roadmap.nextGrade.mathTooltip": "Pour chacun des six personnages les plus proches du seuil de rolls pondérés requis pour accéder au grade global supérieur, ce comparateur évalue analytiquement sur une même échelle probabiliste l'issue immédiate d'un remodelage par Poussière d'illumination et d'un façonnage par Élixir Sanctifiant. Côté remodelage, chaque artéfact 5★ +20 conforme est décomposé en rolls pondérés initiaux invariants et en rolls d'améliorations redistribuables, puis convolué sous la loi du palier garanti sélectionné (2+, 3+ ou 4+ rolls combinés) afin d'extraire la probabilité exacte que le gain net franchisse le déficit restant. Côté Transmutateur, chaque emplacement est modélisé par énumération pondérée sans remise des deux substats aléatoires restantes, agrégation exacte du ratio 80 % 3-liner / 20 % 4-liner et convolution des quatre qualités de roll (70 % à 100 %) avec deux améliorations garanties, avant de ne retenir pour chaque levier que la pièce maximisant la probabilité de franchissement immédiat.",
         "roadmap.nextGrade.rollsNeeded": (rolls) => `+${rolls} roll${rolls > 1 ? 's' : ''} restant${rolls > 1 ? 's' : ''}`,
+        "roadmap.nextGrade.leversTitle": "Leviers d'action :",
+        "roadmap.nextGrade.leverReroll": (slot) => `Reroll ${slot}`,
+        "roadmap.nextGrade.leverElixir": (slot) => `Élixir ${slot}`,
+        "roadmap.nextGrade.crossProb": (pct, grade) => `${pct}% ➔ ${grade}`,
         "roadmap.nextGrade.lever.overcap": "Réduire le surcap Taux CRIT",
         "roadmap.nextGrade.lever.badMain": (slot) => `Stat principale inadaptée (${slot})`,
         "roadmap.nextGrade.lever.offPiece": (slot, grade) => `Hors-set facile à remplacer (${slot} • ${grade})`,
@@ -1294,8 +1536,21 @@ export const T = {
 
         // Module : Conseiller de Reroll Global
         "roadmap.reroll.title": "Conseiller de Reroll Global",
-        "roadmap.reroll.desc": "Identifiez vos meilleures pièces 5★ +20 ayant mal proc à remodeler en priorité (fort potentiel pour un faible risque).",
+        "roadmap.reroll.desc": "Identifiez vos meilleures pièces 5★ +20 à remodeler en priorité selon la vraie probabilité d'amélioration et le coût en poussières.",
+        "roadmap.reroll.mathTooltip": "Ce conseiller applique de manière exhaustive le moteur de convolution probabiliste exact à l'ensemble des artéfacts 5★ +20 dotés d'une stat principale conforme sur l'intégralité de vos personnages, en reconstruisant pour chaque pièce la loi discrète de tous ses tirages d'améliorations possibles (4 pour un 3-liner, 5 pour un 4-liner) sous la contrainte de garantie choisie (2+, 3+ ou 4+ rolls combinés sur les deux meilleures substats pondérées) et sur les quatre qualités de roll (70 % à 100 %). Après avoir écarté les candidats jugés insuffisamment favorables (moins de 25 % de chances de gain, espérance nulle ou négative, ou risque de régression d'au moins 75 %), le classement par rentabilité pondère le gain espéré par sa probabilité de réalisation rapportée au coût en Poussières d'illumination (1 ou 2 selon l'emplacement).",
         "roadmap.reroll.lockSubstats": "2 Substats à verrouiller :",
+        "roadmap.reroll.freeSubstat": "Libre",
+        "roadmap.reroll.freeSubstatTooltip": "En jeu, 2 substats doivent être verrouillées. La 2e n'apporte pas de score pour ce build : choisissez celle que vous préférez.",
+        "roadmap.reroll.budget.all": "Tous",
+        "roadmap.reroll.budget.1": "1 Poussière (Fleur / Plume)",
+        "roadmap.reroll.budget.2": "2 Poussières (Sablier / Coupe / Casque)",
+        "roadmap.reroll.sort.roi": "Rentabilité",
+        "roadmap.reroll.sort.roiHint": "Trier par meilleur retour sur investissement par Poussière",
+        "roadmap.reroll.sort.gain": "Gain espéré",
+        "roadmap.reroll.sort.gainHint": "Trier par plus gros gain de score espéré (/100)",
+        "roadmap.reroll.sort.safety": "Sûreté",
+        "roadmap.reroll.sort.safetyHint": "Trier par plus forte probabilité d'amélioration",
+        "roadmap.reroll.costLabel": (cost) => `${cost} poussière${cost > 1 ? 's' : ''}`,
         "roadmap.reroll.empty": "Aucune pièce prioritaire à remodeler pour ce filtre.",
         "lb.search.placeholder": "Rechercher par nom de personnage...",
         "lb.count": (n) => `${n} classement${n > 1 ? 's' : ''}`,
@@ -1397,6 +1652,8 @@ export const T = {
         "ui.setPieces": (n) => `${n}-piece`,
         // ── Sidebar & navigation ──────────────────────────
         "ui.sidebar.collapse": "Collapse sidebar",
+        "ui.mobile.menu": "Open menu",
+        "ui.mobile.closeMenu": "Close menu",
         "ui.version": (ver, gi) => `Ver. ${ver} - Astro Build (GI Ver. ${gi})`,
         "ui.search.placeholder": "Enter your UID...",
         "ui.search.loading": "Loading data…",
@@ -1413,6 +1670,7 @@ export const T = {
         // ── Toolbar & main menu ───────────────────────────
         "ui.noArchetype": "No archetype available",
         "ui.exportBtn": "Export image",
+        "ui.copyImageBtn": "Copy image",
         "ui.helpBtn": "Help",
         "ui.searchBtn": "Search",
         "ui.refreshBtn": "Refresh profile",
@@ -1462,6 +1720,7 @@ export const T = {
         "buff.category.Constellations": "Constellations",
         "buff.category.Résonance": "Resonance",
         "buff.category.teammate": "Team",
+        "buff.nonStackable": "non-stackable",
         "ui.teammate.recommendedConfig": "Recommended Setup",
         "ui.teammate.weapon": "Weapon",
         "ui.teammate.artifact": "Artifact Set",
@@ -1469,6 +1728,22 @@ export const T = {
         "ui.teammate.teamBuffs": "Provided Team Buffs",
         "ui.teammate.constellationReq": (c) => `C${c} required`,
         "ui.teammate.constellationRec": (c) => `C${c} recommended`,
+        "ui.teamCustom.modalTitle": "Customize Team",
+        "ui.teamCustom.sidebarBetaBadge": "Beta",
+        "ui.teamCustom.sidebarBetaTooltip": "Team customization available in beta: click an ally in the toolbar to adapt the team to your roster.",
+        "ui.teamCustom.customBadge": "Custom",
+        "ui.teamCustom.customizeBtn": "Customize Team",
+        "ui.teamCustom.mainChar": "Main",
+        "ui.teamCustom.replacingHint": (name) => `Replace <strong>${name}</strong> with:`,
+        "ui.teamCustom.adaptToBox": "Adapt to my box",
+        "ui.teamCustom.reset": "Reset",
+        "ui.teamCustom.statusActive": "Active",
+        "ui.teamCustom.statusInTeam": "Swap",
+        "ui.teamCustom.statusDefault": "Default",
+        "ui.teamCustom.statusOwned": "Owned",
+        "ui.teamCustom.tooltipHint": "Click to replace this teammate",
+        "ui.teamCustom.swapAria": (name) => `Replace ${name} in team`,
+        "ui.teamCustom.localNote": "Local simulation only: your stats and buffs update live without affecting your global leaderboard ranking.",
         "ui.statTooltip.unbuffed": "Unbuffed",
         "ui.statTooltip.activeBuffs": "Active buffs",
         "ui.statTooltip.buffedTotal": "Buffed total",
@@ -1613,9 +1888,14 @@ export const T = {
 
         // ── Export ────────────────────────────────────────
         "export.processing": "Processing...",
+        "export.copied": "Image copied!",
+        "export.copyFail": "Unable to copy the image.",
+        "export.copyUnsupported": "Image copy is not supported in this browser.",
 
         // ── Analysis & Tips — Titles ──────────────────────
         "analysis.title": (nom) => `${nom} - Analysis & Tips`,
+        "ui.expandAll": "Expand all",
+        "ui.collapseAll": "Collapse all",
         "analysis.s1.title": "Overview",
         "analysis.s1.desc": "Evaluate the quality of your sub-stats and get a real picture of your current artifacts' potential.",
         "analysis.s1.buildEff": "Build Efficiency",
@@ -1645,9 +1925,56 @@ export const T = {
         "analysis.s3.mainStatTitle": "Main Stat Issue",
         "analysis.s3.mainStatOk": "Main Stats",
         "analysis.s3.top3": "Top 3 artifacts to replace, by priority",
+        "analysis.top3.mathTooltip": "Ranked by real upgrade priority: structural issues (empty slot, wrong main stat, 4★ or underleveled piece) always come first, followed by highest resin ROI (room to improve divided by exact median resin cost from true drop rates, 80/20 3-liner/4-liner odds, and your build weights). The recommended lever (Reshape, Elixir, Off-Piece, or Farm) is computed automatically.",
+        "analysis.top3.sortRoi": "ROI Priority",
+        "analysis.top3.sortRoiHint": "Sorts by structural urgency first, then best gain-to-resin ratio.",
+        "analysis.top3.sortScore": "Lowest Score",
+        "analysis.top3.sortScoreHint": "Simply sorts from lowest to highest artifact score.",
+        "analysis.top3.endgameBanner": "Already a very strong build: these 3 pieces are already high-grade, so further gains are marginal (endgame min-maxing).",
+        "analysis.top3.emptyTarget": "Target stat",
+        "analysis.top3.resinImmediate": "Immediate gain (0 Resin)",
         "analysis.top3.tooltip.dropRate": (rate) => `Drop rate probability for this main stat: ${rate}%`,
         "analysis.top3.tooltip.fixed": "Fixed or guaranteed main stat",
+        "analysis.top3.tooltip.difficultyImmediate": "Piece is already valid: simply level it to +20.",
+        "analysis.top3.tooltip.difficultyWithDrop": (resin, rate) => `Overall difficulty to beat this piece (~${resin} median Resin; main stat drop rate: ${rate}%).`,
+        "analysis.top3.tooltip.difficultyFixed": (resin) => `Overall difficulty to beat this piece (~${resin} median Resin; fixed main stat).`,
         "analysis.top3.tooltip.resin": "Estimate based on a natural regeneration of 180 Resin per day.",
+        "analysis.top3.tooltip.resinExact": (probPct) => `Exact median horizon (50% cumulative chance of an upgrade) from true domain odds (~${probPct}% per 20-Resin run, 180 Resin/day).`,
+        "analysis.top3.tooltip.resinImmediate": "Simply level this piece to +20 to unlock its remaining rolls without farming.",
+        "analysis.top3.reason.empty": "Empty slot",
+        "analysis.top3.reason.wrongMain": (target) => `Wrong main stat → ${target}`,
+        "analysis.top3.reason.lowRarity": (stars) => `${stars}★ Artifact`,
+        "analysis.top3.reason.underleveled": (lvl) => `Not maxed (+${lvl})`,
+        "analysis.top3.reason.fiveOfFive": "5/5 set → swap to off-piece",
+        "analysis.top3.reason.weakOffPiece": "Weak off-piece",
+        "analysis.top3.reason.badRolls": "Good base, bad rolls",
+        "analysis.top3.reason.quickWin": "Quick win (Flower/Plume)",
+        "analysis.top3.reason.endgame": "Endgame min-max",
+        "analysis.top3.reason.substats": "Substats to improve",
+        "analysis.top3.action.equip": "Equip a piece",
+        "analysis.top3.action.level": (lvl) => `Level +${lvl} → +20`,
+        "analysis.top3.action.swap5of5": "Use an off-piece",
+        "analysis.top3.action.swapOffPiece": "Swap off-piece",
+        "analysis.top3.action.reroll": (chance) => `Reshape (${chance}%)`,
+        "analysis.top3.action.elixir": (cost) => `Elixir (${cost})`,
+        "analysis.top3.action.strongbox": "Strongbox",
+        "analysis.top3.action.domainEfficient": "Efficient Domain",
+        "analysis.top3.action.domainOnly": "Domain Only",
+        "analysis.top3.action.farmDomain": "Domain Farm",
+        "analysis.top3.actionTooltip.equip": "No artifact equipped in this slot: equip a piece with the recommended main stat first.",
+        "analysis.top3.actionTooltip.level": (lvl) => `This 5★ piece already has the right main stat but is only +${lvl}. Level it to +20 before farming a replacement.`,
+        "analysis.top3.actionTooltip.swap5of5": "You have 5 pieces of the same set equipped: replace this weakest one with your best off-set piece from inventory without breaking the 4pc bonus.",
+        "analysis.top3.actionTooltip.swapOffPiece": "This is your off-piece: you can freely swap in any stronger piece from any artifact set in your inventory.",
+        "analysis.top3.actionTooltip.reroll": (chance, delta, cost, tier) => `Reshaping (Dust of Enlightenment) is worthwhile: ${chance}% upgrade chance (${delta >= 0 ? '+' : ''}${delta} expected pts) for ${cost} Dust at ${tier}+ guaranteed tier.`,
+        "analysis.top3.actionTooltip.elixir": (chance, delta, savedResin, cost) => `Strong Sanctifying Elixir craft candidate (cost: ${cost}): ${chance}% upgrade chance (${delta >= 0 ? '+' : ''}${delta} expected pts), saving ~${savedResin} Resin.`,
+        "analysis.top3.actionTooltip.strongboxBoss": (setName) => `World boss set with no dedicated domain: use Mystic Offering (Strongbox) to get ${setName} pieces without spending resin on bosses.`,
+        "analysis.top3.actionTooltip.strongboxDeadDomain": (domainName, otherSetName, setName) => `Inefficient domain (${domainName}): nobody in your showcase needs ${otherSetName}. Use the Strongbox for ${setName} and spend resin on a higher-value domain.`,
+        "analysis.top3.actionTooltip.domainEfficientWithBox": (domainName, setName, otherSetName) => `${domainName} is doubly efficient (both ${setName} and ${otherSetName} benefit your showcase). Direct domain farming is ideal, with Strongbox as an optional bonus.`,
+        "analysis.top3.actionTooltip.domainEfficientOnly": (domainName, setName, otherSetName) => `${domainName} is doubly efficient (both ${setName} and ${otherSetName} benefit your showcase). This set isn't in the Strongbox yet, so farm the domain directly.`,
+        "analysis.top3.actionTooltip.domainOnly": (setName, domainName) => `${setName} is not available in the Strongbox yet: ${domainName} is the only way to farm this piece.`,
+        "analysis.top3.actionTooltip.farmGeneric": "Farm this set in its domain to improve your substats.",
+        "analysis.top3.subMetric.delta": (delta) => `${delta >= 0 ? '+' : ''}${delta} exp. pts`,
+        "analysis.top3.subMetric.chance": (chance) => `${chance}% upgrade`,
         "analysis.top3.thisPiece": "This piece",
         "analysis.top3.globalAvg": "Global Avg.",
         "analysis.s3.noPriority": "Nothing to report, excellent work.",
@@ -1656,7 +1983,17 @@ export const T = {
             `On <b style="color: #aaa;">${piece}</b>, aim for <span style="color:var(--accent-gold); font-weight:bold;">${better}</span> (Currently: <span style="color:var(--accent-gold);">${current}</span>).`,
         "analysis.s3.p2.title": "What to look for",
         "analysis.s3.p3.title": "Beneficial swap",
-        "analysis.s3.swap.desc": "This system detects artifacts equipped on your other characters that enhance the one you are currently viewing. While this exchange will maximize the potential of your current character, it will inevitably reduce the stats of the character whose artifact is borrowed!",
+        "analysis.s3.swap.desc": "Finds beneficial artifact swaps with your other characters without breaking set bonuses or heavily hurting the other character. Badges highlight any notable impact on your CRIT ratio or Energy Recharge.",
+        "analysis.s3.swap.badgeOvercap": "CR Overcap",
+        "analysis.s3.swap.badgeCritWorse": "CR/CD Ratio ↓",
+        "analysis.s3.swap.badgeOvercapReduced": "CR Overcap ↓",
+        "analysis.s3.swap.badgeCritBetter": "CRIT Ratio ↑",
+        "analysis.s3.swap.badgeERLow": "Low ER",
+        "analysis.s3.swap.badgeERBetter": "ER ↑",
+        "analysis.s3.swap.tooltipOvercap": (who, oldCr, newCr) => `${who}: Crit Rate ${oldCr}% → ${newCr}% (exceeds 100%)`,
+        "analysis.s3.swap.tooltipOvercapReduced": (who, oldCr, newCr) => `${who}: Crit Rate overcap reduced (${oldCr}% → ${newCr}%)`,
+        "analysis.s3.swap.tooltipCritChange": (who, oldCr, oldCd, newCr, newCd) => `${who}: CRIT ratio ${oldCr}% / ${oldCd}% → ${newCr}% / ${newCd}%`,
+        "analysis.s3.swap.tooltipERChange": (who, oldEr, newEr, targetEr) => `${who}: ER ${oldEr}% → ${newEr}% (recommended: ${targetEr}%)`,
         "analysis.s3.lvl.1": "Lvl. 1",
         "analysis.s3.lvl.max": (n) => `Lvl. ${n}`,
         "analysis.s3.lvl.current": (n) => `Currently : Lvl. ${n}`,
@@ -1681,9 +2018,18 @@ export const T = {
         "analysis.s5b.unavailable": (stars) => `${stars}★ Artifact — Analysis unavailable`,
 
         "analysis.s6.title": "Reroll simulator",
-        "analysis.s6.desc": "Evaluate whether redistributing your artifact's stat values toward better ones is worth it.",
-        "analysis.s6.gainPotential": "Gain potential",
+        "analysis.s6.desc": "Evaluate whether reshaping your artifact rolls (Dust of Enlightenment) is worth it based on exact probabilities.",
+        "analysis.s6.mathTooltip": "Rather than relying on stochastic Monte-Carlo sampling, this module constructs the exact analytical probability distribution of each 5★ +20 artifact by first separating the invariant contribution of its initial (+0) rolls from the redistributable share generated across its upgrades (+4 to +20), while inferring whether it originated as a 3-liner (4 upgrades) or a 4-liner (5 upgrades). Automatically locking the two highest-weighted substats for your active build, the engine enforces the exact stopping-time guarantee law K = max(G, Binomial(N, 0.5)) corresponding to the chosen tier (2+, 3+, or 4+ guaranteed), then discretely convolves every combinatorial upgrade allocation against the four equiprobable roll-quality tiers (70%, 80%, 90%, and 100%) to derive exact upgrade odds, regression risk, and expected score delta out of 100.",
+        "analysis.s6.gainPotential": "Upgrade chance",
         "analysis.s6.lossRisk": "Loss risk",
+        "analysis.s6.tierLabel": "Guaranteed tier:",
+        "analysis.s6.tier2": "2+ guaranteed",
+        "analysis.s6.tier3": "3+ guaranteed",
+        "analysis.s6.tier4": "4+ guaranteed",
+        "analysis.s6.tierHint2": "Standard Reshape: at least 2 guaranteed upgrades on the 2 chosen substats.",
+        "analysis.s6.tierHint3": "Advanced Reshape (tiers 1 & 2 / 6 & 12 Dust): at least 3 guaranteed upgrades on the 2 chosen substats.",
+        "analysis.s6.tierHint4": "Decreed Reshape (tier 3 / 18 Dust): at least 4 guaranteed upgrades on the 2 chosen substats.",
+        "analysis.s6.expectedDelta": (delta) => `Expected: ${delta >= 0 ? '+' : ''}${delta} pts`,
 
         // ── Advice messages ───────────────────────────────
         "advice.crit.noCrit": "This character does not rely on crit stats.",
@@ -1696,6 +2042,29 @@ export const T = {
         "advice.crit.above70": "Crit Rate is passable (above 70%). Try to get closer to 80%.",
         "advice.crit.above60": "Crit Rate is insufficient (above 60%). Your heavy hits will miss crits too often.",
         "advice.crit.below60": "Crit Rate is severely insufficient (below 60%). Fix this urgently before looking for other stats.",
+        "advice.crit.preferCR": (cr, cd) => `Crit DMG skewed (${cr}% / ${cd}%): prioritize Crit Rate now.`,
+        "advice.crit.preferCD": () => `Healthy Crit balance: prioritize Crit DMG now.`,
+        "advice.crit.preferCDLowCR": (cr) => `Crit Rate still has room (${cr}% CR): build Crit DMG while pushing toward 80%+ CR.`,
+        "advice.crit.balanced": () => `Optimal Crit ratio: Crit Rate and Crit DMG rolls yield nearly equal value.`,
+        "advice.crit.balancedClimb": () => `Balanced Crit ratio: keep raising both CR and CD together.`,
+        "advice.crit.preferScaling": (statName) => `Crit saturation detected: a ${statName} roll now outweighs Crit.`,
+        "advice.crit.marginalLabel": "Priority (+1 roll)",
+        "advice.crit.marginalTooltip": (summary) => `Exact priority ranking computed from your Base × CRIT multiplier (excludes reactions & flat bonuses): ${summary}.`,
+        "advice.crit.pillTooltip": (statName, prefix, pct) => `1 average ${statName} roll: ${prefix}${pct}% est. DMG gain (Base × CRIT multiplier).`,
+        "advice.crit.pillTooltipCapped": (statName) => `${statName} is capped (100%): no additional CRIT gain.`,
+        "advice.crit.rankMax": "Cap",
+        "advice.crit.marginalEmHint": "This build also relies on Elemental Mastery for reactions, which is not quantified here.",
+        "advice.crit.marginalPureEmHint": "Pure EM scaler: ~EM estimates the relative gain of one roll on your total EM (excluding non-linear reaction curves).",
+        "advice.crit.marginalSplitHint": "Split-scaling character: actual impact also depends on their secondary scaling stat.",
+        "advice.crit.tagEm": "EM",
+        "advice.crit.tagSplit": "Split",
+        "advice.crit.tagSplitEm": "Split/EM",
+        "advice.crit.shortCR": "CR",
+        "advice.crit.shortCD": "CD",
+        "advice.crit.short_atk_": "ATK%",
+        "advice.crit.short_hp_": "HP%",
+        "advice.crit.short_def_": "DEF%",
+        "advice.crit.short_eleMas": "EM",
 
         "advice.set.best": "You are using the best recommended set!",
         "advice.set.good": (name) => `Your set is fine, but <b>${name} (4p)</b> would be optimal.`,
@@ -1713,7 +2082,7 @@ export const T = {
             `You are using 5 pieces from the <b>${setName}</b> set. Your <b style="color: #aaa;">${piece}</b> is statistically the weakest (Score: ${score}), you should replace it with a better off-set piece.`,
         "advice.offPiece.good": (piece) => `Excellent off-set piece <b style="color: #aaa;">(${piece})</b>. It is lifting your build up.`,
         "advice.offPiece.ok": (piece) => `Your off-set piece <b style="color: #aaa;">(${piece})</b> is acceptable for now given its main stat's rarity.`,
-        "advice.offPiece.bad": (piece) => `Your off-set piece <b style="color: #aaa;">(${piece})</b> could be a lot better. Look for a better one in your inventory or let a different piece be off-set.`,
+        "advice.offPiece.bad": (piece) => `Your off-set piece <b style="color: #aaa;">(${piece})</b> is below the average score of your build. Look for a better one in your inventory or let a different piece be off-set.`,
 
         "advice.talent.title": "Talents",
         "advice.talent.ok": "Your talents are at the recommended level.",
@@ -1781,9 +2150,9 @@ export const T = {
         "reroll.na.stars": (stars) => `${stars}★ Artifact — Not applicable`,
         "reroll.na.level": (lvl) => `Level ${lvl}/20 — Upgrade the artifact before analyzing`,
         "reroll.neutral": "Neutral",
-        "reroll.trash": "Trash (Do not reroll)",
-        "reroll.tooRisky": "Too risky (Keep)",
-        "reroll.recommended": "Reroll Recommended",
+        "reroll.trash": "Not reroll worthy",
+        "reroll.tooRisky": "Too risky",
+        "reroll.recommended": "Reroll recommended",
         "reroll.optimizable": "Optimizable",
         "reroll.notWorth": "Not worth it",
 
@@ -1822,6 +2191,8 @@ export const T = {
         "badge.legend.desc": "Stygian Onslaught Difficulty 6 cleared in under 180s. You've officially 'beaten' the game.",
         "badge.carnagePlague.name": "Onslaught Scourge",
         "badge.carnagePlague.desc": "Stygian Onslaught Difficulty 6 cleared. The monsters fear you.",
+        "badge.arcanaMaster.name": "Arcana Oracle",
+        "badge.arcanaMaster.desc": "12 stars and 2 Arcana in the Imaginarium Theater. Barbeloth's cards hold no more secrets for you.",
         "badge.veteran.name": "Seasoned Veteran",
         "badge.veteran.desc": "Adventure Rank 60 reached. Time to touch some grass.",
         "badge.perfection.name": "Unattainable Perfection",
@@ -1831,9 +2202,9 @@ export const T = {
         "badge.hiddenCollection.name": "Hidden Collection",
         "badge.hiddenCollection.desc": "Fewer than 12 characters showcased. You keep your secrets.",
         "badge.whale.name": "Whale",
-        "badge.whale.desc": "One 5-star character at C6 detected.",
+        "badge.whale.desc": "One limited 5-star character at C6 detected.",
         "badge.narval.name": "Narwal",
-        "badge.narval.desc": "Multiple 5-star C6 characters detected. Are you a HoyoVerse shareholder ?",
+        "badge.narval.desc": "Multiple limited 5-star C6 characters detected. Are you a HoyoVerse shareholder?",
         "badge.lucky.name": "Touched by Grace",
         "badge.lucky.desc": (rng) => `Exceptional average RNG (${rng}%). The game loves you.`,
         "badge.cursed.name": "RNG Cursed",
@@ -1843,7 +2214,7 @@ export const T = {
         "badge.tripleCrown.name": "Triple Crown",
         "badge.tripleCrown.desc": "You invested 3 crowns on the same character. Royal devotion.",
         "badge.leviathan.name": "Leviathan",
-        "badge.leviathan.desc": "5★ C6 character with 5★ R5 weapon detected. Thanks for funding the game!",
+        "badge.leviathan.desc": "Limited 5★ C6 character with 5★ R5 weapon detected. Thanks for funding the game!",
         "badge.allInCrit.name": "All-in Crit",
         "badge.allInCrit.desc": "Over 300% Crit DMG detected. If it crits, it obliterates.",
         "badge.surgical.name": "Surgical Precision",
@@ -1964,15 +2335,48 @@ export const T = {
         "badge.mermonia.desc": "The Court of Fontaine is in session. Justice will be served with the utmost theatricality.",
         "badge.stellaFortuna.name": "Stella Fortuna",
         "badge.stellaFortuna.desc": "Spent 3 Masterless Stella Fortuna on one character to push it to level 100. Luck (or your wallet) favors the bold.",
+        "badge.onsetGoblet.name": "On-Set Miracle",
+        "badge.onsetGoblet.desc": "Owns an on-set (4-piece) elemental Goblet exceeding 40 Crit Value (CV). A near-mythical relic.",
+        "badge.almostCrit.name": "99% = 50%",
+        "badge.almostCrit.desc": "A DPS stuck between 98% and 99.9% Crit Rate. We all know the next Burst won't crit.",
+        "badge.goldenRatio.name": "Golden Ratio",
+        "badge.goldenRatio.desc": "A DPS achieves the perfect 1:2 Crit Ratio (CR/CD within ±2%, with ≥60% CR). Mathematical perfection.",
+        "badge.setPurist.name": "5-Piece Purist",
+        "badge.setPurist.desc": "A character equipped with 5 pieces of the same set. Off-pieces? Never heard of them.",
+        "badge.flatDefMagnet.name": "Flat DEF Magnet",
+        "badge.flatDefMagnet.desc": "Owns a +20 artifact with at least 80 Flat DEF. Pain has a number.",
+        "badge.hauteCouture.name": "Haute Couture",
+        "badge.hauteCouture.desc": "At least 3 characters wear an alternate outfit. Chiori officially approves of your wardrobe.",
+        "badge.crownHoarder.name": "9/9/9 Syndrome",
+        "badge.crownHoarder.desc": "A character parked at 9/9/9 talents. Saving those crowns for 'later' since 1.0.",
+        "badge.fourStarGlory.name": "4-Star Glory",
+        "badge.fourStarGlory.desc": "A level 90+ Triple Crowned 4-star character. You don't need 5 stars to reign.",
+        "badge.eliteAbsolute.name": "Absolute Elite",
+        "badge.eliteAbsolute.desc": "At least 8 showcased characters and zero builds below S rank. Excellence personified.",
+        "badge.fontainePrisoner.name": "Fontaine Prisoner",
+        "badge.fontainePrisoner.desc": "At least 3 characters on 4-piece Marechaussee Hunter or Golden Troupe. You live in the Fontaine domain now.",
+        "badge.tumaini.name": "Tumaini",
+        "badge.tumaini.desc": "At least 3 characters on 4-piece Obsidian Codex or Scroll of the Hero of Cinder City. Natlan runs through your veins.",
+        "badge.nouvelleLune.name": "New Moon",
+        "badge.nouvelleLune.desc": "At least 3 characters on 4-piece Silken Moon's Serenade or Night of the Sky's Unveiling. Blessed by Nod-Krai's moon.",
+        "badge.twinWeapons.name": "Twin Weapons",
+        "badge.twinWeapons.desc": "At least 2 characters equip the exact same 5★ weapon. Why refine when you can equip the whole team?",
+        "badge.knightsFavonius.name": "Knights of Favonius",
+        "badge.knightsFavonius.desc": "At least 4 Knights of Favonius gathered in your showcase. Mondstadt can sleep soundly tonight.",
 
         // ── Accessibility (Alt Tags) ──────────────────────
         "ui.alt.achievements": "Achievements",
         "ui.alt.theater": "Imaginarium Theater",
+        "ui.alt.arcanum": "Arcanum",
         "ui.alt.abyss": "Spiral Abyss",
-        "ui.alt.stygian": "Stygian Carnage",
+        "ui.alt.stygian": "Stygian Onslaught",
         "ui.alt.kofi": "Ko-fi icon",
         "ui.alt.weapon": "Weapon",
         "ui.alt.avatar": "Player avatar",
+        "ui.endgame.act": (n) => `Act ${n}`,
+        "ui.endgame.arcanum": (n) => `${n} Arcanum`,
+        "ui.endgame.arcanums": (n) => `${n} Arcana`,
+        "ui.endgame.diff": (n) => `Diff. ${n}`,
 
         // ── getText fallbacks ─────────────────────────────
         "data.unknown": "Unknown",
@@ -2105,6 +2509,10 @@ export const T = {
         "home.stygianBonusActive": "Artifact bonus active",
         "home.stygianBonusDesc": "+1 bonus artifact every 120 resin",
         "home.stygianBonusBadge": "+1 artifact / 120 resin!",
+        "home.stygianUpcomingBadge": "Upcoming",
+        "home.stygianStartsIn": "Available in",
+        "home.stygianUpcomingTooltip": (serverName) => `Scheduled opening on ${serverName} server`,
+        "home.stygianEnded": "Between cycles",
         "home.stygianRecord": "Personal Best",
         "home.stygianBosses": "Rotation Bosses",
         "home.imaginariumTheater": "Imaginarium Theater",
@@ -2118,7 +2526,7 @@ export const T = {
         "home.nextSlide": "Next",
         "home.currentEvent": "Current event",
         "home.remainingDays": (d) => `${d}d left`,
-        "home.remainingTime": (d, h) => `${d}d ${h}h left`,
+        "home.remainingTime": (d, h) => d > 0 ? `${d}d ${h}h left` : (h > 0 ? `${h}h left` : '< 1h left'),
         "home.worldBossAndSpecialty": "World Bosses & Specialties",
         "home.recommendedArtifactDomain": "Recommended Artifact Domain",
         "home.freeDayArtifactDesc": "Maximum resin efficiency for your characters",
@@ -2129,6 +2537,22 @@ export const T = {
         "account.settings.clearSnapshots": "Clear archive",
         "account.settings.clearSnapshotsConfirm": "Are you sure you want to delete all archived characters for this UID? This action cannot be undone.",
         "account.settings.clearSnapshotsSuccess": "Archived characters have been successfully cleared.",
+        "account.settings.manageArchive": "Manage",
+        "account.settings.archiveManagerTitle": "Manage archive",
+        "account.settings.archiveManagerDesc": "Select characters to permanently remove from your local archive.",
+        "account.settings.archiveSearchPlaceholder": "Search a character...",
+        "account.settings.archiveSelectAll": "Select all",
+        "account.settings.archiveDeselectAll": "Deselect all",
+        "account.settings.archiveEmpty": "No archived characters.",
+        "account.settings.archiveNoResults": "No characters match your search.",
+        "account.settings.archiveRemoveSelected": (c = 0) => c > 0 ? `Remove selected (${c})` : 'Remove selected',
+        "account.settings.archiveRemoveOneAria": (name = '') => `Remove ${name} from archive`,
+        "account.settings.archiveRemoveOneConfirm": (name = '') => `Are you sure you want to remove ${name} from your archive? This action cannot be undone.`,
+        "account.settings.archiveRemoveSelectedConfirm": (c = 0) => c > 1 ? `Are you sure you want to remove these ${c} characters from your archive? This action cannot be undone.` : `Are you sure you want to remove this character from your archive? This action cannot be undone.`,
+        "account.settings.archiveRemovedStatus": (c = 0) => c > 1 ? `${c} characters removed from archive.` : `1 character removed from archive.`,
+        "account.settings.archiveClearAll": "Clear all",
+        "account.settings.archiveClose": "Close",
+        "account.settings.archiveSavedOn": (date = '') => `Archived on ${date}`,
         "account.settings.logout": "Log out",
         "account.settings.updateDiscordAvatar": "Update Discord profile picture",
         "account.auth.missingEnv": "⚠️ [Auth] Missing Supabase environment variables for the client (PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_ANON_KEY).",
@@ -2144,8 +2568,10 @@ export const T = {
         "page.team.lead": "The AMAZING people behind this project!",
         "page.team.clem.role": "Founder & Developer",
         "page.team.clem.bio": "Creator of the project. Front-end development, UX/UI, architecture, scoring system, and general maintenance.",
-        "page.team.blu.role": "UI Artist & Advisor",
+        "page.team.blu.role": "UI Artist",
         "page.team.blu.bio": "General advisor and first tester. Strategic support, UX/UI feedback and creator of many icons for the interface.",
+        "page.team.arya.role": "Early Beta Tester",
+        "page.team.arya.bio": "Longtime beta tester. Bug hunting, early feature testing, and regular feedback and suggestions for the tool.",
         "page.team.copyUid": "Copy UID",
         "page.team.thanks.title": "Special Thanks",
         "page.team.thanks.lead": "This project wouldn't exist without:",
@@ -2215,7 +2641,7 @@ export const T = {
         <p>Each build is evaluated with <strong>two complementary metrics</strong>:</p>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-target"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
+                ${OB_ICONS.score}
             </div>
             <div class="ob-metric-body">
                 <strong>The Score — your actual power</strong>
@@ -2224,7 +2650,7 @@ export const T = {
         </div>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-dice"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="8.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="12" cy="12" r=".5" fill="currentColor"></circle></svg>
+                ${OB_ICONS.dice}
             </div>
             <div class="ob-metric-body">
                 <strong>The Grade (F → ARCHON) — your RNG luck</strong>
@@ -2232,7 +2658,7 @@ export const T = {
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bulb"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"></path><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"></path><path d="M9.7 17l4.6 0"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.starTip}</span>
             <span class="ob-note-content">High Grade but average Score? You got lucky, but the pieces aren't optimal. The opposite? Good build, rough RNG. Both together? That's the Holy Grail.</span>
         </div>`,
                 image: "assets/onboarding/step2.webp",
@@ -2255,8 +2681,8 @@ export const T = {
                 html: `
         <p>Before heading to the <strong>tips</strong> section, check the <strong>Active Buffs</strong> card in the bottom right of the character sheet.</p>
         <p>Some characters benefit from situational buffs — constellations, team resonance, conditional passives — which can significantly affect the tips and combat stats shown.</p>
-        <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-alert-triangle"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"></path></svg></span>
+        <div class="ob-note-blue ob-note-warning">
+            <span class="ob-note-icon">${OB_ICONS.critRate}</span>
             <span class="ob-note-content">Your score can be affected by a Crit Rate overcap. This penalty will persist even if you disable the buffs related to Crit Rate.</span>
         </div>`,
                 image: "assets/onboarding/step4.webp",
@@ -2268,33 +2694,45 @@ export const T = {
         <p>Accessible from each character's sheet, this section is broken down into <strong>6 parts</strong>:</p>
         <div class="ob-grid-2x2">
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-chart-bar"><path d="M3 12m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M9 8m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M15 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path><path d="M4 20l14 0"></path></svg></span>
-                <span class="ob-gc-title">1. Overview</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secOverview}</span>
+                    <span class="ob-gc-title">1. Overview</span>
+                </div>
                 <span class="ob-gc-desc">Build efficiency, RNG luck factor, and maximum potential score.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-search"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg></span>
-                <span class="ob-gc-title">2. Strategic Analysis</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secAnalysis}</span>
+                    <span class="ob-gc-title">2. Strategic Analysis</span>
+                </div>
                 <span class="ob-gc-desc">Crit rate, energy recharge, useful/wasted rolls, and off-set piece.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-map"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"></path><path d="M9 4v13"></path><path d="M15 7v13"></path></svg></span>
-                <span class="ob-gc-title">3. Action Plan</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secPlan}</span>
+                    <span class="ob-gc-title">3. Action Plan</span>
+                </div>
                 <span class="ob-gc-desc">Roadmap: character swaps, level, weapon, talents, and main stat.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-sparkles"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z"></path></svg></span>
-                <span class="ob-gc-title">4. Ideal Projection</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secIdeal}</span>
+                    <span class="ob-gc-title">4. Ideal Projection</span>
+                </div>
                 <span class="ob-gc-desc">Simulate what your artifacts would look like if wasted stats became optimal ones.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-dice"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="8.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r=".5" fill="currentColor"></circle><circle cx="12" cy="12" r=".5" fill="currentColor"></circle></svg></span>
-                <span class="ob-gc-title">5. Roll Details</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.dice}</span>
+                    <span class="ob-gc-title">5. Roll Details</span>
+                </div>
                 <span class="ob-gc-desc">The exact quality of each roll per artifact, read directly from the game's source code.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-refresh"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg></span>
-                <span class="ob-gc-title">6. Reroll Simulator</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.secReroll}</span>
+                    <span class="ob-gc-title">6. Reroll Simulator</span>
+                </div>
                 <span class="ob-gc-desc">Estimate whether converting a piece via Mystic Offering is actually worth the risk.</span>
             </div>
         </div>`,
@@ -2307,28 +2745,36 @@ export const T = {
         <p>Accessible from the <strong>Account Review</strong> button at the top of the sidebar, this view delivers a <strong>global optimization strategy</strong> for your roster:</p>
         <div class="ob-grid-2x2">
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bolt"><path d="M13 3l-2 9h4l-3 9l8 -11h-4l3 -7z"></path></svg></span>
-                <span class="ob-gc-title">Action Plan & Quick Wins</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.roadmap}</span>
+                    <span class="ob-gc-title">Action Plan & Quick Wins</span>
+                </div>
                 <span class="ob-gc-desc">Guaranteed immediate upgrades: level 90 milestones, weapons, key talents, and mainstat fixes.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-arrows-exchange"><path d="M17 10h-14l4 -4"></path><path d="M7 14h14l-4 4"></path></svg></span>
-                <span class="ob-gc-title">Artifact Swaps</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.artifact}</span>
+                    <span class="ob-gc-title">Artifact Swaps</span>
+                </div>
                 <span class="ob-gc-desc">Smart gear transfers across your characters to maximize overall account performance.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-users"><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"></path></svg></span>
-                <span class="ob-gc-title">Recommended Teams</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.sword}</span>
+                    <span class="ob-gc-title">Recommended Teams</span>
+                </div>
                 <span class="ob-gc-desc">Optimal team suggestions built around your top DPS and available roster.</span>
             </div>
             <div class="ob-grid-card">
-                <span class="ob-gc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-target"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span>
-                <span class="ob-gc-title">Farming Priorities</span>
+                <div class="ob-gc-head">
+                    <span class="ob-gc-icon">${OB_ICONS.score}</span>
+                    <span class="ob-gc-title">Farming Priorities</span>
+                </div>
                 <span class="ob-gc-desc">Weakest pieces audit, daily domain planner, and Mystic Offering recommendations.</span>
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-bulb"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"></path><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"></path><path d="M9.7 17l4.6 0"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.starTip}</span>
             <span class="ob-note-content">Tip: The review analyzes both your active showcase and local archive characters for cross-team synergy.</span>
         </div>`,
                 image: "assets/onboarding/step6.webp",
@@ -2340,7 +2786,7 @@ export const T = {
         <p>Compare your builds against the community with <strong>Leaderboards</strong> (available from the navigation sidebar or directly on each character card):</p>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-trophy"><path d="M8 21l8 0"></path><path d="M12 17l0 4"></path><path d="M7 4l10 0"></path><path d="M17 4v8a5 5 0 0 1 -10 0v-8"></path><path d="M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path></svg>
+                ${OB_ICONS.leaderboards}
             </div>
             <div class="ob-metric-body">
                 <strong>Ranked by team archetype</strong>
@@ -2349,7 +2795,7 @@ export const T = {
         </div>
         <div class="ob-metric">
             <div class="ob-metric-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-world"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path><path d="M3.6 9h16.8"></path><path d="M3.6 15h16.8"></path><path d="M11.5 3a17 17 0 0 0 0 18"></path><path d="M12.5 3a17 17 0 0 1 0 18"></path></svg>
+                ${OB_ICONS.worldCompass}
             </div>
             <div class="ob-metric-body">
                 <strong>Inspect top builds</strong>
@@ -2357,7 +2803,7 @@ export const T = {
             </div>
         </div>
         <div class="ob-note-blue">
-            <span class="ob-note-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-lock"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path><path d="M8 11v-4a4 4 0 0 1 8 0v4"></path></svg></span>
+            <span class="ob-note-icon">${OB_ICONS.privacyShield}</span>
             <span class="ob-note-content">Privacy First: Prefer to keep your builds private? You can opt out of public leaderboards at any time in your account settings.</span>
         </div>`,
                 image: "assets/onboarding/step7.webp",
@@ -2379,6 +2825,7 @@ export const T = {
         "roadmap.teams.noDuplicates": "Avoid duplicates",
         "roadmap.teams.emptyOwnedTitle": "No complete team found with only owned characters",
         "roadmap.teams.emptyOwnedDesc": "To build teams using only characters you own, Guoba needs your support characters. Tip: swap characters in your in-game showcase to add them to your Guoba archive!",
+        "roadmap.teams.altPenaltyTooltip": (raw, pen, count) => `Simulated efficiency in this module: ${raw}% − ${pen}% (${count} alternative ${count > 1 ? 'teammates' : 'teammate'} outside default team)`,
         "roadmap.page.subtitle": (count) => `Comprehensive analysis and optimization review for all ${count} showcase characters.`,
         "roadmap.nav.back": "Back to Showcase",
         "roadmap.focus.label": "Showcase Priority:",
@@ -2415,6 +2862,13 @@ export const T = {
         "roadmap.maturity.sets": "Artifact Sets",
         "roadmap.maturity.avgScore": "Showcase Average Score",
         "roadmap.maturity.globalIndex": "Global Maturity",
+        "roadmap.maturity.rngIndex": "Roll Quality",
+        "roadmap.maturity.rngPercentile": (p) => {
+            const mod100 = p % 100;
+            const suffix = (mod100 >= 11 && mod100 <= 13) ? 'th' : (p % 10 === 1 ? 'st' : (p % 10 === 2 ? 'nd' : (p % 10 === 3 ? 'rd' : 'th')));
+            return `${p}${suffix}`;
+        },
+        "roadmap.maturity.rngTooltip": (rng) => `This metric evaluates the intrinsic average quality of all ${rng.totalRolls} rolls observed across your ${rng.artifactCount} leveled 5★ +20 artifacts (${rng.avgRollQualityPct}%, a ${rng.qualityDeltaPct >= 0 ? '+' : ''}${rng.qualityDeltaPct}% deviation from the exact theoretical 85.0% mean of the four equiprobable roll tiers at 70%, 80%, 90%, and 100%). Unlike hit rates on useful versus dead substats, raw roll magnitude remains largely free of survivorship bias on equipped pieces, placing your roll magnitude around the ${rng.qualityPercentile}th percentile of an unbiased random distribution; for reference, ${rng.fourLinerPct}% of your analyzed artifacts are natural 4-liners.`,
 
         // Module 2 : 5-Barometer Detailed Breakdown
         "roadmap.breakdown.title": "5-Barometer Optimization Plan",
@@ -2497,7 +2951,7 @@ export const T = {
 
         // Module 3 : Cross-Character Swap Optimizer
         "roadmap.swaps.title": "Cross-Character Swap Optimizer",
-        "roadmap.swaps.desc": "Instant artifact reallocations between your characters to boost overall showcase score with 0 resin.",
+        "roadmap.swaps.desc": "Instant 0-resin artifact swaps between your characters. Enable all 3 filters to keep only no-compromise upgrades (no loss, CRIT ratio and ER preserved).",
         "roadmap.swaps.netGain": (gain) => `Showcase Net Gain: +${gain} pts`,
         "roadmap.swaps.noSwaps": "No profitable swaps found: your artifacts are already distributed optimally!",
         "roadmap.swaps.swapPiece": (charA, charB, pieceName) => `Swap ${pieceName} between ${charA} and ${charB}`,
@@ -2505,10 +2959,25 @@ export const T = {
         "roadmap.swaps.focusGain": (char) => `Upgrade for ${char}`,
         "roadmap.swaps.showAll": (c) => `Show all (${c} swaps)`,
         "roadmap.swaps.showLess": "Show less",
+        "roadmap.swaps.filterNoLoss": "No loss",
+        "roadmap.swaps.filterNoLossTooltip": "Hides swaps where either character loses points.",
+        "roadmap.swaps.filterRespectCrit": "CR/CD Ratio & Overcap",
+        "roadmap.swaps.filterRespectCritTooltip": "Excludes swaps that create or worsen >100% Crit Rate overcap or CR/CD ratio imbalance.",
+        "roadmap.swaps.filterRespectER": "Recommended ER",
+        "roadmap.swaps.filterRespectERTooltip": "Excludes swaps that drop a character below their recommended ER threshold (including the -10% tolerance).",
+        "roadmap.swaps.noFilteredSwaps": "No swaps match the active filters.",
+        "roadmap.swaps.hiddenByFilters": (c) => `${c} ${c > 1 ? 'swaps hidden' : 'swap hidden'} by your active filters.`,
 
         // Module 4 : Domain Planner
         "roadmap.domains.title": "Domain Value Index & Resin Planner",
         "roadmap.domains.desc": "Artifact domains ranked by how many of your characters benefit from their sets.",
+        "roadmap.domains.mathTooltip": "For each displayed domain, the resin horizon is analytically derived by evaluating across all five slots of both sets the exact probability that a randomly dropped 5★ artifact leveled to +20 exceeds the current weighted-roll contribution of at least one listed character. The model integrates real drop rates for every acceptable main stat, weighted draws without replacement of all four substats using the game's official spawn weights, the natural 80% 3-liner and 20% 4-liner ratio, and the discrete convolution of all four roll-quality tiers (70% to 100%), before applying the geometric waiting-time law at 1.065 5★ artifacts per 20-resin run to obtain the 50% median horizon in resin and days (at 180 natural resin per day).",
+        "roadmap.domains.horizonLabel": "Next upgrade:",
+        "roadmap.domains.horizonValue": (resin, days) => `~${Number(resin).toLocaleString('en-US')} resin (~${days}d)`,
+        "roadmap.domains.horizonHint": (h) => `50% chance to upgrade at least one piece in this time • ${h.probPerRun}% per 20-resin run • Mean: ~${Number(h.expectedResin).toLocaleString('en-US')} resin`,
+        "roadmap.domains.horizonStatus.high": "Fast Progress",
+        "roadmap.domains.horizonStatus.moderate": "Steady Progress",
+        "roadmap.domains.horizonStatus.diminishing": "Endgame Wall",
         "roadmap.domains.efficiency.veryHigh": "Outstanding Efficiency",
         "roadmap.domains.efficiency.high": "High Efficiency",
         "roadmap.domains.efficiency.medium": "Moderate Efficiency",
@@ -2577,11 +3046,18 @@ export const T = {
         // Module 7 : Sanctifying Elixir Advisor (Natlan Transmuter)
         "roadmap.elixir.title": "Sanctifying Elixir ROI Advisor",
         "roadmap.elixir.desc": "Discover the most cost-effective artifact crafts (elixir cost vs expected gain and natural domain drop rarity).",
+        "roadmap.elixir.mathTooltip": "For each character and slot, this module analytically models the full outcome distribution of an Artifact Transmuter craft by selecting the ideal main stat and the two highest-value substats for the build, then enumerating the weighted draws without replacement of the two remaining random substats using the game's official spawn weights. The resulting distribution exactly aggregates the natural 80% 3-liner (4 upgrades) and 20% 4-liner (5 upgrades) split under the 2-guaranteed-upgrade rule across the chosen substats and the discrete convolution of all four roll-quality tiers (70% to 100%), before benchmarking against your currently equipped piece to determine expected score gain and upgrade probability. Saved resin and the composite efficiency score finally fold in real domain drop rates for the target main stat together with the exact joint occurrence probability of both chosen substats, normalized by the Sanctifying Elixir cost (1 to 4).",
         "roadmap.elixir.budget.all": "All",
         "roadmap.elixir.budget.1": "1 Elixir (Flower / Feather)",
         "roadmap.elixir.budget.2": "2 Elixirs (Sands)",
         "roadmap.elixir.budget.3": "3 Elixirs (Circlet)",
         "roadmap.elixir.budget.4": "4 Elixirs (Goblet)",
+        "roadmap.elixir.sort.roi": "Efficiency",
+        "roadmap.elixir.sort.roiHint": "Sort by best return on investment per Elixir (gain, odds, and drop rarity)",
+        "roadmap.elixir.sort.gain": "Exp. Gain",
+        "roadmap.elixir.sort.gainHint": "Sort by highest expected score gain (/100)",
+        "roadmap.elixir.sort.safety": "Safety",
+        "roadmap.elixir.sort.safetyHint": "Sort by highest upgrade chance",
         "roadmap.elixir.costBadge": (cost) => `${cost}`,
         "roadmap.elixir.costLabel": (cost) => `Cost: ${cost} elixir${cost > 1 ? 's' : ''}`,
         "roadmap.elixir.guaranteed": "Guaranteed:",
@@ -2589,7 +3065,8 @@ export const T = {
         "roadmap.elixir.currentPiece": "Current piece:",
         "roadmap.elixir.expectedGain": (pts) => `Expected gain: +${pts}`,
         "roadmap.elixir.upgradeChance": (pct) => `${pct}% upgrade chance`,
-        "roadmap.elixir.savedResin": (resin) => `~${resin} resin saved`,
+        "roadmap.elixir.savedResin": (resin) => `~${Number(resin).toLocaleString('en-US')} resin saved`,
+        "roadmap.elixir.unlocks5p": (slotName, grade) => `5p → Frees Off-Set (${slotName} • ${grade})`,
         "roadmap.elixir.verdict.exceptional": "Outstanding ROI",
         "roadmap.elixir.verdict.high": "Highly Efficient",
         "roadmap.elixir.verdict.safe": "Guaranteed Upgrade",
@@ -2599,8 +3076,13 @@ export const T = {
 
         // Module: Close to Next Grade
         "roadmap.nextGrade.title": "Close to Next Grade",
-        "roadmap.nextGrade.desc": "Characters closest to reaching the next overall grade based on their build's theoretical roll cap.",
+        "roadmap.nextGrade.desc": "Characters closest to reaching the next overall grade, with the exact probability of crossing the threshold on your next Reroll or Elixir craft.",
+        "roadmap.nextGrade.mathTooltip": "For each of the six characters closest to the weighted-roll threshold required for the next overall grade, this comparator analytically evaluates on a unified probabilistic scale the immediate outcome of a Dust of Enlightenment reshape versus a Sanctifying Elixir craft. For reshaping, every valid 5★ +20 artifact is partitioned into invariant initial weighted rolls and redistributable upgrade rolls, then discretely convolved under the selected guarantee tier (2+, 3+, or 4+ combined rolls) to extract the exact probability that the net roll gain bridges the remaining gap. For the Artifact Transmuter, every slot is modeled via weighted draws without replacement of the two remaining random substats, exact aggregation of the natural 80% 3-liner / 20% 4-liner split, and convolution across all four roll-quality tiers (70% to 100%) with two guaranteed upgrades, surfacing for each lever the piece that maximizes immediate grade-crossing odds.",
         "roadmap.nextGrade.rollsNeeded": (rolls) => `+${rolls} roll${rolls > 1 ? 's' : ''} needed`,
+        "roadmap.nextGrade.leversTitle": "Action levers:",
+        "roadmap.nextGrade.leverReroll": (slot) => `Reroll ${slot}`,
+        "roadmap.nextGrade.leverElixir": (slot) => `Elixir ${slot}`,
+        "roadmap.nextGrade.crossProb": (pct, grade) => `${pct}% ➔ ${grade}`,
         "roadmap.nextGrade.lever.overcap": "Reduce Crit Rate overcap",
         "roadmap.nextGrade.lever.badMain": (slot) => `Wrong main stat (${slot})`,
         "roadmap.nextGrade.lever.offPiece": (slot, grade) => `Easy off-piece swap (${slot} • ${grade})`,
@@ -2610,8 +3092,21 @@ export const T = {
 
         // Module: Global Reroll Advisor
         "roadmap.reroll.title": "Global Reroll Advisor",
-        "roadmap.reroll.desc": "Identify your best 5★ +20 artifacts that rolled poorly to reshape first (high gain potential, low risk).",
+        "roadmap.reroll.desc": "Identify your best 5★ +20 artifacts to reshape first based on real upgrade probability and Dust cost.",
+        "roadmap.reroll.mathTooltip": "This advisor exhaustively applies the exact discrete probability convolution engine across every 5★ +20 artifact with a valid main stat across your entire roster, reconstructing for each piece the complete distribution of all possible upgrade allocations (4 for a 3-liner, 5 for a 4-liner) under the selected guarantee constraint (2+, 3+, or 4+ combined rolls on the two highest-weighted substats) across all four roll-quality tiers (70% to 100%). Once unfavorable candidates are filtered out (below 25% upgrade odds, non-positive expected delta, or regression risk of 75% or higher), the efficiency ranking scales the expected score gain by its probability of improvement divided by the Dust of Enlightenment cost (1 or 2 depending on the slot).",
         "roadmap.reroll.lockSubstats": "2 Substats to Lock:",
+        "roadmap.reroll.freeSubstat": "Any",
+        "roadmap.reroll.freeSubstatTooltip": "In-game, 2 substats must be locked. The 2nd substat adds no score for this build: pick whichever you prefer.",
+        "roadmap.reroll.budget.all": "All",
+        "roadmap.reroll.budget.1": "1 Dust (Flower / Plume)",
+        "roadmap.reroll.budget.2": "2 Dust (Sands / Goblet / Circlet)",
+        "roadmap.reroll.sort.roi": "Efficiency",
+        "roadmap.reroll.sort.roiHint": "Sort by best expected value per Dust",
+        "roadmap.reroll.sort.gain": "Exp. Gain",
+        "roadmap.reroll.sort.gainHint": "Sort by highest expected score gain (/100)",
+        "roadmap.reroll.sort.safety": "Safety",
+        "roadmap.reroll.sort.safetyHint": "Sort by highest upgrade probability",
+        "roadmap.reroll.costLabel": (cost) => `${cost} dust`,
         "roadmap.reroll.empty": "No priority artifact to reshape for this filter.",
         "lb.search.placeholder": "Search by character name...",
         "lb.count": (n) => `${n} leaderboard${n > 1 ? 's' : ''}`,
@@ -2719,10 +3214,9 @@ if (typeof window !== 'undefined') {
         updateMeta('meta[name="description"]', t('meta.description'));
         updateMeta('meta[name="keywords"]', t('meta.keywords'));
         updateMeta('meta[property="og:locale"]', t('meta.locale'));
-        const versionEl = document.querySelector('.sidebar-text');
-        if (versionEl) {
+        document.querySelectorAll('.sidebar-text, .mobile-topbar-version').forEach((versionEl) => {
             versionEl.textContent = t('ui.version', APP_VERSION, GAME_VERSION);
-        }
+        });
     };
 
     if (typeof document !== 'undefined') {

@@ -1,44 +1,47 @@
 // src/components/roadmap/RoadmapContainer.js
 import { t } from '../../scripts/i18n.js';
+import ELEMENT_COLORS from '../../data/element_colors.json';
 import { renderRankingsSummary } from './RankingsSummary.js';
 import { renderMaturityBarometer } from './MaturityBarometer.js';
 import { renderQuickWinsPlan } from './QuickWinsPlan.js';
-import { renderGlobalSwapAdvisor } from './GlobalSwapAdvisor.js';
-import { renderDomainPlanner, TARGET_GRADE_OPTIONS, DEFAULT_TARGET_GRADE, TARGET_GRADE_STORAGE_KEY, getSavedTargetGrade } from './DomainPlanner.js';
+import { renderGlobalSwapAdvisor, renderGlobalSwapAdvisorInner } from './GlobalSwapAdvisor.js';
+import { renderDomainPlanner, renderDomainPlannerInner, TARGET_GRADE_OPTIONS, DEFAULT_TARGET_GRADE, TARGET_GRADE_STORAGE_KEY, getSavedTargetGrade } from './DomainPlanner.js';
 import { getGradeColor } from '../../scripts/scoring.js';
-import { renderStrongboxAdvisor } from './StrongboxAdvisor.js';
+import { renderStrongboxAdvisor, renderStrongboxAdvisorInner } from './StrongboxAdvisor.js';
 import { renderWorstPiecesAudit } from './WorstPiecesAudit.js';
-import { renderElixirCraftAdvisor } from './ElixirCraftAdvisor.js';
-import { renderNextGradeAdvisor } from './NextGradeAdvisor.js';
-import { renderRerollAdvisor } from './RerollAdvisor.js';
+import { renderElixirCraftAdvisor, renderElixirCraftAdvisorInner } from './ElixirCraftAdvisor.js';
+import { renderNextGradeAdvisor, renderNextGradeAdvisorInner } from './NextGradeAdvisor.js';
+import { renderRerollAdvisor, renderRerollAdvisorInner } from './RerollAdvisor.js';
 import { renderTeamAdvisor } from './TeamAdvisor.js';
 import { renderBestPiecesShowcase } from './BestPiecesShowcase.js';
 import { renderDailyFarmingRoadmap, renderFarmingAccountTotalBadge } from './DailyFarmingRoadmap.js';
 import './TargetPieceTooltip.js';
+import {
+    DEFAULT_ROADMAP_FAMILY,
+    VALID_ROADMAP_FAMILIES,
+    getRoadmapFamily as getActiveRoadmapFamily,
+    setRoadmapFamilyState,
+    setRoadmapTargetGradeState,
+    setRoadmapFocusCharState,
+    getRoadmapFocusChar,
+    getRoadmapTargetGrade,
+    getRerollGuaranteedTier,
+    setRerollGuaranteedTier,
+    getRoadmapRerollBudget,
+    setRoadmapRerollBudget,
+    getRoadmapRerollSort,
+    setRoadmapRerollSort,
+    getRoadmapElixirSort,
+    setRoadmapElixirSort
+} from '../../stores/appStore.js';
 
 let cachedRoadmapCharacters = [];
 
-const ROADMAP_FAMILY_STORAGE_KEY = 'guoba_roadmap_active_family';
-const DEFAULT_ROADMAP_FAMILY = 'overview';
 const ROADMAP_FAMILIES = [
     { key: 'overview', labelKey: 'roadmap.tabs.overview' },
     { key: 'action-plan', labelKey: 'roadmap.tabs.actionPlan' },
     { key: 'artifacts', labelKey: 'roadmap.tabs.artifacts' }
 ];
-const VALID_ROADMAP_FAMILIES = ROADMAP_FAMILIES.map(f => f.key);
-
-function getActiveRoadmapFamily() {
-    if (typeof window !== 'undefined' && window.roadmapActiveFamily && VALID_ROADMAP_FAMILIES.includes(window.roadmapActiveFamily)) {
-        return window.roadmapActiveFamily;
-    }
-    if (typeof localStorage !== 'undefined') {
-        const saved = localStorage.getItem(ROADMAP_FAMILY_STORAGE_KEY);
-        if (saved && VALID_ROADMAP_FAMILIES.includes(saved)) {
-            return saved;
-        }
-    }
-    return DEFAULT_ROADMAP_FAMILY;
-}
 
 function rerenderCurrentRoadmap() {
     const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
@@ -48,71 +51,175 @@ function rerenderCurrentRoadmap() {
     if (container && chars.length > 0) {
         container.innerHTML = renderRoadmapContainer(
             chars,
-            window.roadmapFocusCharNom,
-            getSavedTargetGrade(),
+            getRoadmapFocusChar(),
+            getRoadmapTargetGrade(),
             getActiveRoadmapFamily()
         );
     }
 }
 
+function rerenderGlobalSwapAdvisorSection() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    if (chars.length === 0) return;
+
+    const swapsRoot = document.getElementById('roadmap-global-swap-advisor');
+    if (swapsRoot) {
+        swapsRoot.innerHTML = renderGlobalSwapAdvisorInner(
+            chars,
+            getRoadmapFocusChar()
+        );
+        return;
+    }
+
+    rerenderCurrentRoadmap();
+}
+
+function rerenderStrongboxAdvisorSection() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    if (chars.length === 0) return;
+
+    const strongboxRoot = document.getElementById('roadmap-strongbox-advisor');
+    if (strongboxRoot) {
+        strongboxRoot.innerHTML = renderStrongboxAdvisorInner(
+            chars,
+            getRoadmapFocusChar(),
+            typeof window !== 'undefined' ? (window.roadmapStrongboxScope || 'priorities') : 'priorities',
+            getRoadmapTargetGrade()
+        );
+        return;
+    }
+
+    rerenderCurrentRoadmap();
+}
+
+function rerenderDomainPlannerSection() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    if (chars.length === 0) return;
+
+    const domainRoot = document.getElementById('roadmap-domain-planner');
+    if (domainRoot) {
+        domainRoot.innerHTML = renderDomainPlannerInner(
+            chars,
+            getRoadmapFocusChar(),
+            typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities',
+            getRoadmapTargetGrade()
+        );
+        return;
+    }
+
+    rerenderCurrentRoadmap();
+}
+
+function rerenderNextGradeAdvisorSection() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    if (chars.length === 0) return;
+
+    const nextGradeRoot = document.getElementById('roadmap-next-grade-advisor');
+    if (nextGradeRoot) {
+        nextGradeRoot.innerHTML = renderNextGradeAdvisorInner(
+            chars,
+            getRoadmapFocusChar(),
+            typeof window !== 'undefined' ? (window.roadmapNextGradeScope || 'all') : 'all',
+            getRerollGuaranteedTier()
+        );
+        return;
+    }
+
+    rerenderCurrentRoadmap();
+}
+
+function rerenderElixirAdvisorSection() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    if (chars.length === 0) return;
+
+    const elixirRoot = document.getElementById('roadmap-elixir-advisor');
+    if (elixirRoot) {
+        elixirRoot.innerHTML = renderElixirCraftAdvisorInner(
+            chars,
+            getRoadmapFocusChar(),
+            typeof window !== 'undefined' ? (window.roadmapElixirBudget || 'all') : 'all',
+            typeof window !== 'undefined' ? (window.roadmapElixirScope || 'all') : 'all',
+            getRoadmapElixirSort()
+        );
+        return;
+    }
+
+    rerenderCurrentRoadmap();
+}
+
+function rerenderRerollAdvisorSection() {
+    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
+        ? cachedRoadmapCharacters
+        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
+    if (chars.length === 0) return;
+
+    const rerollRoot = document.getElementById('roadmap-reroll-advisor');
+    if (rerollRoot) {
+        rerollRoot.innerHTML = renderRerollAdvisorInner(
+            chars,
+            getRoadmapFocusChar(),
+            typeof window !== 'undefined' ? (window.roadmapRerollScope || 'all') : 'all',
+            getRoadmapRerollBudget(),
+            getRerollGuaranteedTier(),
+            getRoadmapRerollSort()
+        );
+        return;
+    }
+
+    rerenderCurrentRoadmap();
+}
+
 if (typeof window !== 'undefined') {
-    if (!window.roadmapActiveFamily) {
-        window.roadmapActiveFamily = getActiveRoadmapFamily();
-    }
-
-    if (!window.roadmapFocusCharNom && typeof localStorage !== 'undefined') {
-        window.roadmapFocusCharNom = localStorage.getItem('guoba_roadmap_focus_char') || null;
-    }
-
-    if (!window.roadmapTargetGrade) {
-        window.roadmapTargetGrade = getSavedTargetGrade();
-    }
-
     window.setRoadmapFamily = function (family) {
         const validFamily = VALID_ROADMAP_FAMILIES.includes(family) ? family : DEFAULT_ROADMAP_FAMILY;
-        if (window.roadmapActiveFamily === validFamily) return;
-        window.roadmapActiveFamily = validFamily;
-        if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(ROADMAP_FAMILY_STORAGE_KEY, validFamily);
-        }
+        if (getActiveRoadmapFamily() === validFamily) return;
+        setRoadmapFamilyState(validFamily);
         if (typeof window.hideTargetPieceTooltip === 'function') {
             window.hideTargetPieceTooltip();
         }
         rerenderCurrentRoadmap();
+        if (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1024px)').matches) {
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const scrollBehavior = reduceMotion ? 'auto' : 'smooth';
+            const showcaseWrapper = document.querySelector('.main-content-showcase-wrapper');
+            if (showcaseWrapper && showcaseWrapper.scrollTop > 0) {
+                showcaseWrapper.scrollTo({ top: 0, behavior: scrollBehavior });
+            }
+            window.scrollTo({ top: 0, behavior: scrollBehavior });
+        }
     };
 
     window.setRoadmapTargetGrade = function (grade) {
-        const validGrade = TARGET_GRADE_OPTIONS.includes(grade) ? grade : DEFAULT_TARGET_GRADE;
-        window.roadmapTargetGrade = validGrade;
-        if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(TARGET_GRADE_STORAGE_KEY, validGrade);
-        }
+        const validGrade = setRoadmapTargetGradeState(grade);
         const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
             ? cachedRoadmapCharacters
             : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
 
         const container = document.getElementById('main-container');
         if (container && chars.length > 0) {
-            container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom, validGrade);
+            container.innerHTML = renderRoadmapContainer(chars, getRoadmapFocusChar(), validGrade);
         }
     };
 
     window.setRoadmapFocusChar = function (charNom) {
-        window.roadmapFocusCharNom = charNom || null;
-        if (typeof localStorage !== 'undefined') {
-            if (charNom) {
-                localStorage.setItem('guoba_roadmap_focus_char', charNom);
-            } else {
-                localStorage.removeItem('guoba_roadmap_focus_char');
-            }
-        }
+        const nextFocus = setRoadmapFocusCharState(charNom);
         const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
             ? cachedRoadmapCharacters
             : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
 
         const container = document.getElementById('main-container');
         if (container && chars.length > 0) {
-            container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
+            container.innerHTML = renderRoadmapContainer(chars, nextFocus);
         }
     };
 
@@ -207,15 +314,9 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const scope = setDomainScopeBtn.getAttribute('data-scope') || 'priorities';
-                if (window.roadmapDomainScope !== scope) {
+                if ((window.roadmapDomainScope || 'priorities') !== scope) {
                     window.roadmapDomainScope = scope;
-                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                        ? cachedRoadmapCharacters
-                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                    const container = document.getElementById('main-container');
-                    if (container && chars.length > 0) {
-                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                    }
+                    rerenderDomainPlannerSection();
                 }
                 return;
             }
@@ -276,15 +377,9 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const scope = setStrongboxScopeBtn.getAttribute('data-scope') || 'priorities';
-                if (window.roadmapStrongboxScope !== scope) {
+                if ((window.roadmapStrongboxScope || 'priorities') !== scope) {
                     window.roadmapStrongboxScope = scope;
-                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                        ? cachedRoadmapCharacters
-                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                    const container = document.getElementById('main-container');
-                    if (container && chars.length > 0) {
-                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                    }
+                    rerenderStrongboxAdvisorSection();
                 }
                 return;
             }
@@ -294,13 +389,7 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 window.roadmapShowAllStrongboxChars = !window.roadmapShowAllStrongboxChars;
-                const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                    ? cachedRoadmapCharacters
-                    : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                const container = document.getElementById('main-container');
-                if (container && chars.length > 0) {
-                    container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                }
+                rerenderStrongboxAdvisorSection();
                 return;
             }
 
@@ -309,13 +398,9 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const budget = elixirBudgetBtn.getAttribute('data-budget') || 'all';
-                window.roadmapElixirBudget = budget;
-                const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                    ? cachedRoadmapCharacters
-                    : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                const container = document.getElementById('main-container');
-                if (container && chars.length > 0) {
-                    container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
+                if (String(window.roadmapElixirBudget || 'all') !== String(budget)) {
+                    window.roadmapElixirBudget = budget;
+                    rerenderElixirAdvisorSection();
                 }
                 return;
             }
@@ -325,15 +410,21 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const scope = setElixirScopeBtn.getAttribute('data-scope') || 'all';
-                if (window.roadmapElixirScope !== scope) {
+                if ((window.roadmapElixirScope || 'all') !== scope) {
                     window.roadmapElixirScope = scope;
-                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                        ? cachedRoadmapCharacters
-                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                    const container = document.getElementById('main-container');
-                    if (container && chars.length > 0) {
-                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                    }
+                    rerenderElixirAdvisorSection();
+                }
+                return;
+            }
+
+            const setElixirSortBtn = e.target.closest('[data-action="set-elixir-sort"]');
+            if (setElixirSortBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const sort = setElixirSortBtn.getAttribute('data-sort') || 'roi';
+                if (String(getRoadmapElixirSort()) !== String(sort)) {
+                    setRoadmapElixirSort(sort);
+                    rerenderElixirAdvisorSection();
                 }
                 return;
             }
@@ -343,15 +434,21 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const scope = setNextGradeScopeBtn.getAttribute('data-scope') || 'all';
-                if (window.roadmapNextGradeScope !== scope) {
+                if ((window.roadmapNextGradeScope || 'all') !== scope) {
                     window.roadmapNextGradeScope = scope;
-                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                        ? cachedRoadmapCharacters
-                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                    const container = document.getElementById('main-container');
-                    if (container && chars.length > 0) {
-                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                    }
+                    rerenderNextGradeAdvisorSection();
+                }
+                return;
+            }
+
+            const setNextGradeTierBtn = e.target.closest('[data-action="set-next-grade-reroll-tier"]');
+            if (setNextGradeTierBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const tier = parseInt(setNextGradeTierBtn.getAttribute('data-tier') || '2', 10);
+                if (Number(getRerollGuaranteedTier()) !== tier) {
+                    setRerollGuaranteedTier(tier);
+                    rerenderNextGradeAdvisorSection();
                 }
                 return;
             }
@@ -361,15 +458,45 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 const scope = setRerollScopeBtn.getAttribute('data-scope') || 'all';
-                if (window.roadmapRerollScope !== scope) {
+                if ((window.roadmapRerollScope || 'all') !== scope) {
                     window.roadmapRerollScope = scope;
-                    const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                        ? cachedRoadmapCharacters
-                        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                    const container = document.getElementById('main-container');
-                    if (container && chars.length > 0) {
-                        container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                    }
+                    rerenderRerollAdvisorSection();
+                }
+                return;
+            }
+
+            const setRerollBudgetBtn = e.target.closest('[data-action="set-reroll-budget"]');
+            if (setRerollBudgetBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const budget = setRerollBudgetBtn.getAttribute('data-budget') || 'all';
+                if (String(getRoadmapRerollBudget()) !== String(budget)) {
+                    setRoadmapRerollBudget(budget);
+                    rerenderRerollAdvisorSection();
+                }
+                return;
+            }
+
+            const setRerollTierBtn = e.target.closest('[data-action="set-roadmap-reroll-tier"]');
+            if (setRerollTierBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const tier = parseInt(setRerollTierBtn.getAttribute('data-tier') || '2', 10);
+                if (Number(getRerollGuaranteedTier()) !== tier) {
+                    setRerollGuaranteedTier(tier);
+                    rerenderRerollAdvisorSection();
+                }
+                return;
+            }
+
+            const setRerollSortBtn = e.target.closest('[data-action="set-reroll-sort"]');
+            if (setRerollSortBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const sort = setRerollSortBtn.getAttribute('data-sort') || 'roi';
+                if (String(getRoadmapRerollSort()) !== String(sort)) {
+                    setRoadmapRerollSort(sort);
+                    rerenderRerollAdvisorSection();
                 }
                 return;
             }
@@ -435,13 +562,34 @@ if (typeof window !== 'undefined') {
                 e.preventDefault();
                 e.stopPropagation();
                 window.roadmapSwapsExpanded = !window.roadmapSwapsExpanded;
-                const chars = (cachedRoadmapCharacters && cachedRoadmapCharacters.length > 0)
-                    ? cachedRoadmapCharacters
-                    : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-                const container = document.getElementById('main-container');
-                if (container && chars.length > 0) {
-                    container.innerHTML = renderRoadmapContainer(chars, window.roadmapFocusCharNom);
-                }
+                rerenderGlobalSwapAdvisorSection();
+                return;
+            }
+
+            const toggleSwapsNoLossBtn = e.target.closest('[data-action="toggle-swaps-no-loss"]');
+            if (toggleSwapsNoLossBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.roadmapSwapsNoLoss = !window.roadmapSwapsNoLoss;
+                rerenderGlobalSwapAdvisorSection();
+                return;
+            }
+
+            const toggleSwapsRespectCritBtn = e.target.closest('[data-action="toggle-swaps-respect-crit"]');
+            if (toggleSwapsRespectCritBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.roadmapSwapsRespectCrit = !window.roadmapSwapsRespectCrit;
+                rerenderGlobalSwapAdvisorSection();
+                return;
+            }
+
+            const toggleSwapsRespectERBtn = e.target.closest('[data-action="toggle-swaps-respect-er"]');
+            if (toggleSwapsRespectERBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.roadmapSwapsRespectER = !window.roadmapSwapsRespectER;
+                rerenderGlobalSwapAdvisorSection();
                 return;
             }
 
@@ -571,7 +719,7 @@ function renderRoadmapFamilyContent(characters, focusCharNom, targetGrade, activ
     if (activeFamily === 'artifacts') {
         return `
             <!-- Deux colonnes pour Donjons & Synthèse Mystique -->
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
+            <div class="roadmap-split-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap:40px;">
                 <!-- Planificateur de Donjons -->
                 ${renderDomainPlanner(characters, focusCharNom, typeof window !== 'undefined' ? (window.roadmapDomainScope || 'priorities') : 'priorities', targetGrade)}
 
@@ -611,7 +759,7 @@ function renderRoadmapFamilyContent(characters, focusCharNom, targetGrade, activ
         ${dottedDivider}
 
         <!-- Deux colonnes pour Meilleures & Pires Pièces -->
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap:40px;">
+        <div class="roadmap-split-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap:40px;">
             <!-- Hall of Fame (Meilleures Pièces) -->
             ${renderBestPiecesShowcase(characters, focusCharNom)}
 
@@ -651,9 +799,21 @@ export function renderRoadmapContainer(
     `;
 
     const activeGradeColor = getGradeColor(targetGrade);
+    const activeFocusChar = focusCharNom ? characters.find(c => c.nom === focusCharNom) : null;
+    const focusCharHex = (() => {
+        if (!activeFocusChar) return null;
+        const cfg = activeFocusChar.activeBuild
+            ? { ...(activeFocusChar.charConfig || {}), ...activeFocusChar.activeBuild }
+            : (activeFocusChar.charConfig || {});
+        const skinOverride = (cfg.skins && activeFocusChar.costumeId && cfg.skins[activeFocusChar.costumeId])
+            ? cfg.skins[activeFocusChar.costumeId]
+            : null;
+        const elemKey = (cfg.element || activeFocusChar.element || '').toLowerCase();
+        return skinOverride?.color || cfg.color || ELEMENT_COLORS[elemKey] || null;
+    })();
 
     return `
-        <div class="roadmap-main-wrapper" style="display:flex; flex-direction:column; gap:40px; width:100%; max-width:1400px; margin:0 auto; padding-bottom:8px;">          
+        <div class="roadmap-main-wrapper" style="${focusCharHex ? `--focus-char-hex: ${focusCharHex}; ` : ''}display:flex; flex-direction:column; gap:40px; width:100%; max-width:1400px; margin:0 auto; padding-bottom:8px;">          
             <div class="roadmap-header" style="padding:20px 20px 0 20px; display:flex; flex-direction:column; margin-bottom: -15px;">
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--text-primary); padding-bottom:20px;">
                     <div>
@@ -666,7 +826,7 @@ export function renderRoadmapContainer(
                     </div>
 
                     <!-- Sélecteurs : Objectif de Grade + Focus Personnage -->
-                    <div style="display:flex; align-items:center; flex-wrap:wrap; gap:14px;">
+                    <div class="roadmap-header-controls" style="display:flex; align-items:center; flex-wrap:wrap; gap:14px;">
 
                     <!-- Sélecteur d'Objectif de Grade -->
                     <div class="roadmap-target-grade-selector-wrapper" style="position:relative; display:flex; align-items:center; gap:8px;">
@@ -713,8 +873,8 @@ export function renderRoadmapContainer(
                 return `
                             <button data-action="toggle-roadmap-focus-dropdown"
                                     type="button"
-                                    class="hover-bg-hover"
-                                    style="display:inline-flex; align-items:center; gap:6px; height:36px; padding:3px 12px 3px 4px; box-sizing:border-box; border-radius:8px; font-size:12px; cursor:pointer; transition:all 0.2s ease; border:1px solid rgba(59, 130, 246, 0.4); background:rgba(59, 130, 246, 0.08); color:var(--text-primary); box-shadow:none; backdrop-filter:blur(4px);">
+                                    class="hover-bg-hover roadmap-focus-active"
+                                    style="display:inline-flex; align-items:center; gap:6px; height:36px; padding:3px 12px 3px 4px; box-sizing:border-box; border-radius:8px; font-size:12px; cursor:pointer; transition:all 0.2s ease; border:1px solid var(--focus-border); background:var(--focus-bg); color:var(--text-primary); box-shadow:none; backdrop-filter:blur(4px);">
                                 <img src="${activeChar.image ? activeChar.image.replace(/_Side_/g, '_').replace(/Side_/g, '') : ''}" alt="${activeChar.nom}" style="width:26px; height:26px; border-radius:6px; object-fit:cover; pointer-events:none;" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
                                 <span style="white-space:nowrap; pointer-events:none;">${activeChar.nom}</span>
                                 <svg class="focus-chevron" style="width:14px; height:14px; transition:transform 0.2s ease; margin-left:4px; opacity:0.6; pointer-events:none;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>

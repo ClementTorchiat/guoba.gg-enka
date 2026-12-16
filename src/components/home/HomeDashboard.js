@@ -2,6 +2,14 @@
 // Rendu modulaire de la page d'accueil moderne (Tableau de bord 2 colonnes)
 
 import { t, LANG } from '../../scripts/i18n.js';
+import { escapeHtml } from '../../scripts/utils/html.js';
+import {
+    renderStygianBadgeHtml,
+    renderTheaterBadgeHtml,
+    renderAbyssBadgeHtml,
+    renderEndgameBadgesRow
+} from '../profile/endgameBadges.js';
+import { getRoadmapFocusChar } from '../../stores/appStore.js';
 import { getWeeklyFarmingSchedule, getLocalizedItemName, calculateCharacterAscensionCost } from '../roadmap/farmingEngine.js';
 import {
     getItemIconHtml,
@@ -20,6 +28,7 @@ import {
     setForcedServer,
     SERVERS,
     getEndgameCyclesInfo,
+    getCountdownParts,
     getDayName,
     getGenshinDayIndex,
     getServerFromUid,
@@ -174,6 +183,95 @@ const DID_YOU_KNOW_TIPS = [
 
 let sessionTipIndex = null;
 let dashResetTimerInterval = null;
+let dashStygianCountdownInterval = null;
+let dashDotsFadeObserver = null;
+
+/**
+ * Formate une durée de compte à rebours pour les lecteurs d'écran via Intl.DurationFormat
+ * (avec repli textuel pour les navigateurs plus anciens).
+ */
+function formatCountdownAriaLabel(parts, lang = 'fr') {
+    const locale = lang === 'en' ? 'en-US' : 'fr-FR';
+    const durationObj = {};
+    if (parts.days > 0) durationObj.days = parts.days;
+    if (parts.days > 0 || parts.hours > 0) durationObj.hours = parts.hours;
+    durationObj.minutes = parts.minutes;
+    durationObj.seconds = parts.seconds;
+
+    if (typeof Intl !== 'undefined' && typeof Intl.DurationFormat === 'function') {
+        try {
+            return new Intl.DurationFormat(locale, { style: 'long' }).format(durationObj);
+        } catch (_) { }
+    }
+
+    const dayUnit = lang === 'en' ? 'd' : 'j';
+    const chunks = [];
+    if (parts.days > 0) chunks.push(`${parts.days}${dayUnit}`);
+    if (parts.days > 0 || parts.hours > 0) chunks.push(`${parts.hours}h`);
+    chunks.push(`${parts.minutes}m`);
+    chunks.push(`${parts.seconds}s`);
+    return chunks.join(' ');
+}
+
+/**
+ * Formate la date/heure locale d'ouverture de la prochaine rotation du Carnage Chtonien.
+ */
+function formatStygianStartDate(startUtcMs, lang = 'fr') {
+    if (!startUtcMs) return '';
+    try {
+        return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'fr-FR', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit'
+        }).format(new Date(startUtcMs));
+    } catch (_) {
+        return '';
+    }
+}
+
+/**
+ * Rendu de la bannière de compte à rebours lorsque la prochaine rotation du Carnage
+ * Chtonien n'est pas encore ouverte (ex : première semaine d'un patch).
+ */
+function renderStygianUpcomingBanner(stygian, currentLang = 'fr', isStandalone = false) {
+    const parts = getCountdownParts(stygian.startsInMs);
+    const dayUnit = currentLang === 'en' ? 'd' : 'j';
+    const ariaLabel = `${t('home.stygianStartsIn')} ${formatCountdownAriaLabel(parts, currentLang)}`;
+    const pad2 = (n) => String(n).padStart(2, '0');
+
+    return `
+        <div class="stygian-upcoming-banner${isStandalone ? ' is-standalone' : ''}">
+            <div class="stygian-upcoming-label">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; opacity:0.9;" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>${t('home.stygianStartsIn')}</span>
+            </div>
+            <time id="dash-stygian-countdown"
+                  class="stygian-countdown-grid"
+                  data-start-utc-ms="${stygian.startUtcMs || ''}"
+                  data-lang="${currentLang}"
+                  datetime="${parts.isoDuration}"
+                  aria-label="${escapeHtml(ariaLabel)}">
+                <span class="stygian-countdown-unit" data-unit="days" style="${parts.days > 0 ? '' : 'display:none;'}">
+                    <span class="stygian-countdown-num">${parts.days}</span><span class="stygian-countdown-suffix">${dayUnit}</span>
+                </span>
+                <span class="stygian-countdown-unit" data-unit="hours">
+                    <span class="stygian-countdown-num">${pad2(parts.hours)}</span><span class="stygian-countdown-suffix">h</span>
+                </span>
+                <span class="stygian-countdown-unit" data-unit="minutes">
+                    <span class="stygian-countdown-num">${pad2(parts.minutes)}</span><span class="stygian-countdown-suffix">m</span>
+                </span>
+                <span class="stygian-countdown-unit" data-unit="seconds">
+                    <span class="stygian-countdown-num">${pad2(parts.seconds)}</span><span class="stygian-countdown-suffix">s</span>
+                </span>
+            </time>
+        </div>
+    `;
+}
 
 /**
  * Rendu du badge de compte à rebours avant le reset quotidien (04:00 heure serveur).
@@ -205,55 +303,102 @@ function formatMora(num) {
     return num.toLocaleString();
 }
 
-function stygianIconHtml(stygianIndex, stygianSec) {
-    if (stygianIndex === null) return '';
-    if (stygianIndex === 6 && stygianSec !== null && stygianSec < 180) {
-        return `<img src="${ICON_PATH}stygian_difficulty_6_minus_180.webp" class="pp-icon" alt="${t('ui.alt.stygian')}" decoding="async">`;
-    }
-    if (stygianIndex >= 1 && stygianIndex <= 6) {
-        return `<img src="${ICON_PATH}stygian_difficulty_${stygianIndex}.webp" class="pp-icon" alt="${t('ui.alt.stygian')}" decoding="async">`;
-    }
-    return '';
-}
+const ELEMENT_META = {
+    pyro:    { icon: 'icon_pyro.webp',    color: '#FF9955', labelFr: 'Pyro',    labelEn: 'Pyro' },
+    hydro:   { icon: 'icon_hydro.webp',   color: '#4CC2F1', labelFr: 'Hydro',   labelEn: 'Hydro' },
+    cryo:    { icon: 'icon_cryo.webp',    color: '#99F0FF', labelFr: 'Cryo',    labelEn: 'Cryo' },
+    electro: { icon: 'icon_electro.webp', color: '#B380FF', labelFr: 'Électro', labelEn: 'Electro' },
+    anemo:   { icon: 'icon_anemo.webp',   color: '#74F2CE', labelFr: 'Anémo',   labelEn: 'Anemo' },
+    geo:     { icon: 'icon_geo.webp',     color: '#F5C75B', labelFr: 'Géo',     labelEn: 'Geo' },
+    dendro:  { icon: 'icon_dendro.webp',  color: '#A5E04F', labelFr: 'Dendro',  labelEn: 'Dendro' }
+};
+
+let reactionGradientSeq = 0;
 
 /**
  * Génère le tag HTML pour une icône d'élément.
  */
 function elementIconHtml(elemKey, size = 18) {
     const clean = String(elemKey || '').toLowerCase().trim();
-    const map = {
-        pyro: 'icon_pyro.webp',
-        hydro: 'icon_hydro.webp',
-        cryo: 'icon_cryo.webp',
-        electro: 'icon_electro.webp',
-        anemo: 'icon_anemo.webp',
-        geo: 'icon_geo.webp',
-        dendro: 'icon_dendro.webp'
-    };
-    const iconName = map[clean] || 'icon_pyro.webp';
-    return `<img src="${ICON_PATH}${iconName}" alt="${clean}" style="width:${size}px; height:${size}px; object-fit:contain; flex-shrink:0;">`;
+    const meta = ELEMENT_META[clean] || ELEMENT_META.pyro;
+    return `<img src="${ICON_PATH}${meta.icon}" alt="${clean}" style="width:${size}px; height:${size}px; object-fit:contain; flex-shrink:0;">`;
+}
+
+/**
+ * Génère une icône combinée diagonale représentant une réaction entre deux éléments
+ * (ex: {pyro+anemo} -> Pyro en haut-gauche / slash dégradé / Anémo en bas-droite).
+ */
+export function elementReactionIconHtml(el1Key, el2Key, size = 16, lang = 'fr') {
+    const k1 = String(el1Key || '').toLowerCase().trim();
+    const k2 = String(el2Key || '').toLowerCase().trim();
+    const m1 = ELEMENT_META[k1];
+    const m2 = ELEMENT_META[k2];
+    if (!m1 || !m2) {
+        return elementIconHtml(k1 || k2, Math.max(13, size - 3));
+    }
+
+    const width = Math.round(size * 1.38);
+    const iconSize = Math.round(size * 0.8);
+    const gradId = `stygian-react-grad-${++reactionGradientSeq}`;
+    const label1 = lang === 'en' ? m1.labelEn : m1.labelFr;
+    const label2 = lang === 'en' ? m2.labelEn : m2.labelFr;
+    const ariaLabel = `${label1} + ${label2}`;
+
+    return `
+        <span class="stygian-reaction-icon" style="width:${width}px; height:${size}px;" role="img" aria-label="${escapeHtml(ariaLabel)}" title="${escapeHtml(ariaLabel)}">
+            <span class="stygian-reaction-half is-first">
+                <img src="${ICON_PATH}${m1.icon}" alt="" style="width:${iconSize}px; height:${iconSize}px;">
+            </span>
+            <span class="stygian-reaction-half is-second">
+                <img src="${ICON_PATH}${m2.icon}" alt="" style="width:${iconSize}px; height:${iconSize}px;">
+            </span>
+            <svg class="stygian-reaction-slash" viewBox="0 0 22 16" aria-hidden="true">
+                <defs>
+                    <linearGradient id="${gradId}" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="${m1.color}" />
+                        <stop offset="100%" stop-color="${m2.color}" />
+                    </linearGradient>
+                </defs>
+                <polygon points="15.3,0.5 11.8,8.3 7.1,15.5 10.6,7.7" fill="url(#${gradId})" />
+            </svg>
+        </span>
+    `.trim();
 }
 
 /**
  * Rendu modulaire d'une pastille (pill) de conseil pour un boss du Carnage.
- * Supporte : 👍 / 👎, texte, balises d'éléments {hydro}, {electro}, etc., ou icône seule.
+ * Supporte : 👍 / 👎, texte, éléments simples {hydro}, ou réactions splittées {pyro+anemo} / {pyro/anemo}.
  */
-function renderBossTipPill(tip, lang = 'fr') {
+export function renderBossTipPill(tip, lang = 'fr') {
     const isGood = tip.type !== 'bad';
     const iconSrc = isGood ? '/assets/endgame/stygian_good.png' : '/assets/endgame/stygian_bad.png';
     const textRaw = (lang === 'en' ? (tip.en || tip.text) : (tip.fr || tip.text || tip.en)) || '';
 
-    // Remplacement des balises d'éléments {element} par l'icône correspondante
-    const renderedText = textRaw.replace(/\{(\w+)\}/g, (match, el) => {
-        return elementIconHtml(el.toLowerCase(), 13);
+    const formatElemName = (el) => {
+        const meta = ELEMENT_META[String(el || '').toLowerCase().trim()];
+        if (!meta) return el;
+        return lang === 'en' ? meta.labelEn : meta.labelFr;
+    };
+
+    // Remplacement des balises d'éléments {element} et de réactions {el1+el2} / {el1/el2}
+    const renderedText = textRaw.replace(/\{(\w+)(?:\s*[+/]\s*(\w+))?\}/g, (match, el1, el2) => {
+        if (el2) {
+            return elementReactionIconHtml(el1, el2, 16, lang);
+        }
+        return elementIconHtml(el1.toLowerCase(), 13);
     });
 
-    const tooltipText = textRaw.replace(/\{(\w+)\}/g, '$1');
+    const tooltipText = escapeHtml(textRaw.replace(/\{(\w+)(?:\s*[+/]\s*(\w+))?\}/g, (match, el1, el2) => {
+        if (el2) {
+            return `${formatElemName(el1)} + ${formatElemName(el2)}`;
+        }
+        return formatElemName(el1);
+    }));
 
     return `
         <span class="stygian-tip-pill ${isGood ? 'good' : 'bad'}" title="${tooltipText}" style="display:inline-flex; font-weight:normal; align-items:center; gap:5px; backdrop-filter:blur(4px); border-radius:999px; padding:2px 7px; font-size:10px; color:var(--text-always-white); line-height:1.2; max-width:100%; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
             <img src="${iconSrc}" alt="" style="width:13px; height:13px; object-fit:contain; flex-shrink:0;">
-            ${renderedText ? `<span style="display:inline-flex; align-items:center; gap:3px; overflow:hidden; text-overflow:ellipsis;">${renderedText}</span>` : ''}
+            ${renderedText ? `<span style="display:inline-flex; align-items:center; gap:4px; overflow:hidden; text-overflow:ellipsis;">${renderedText}</span>` : ''}
         </span>
     `;
 }
@@ -679,7 +824,7 @@ function renderDashboardStygianSlide(topDomain, cycles, currentLang, isFallback 
  */
 function buildDailyFarmingSlides(characters = [], activeServer = 'EU', focusCharNom = null, cycles = null, targetUid = null) {
     const currentLang = (LANG === 'en') ? 'en' : 'fr';
-    const resolvedFocus = focusCharNom || (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_roadmap_focus_char') : null);
+    const resolvedFocus = focusCharNom || getRoadmapFocusChar();
     const resolvedCycles = cycles || getEndgameCyclesInfo(activeServer);
 
     // On passe null comme filtre de focus à getWeeklyFarmingSchedule afin de récupérer TOUS les besoins du jour,
@@ -975,7 +1120,7 @@ export function renderHomeDashboardHtml(data) {
     // Profil actif pour les données contextuelles des widgets (Endgame, farming)
     const activeProfile = featuredProfile || profiles[0] || null;
 
-    const focusCharNom = data.focusCharNom || (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_roadmap_focus_char') : null);
+    const focusCharNom = data.focusCharNom || getRoadmapFocusChar();
     const slides = buildDailyFarmingSlides(characters, activeServer, focusCharNom, cycles, activeProfile?.uid);
 
     // Autres comptes récents (en excluant le compte mis en vedette s'il existe, tout en gardant le favori en tête)
@@ -996,7 +1141,7 @@ export function renderHomeDashboardHtml(data) {
     );
 
     const greetingTitle = discordName
-        ? t('home.titleWelcome').replace('{name}', discordName)
+        ? t('home.titleWelcome').replace('{name}', escapeHtml(discordName))
         : t('home.title');
 
     // ─────────────────────────────────────────────────────────────
@@ -1016,18 +1161,27 @@ export function renderHomeDashboardHtml(data) {
     // ─────────────────────────────────────────────────────────────
     // WIDGET 2 : CYCLES ENDGAME (CARNAGE, THÉÂTRE, ABYSSES)
     // ─────────────────────────────────────────────────────────────
-    const stygianRecordSec = activeProfile?.stygianSec;
-    const stygianRecordIdx = activeProfile?.stygianIndex;
-    const abyssStars = activeProfile?.abyssStars ?? 0;
-    const theaterStars = activeProfile?.theaterStars ?? 0;
+    const stygianWidgetBadgeHtml = renderStygianBadgeHtml(activeProfile, {
+        extraClass: 'pp-badge-widget',
+        allowNoTime: true
+    });
+    const abyssWidgetBadgeHtml = renderAbyssBadgeHtml(activeProfile, {
+        extraClass: 'pp-badge-widget',
+        showIfEmpty: true
+    });
+    const theaterWidgetBadgeHtml = renderTheaterBadgeHtml(activeProfile, {
+        extraClass: 'pp-badge-widget',
+        showIfEmpty: true
+    });
 
+    const isStygianEndingSoon = !cycles.stygian?.isUpcoming && !cycles.stygian?.isEnded && (cycles.stygian?.cycleDaysLeft ?? 99) < 3;
     const isAbyssEndingSoon = (cycles.abyss?.daysLeft ?? 99) < 3;
     const isTheaterEndingSoon = (cycles.theater?.daysLeft ?? 99) < 3;
 
     function renderRemainingTimeBadge(daysLeft, hoursLeft, isEndingSoon) {
         if (isEndingSoon) {
             return `
-                <span style="font-size:11px; color:var(--status-warning); display:inline-flex; align-items:center; gap:4px;">
+                <span style="font-size:11px; color:var(--status-warning); font-weight:normal; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;">
                     <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="var(--status-warning)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
                         <circle cx="12" cy="12" r="10"></circle>
                         <polyline points="12 6 12 12 16 14"></polyline>
@@ -1037,7 +1191,7 @@ export function renderHomeDashboardHtml(data) {
             `;
         }
         return `
-            <span style="font-size:11px; color:var(--text-muted); display:inline-flex; align-items:center; gap:4px;">
+            <span style="font-size:11px; color:var(--text-muted); font-weight:normal; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;">
                 ${t('home.remainingTime', daysLeft, hoursLeft)}
             </span>
         `;
@@ -1083,14 +1237,26 @@ export function renderHomeDashboardHtml(data) {
 
             <!-- CARTE CARNAGE CHTONIEN -->
             <div style="background:var(--shadow-subtle); border-radius:6px; padding:12px; display:flex; flex-direction:column; gap:10px; position:relative; overflow:hidden;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div style="display:flex; align-items:center; gap:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:6px; min-width:0;">
                         <span style="font-size:13px; color:var(--text-primary); font-weight:normal;">${t('home.stygianOnslaught')}</span>
+                        ${cycles.stygian.isUpcoming ? `
+                            <span class="stygian-upcoming-badge">${t('home.stygianUpcomingBadge')}</span>
+                        ` : ''}
                     </div>
-                    <span style="font-size:11px; color:var(--text-muted); font-weight:normal;">
-                        ${t('home.remainingDays', cycles.stygian.cycleDaysLeft)}
-                    </span>
+                    ${cycles.stygian.isUpcoming ? `
+                        <span style="font-size:11px; color:var(--text-muted); font-weight:normal; white-space:nowrap;" title="${t('home.stygianUpcomingTooltip', cycles.serverName)}">
+                            ${formatStygianStartDate(cycles.stygian.startUtcMs, currentLang)}
+                        </span>
+                    ` : cycles.stygian.isEnded ? `
+                        <span style="font-size:11px; color:var(--text-muted); font-weight:normal; white-space:nowrap;">
+                            ${t('home.stygianEnded')}
+                        </span>
+                    ` : renderRemainingTimeBadge(cycles.stygian.cycleDaysLeft, cycles.stygian.cycleHoursLeft, isStygianEndingSoon)}
                 </div>
+
+                <!-- COMPTE À REBOURS AVANT OUVERTURE (Première semaine d'un patch) -->
+                ${cycles.stygian.isUpcoming ? renderStygianUpcomingBanner(cycles.stygian, currentLang, cycles.stygian.bosses.length === 0) : ''}
 
                 <!-- BANNIÈRE BONUS D'ARTÉFACTS (Jours 1 à 10) -->
                 ${cycles.stygian.isBonusActive ? `
@@ -1110,36 +1276,35 @@ export function renderHomeDashboardHtml(data) {
                 ` : ''}
 
                 <!-- LES 3 BOSS EN DUEL AVEC L'IMAGE DU BOSS EN FOND -->
-                <div style="display:flex; justify-content:space-between; gap:8px; margin-top:2px;">
-                    ${cycles.stygian.bosses.map(boss => `
-                        <div class="stygian-boss-card" style="position:relative; flex:1; min-width:0; border-radius:6px; overflow:hidden; min-height:96px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:8px 6px; text-align:center; box-sizing:border-box;">
-                            <!-- IMAGE DE FOND DU BOSS -->
-                            <img src="${boss.image || boss.fallbackIcon}" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; z-index:0;" onerror="this.style.display='none'">
-                            <!-- OVERLAY SOMBRE DÉGRADÉ POUR LA LISIBILITÉ -->
-                            <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(15, 17, 23, 0.45) 0%, rgba(15, 17, 23, 0.85) 100%); pointer-events:none; z-index:1;"></div>
+                ${cycles.stygian.bosses.length > 0 ? `
+                    <div class="${cycles.stygian.isUpcoming ? 'stygian-boss-grid-upcoming' : (cycles.stygian.isEnded ? 'stygian-boss-grid-ended' : '')}" style="display:flex; justify-content:space-between; gap:8px; margin-top:2px;">
+                        ${cycles.stygian.bosses.map(boss => `
+                            <div class="stygian-boss-card" style="position:relative; flex:1; min-width:0; border-radius:6px; overflow:hidden; min-height:96px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:8px 6px; text-align:center; box-sizing:border-box;">
+                                <!-- IMAGE DE FOND DU BOSS -->
+                                <img src="${boss.image || boss.fallbackIcon}" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; z-index:0;" onerror="this.style.display='none'">
+                                <!-- OVERLAY SOMBRE DÉGRADÉ POUR LA LISIBILITÉ -->
+                                <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(15, 17, 23, 0.45) 0%, rgba(15, 17, 23, 0.85) 100%); pointer-events:none; z-index:1;"></div>
 
-                            <!-- NOM DU BOSS EN HAUT -->
-                            <div style="position:relative; z-index:2; width:100%;">
-                                <span style="font-size:11px; font-weight:normal; color:var(--text-always-white); line-height:1.2; text-shadow:0 1px 4px rgba(0,0,0,0.9); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${currentLang === 'en' ? boss.nameEn : boss.nameFr}">
-                                    ${currentLang === 'en' ? boss.nameEn : boss.nameFr}
-                                </span>
+                                <!-- NOM DU BOSS EN HAUT -->
+                                <div style="position:relative; z-index:2; width:100%;">
+                                    <span style="font-size:11px; font-weight:normal; color:var(--text-always-white); line-height:1.2; text-shadow:0 1px 4px rgba(0,0,0,0.9); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${currentLang === 'en' ? boss.nameEn : boss.nameFr}">
+                                        ${currentLang === 'en' ? boss.nameEn : boss.nameFr}
+                                    </span>
+                                </div>
+
+                                <!-- CONSEILS / PILLS EN BAS -->
+                                <div style="position:relative; z-index:2; display:flex; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; width:100%; margin-top:6px;">
+                                    ${renderBossTips(boss, currentLang)}
+                                </div>
                             </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
 
-                            <!-- CONSEILS / PILLS EN BAS -->
-                            <div style="position:relative; z-index:2; display:flex; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; width:100%; margin-top:6px;">
-                                ${renderBossTips(boss, currentLang)}
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-
-                ${stygianRecordIdx !== null && stygianRecordIdx !== undefined ? `
+                ${stygianWidgetBadgeHtml ? `
                     <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--divider-subtle); padding-top:10px; margin-top:2px; font-size:12px;">
                         <span style="color:var(--text-grey);">${t('home.stygianRecord')} :</span>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            ${stygianIconHtml(stygianRecordIdx, stygianRecordSec)}
-                            <span style="color:var(--text-primary); font-weight:normal;">Diff. ${stygianRecordIdx} ${stygianRecordSec ? `(${stygianRecordSec}s)` : ''}</span>
-                        </div>
+                        ${stygianWidgetBadgeHtml}
                     </div>
                 ` : ''}
             </div>
@@ -1148,30 +1313,26 @@ export function renderHomeDashboardHtml(data) {
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                 <!-- PROFONDEURS SPIRALÉES -->
                 <div style="background:var(--shadow-subtle); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                         <span style="font-size:12px; color:var(--text-primary);">${t('home.spiralAbyss')}</span>
-                        <span style="font-size:11px; background:rgba(37, 51, 85, 0.6); color: var(--text-always-white); border: 1px solid var(--border-subtle); padding:1px 6px; border-radius:4px; display:flex; align-items:center; gap:3px;">
-                            <img src="${ICON_PATH}icon_abyss_star.webp" style="width:14px; height:14px;" alt="">
-                            ${abyssStars}
-                        </span>
                     </div>
-                    ${renderRemainingTimeBadge(cycles.abyss.daysLeft, cycles.abyss.hoursLeft, isAbyssEndingSoon)}
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                        ${abyssWidgetBadgeHtml}
+                        ${renderRemainingTimeBadge(cycles.abyss.daysLeft, cycles.abyss.hoursLeft, isAbyssEndingSoon)}
+                    </div>
                 </div>
 
                 <!-- THÉÂTRE DE L'IMAGINARIUM -->
                 <div style="background:var(--shadow-subtle); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                         <span style="font-size:12px; color:var(--text-primary);">${t('home.imaginariumTheater')}</span>
-                        <span style="font-size:11px; background:rgba(82, 42, 138, 0.6); color: var(--text-always-white); border: 1px solid var(--border-subtle); padding:1px 6px; border-radius:4px; display:flex; align-items:center; gap:3px;">
-                            <img src="${ICON_PATH}icon_theater_star.webp" style="width:14px; height:14px;" alt="">
-                            ${theaterStars}
-                        </span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        ${renderRemainingTimeBadge(cycles.theater.daysLeft, cycles.theater.hoursLeft, isTheaterEndingSoon)}
-                        <div style="display:flex; gap:3px;" title="${t('home.requiredElements')}">
+                        <div style="display:flex; gap:3px; flex-shrink:0;" title="${t('home.requiredElements')}">
                             ${cycles.theater.elements.map(el => elementIconHtml(el, 13)).join('')}
                         </div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                        ${theaterWidgetBadgeHtml}
+                        ${renderRemainingTimeBadge(cycles.theater.daysLeft, cycles.theater.hoursLeft, isTheaterEndingSoon)}
                     </div>
                 </div>
             </div>
@@ -1221,18 +1382,7 @@ export function renderHomeDashboardHtml(data) {
             p.ar ? `<span class="pp-badge pp-badge-ar">AR${p.ar}</span>` : '',
         ].filter(Boolean).join('');
 
-        const row2Items = [
-            p.stygianSec != null
-                ? `<span class="pp-badge pp-badge-stygian">${stygianIconHtml(p.stygianIndex, p.stygianSec)}${p.stygianSec}s</span>`
-                : '',
-            p.theaterStars != null
-                ? `<span class="pp-badge pp-badge-theater"><img src="${ICON_PATH}icon_theater_star.webp" class="pp-icon" alt="${t('ui.alt.theater')}" decoding="async">${p.theaterStars}</span>`
-                : '',
-            p.abyssStars != null
-                ? `<span class="pp-badge pp-badge-abyss"><img src="${ICON_PATH}icon_abyss_star.webp" class="pp-icon" alt="${t('ui.alt.abyss')}" decoding="async">${p.abyssStars}</span>`
-                : '',
-        ].filter(Boolean);
-        const row2 = row2Items.join('');
+        const row2 = renderEndgameBadgesRow(p);
 
         return `
             <div class="recent-account-card-wrapper ${isDiscord ? 'discord-card-wrapper' : (isFav ? 'fav-card-wrapper' : '')}" onclick="document.getElementById('uidInput').value = '${p.uid}'; fetchUserData();" style="width: 100%; flex-shrink: 0; box-sizing: border-box; cursor: pointer;">
@@ -1268,10 +1418,10 @@ export function renderHomeDashboardHtml(data) {
                         <img class="player-profile-avatar" src="${p.pic}" alt="${t('ui.alt.avatar')}" crossorigin="anonymous" onerror="this.src='https://enka.network/ui/UI_AvatarIcon_PlayerBoy_Circle.png'" decoding="async">
                         <div class="player-profile-identity">
                             <div class="player-profile-name-row">
-                                <span class="player-profile-name">${p.nickname}</span>
+                                <span class="player-profile-name">${escapeHtml(p.nickname)}</span>
                             </div>
-                            ${p.signature ? `<span class="player-profile-sig">${p.signature}</span>` : ''}
-                            <span class="player-profile-sig" style="opacity: 0.5;">UID: ${p.uid}</span>
+                            ${p.signature ? `<span class="player-profile-sig">${escapeHtml(p.signature)}</span>` : ''}
+                            <span class="player-profile-sig" style="opacity: 0.5;">UID: ${escapeHtml(p.uid)}</span>
                         </div>
                         <div class="player-profile-stats">
                             <div class="pp-row">${row1}</div>
@@ -1320,7 +1470,7 @@ export function renderHomeDashboardHtml(data) {
                 <!-- COLONNE DROITE : WIDGETS DU COCKPIT -->
                 <div class="dash-col-right" style="flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: 12px;">
                 <!-- WIDGET 1 : AUJOURD'HUI (CARROUSEL AUTO) -->
-                <div id="dash-farming-carousel" class="dash-widget" style="background:var(--bg-panel); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:12px; position:relative;">
+                <div id="dash-farming-carousel" class="dash-widget" style="background:var(--bg-panel); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:12px; position:relative; min-width:0; max-width:100%; box-sizing:border-box;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                         <h3 style="margin:0; font-size:15px; color:var(--text-primary); font-weight:normal;">
                             <span>${t('home.today')} (${dayName.toLowerCase()})</span>
@@ -1349,20 +1499,33 @@ export function renderHomeDashboardHtml(data) {
                     </div>
 
                     <!-- SLIDES CONTAINER -->
-                    <div class="dash-slides-container" style="min-height:166px;">
+                    <div class="dash-slides-container" style="min-height:166px; min-width:0;">
                         ${slidesHtml}
                     </div>
 
-                    <!-- CONTRÔLES DU CARROUSEL : POINTS PROGRESSIFS CLIQUABLES -->
+                    <!-- CONTRÔLES DU CARROUSEL : NAVIGATION & POINTS PROGRESSIFS -->
                     ${slides.length > 1 ? `
-                        <div style="display:flex; justify-content:center; align-items:center;">
-                            <div class="dash-dots">
+                        <div class="dash-carousel-controls">
+                            <button type="button" class="dash-carousel-nav" onclick="prevFarmingSlide()" aria-label="${t('home.prevSlide')}" title="${t('home.prevSlide')}">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                            </button>
+                            <nav class="dash-dots" aria-label="${t('home.today')}">
                                 ${slides.map((_, i) => `
-                                    <div class="dash-dot ${i === 0 ? 'active' : ''}" data-dot-index="${i}" onclick="goToFarmingSlide(${i})" title="${i + 1} / ${slides.length}">
-                                        <div class="dash-dot-fill"></div>
-                                    </div>
+                                    <button type="button" class="dash-dot ${i === 0 ? 'active' : ''}" data-dot-index="${i}" onclick="goToFarmingSlide(${i})" title="${i + 1} / ${slides.length}" aria-label="${i + 1} / ${slides.length}" ${i === 0 ? 'aria-current="true"' : ''}>
+                                        <span class="dash-dot-fill"></span>
+                                    </button>
                                 `).join('')}
-                            </div>
+                            </nav>
+                            <button type="button" class="dash-carousel-nav" onclick="nextFarmingSlide()" aria-label="${t('home.nextSlide')}" title="${t('home.nextSlide')}">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+                            ${slides.length > 10 ? `
+                                <span class="dash-carousel-counter" aria-live="off">1 / ${slides.length}</span>
+                            ` : ''}
                         </div>
                     ` : ''}
                 </div>
@@ -1382,11 +1545,37 @@ export function renderHomeDashboardHtml(data) {
  * Initialise les comportements interactifs du Dashboard (Carrousel automatique avec remplissage progressif).
  */
 export function initHomeDashboardInteractions() {
-    let currentSlide = 0;
-    const slides = document.querySelectorAll('.dash-farming-slide');
-    const dots = document.querySelectorAll('.dash-dot');
+    if (dashDotsFadeObserver) {
+        dashDotsFadeObserver.disconnect();
+        dashDotsFadeObserver = null;
+    }
 
-    function showSlide(index) {
+    let currentSlide = 0;
+    const carousel = document.getElementById('dash-farming-carousel');
+    const slides = carousel ? carousel.querySelectorAll('.dash-farming-slide') : document.querySelectorAll('.dash-farming-slide');
+    const dotsContainer = carousel ? carousel.querySelector('.dash-dots') : document.querySelector('.dash-dots');
+    const dots = carousel ? carousel.querySelectorAll('.dash-dot') : document.querySelectorAll('.dash-dot');
+    const counterEl = carousel ? carousel.querySelector('.dash-carousel-counter') : null;
+
+    function scrollActiveDotIntoView(index, instant = false) {
+        if (!dotsContainer || dotsContainer.scrollWidth <= dotsContainer.clientWidth + 1) return;
+        const styles = getComputedStyle(dotsContainer);
+        const padLeft = parseFloat(styles.paddingLeft) || 0;
+        const gap = parseFloat(styles.columnGap) || parseFloat(styles.gap) || 6;
+        const inactiveDotWidth = 6;
+        const activeDotWidth = 24;
+        const dotCenter = padLeft + index * (inactiveDotWidth + gap) + activeDotWidth / 2;
+        const maxScroll = Math.max(0, dotsContainer.scrollWidth - dotsContainer.clientWidth);
+        const targetScrollLeft = Math.max(0, Math.min(maxScroll, dotCenter - dotsContainer.clientWidth / 2));
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        dotsContainer.scrollTo({
+            left: targetScrollLeft,
+            behavior: (instant || prefersReducedMotion) ? 'auto' : 'smooth'
+        });
+    }
+
+    function showSlide(index, options = {}) {
         if (!slides || slides.length <= 1) return;
         currentSlide = (index + slides.length) % slides.length;
 
@@ -1398,6 +1587,7 @@ export function initHomeDashboardInteractions() {
             const fill = d.querySelector('.dash-dot-fill');
             if (i === currentSlide) {
                 d.classList.add('active');
+                d.setAttribute('aria-current', 'true');
                 if (fill) {
                     fill.style.animation = 'none';
                     void fill.offsetWidth; // Forcer le reflow pour redémarrer l'animation
@@ -1405,11 +1595,18 @@ export function initHomeDashboardInteractions() {
                 }
             } else {
                 d.classList.remove('active');
+                d.removeAttribute('aria-current');
                 if (fill) {
                     fill.style.animation = 'none';
                 }
             }
         });
+
+        if (counterEl) {
+            counterEl.textContent = `${currentSlide + 1} / ${slides.length}`;
+        }
+
+        scrollActiveDotIntoView(currentSlide, Boolean(options.instant));
     }
 
     if (slides.length > 1) {
@@ -1424,8 +1621,21 @@ export function initHomeDashboardInteractions() {
             }
         });
 
+        // Repli IntersectionObserver pour les bords fondus sur les navigateurs sans scroll-driven animations
+        if (dotsContainer && dots.length > 1 && !(window.CSS && CSS.supports('animation-timeline', 'scroll()'))) {
+            const firstDot = dots[0];
+            const lastDot = dots[dots.length - 1];
+            dashDotsFadeObserver = new IntersectionObserver((entries) => {
+                for (const { target, intersectionRatio } of entries) {
+                    dotsContainer.classList.toggle(target === firstDot ? 'more-start' : 'more-end', intersectionRatio < 1);
+                }
+            }, { root: dotsContainer, threshold: 1, rootMargin: '1px' });
+            dashDotsFadeObserver.observe(firstDot);
+            dashDotsFadeObserver.observe(lastDot);
+        }
+
         // Démarre la première slide et son animation de progression
-        showSlide(0);
+        showSlide(0, { instant: true });
     }
 
     // Rafraîchissement périodique du timer de reset quotidien + bascule auto à 04:00 heure serveur
@@ -1470,6 +1680,63 @@ export function initHomeDashboardInteractions() {
 
     if (document.getElementById('dash-reset-timer')) {
         dashResetTimerInterval = setInterval(updateDailyResetTimer, 30000);
+    }
+
+    // Compte à rebours temps réel avant l'ouverture du Carnage Chtonien (état isUpcoming)
+    if (dashStygianCountdownInterval) {
+        clearInterval(dashStygianCountdownInterval);
+        dashStygianCountdownInterval = null;
+    }
+
+    const updateStygianCountdown = () => {
+        const countdownEl = document.getElementById('dash-stygian-countdown');
+        if (!countdownEl) {
+            if (dashStygianCountdownInterval) {
+                clearInterval(dashStygianCountdownInterval);
+                dashStygianCountdownInterval = null;
+            }
+            return;
+        }
+
+        const startUtcMs = Number(countdownEl.dataset.startUtcMs);
+        if (!Number.isFinite(startUtcMs) || startUtcMs <= 0) return;
+
+        const remainingMs = startUtcMs - Date.now();
+        if (remainingMs <= 0) {
+            if (dashStygianCountdownInterval) {
+                clearInterval(dashStygianCountdownInterval);
+                dashStygianCountdownInterval = null;
+            }
+            if (typeof window.renderHome === 'function') {
+                window.renderHome();
+            }
+            return;
+        }
+
+        const lang = countdownEl.dataset.lang === 'en' ? 'en' : 'fr';
+        const parts = getCountdownParts(remainingMs);
+        const pad2 = (n) => String(n).padStart(2, '0');
+
+        countdownEl.setAttribute('datetime', parts.isoDuration);
+        countdownEl.setAttribute('aria-label', `${t('home.stygianStartsIn')} ${formatCountdownAriaLabel(parts, lang)}`);
+
+        const daysUnit = countdownEl.querySelector('[data-unit="days"]');
+        if (daysUnit) {
+            daysUnit.style.display = parts.days > 0 ? '' : 'none';
+            const num = daysUnit.querySelector('.stygian-countdown-num');
+            if (num) num.textContent = String(parts.days);
+        }
+        const hoursNum = countdownEl.querySelector('[data-unit="hours"] .stygian-countdown-num');
+        if (hoursNum) hoursNum.textContent = pad2(parts.hours);
+        const minutesNum = countdownEl.querySelector('[data-unit="minutes"] .stygian-countdown-num');
+        if (minutesNum) minutesNum.textContent = pad2(parts.minutes);
+        const secondsNum = countdownEl.querySelector('[data-unit="seconds"] .stygian-countdown-num');
+        if (secondsNum) secondsNum.textContent = pad2(parts.seconds);
+    };
+
+    if (document.getElementById('dash-stygian-countdown')) {
+        updateStygianCountdown();
+        dashStygianCountdownInterval = setInterval(updateStygianCountdown, 1000);
     }
 
     window.goToFarmingSlide = function (idx) {

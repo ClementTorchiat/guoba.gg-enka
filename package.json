@@ -1,8 +1,8 @@
 {
   "name": "guoba.gg",
   "type": "module",
-  "version": "2.1.2",
-  "gameVersion": "7.2",
+  "version": "2.2.0",
+  "gameVersion": "7.3",
   "scripts": {
     "predev": "node scripts/generate_buckets.js",
     "dev": "astro dev --host",
@@ -11,7 +11,11 @@
     "build": "astro build",
     "preview": "astro preview",
     "update-locs": "curl -o locs.json https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi/locs.json",
-    "update-farming": "node scripts/generate_farming_data.cjs"
+    "update-enka": "node scripts/update-enka-snapshots.js",
+    "update-farming": "node scripts/generate_farming_data.cjs",
+    "find-team": "node scripts/search-characters.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
@@ -27,6 +31,7 @@
     "@astrojs/sitemap": "^3.7.3",
     "dom-to-image-more": "^3.10.2",
     "genshin-db": "^5.2.14",
-    "vite-plugin-compression": "^0.5.1"
+    "vite-plugin-compression": "^0.5.1",
+    "vitest": "^5.1.2"
   }
 }

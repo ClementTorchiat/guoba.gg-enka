@@ -79,7 +79,6 @@
         "GildedDreams:4"
       ],
       "goodSets": [
-        "BlizzardStrayer:2",
         "GladiatorsFinale:2",
         "ShimenawasReminiscence:2",
         "VermillionHereafter:2",
@@ -91,9 +90,11 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "EmblemOfSeveredFate:2",
         "SilkenMoonsSerenade:2",
         "CelestialGift:2",
+        "EmpyreanSojourn:2",
         "WanderersTroupe:2",
         "GildedDreams:2",
         "FlowerOfParadiseLost:2",
@@ -187,9 +188,11 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "EmblemOfSeveredFate:2",
         "SilkenMoonsSerenade:2",
         "CelestialGift:2",
+        "EmpyreanSojourn:2",
         "BlizzardStrayer:2",
         "FinaleOfTheDeepGalleries:2"
       ],

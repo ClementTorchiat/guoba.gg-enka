@@ -1,0 +1,251 @@
+{
+  "Anastasya_SubDPS": {
+    "role": "Sub-DPS",
+    "name": "Anastasya",
+    "element": "cryo",
+    "artifact": "HeartOfTheFurnace",
+    "weapon": "BreezeborneRefrain"
+  },
+  "Danica_ToM": {
+    "role": "Sub-DPS",
+    "name": "Danica",
+    "element": "electro",
+    "artifact": "TenacityOfTheMillelith"
+  },
+  "Danica_HotF": {
+    "role": "Sub-DPS",
+    "name": "Danica",
+    "element": "electro",
+    "artifact": "HeartOfTheFurnace"
+  },
+  "Yae_Disenchantment": {
+    "role": "Sub-DPS",
+    "name": "Yae",
+    "element": "electro",
+    "cons": "1",
+    "artifact": "DisenchantmentInDeepShadow"
+  },
+  "Odette_HotF": {
+    "role": "Sub-DPS",
+    "name": "Odette",
+    "element": "cryo",
+    "artifact": "HeartOfTheFurnace"
+  },
+  "Odette_Epochal": {
+    "role": "Support",
+    "name": "Odette",
+    "element": "cryo",
+    "artifact": "EpochalAdvent"
+  },
+  "Mitya_Noblesse_TTDS": {
+    "role": "Sub-DPS",
+    "name": "Mitya",
+    "element": "electro",
+    "artifact": "NoblesseOblige",
+    "weapon": "ThrillingTalesOfDragonSlayers"
+  },
+  "Alyosha_Noblesse": {
+    "role": "Support",
+    "name": "Alyosha",
+    "element": "electro",
+    "cons": "6",
+    "artifact": "NoblesseOblige"
+  },
+  "Valeriy_Support": {
+    "role": "Support",
+    "name": "Valeriy",
+    "element": "electro",
+    "cons": "6",
+    "artifact": "HeartOfTheFurnace"
+  },
+  "Qiqi_ToM": {
+    "role": "Support",
+    "name": "Qiqi",
+    "element": "cryo",
+    "cons": "6",
+    "artifact": "TenacityOfTheMillelith"
+  },
+  "Diona_Noblesse": {
+    "role": "Support",
+    "name": "Diona",
+    "element": "cryo",
+    "cons": "6",
+    "artifact": "NoblesseOblige"
+  },
+  "Fischl_ToM": {
+    "role": "Sub-DPS",
+    "name": "Fischl",
+    "element": "electro",
+    "cons": "6",
+    "artifact": "TenacityOfTheMillelith"
+  },
+  "Fischl_GT": {
+    "role": "Sub-DPS",
+    "name": "Fischl",
+    "element": "electro",
+    "cons": "6",
+    "artifact": "GoldenTroupe"
+  },
+  "Sucrose_VV_TTDS": {
+    "role": "Support",
+    "name": "Sucrose",
+    "element": "anemo",
+    "cons": "6",
+    "artifact": "ViridescentVenerer",
+    "weapon": "ThrillingTalesOfDragonSlayers"
+  },
+  "Sucrose_VV": {
+    "role": "Support",
+    "name": "Sucrose",
+    "element": "anemo",
+    "cons": "6",
+    "artifact": "ViridescentVenerer"
+  },
+  "Beidou_Noblesse": {
+    "role": "Sub-DPS",
+    "name": "Beidou",
+    "element": "electro",
+    "cons": "6",
+    "artifact": "NoblesseOblige"
+  },
+  "Beidou_Emblem": {
+    "role": "Sub-DPS",
+    "name": "Beidou",
+    "element": "electro",
+    "cons": "6",
+    "artifact": "EmblemOfSeveredFate"
+  },
+  "Traveler_Cryo_Noblesse": {
+    "role": "Sub-DPS",
+    "name": "PlayerBoy",
+    "element": "cryo",
+    "cons": "6",
+    "artifact": "NoblesseOblige"
+  },
+  "Vodyanitsa_ToM_TTDS": {
+    "role": "Support",
+    "name": "Vodyanitsa",
+    "element": "hydro",
+    "artifact": "TenacityOfTheMillelith",
+    "weapon": "ThrillingTalesOfDragonSlayers"
+  },
+  "Furina_GT": {
+    "role": "Sub-DPS",
+    "name": "Furina",
+    "element": "hydro",
+    "artifact": "GoldenTroupe"
+  },
+  "Furina_ToM": {
+    "role": "Support",
+    "name": "Furina",
+    "element": "hydro",
+    "artifact": "TenacityOfTheMillelith"
+  },
+  "Escoffier_Noblesse": {
+    "role": "Sub-DPS",
+    "name": "Escoffier",
+    "element": "cryo",
+    "artifact": "NoblesseOblige"
+  },
+  "Escoffier_GT": {
+    "role": "Sub-DPS",
+    "name": "Escoffier",
+    "element": "cryo",
+    "artifact": "GoldenTroupe"
+  },
+  "Shenhe_Noblesse": {
+    "role": "Support",
+    "name": "Shenhe",
+    "element": "cryo",
+    "artifact": "NoblesseOblige"
+  },
+  "Mona_Noblesse_TTDS": {
+    "role": "Support",
+    "name": "Mona",
+    "element": "hydro",
+    "artifact": "NoblesseOblige",
+    "weapon": "ThrillingTalesOfDragonSlayers"
+  },
+  "Yelan_Emblem": {
+    "role": "Sub-DPS",
+    "name": "Yelan",
+    "element": "hydro",
+    "artifact": "EmblemOfSeveredFate"
+  },
+  "Xingqiu_Emblem": {
+    "role": "Sub-DPS",
+    "name": "Xingqiu",
+    "element": "hydro",
+    "cons": "6",
+    "artifact": "EmblemOfSeveredFate"
+  },
+  "Rosaria_Noblesse": {
+    "role": "Sub-DPS",
+    "name": "Rosaria",
+    "element": "cryo",
+    "cons": "6",
+    "artifact": "NoblesseOblige"
+  },
+  "Kaeya_Noblesse": {
+    "role": "Sub-DPS",
+    "name": "Kaeya",
+    "element": "cryo",
+    "cons": "6",
+    "artifact": "NoblesseOblige"
+  },
+  "Layla_ToM": {
+    "role": "Support",
+    "name": "Layla",
+    "element": "cryo",
+    "cons": "6",
+    "artifact": "TenacityOfTheMillelith"
+  },
+  "Citlali_Scroll_TTDS": {
+    "role": "Support",
+    "name": "Citlali",
+    "element": "cryo",
+    "artifact": "ScrollOfTheHeroOfCinderCity",
+    "weapon": "ThrillingTalesOfDragonSlayers"
+  },
+  "Citlali_Instructor_TTDS": {
+    "role": "Support",
+    "name": "Citlali",
+    "element": "cryo",
+    "artifact": "Instructor",
+    "weapon": "ThrillingTalesOfDragonSlayers"
+  },
+  "Xilonen_Scroll": {
+    "role": "Support",
+    "name": "Xilonen",
+    "element": "geo",
+    "artifact": "ScrollOfTheHeroOfCinderCity"
+  },
+  "Bennett_Noblesse": {
+    "role": "Support",
+    "name": "Bennett",
+    "element": "pyro",
+    "cons": "6",
+    "artifact": "NoblesseOblige"
+  },
+  "Iansan_Scroll": {
+    "role": "Support",
+    "name": "Iansan",
+    "element": "electro",
+    "cons": "6",
+    "artifact": "ScrollOfTheHeroOfCinderCity"
+  },
+  "Kazuha_VV": {
+    "role": "Support",
+    "name": "Kazuha",
+    "element": "anemo",
+    "artifact": "ViridescentVenerer"
+  },
+  "Faruzan_VV_Breezeborne": {
+    "role": "Support",
+    "name": "Faruzan",
+    "element": "anemo",
+    "cons": "6",
+    "artifact": "ViridescentVenerer",
+    "weapon": "BreezeborneRefrain"
+  }
+}

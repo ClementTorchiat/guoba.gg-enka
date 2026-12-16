@@ -17,6 +17,13 @@ export interface SeasonalDecorationConfig {
  */
 export function initSeasonalDecorations(config: SeasonalDecorationConfig): void {
     let observer: MutationObserver | null = null;
+    const mobileQuery = typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia("(max-width: 1024px)")
+        : null;
+
+    function isMobileViewport(): boolean {
+        return Boolean(mobileQuery?.matches);
+    }
 
     function disconnectObserver(): void {
         if (observer) {
@@ -36,6 +43,7 @@ export function initSeasonalDecorations(config: SeasonalDecorationConfig): void 
         const logoIcon = document.querySelector(config.logoSelector) as HTMLElement | null;
         const contentDeco = config.contentSelector ? (document.querySelector(config.contentSelector) as HTMLElement | null) : null;
         const homeTitle = document.getElementById("home-title");
+        const isMobile = isMobileViewport();
 
         if (!profile) {
             if (decorations) decorations.style.display = "none";
@@ -44,7 +52,7 @@ export function initSeasonalDecorations(config: SeasonalDecorationConfig): void 
             return;
         }
 
-        if (homeTitle && !document.getElementById(config.homeTextId)) {
+        if (homeTitle && !isMobile && !document.getElementById(config.homeTextId)) {
             const span = document.createElement("span");
             span.id = config.homeTextId;
             const translate = (window as unknown as { t?: (key: string) => string }).t;
@@ -58,11 +66,16 @@ export function initSeasonalDecorations(config: SeasonalDecorationConfig): void 
 
         const textNode = document.getElementById(config.homeTextId);
         const isProfileActive = profile.innerHTML.trim().length > 0;
+        const shouldHide = isProfileActive || isMobile;
 
-        if (decorations) decorations.style.display = isProfileActive ? "none" : "block";
-        if (contentDeco) contentDeco.style.display = isProfileActive ? "none" : (config.contentDisplay || "block");
-        if (logoIcon) logoIcon.style.display = isProfileActive ? "none" : "block";
-        if (textNode) textNode.style.display = isProfileActive ? "none" : "inline-block";
+        if (decorations) decorations.style.display = shouldHide ? "none" : "block";
+        if (contentDeco) contentDeco.style.display = shouldHide ? "none" : (config.contentDisplay || "block");
+        if (logoIcon) logoIcon.style.display = shouldHide ? "none" : "block";
+        if (textNode) textNode.style.display = shouldHide ? "none" : "inline-block";
+    }
+
+    if (mobileQuery) {
+        mobileQuery.addEventListener("change", updateVisibility);
     }
 
     // Masquer la décoration de la sidebar avant le swap CSS lorsqu'on quitte l'accueil

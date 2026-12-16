@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="st-wing" x1="2" y1="5" x2="22" y2="19" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ECFDF5"/>
+      <stop offset="50%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+  <!-- Wings of First Flight (Mondstadt glider for Amber/Kaeya/Lisa starter pack) -->
+  <path d="M12 9.4C9.2 6.8 5.4 5.2 2 5.4C2.4 9.8 4.4 13.8 7.8 16.4L9.2 13.4L11 16.6L12 14.8L13 16.6L14.8 13.4L16.2 16.4C19.6 13.8 21.6 9.8 22 5.4C18.6 5.2 14.8 6.8 12 9.4Z" fill="url(#st-wing)" stroke="#FFFFFF" stroke-width="0.85" stroke-linejoin="round"/>
+  <circle cx="12" cy="10.8" r="1.5" fill="#FFFFFF"/>
+</svg>

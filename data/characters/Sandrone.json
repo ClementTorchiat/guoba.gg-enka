@@ -112,7 +112,8 @@
       "hideUIStats": [],
       "showUIStats": [],
       "bestSets": [
-        "DisenchantmentInDeepShadow:4"
+        "DisenchantmentInDeepShadow:4",
+        "EpochalAdvent:4"
       ],
       "goodSets": [
         "GladiatorsFinale:2",
@@ -126,6 +127,7 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "WanderersTroupe:2",
         "GildedDreams:2",
         "FlowerOfParadiseLost:2",
@@ -139,20 +141,41 @@
           "name": "Yae",
           "element": "electro",
           "cons": "1",
-          "artifact": "DisenchantmentInDeepShadow"
+          "artifact": "DisenchantmentInDeepShadow",
+          "alternatives": [
+            "Fischl_ToM",
+            "Beidou_Noblesse",
+            "Danica_ToM"
+          ]
         },
         {
           "role": "Sub-DPS",
           "name": "Odette",
           "element": "cryo",
-          "artifact": "HeartOfTheFurnace"
+          "artifact": "HeartOfTheFurnace",
+          "alternatives": [
+            "Anastasya_SubDPS",
+            "Mitya_Noblesse_TTDS",
+            "Alyosha_Noblesse",
+            "Qiqi_ToM",
+            "Diona_Noblesse"
+          ]
         },
         {
           "role": "Sub-DPS",
-          "name": "Mitya",
+          "name": "Danica",
           "element": "electro",
-          "artifact": "NoblesseOblige",
-          "weapon": "ThrillingTalesOfDragonSlayers"
+          "artifact": "TenacityOfTheMillelith",
+          "alternatives": [
+            "Mitya_Noblesse_TTDS",
+            "Alyosha_Noblesse",
+            "Anastasya_SubDPS",
+            "Qiqi_ToM",
+            "Diona_Noblesse",
+            "Fischl_ToM",
+            "Sucrose_VV_TTDS",
+            "Beidou_Noblesse"
+          ]
         }
       ]
     }

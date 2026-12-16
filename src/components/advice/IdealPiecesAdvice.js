@@ -353,7 +353,7 @@ export function renderIdealPiecesAdvice(persoObj, config) {
     return `
         <div style="margin-top:24px;">
             <p style="font-size:12px; color:var(--text-grey); text-transform:uppercase; margin-bottom:12px; letter-spacing:0.05em;">${t('analysis.s3.p2.title')}</p>
-            <div style="display:flex; flex-direction:row; justify-content:space-between; gap:15px;">
+            <div class="advice-grid-5" style="display:flex; flex-direction:row; justify-content:space-between; gap:15px;">
                 ${cardHtml}
             </div>
         </div>`;

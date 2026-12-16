@@ -107,7 +107,7 @@ export function renderCompareCard(hostPersoObj, guestCombatStats, guestExtraData
     `;
 
     const chartHtml = `
-        <div class="card buffs-card" style="width: 240px; min-width: 240px; height: 280px; background: var(--bg-panel); transition: background-color 0.35s; border-radius: 8px; position: relative; overflow: hidden;">
+        <div class="compare-graph-card" style="width: 240px; min-width: 240px; height: 280px; background: var(--bg-panel); transition: background-color 0.35s; border-radius: 8px; position: relative; overflow: hidden;">
             <div class="card-container" style="padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; position: relative; z-index: 10;">
                 <div style="font-size:14px; flex-shrink: 0;">
                     <p style="margin-bottom: 2px; margin-top:0; color: var(--text-always-white); display: flex; align-items: center; justify-content: space-between;">
@@ -201,7 +201,7 @@ export function renderCompareCard(hostPersoObj, guestCombatStats, guestExtraData
             .join('');
 
         extraHtml = `
-            <div style="display: flex; align-items: center; justify-content: space-between; background: var(--shadow-subtle); padding: 8px 16px; border-radius: 8px; flex-wrap: wrap; gap: 12px; margin-top: auto;">
+            <div class="compare-extra-bar" style="display: flex; align-items: center; justify-content: space-between; background: var(--shadow-subtle); padding: 8px 16px; border-radius: 8px; flex-wrap: wrap; gap: 12px; margin-top: auto;">
                 
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span style="font-size: 10px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.05em;">${t('ui.compare.weapon')}</span>
@@ -212,7 +212,7 @@ export function renderCompareCard(hostPersoObj, guestCombatStats, guestExtraData
                     </div>
                 </div>
 
-                <div style="width: 1px; height: 20px; background: rgba(255,255,255,0.1);"></div>
+                <div class="compare-extra-divider" style="width: 1px; height: 20px; background: rgba(255,255,255,0.1);"></div>
 
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span style="font-size: 10px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.05em;">${t('ui.compare.artifacts')}</span>
@@ -223,7 +223,7 @@ export function renderCompareCard(hostPersoObj, guestCombatStats, guestExtraData
                     </div>
                 </div>
 
-                <div style="width: 1px; height: 20px; background: rgba(255,255,255,0.1);"></div>
+                <div class="compare-extra-divider" style="width: 1px; height: 20px; background: rgba(255,255,255,0.1);"></div>
 
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span style="font-size: 10px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.05em;">${t('ui.compare.constellation')}</span>
@@ -248,8 +248,8 @@ export function renderCompareCard(hostPersoObj, guestCombatStats, guestExtraData
     ` : '';
 
     return `
-        <div style="display: flex; gap: 20px; flex-wrap: wrap; width: 100%; align-items: stretch; margin-top: 20px;">
-            <div style="flex: 1; min-width: 300px; border-radius: 8px; background: var(--bg-panel); padding: 16px; display: flex; flex-direction: column; max-height: 280px; overflow-y: auto; box-sizing: border-box;">
+        <div class="compare-module-layout" style="display: flex; gap: 20px; flex-wrap: wrap; width: 100%; align-items: stretch; margin-top: 20px;">
+            <div class="compare-module-card" style="flex: 1; min-width: 300px; border-radius: 8px; background: var(--bg-panel); padding: 16px; display: flex; flex-direction: column; max-height: 280px; overflow-y: auto; box-sizing: border-box;">
                 <h4 style="font-size: 12px; color: var(--text-grey); text-transform: uppercase; margin-top: 0; margin-bottom: 12px; font-weight: normal; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
                     ${t('ui.compare.title')} 
                     <span style="text-transform: none; font-size: 11px; opacity: 0.7;">${t('ui.compare.subtitle', charName, charName, playerName)}</span>

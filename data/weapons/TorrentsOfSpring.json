@@ -1,0 +1,16 @@
+{
+  "buffs": [
+    {
+      "label": {
+        "fr": "Si une attaque déclenche ou inflige des DGT d'Astroconduction sous l'effet du passif (ATQ%)",
+        "en": "If an attack triggers or deals Stellar-Conduct DMG while the passive is active (ATK%)"
+      },
+      "stats": {
+        "atk_": [
+          0.16,
+          0.04
+        ]
+      }
+    }
+  ]
+}

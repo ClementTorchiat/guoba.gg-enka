@@ -1,5 +1,7 @@
 // src/components/profile/PlayerHeader.js
 import { t } from '../../scripts/i18n.js';
+import { escapeHtml } from '../../scripts/utils/html.js';
+import { renderEndgameBadgesRow } from './endgameBadges.js';
 
 export function renderPlayerProfileCard(playerInfo, uid, charData = {}) {
     if (!playerInfo) return '';
@@ -34,27 +36,13 @@ export function renderPlayerProfileCard(playerInfo, uid, charData = {}) {
     };
     const server = serverMap[String(uid)[0]] || 'CN';
 
-    const nickname = playerInfo.nickname || t('data.unknownPlayer');
-    const signature = playerInfo.signature || '';
+    const nickname = escapeHtml(playerInfo.nickname || t('data.unknownPlayer'));
+    const signature = escapeHtml(playerInfo.signature || '');
+    const safeUid = escapeHtml(uid);
     const ar = playerInfo.level || 0;
     const achievements = playerInfo.finishAchievementNum ?? null;
-    const abyssStars = playerInfo.towerStarIndex ?? null;
-    const theaterStars = playerInfo.theaterStarIndex ?? null;
-    const stygianIndex = playerInfo.stygianIndex ?? null;
-    const stygianSec = (playerInfo.stygianSeconds > 0) ? playerInfo.stygianSeconds : null;
 
     const ICON = '/assets/simulator/icons/';
-
-    function stygianIcon() {
-        if (stygianIndex === null) return '';
-        if (stygianIndex === 6 && stygianSec !== null && stygianSec < 180) {
-            return `<img src="${ICON}stygian_difficulty_6_minus_180.webp" class="pp-icon" alt="${t('ui.alt.stygian')}">`;
-        }
-        if (stygianIndex >= 1 && stygianIndex <= 6) {
-            return `<img src="${ICON}stygian_difficulty_${stygianIndex}.webp" class="pp-icon" alt="${t('ui.alt.stygian')}">`;
-        }
-        return '';
-    }
 
     const row1 = [
         `<span class="pp-badge pp-badge-server pp-badge-server-${server}">${server}</span>`,
@@ -64,18 +52,7 @@ export function renderPlayerProfileCard(playerInfo, uid, charData = {}) {
         ar ? `<span class="pp-badge pp-badge-ar">AR${ar}</span>` : '',
     ].filter(Boolean).join('');
 
-    const row2Items = [
-        stygianSec !== null
-            ? `<span class="pp-badge pp-badge-stygian">${stygianIcon()}${stygianSec}s</span>`
-            : '',
-        theaterStars !== null
-            ? `<span class="pp-badge pp-badge-theater"><img src="${ICON}icon_theater_star.webp" class="pp-icon" alt="${t('ui.alt.theater')}">${theaterStars}</span>`
-            : '',
-        abyssStars !== null
-            ? `<span class="pp-badge pp-badge-abyss"><img src="${ICON}icon_abyss_star.webp" class="pp-icon" alt="${t('ui.alt.abyss')}">${abyssStars}</span>`
-            : '',
-    ].filter(Boolean);
-    const row2 = row2Items.join('');
+    const row2 = renderEndgameBadgesRow(playerInfo);
 
     return `
         <div class="player-profile-card">
@@ -90,7 +67,7 @@ export function renderPlayerProfileCard(playerInfo, uid, charData = {}) {
                         <span class="player-profile-name">${nickname}</span>
                     </div>
                     ${signature ? `<span class="player-profile-sig">${signature}</span>` : ''}
-                    <span class="player-profile-sig" style="opacity: 0.5;">UID: ${uid}</span>
+                    <span class="player-profile-sig" style="opacity: 0.5;">UID: ${safeUid}</span>
                 </div>
                 <div class="player-profile-stats">
                     <div class="pp-row">${row1}</div>

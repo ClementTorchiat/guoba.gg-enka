@@ -64,11 +64,11 @@ export function getSetForcingAdvice(persoObj, config) {
     }
 
     const setPieces = (persoObj.artefacts || []).filter(a => a.setKey === active4pSet);
-    const totalScore = setPieces.reduce((sum, art) => sum + (art.rawScore !== undefined ? art.rawScore : (art.score || 0)), 0);
+    const totalScore = setPieces.reduce((sum, art) => sum + (art.score !== undefined ? art.score : (art.rawScore || 0)), 0);
     const avgScore = setPieces.length > 0 ? (totalScore / setPieces.length) : 0;
     const setHash = Object.keys((typeof window !== 'undefined' && window.HASH_TO_KEY) || {}).find(h => window.HASH_TO_KEY[h] === active4pSet);
 
-    if (avgScore < 25) {
+    if (avgScore < 50) {
         let warningMsg = t('advice.setForce.weak');
         if (charLikes2p2p) {
             warningMsg += ' ' + t('advice.setForce.weakHint2p');
@@ -148,8 +148,8 @@ export function renderSetForcingAdvice(persoObj, config) {
 
     if (adv.status === 'forcing' || adv.status === 'good4p' || adv.status === 'offMeta4p') {
         const setIconUrl = getSetIcon(adv.targetSet.hash);
-        const scorePct = Math.min((adv.targetSet.avgScore / 45) * 100, 100);
-        const thresholdPct = (25 / 45) * 100;
+        const scorePct = Math.min((adv.targetSet.avgScore / 100) * 100, 100);
+        const thresholdPct = 50;
 
         bottomHtml = `
             <div style="display:flex; align-items:center; gap: 12px; width: 100%;">
@@ -160,7 +160,7 @@ export function renderSetForcingAdvice(persoObj, config) {
                 <div style="flex: 1; width: 100%; position: relative;">
                     <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-grey); margin-bottom: 6px;">
                         <span>${t('analysis.offPiece.setAvg')}</span>
-                        <span style="color: ${color}; font-size: 12px;">${adv.targetSet.avgScore.toFixed(1)} <span style="font-size:10px; color:var(--text-grey);">/ 25.0</span></span>
+                        <span style="color: ${color}; font-size: 12px;">${adv.targetSet.avgScore.toFixed(1)} <span style="font-size:10px; color:var(--text-grey);">/ 50.0</span></span>
                     </div>
                     <div style="width: 100%; height: 16px; background: var(--bg-track); border-radius: 4px; overflow: hidden; position: relative;">
                         <div style="
@@ -185,8 +185,8 @@ export function renderSetForcingAdvice(persoObj, config) {
                     </div>
                     <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-grey); margin-top: 4px;">
                         <span>0</span>
-                        <span style="color:var(--text-always-white);">25.0</span>
-                        <span>45</span>
+                        <span style="color:var(--text-always-white);">50.0</span>
+                        <span>100</span>
                     </div>
                 </div>
             </div>

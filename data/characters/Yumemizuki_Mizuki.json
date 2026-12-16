@@ -107,7 +107,8 @@
         "AubadeOfMorningstarAndMoon:2",
         "EmblemOfSeveredFate:2",
         "SilkenMoonsSerenade:2",
-        "CelestialGift:2"
+        "CelestialGift:2",
+        "EmpyreanSojourn:2"
       ],
       "er_req": 200,
       "team": [
@@ -190,6 +191,7 @@
         "DisenchantmentInDeepShadow:2",
         "ScarletProof:2",
         "HeartOfTheFurnace:2",
+        "EpochalAdvent:2",
         "WanderersTroupe:2",
         "GildedDreams:2",
         "FlowerOfParadiseLost:2",
@@ -206,17 +208,17 @@
           "cons": "6"
         },
         {
-          "role": "Support",
-          "name": "Vodyanitsa",
-          "element": "hydro",
-          "weapon": "ThrillingTalesOfDragonSlayers",
-          "artifact": "TenacityOfTheMillelith"
+          "role": "Sub-DPS",
+          "name": "Anastasya",
+          "element": "cryo",
+          "artifact": "HeartOfTheFurnace",
+          "weapon": "BreezeborneRefrain"
         },
         {
           "role": "Support",
           "name": "Odette",
           "element": "cryo",
-          "artifact": "HeartOfTheFurnace"
+          "artifact": "EpochalAdvent"
         }
       ]
     }

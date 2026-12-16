@@ -1,4 +1,5 @@
 // src/components/showcase/CharacterPortrait.js
+import { getPortraitCustomization } from '../../stores/appStore.js';
 
 export function renderCharacterPortrait(persoObj, config) {
     if (!persoObj) return '';
@@ -10,39 +11,9 @@ export function renderCharacterPortrait(persoObj, config) {
     const charKey = (persoObj?.nom || 'default').toLowerCase().trim().replace(/\s+/g, '_');
     const defaultOffset = skinOverride?.portraitOffset ?? (config?.portraitOffset ?? -35);
 
-    let currentOffsetX = defaultOffset;
-    let currentOffsetY = 0;
-    let currentScale = 100;
-
-    if (typeof window !== 'undefined') {
-        const savedOffsetX = window.customizationState?.customOffsets?.[charKey] ??
-            (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_custom_offset_' + charKey) : null);
-        if (savedOffsetX !== null && savedOffsetX !== undefined) {
-            currentOffsetX = Number(savedOffsetX);
-        }
-
-        const savedOffsetY = window.customizationState?.customOffsetsY?.[charKey] ??
-            (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_custom_offset_y_' + charKey) : null);
-        if (savedOffsetY !== null && savedOffsetY !== undefined) {
-            currentOffsetY = Number(savedOffsetY);
-        }
-
-        const savedScale = window.customizationState?.customScales?.[charKey] ??
-            (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_custom_scale_' + charKey) : null);
-        if (savedScale !== null && savedScale !== undefined) {
-            currentScale = Number(savedScale);
-        }
-    }
-
-    let activeSplash = persoObj.splashArt;
-    if (typeof window !== 'undefined') {
-        const customSplash = window.customizationState?.customSplashes?.[charKey] ||
-            (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_custom_splash_' + charKey) : null);
-        if (customSplash) {
-            activeSplash = customSplash;
-        }
-    }
-
+    const { offsetX: currentOffsetX, offsetY: currentOffsetY, scale: currentScale, customSplash } =
+        getPortraitCustomization(charKey, defaultOffset);
+    const activeSplash = customSplash || persoObj.splashArt;
     const scaleFactor = currentScale / 100;
 
     return `
@@ -56,14 +27,8 @@ export function renderBackgroundSplash(persoObj) {
     if (!persoObj || !persoObj.splashArt) return '';
 
     const charKey = (persoObj?.nom || 'default').toLowerCase().trim().replace(/\s+/g, '_');
-    let activeSplash = persoObj.splashArt;
-    if (typeof window !== 'undefined') {
-        const customSplash = window.customizationState?.customSplashes?.[charKey] ||
-            (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_custom_splash_' + charKey) : null);
-        if (customSplash) {
-            activeSplash = customSplash;
-        }
-    }
+    const { customSplash } = getPortraitCustomization(charKey);
+    const activeSplash = customSplash || persoObj.splashArt;
 
     return `
         <div class="background-splash-art" style="background-image: url('${activeSplash}'); background-position: center center; background-repeat: no-repeat; background-size: 300%; position: absolute; inset: 0px; z-index: 0; max-width: 1153px; clip-path: inset(0); transition: filter 0.35s ease, opacity 0.35s ease, visibility 0.35s ease;"></div>

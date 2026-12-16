@@ -1,7 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
 import { idbGet } from './db.js';
 import { CACHE_KEY } from './version.js';
-import { getStoredSnapshots, clearStoredSnapshots, countArchivedCharacters } from './snapshotManager.js';
+import {
+    getStoredSnapshots,
+    clearStoredSnapshots,
+    removeStoredSnapshots,
+    getArchivedCharacters,
+    countArchivedCharacters
+} from './snapshotManager.js';
+import { escapeHtml } from './utils/html.js';
 import { t as i18nT } from './i18n.js';
 
 // Initialisation de Supabase côté client (grâce aux variables d'environnement publiques)
@@ -159,6 +166,8 @@ function updateLinkedBg(url) {
     }
 }
 
+let inFlightSettingsFetchUid = null;
+
 // Fonction pour gérer l'affichage de la vue liée/non liée
 async function updateSettingsUiState(uid) {
     const unlinkedView = document.getElementById('settings-unlinked-view');
@@ -222,13 +231,17 @@ async function updateSettingsUiState(uid) {
             updateLinkedBg(null);
         }
 
-        // Si le cache a moins de 5 minutes, inutile de solliciter le proxy à chaque changement de page
+        // Si le cache a moins de 5 minutes ou qu'un rafraîchissement est déjà en cours pour cet UID, inutile de solliciter le proxy
         if (cached && cached.ts && (Date.now() - cached.ts < 5 * 60 * 1000) && cached.banner && cached.pic) {
             return;
         }
+        if (inFlightSettingsFetchUid === String(uid)) {
+            return;
+        }
+        inFlightSettingsFetchUid = String(uid);
 
         try {
-            const proxyUrl = `https://guobagg.clement-torchiat.workers.dev/?uid=${uid}`;
+            const proxyUrl = `https://guobagg.clement-torchiat.workers.dev/?uid=${uid}&info=true`;
             const res = await fetch(proxyUrl);
             if (res.ok) {
                 const data = await res.json();
@@ -313,14 +326,39 @@ async function updateSettingsUiState(uid) {
                     try {
                         let recents = JSON.parse(localStorage.getItem('guoba_recent_profiles') || '[]');
                         const existingIdx = recents.findIndex(r => String(r.uid) === String(uid));
+                        const prevEntry = existingIdx !== -1 ? recents[existingIdx] : null;
                         const profileEntry = {
                             uid: uid,
                             nickname: p.nickname || t('account.settings.player'),
                             ar: p.level || 0,
+                            achievements: p.finishAchievementNum ?? null,
+                            abyssFloor: p.towerFloorIndex ?? null,
+                            abyssLevel: p.towerLevelIndex ?? null,
+                            abyssStars: p.towerStarIndex ?? null,
+                            theaterAct: p.theaterActIndex ?? null,
+                            theaterMode: p.theaterModeIndex ?? null,
+                            theaterStars: p.theaterStarIndex ?? null,
+                            stygianIndex: p.stygianIndex ?? null,
+                            stygianSec: (p.stygianSeconds > 0) ? p.stygianSeconds : null,
+                            stygianId: p.stygianId ?? null,
                             pic: profilePicUrl,
                             banner: bannerUrl,
                             signature: p.signature || ''
                         };
+                        const hasVisibleChange = !prevEntry ||
+                            prevEntry.nickname !== profileEntry.nickname ||
+                            prevEntry.ar !== profileEntry.ar ||
+                            prevEntry.achievements !== profileEntry.achievements ||
+                            prevEntry.abyssFloor !== profileEntry.abyssFloor ||
+                            prevEntry.abyssLevel !== profileEntry.abyssLevel ||
+                            prevEntry.abyssStars !== profileEntry.abyssStars ||
+                            prevEntry.theaterAct !== profileEntry.theaterAct ||
+                            prevEntry.theaterStars !== profileEntry.theaterStars ||
+                            prevEntry.stygianIndex !== profileEntry.stygianIndex ||
+                            prevEntry.stygianSec !== profileEntry.stygianSec ||
+                            prevEntry.pic !== profileEntry.pic ||
+                            (prevEntry.banner || null) !== (profileEntry.banner || null) ||
+                            (prevEntry.signature || '') !== (profileEntry.signature || '');
                         if (existingIdx !== -1) {
                             recents[existingIdx] = { ...recents[existingIdx], ...profileEntry };
                         } else {
@@ -328,12 +366,13 @@ async function updateSettingsUiState(uid) {
                         }
                         localStorage.setItem('guoba_recent_profiles', JSON.stringify(recents));
 
-                        // Forcer le rafraîchissement UNIQUEMENT si l'utilisateur est actuellement sur la page d'accueil
+                        // Forcer le rafraîchissement UNIQUEMENT si l'utilisateur est sur l'accueil ET que les infos affichées ont changé (ou que la carte liée n'est pas encore rendue)
                         const isHome = (window.location.pathname === '/' || window.location.pathname === '') &&
                             !new URLSearchParams(window.location.search).get('uid') &&
                             (!window.globalPersoData || window.globalPersoData.length === 0) &&
                             document.getElementById('home-title');
-                        if (isHome && typeof window.renderHome === 'function') {
+                        const hasLinkedCardRendered = Boolean(document.querySelector('.discord-card-wrapper'));
+                        if (isHome && (hasVisibleChange || !hasLinkedCardRendered) && typeof window.renderHome === 'function') {
                             window.renderHome();
                         }
                     } catch (e) {
@@ -343,6 +382,10 @@ async function updateSettingsUiState(uid) {
             }
         } catch (e) {
             console.error(t('account.auth.fetchSettingsError'), e);
+        } finally {
+            if (inFlightSettingsFetchUid === String(uid)) {
+                inFlightSettingsFetchUid = null;
+            }
         }
     } else {
         // Vue NON LIÉ
@@ -580,11 +623,15 @@ export async function toggleLeaderboardOptOut(isOptOut) {
             console.log("Préférence d'opt-out mise à jour :", isOptOut);
 
             if (isOptOut) {
-                // Il faut récupérer le genshin_uid pour appeler le clean
+                // Il faut récupérer le genshin_uid pour appeler le clean (avec le JWT utilisateur)
                 const { data } = await supabase.from('profiles').select('genshin_uid').eq('id', session.user.id).single();
                 if (data && data.genshin_uid) {
-                    await fetch(`/api/player/${data.genshin_uid}/optout-clean`, { method: 'POST' })
-                        .catch(err => console.error("Erreur appel optout-clean:", err));
+                    await fetch(`/api/player/${data.genshin_uid}/optout-clean`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${session.access_token}`
+                        }
+                    }).catch(err => console.error("Erreur appel optout-clean:", err));
                 }
             }
         }
@@ -595,24 +642,326 @@ export async function toggleLeaderboardOptOut(isOptOut) {
 }
 
 // --- Logique d'affichage du compteur de la réserve ---
+function syncSettingsArchiveButtons(count) {
+    const hasArchived = Number(count) > 0;
+    const manageBtn = document.getElementById('settings-manage-archive-btn');
+    const clearBtn = document.getElementById('settings-clear-archive-btn');
+    if (manageBtn) manageBtn.disabled = !hasArchived;
+    if (clearBtn) clearBtn.disabled = !hasArchived;
+}
+
 export async function updateArchivedCountLabel() {
     const countLabel = document.getElementById('settings-archived-count-label');
-    if (!countLabel) return;
     const uid = localStorage.getItem('guoba_discord_uid');
     if (!uid) {
-        countLabel.textContent = t('account.settings.archivedCount', 0);
+        if (countLabel) countLabel.textContent = t('account.settings.archivedCount', 0);
+        syncSettingsArchiveButtons(0);
         return;
     }
     try {
         const count = await countArchivedCharacters(uid);
-        countLabel.textContent = t('account.settings.archivedCount', count);
+        if (countLabel) countLabel.textContent = t('account.settings.archivedCount', count);
+        syncSettingsArchiveButtons(count);
     } catch (_) {
-        countLabel.textContent = t('account.settings.archivedCount', 0);
+        if (countLabel) countLabel.textContent = t('account.settings.archivedCount', 0);
+        syncSettingsArchiveButtons(0);
     }
 }
 
+// --- Gestionnaire sélectif de la réserve locale ---
+const archiveManagerState = {
+    entries: [],
+    selectedKeys: new Set(),
+    query: '',
+    initialized: false
+};
+
+function normalizeArchiveSearch(value) {
+    return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+}
+
+function formatArchiveDate(timestamp) {
+    if (!timestamp) return '';
+    try {
+        const lang = (typeof window !== 'undefined' && (window.GUOBA_LANG || localStorage.getItem('guoba_lang'))) || 'fr';
+        const locale = lang === 'en' ? 'en-US' : 'fr-FR';
+        return new Intl.DateTimeFormat(locale, {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        }).format(new Date(timestamp));
+    } catch (_) {
+        return '';
+    }
+}
+
+function getFilteredArchiveEntries() {
+    const normQuery = normalizeArchiveSearch(archiveManagerState.query);
+    if (!normQuery) return archiveManagerState.entries;
+    return archiveManagerState.entries.filter(({ perso }) => {
+        const name = normalizeArchiveSearch(perso?.nom || perso?.name || '');
+        return name.includes(normQuery);
+    });
+}
+
+function updateArchiveManagerControls(filteredEntries = getFilteredArchiveEntries()) {
+    const badgeEl = document.getElementById('archive-manager-count-badge');
+    if (badgeEl) {
+        badgeEl.textContent = String(archiveManagerState.entries.length);
+    }
+
+    const selectedCount = archiveManagerState.selectedKeys.size;
+    const removeSelectedBtn = document.getElementById('archive-manager-remove-selected-btn');
+    if (removeSelectedBtn) {
+        removeSelectedBtn.textContent = t('account.settings.archiveRemoveSelected', selectedCount);
+        removeSelectedBtn.disabled = selectedCount === 0;
+    }
+
+    const clearAllBtn = document.getElementById('archive-manager-clear-all-btn');
+    if (clearAllBtn) {
+        clearAllBtn.disabled = archiveManagerState.entries.length === 0;
+    }
+
+    const toggleAllBtn = document.getElementById('archive-manager-toggle-all-btn');
+    if (toggleAllBtn) {
+        const hasFiltered = filteredEntries.length > 0;
+        const allFilteredSelected = hasFiltered && filteredEntries.every(e => archiveManagerState.selectedKeys.has(e.key));
+        toggleAllBtn.disabled = !hasFiltered;
+        toggleAllBtn.textContent = allFilteredSelected
+            ? t('account.settings.archiveDeselectAll')
+            : t('account.settings.archiveSelectAll');
+    }
+}
+
+function renderArchiveManagerList() {
+    const listEl = document.getElementById('archive-manager-list');
+    if (!listEl) return;
+
+    const filtered = getFilteredArchiveEntries();
+    updateArchiveManagerControls(filtered);
+
+    if (archiveManagerState.entries.length === 0) {
+        listEl.innerHTML = `<div class="archive-manager-empty">${escapeHtml(t('account.settings.archiveEmpty'))}</div>`;
+        return;
+    }
+
+    if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="archive-manager-empty">${escapeHtml(t('account.settings.archiveNoResults'))}</div>`;
+        return;
+    }
+
+    listEl.innerHTML = filtered.map(({ key, perso }, idx) => {
+        const isSelected = archiveManagerState.selectedKeys.has(key);
+        const charName = perso?.nom || perso?.name || t('data.unknown');
+        const safeKey = escapeHtml(key);
+        const safeName = escapeHtml(charName);
+        const safeImg = escapeHtml(perso?.image || '/assets/simulator/icons/icon_unknown.webp');
+        const safeRemoveAria = escapeHtml(t('account.settings.archiveRemoveOneAria', charName));
+        const score = perso?.evaluation?.score;
+        const gradeLetter = perso?.evaluation?.grade?.letter || '';
+        const gradeColor = perso?.evaluation?.grade?.color || 'var(--text-muted)';
+        const dateStr = formatArchiveDate(perso?.snapshotDate);
+
+        const scoreHtml = (score !== undefined && score !== null)
+            ? `<span class="archive-char-score" style="color: ${escapeHtml(gradeColor)};">${escapeHtml(score)}${gradeLetter ? ` (${escapeHtml(gradeLetter)})` : ''}</span>`
+            : '';
+        const dateHtml = dateStr
+            ? `<span class="archive-char-date">${escapeHtml(t('account.settings.archiveSavedOn', dateStr))}</span>`
+            : '';
+
+        return `
+            <div class="archive-char-item${isSelected ? ' is-selected' : ''}" data-char-key="${safeKey}">
+                <label class="archive-char-label" for="archive-char-cb-${idx}">
+                    <input type="checkbox" id="archive-char-cb-${idx}" class="archive-char-checkbox" data-char-key="${safeKey}"${isSelected ? ' checked' : ''} />
+                    <img alt="" src="${safeImg}" class="archive-char-avatar" loading="lazy" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'" />
+                    <span class="archive-char-meta">
+                        <span class="archive-char-name">${safeName}</span>
+                        <span class="archive-char-sub">
+                            ${scoreHtml}${scoreHtml && dateHtml ? '<span aria-hidden="true">·</span>' : ''}${dateHtml}
+                        </span>
+                    </span>
+                </label>
+                <button type="button" class="archive-char-delete-btn" data-remove-key="${safeKey}" data-remove-name="${safeName}" aria-label="${safeRemoveAria}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                </button>
+            </div>
+        `;
+    }).join('');
+}
+
+function initArchiveManagerDialog() {
+    if (archiveManagerState.initialized) return;
+    const dialog = document.getElementById('archive-manager-dialog');
+    const searchInput = document.getElementById('archive-manager-search');
+    const listEl = document.getElementById('archive-manager-list');
+    if (!dialog || !listEl) return;
+
+    archiveManagerState.initialized = true;
+
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            archiveManagerState.query = e.target.value || '';
+            renderArchiveManagerList();
+        });
+    }
+
+    listEl.addEventListener('change', (e) => {
+        const cb = e.target.closest('.archive-char-checkbox');
+        if (!cb) return;
+        const key = cb.dataset.charKey;
+        if (!key) return;
+        if (cb.checked) {
+            archiveManagerState.selectedKeys.add(key);
+        } else {
+            archiveManagerState.selectedKeys.delete(key);
+        }
+        const item = cb.closest('.archive-char-item');
+        if (item) {
+            item.classList.toggle('is-selected', cb.checked);
+        }
+        updateArchiveManagerControls();
+    });
+
+    listEl.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.archive-char-delete-btn');
+        if (!delBtn) return;
+        const key = delBtn.dataset.removeKey;
+        const name = delBtn.dataset.removeName || '';
+        if (key) {
+            removeSingleArchivedSnapshot(key, name);
+        }
+    });
+
+    dialog.addEventListener('close', () => {
+        archiveManagerState.selectedKeys.clear();
+        archiveManagerState.query = '';
+        if (searchInput) searchInput.value = '';
+        const statusEl = document.getElementById('archive-manager-status');
+        if (statusEl) statusEl.textContent = '';
+    });
+
+    // Fallback léger pour closedby="any" sur les navigateurs sans support natif (ex: Safari)
+    if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutside = (e) => {
+            const rect = dialog.getBoundingClientRect();
+            return e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+        };
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (e) => {
+            pressedOutside = isOutside(e);
+        });
+        dialog.addEventListener('pointerup', (e) => {
+            if (pressedOutside && isOutside(e)) {
+                dialog.close();
+            }
+            pressedOutside = false;
+        });
+    }
+}
+
+export async function openArchiveManagerModal() {
+    const uid = localStorage.getItem('guoba_discord_uid');
+    if (!uid) return;
+
+    initArchiveManagerDialog();
+
+    const dialog = document.getElementById('archive-manager-dialog');
+    if (!dialog) return;
+
+    archiveManagerState.entries = await getArchivedCharacters(uid);
+    archiveManagerState.selectedKeys.clear();
+    archiveManagerState.query = '';
+
+    const searchInput = document.getElementById('archive-manager-search');
+    if (searchInput) searchInput.value = '';
+
+    const statusEl = document.getElementById('archive-manager-status');
+    if (statusEl) statusEl.textContent = '';
+
+    renderArchiveManagerList();
+
+    if (!dialog.open) {
+        dialog.showModal();
+    }
+}
+
+export function closeArchiveManagerModal() {
+    const dialog = document.getElementById('archive-manager-dialog');
+    if (dialog && dialog.open) {
+        dialog.close();
+    }
+}
+
+export function toggleSelectAllArchivedSnapshots() {
+    const filtered = getFilteredArchiveEntries();
+    if (filtered.length === 0) return;
+
+    const allSelected = filtered.every(e => archiveManagerState.selectedKeys.has(e.key));
+    filtered.forEach(({ key }) => {
+        if (allSelected) {
+            archiveManagerState.selectedKeys.delete(key);
+        } else {
+            archiveManagerState.selectedKeys.add(key);
+        }
+    });
+    renderArchiveManagerList();
+}
+
+async function applyArchiveKeysRemoval(uid, keysToRemove) {
+    const result = await removeStoredSnapshots(uid, keysToRemove);
+    if (result.removedCount <= 0) return result;
+
+    if (typeof window.syncRemovedArchivedCharacters === 'function') {
+        window.syncRemovedArchivedCharacters(uid, result.removedKeys);
+    }
+
+    const removedSet = new Set([...keysToRemove, ...result.removedKeys]);
+    archiveManagerState.entries = archiveManagerState.entries.filter(e => !removedSet.has(e.key));
+    removedSet.forEach(k => archiveManagerState.selectedKeys.delete(k));
+
+    await updateArchivedCountLabel();
+    renderArchiveManagerList();
+
+    const statusEl = document.getElementById('archive-manager-status');
+    if (statusEl) {
+        statusEl.textContent = t('account.settings.archiveRemovedStatus', result.removedCount);
+    }
+
+    return result;
+}
+
+export async function removeSingleArchivedSnapshot(key, name = '') {
+    const uid = localStorage.getItem('guoba_discord_uid');
+    if (!uid || !key) return;
+
+    const label = name || archiveManagerState.entries.find(e => e.key === key)?.perso?.nom || key;
+    if (!confirm(t('account.settings.archiveRemoveOneConfirm', label))) return;
+
+    await applyArchiveKeysRemoval(uid, [key]);
+}
+
+export async function removeSelectedArchivedSnapshots() {
+    const uid = localStorage.getItem('guoba_discord_uid');
+    const selectedKeys = [...archiveManagerState.selectedKeys];
+    if (!uid || selectedKeys.length === 0) return;
+
+    if (!confirm(t('account.settings.archiveRemoveSelectedConfirm', selectedKeys.length))) return;
+
+    await applyArchiveKeysRemoval(uid, selectedKeys);
+}
+
 // --- Logique d'effacement de la réserve locale ---
-export async function clearArchivedSnapshots() {
+export async function clearArchivedSnapshots(options = {}) {
     const uid = localStorage.getItem('guoba_discord_uid');
     if (!uid) return;
 
@@ -620,23 +969,35 @@ export async function clearArchivedSnapshots() {
 
     await clearStoredSnapshots(uid);
 
-    const countLabel = document.getElementById('settings-archived-count-label');
-    if (countLabel) {
-        countLabel.textContent = t('account.settings.archivedCount', 0);
+    if (typeof window.syncRemovedArchivedCharacters === 'function') {
+        window.syncRemovedArchivedCharacters(uid, null);
+    } else {
+        const currentUid = document.getElementById('uidInput')?.value.trim();
+        if (currentUid && String(currentUid) === String(uid) && Array.isArray(window.globalPersoData)) {
+            window.globalPersoData = window.globalPersoData.filter(p => !p.isArchived);
+            if (typeof window.renderSidebar === 'function') {
+                window.renderSidebar(0);
+            }
+            if (typeof window.renderShowcase === 'function' && window.globalPersoData.length > 0) {
+                window.renderShowcase(0);
+            }
+        }
     }
 
-    const currentUid = document.getElementById('uidInput')?.value.trim();
-    if (currentUid && String(currentUid) === String(uid) && Array.isArray(window.globalPersoData)) {
-        window.globalPersoData = window.globalPersoData.filter(p => !p.isArchived);
-        if (typeof window.renderSidebar === 'function') {
-            window.renderSidebar(0);
-        }
-        if (typeof window.renderShowcase === 'function' && window.globalPersoData.length > 0) {
-            window.renderShowcase(0);
-        }
-    }
+    archiveManagerState.entries = [];
+    archiveManagerState.selectedKeys.clear();
+    await updateArchivedCountLabel();
 
-    alert(t('account.settings.clearSnapshotsSuccess'));
+    const dialog = document.getElementById('archive-manager-dialog');
+    if (options?.fromManager || (dialog && dialog.open)) {
+        renderArchiveManagerList();
+        const statusEl = document.getElementById('archive-manager-status');
+        if (statusEl) {
+            statusEl.textContent = t('account.settings.clearSnapshotsSuccess');
+        }
+    } else {
+        alert(t('account.settings.clearSnapshotsSuccess'));
+    }
 }
 
 // Exposer les fonctions globales pour qu'elles puissent être appelées via des 'onclick' en HTML
@@ -649,6 +1010,11 @@ window.toggleLeaderboardOptOut = toggleLeaderboardOptOut;
 window.updateDiscordAvatar = updateDiscordAvatar;
 window.clearArchivedSnapshots = clearArchivedSnapshots;
 window.updateArchivedCountLabel = updateArchivedCountLabel;
+window.openArchiveManagerModal = openArchiveManagerModal;
+window.closeArchiveManagerModal = closeArchiveManagerModal;
+window.toggleSelectAllArchivedSnapshots = toggleSelectAllArchivedSnapshots;
+window.removeSelectedArchivedSnapshots = removeSelectedArchivedSnapshots;
+window.removeSingleArchivedSnapshot = removeSingleArchivedSnapshot;
 
 // Au chargement de l'app, on vérifie la session
 document.addEventListener('DOMContentLoaded', () => {

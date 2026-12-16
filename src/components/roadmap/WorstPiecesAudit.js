@@ -1,6 +1,8 @@
 // src/components/roadmap/WorstPiecesAudit.js
 import { t } from '../../scripts/i18n.js';
+import { getArtifactTooltipAttrs, extractRelicSetId } from '../../scripts/enkaTooltips.js';
 import { getResinCostEstimate } from '../advice/PrioritiesAdvice.js';
+import { getSubstatWeight, getMaxRollValue } from '../../scripts/artifactProbability.js';
 import { ICON_MAP } from '../../scripts/icons.js';
 import { getLocalizedSetName } from './DomainPlanner.js';
 
@@ -25,7 +27,31 @@ export function getAccountWorstPieces(characters, focusCharNom = null, mode = 's
             const curScoreRaw = art.rawScore !== undefined ? art.rawScore : (art.score || 0);
             const score = art.score || 0; // Displayed string/percentage
             const mainKey = art.mainStat?.key || 'unknown';
-            const estimate = getResinCostEstimate(art.type, mainKey, curScoreRaw);
+            const idealStats = ['EQUIP_SHOES', 'EQUIP_RING', 'EQUIP_DRESS'].includes(art.type)
+                ? (config.idealMainStats?.[art.type] || config.mainStats?.[art.type] || [])
+                : [];
+            const isWrongMainStat = idealStats.length > 0 && !idealStats.includes(mainKey);
+            let curPieceRolls = 0;
+            if (config.weights && (art.stars || 5) >= 5 && !isWrongMainStat) {
+                (art.subStats || []).forEach(sub => {
+                    const w = getSubstatWeight(sub.key, config.weights);
+                    const maxRoll = getMaxRollValue(sub.key, 5);
+                    if (w > 0 && maxRoll > 0) curPieceRolls += (sub.value / maxRoll) * w;
+                });
+            }
+            const estimate = getResinCostEstimate(
+                art.type,
+                isWrongMainStat ? (idealStats[0] || mainKey) : mainKey,
+                curScoreRaw,
+                config.weights ? {
+                    weights: config.weights,
+                    curPieceRolls,
+                    targetMainStats: idealStats.length > 0 ? idealStats : undefined,
+                    isOffPiece,
+                    isWrongMainStat,
+                    isLowRarity: (art.stars || 5) < 5
+                } : { isOffPiece }
+            );
 
             // Diagnostic tip
             let tip = t('roadmap.worst.tip.substats');
@@ -70,6 +96,9 @@ export function getAccountWorstPieces(characters, focusCharNom = null, mode = 's
                 persoImage: perso.image ? perso.image.replace(/_Side_/g, '_').replace(/Side_/g, '') : '',
                 type: art.type,
                 typeName: t('artifact.' + art.type),
+                setId: art.setId || extractRelicSetId(art.icon),
+                equippedSetCount: perso.setsCounter?.[art.setKey] || 0,
+                stars: art.stars || 5,
                 setName: art.setName || getLocalizedSetName(art.setKey, characters) || '',
                 icon: art.icon,
                 mainStatKey: mainKey,
@@ -153,15 +182,19 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
                 </div>
             ` : `
                 <div style="display:flex; flex-direction:column; gap:10px;">
-                    ${worstPieces.map((p, index) => `
+                    ${worstPieces.map((p, index) => {
+        const artAttrs = getArtifactTooltipAttrs(p.setId, p.type, p.equippedSetCount, p.stars);
+        const cardTitleText = t('roadmap.rankings.cardTooltip', p.persoNom).replace(/"/g, '&quot;');
+        return `
                         <div data-action="open-character-showcase"
                              data-char-nom="${p.persoNom.replace(/"/g, '&quot;')}"
                              role="button"
                              tabindex="0"
-                             title="${t('roadmap.rankings.cardTooltip', p.persoNom).replace(/"/g, '&quot;')}"
-                             style="background:${p.isFocus ? 'rgba(59,130,246,0.08)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid rgba(59,130,246,0.25)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:72px; box-sizing:border-box; cursor:pointer;">
+                             ${artAttrs ? `aria-label="${cardTitleText}"` : `title="${cardTitleText}"`}
+                             class="roadmap-piece-row${p.isFocus ? ' roadmap-focus-active' : ''}"
+                             style="background:${p.isFocus ? 'var(--focus-bg)' : 'var(--bg-panel)'}; border:${p.isFocus ? '1px solid var(--focus-border-subtle)' : '1px solid rgba(255,255,255,0)'}; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:72px; box-sizing:border-box; cursor:pointer;">
                             <!-- Gauche : Icône, Type, Set, Perso & Stat -->
-                            <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                            <div class="roadmap-piece-left${artAttrs ? ' enka-tooltip-trigger' : ''}" ${artAttrs} style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
                                 ${p.icon ? `<img src="${p.icon}" alt="${p.typeName}" style="width:34px; height:34px; border-radius:4px; object-fit:contain; flex-shrink:0; background:var(--shadow-subtle);">` : ''}
                                 <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
                                     <div style="display:flex; align-items:center; gap:6px; min-width:0;">
@@ -171,9 +204,9 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
                                     <div style="display:flex; align-items:center; gap:4px; margin-top:2px; min-width:0;">
                                         <span style="font-size:11px; color:var(--text-grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.setName}</span>
                                     </div>
-                                    <div style="display:flex; align-items:center; gap:6px; margin-top:3px; min-width:0; font-size:11px;">
+                                    <div class="roadmap-piece-meta" style="display:flex; align-items:center; gap:6px; margin-top:3px; min-width:0; font-size:11px;">
                                         <img src="${p.persoImage}" style="width:16px; height:16px; border-radius:2px; background:var(--shadow-subtle); flex-shrink:0;">
-                                        <span style="font-weight:normal; color:${p.isFocus ? '#60a5fa' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:115px; flex-shrink:0;" title="${p.persoNom}">${p.persoNom}</span>
+                                        <span style="font-weight:normal; color:${p.isFocus ? 'var(--focus-text)' : 'var(--text-primary)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:115px; flex-shrink:0;" title="${p.persoNom}">${p.persoNom}</span>
                                         <span style="color:var(--text-grey); flex-shrink:0;">•</span>
                                         <div style="display:flex; align-items:center; gap:3px; min-width:0; flex-shrink:1;">
                                             <img src="${ICON_BASE_PATH}${ICON_MAP[p.mainStatKey] || ICON_MAP['unknown']}" style="width:12px; height:12px; flex-shrink:0;" alt="">
@@ -184,7 +217,7 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
                             </div>
 
                             <!-- Droite : Score/CV, Résine & Badge Conseil -->
-                            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:3px; flex-shrink:0;">
+                            <div class="roadmap-piece-right" style="display:flex; flex-direction:column; align-items:flex-end; gap:3px; flex-shrink:0;">
                                 ${mode === 'cv' ? `
                                     <div style="display:flex; align-items:baseline; gap:8px;">
                                         <div style="font-size:10px; color:var(--text-grey); display:flex; gap:6px; white-space:nowrap;">
@@ -204,12 +237,13 @@ export function renderWorstPiecesAudit(characters, focusCharNom = null, mode = (
                                         </div>
                                     </div>
                                 `}
-                                <div style="font-size:9px; color:${p.tipColor}; background:${p.tipBg}; border:none; padding:1px 6px; border-radius:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px; text-align:right;" title="${p.tip}">
+                                <div class="roadmap-piece-tip" style="font-size:9px; color:${p.tipColor}; background:${p.tipBg}; border:none; padding:1px 6px; border-radius:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px; text-align:right;" title="${p.tip}">
                                     ${p.tip}
                                 </div>
                             </div>
                         </div>
-                    `).join('')}
+                    `;
+    }).join('')}
                 </div>
             `}
         </div>

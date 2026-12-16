@@ -6,30 +6,59 @@ import {
     getGradeFromPoints,
     getGlobalGrade,
     getGradeColor,
-    SCORING_NORMS
+    SCORING_NORMS,
+    getRollDetails,
+    getRollCount,
+    generateScoreBar,
+    calculateMaxTheoreticalScore,
+    calculateRollDistribution,
+    calculateDeadRolls,
+    calculateRNGQuality,
+    simulateDeadStatReplacements
 } from './scoring.js';
+import { calculateRerollMetrics } from '../components/advice/RerollAdvice.js';
 import { BASE_ROLLS, MAX_ROLLS, BASE_ROLLS_4, MAX_ROLLS_4 } from './data.js';
+import './mobileAccordion.js';
 import { renderShowcaseComponent } from '../components/showcase/ShowcaseContainer.js';
 import { renderToolbarControls } from '../components/showcase/ToolbarControls.js';
 import { renderCombatStatsList, updateCombatStatsDOM, getStatBuffBreakdown } from '../components/showcase/CombatStatsList.js';
-import { renderBuffsPanel, updateBuffsPanelDOM } from '../components/showcase/BuffsPanel.js';
+import { renderBuffsPanel, renderActiveBuffsSection, updateBuffsPanelDOM } from '../components/showcase/BuffsPanel.js';
+import { updateSpiderChartDOM } from '../components/showcase/SpiderChart.js';
+import {
+    getEffectiveTeam,
+    setCustomTeammate,
+    resetCustomTeam,
+    adaptTeamToOwnedBox,
+    setActiveTeamUid
+} from './teamCustomization.js';
+import {
+    openTeamCustomizerModal,
+    refreshTeamCustomizerModal,
+    setTeamCustomizerSlot,
+    closeTeamCustomizerModal
+} from '../components/showcase/TeamCustomizerModal.js';
 import { initCompareModule } from '../components/showcase/CompareSpiderChart.js';
 import { renderAdviceSection } from '../components/advice/AdviceSection.js';
 import { renderCombatStatsAdviceCards } from '../components/advice/CombatStatsSection.js';
 import { renderPlayerProfileCard } from '../components/profile/PlayerHeader.js';
+import { renderEndgameBadgesRow } from '../components/profile/endgameBadges.js';
 import { renderGlobalEvaluation as renderGlobalEvaluationComponent } from '../components/profile/GlobalEvaluation.js';
 import { renderHomeDashboardHtml, initHomeDashboardInteractions } from '../components/home/HomeDashboard.js';
 import { detectActiveServer } from './genshinTime.js';
 import { renderSidebarList } from '../components/profile/Sidebar.js';
 import { renderRoadmapContainer } from '../components/roadmap/RoadmapContainer.js';
-import { setUserData, setCharacterList, selectCharacter } from '../stores/appStore.js';
+import { $userData, $selectedCharIndex, setUserData, setCharacterList, selectCharacter, getRoadmapFocusChar } from '../stores/appStore.js';
 import { preloadConfigsForShowcase, loadCharacterConfig } from './configLoader.js';
 import { idbGet, idbSet } from './db.js';
 import { loadRollTable } from './rollTableLoader.js';
-import { mergeShowcaseWithSnapshots, updateSnapshotCharacter, getStoredSnapshots } from './snapshotManager.js';
+import { mergeShowcaseWithSnapshots, updateSnapshotCharacter, getStoredSnapshots, getCharacterKey } from './snapshotManager.js';
 
 import { t } from './i18n.js';
 import { CACHE_KEY } from './version.js';
+import { escapeHtml } from './utils/html.js';
+import { createIcon, formatValueDisplay, formatStat } from './utils/statFormat.js';
+import { ensureAllTooltips } from './tooltipManager.js';
+import { exportBuildAsImage, copyBuildAsImage } from './exportImage.js';
 import TEAMMATE_NAME_ALIASES from '../data/teammate_name_aliases.json';
 
 const ICON_BASE_PATH = "/assets/simulator/icons/";
@@ -50,80 +79,7 @@ window.formatTopPercentage = function (rank, total) {
 };
 
 const ICON_MAP = window.ICON_MAP;
-
-function createIcon(key) {
-    const filename = ICON_MAP[key] || ICON_MAP["unknown"];
-    return `<img src="${ICON_BASE_PATH}${filename}" class="stat-icon" alt="${key}" decoding="async">`;
-}
-
 const KEY_TO_FIGHT_PROP = window.KEY_TO_FIGHT_PROP;
-
-const FLAT_STAT_KEYS = new Set(['hp', 'atk', 'def', 'eleMas']);
-
-const _rollDetailsCache = new Map();
-function getRollDetails(key, value, rarity = 5) {
-    const cacheKey = `${key}|${value}|${rarity}`;
-    if (_rollDetailsCache.has(cacheKey)) return _rollDetailsCache.get(cacheKey);
-
-    const fightProp = KEY_TO_FIGHT_PROP[key];
-    const table = window.ROLL_TABLE?.[String(rarity)]?.[fightProp];
-
-    if (table) {
-        const lookupKey = FLAT_STAT_KEYS.has(key)
-            ? String(Math.round(value))
-            : String(parseFloat(value.toFixed(1)));
-
-        const entry = table[lookupKey];
-        if (entry && entry[0]) {
-            const rawRolls = entry[0];
-            const rolls = FLAT_STAT_KEYS.has(key)
-                ? rawRolls
-                : rawRolls.map(r => parseFloat((r * 100).toFixed(2)));
-
-            const result = { k: rolls.length, rolls };
-            _rollDetailsCache.set(cacheKey, result);
-            return result;
-        }
-    }
-
-    const baseRollsDef = rarity === 4
-        ? (window.BASE_ROLLS_4 || BASE_ROLLS_4)
-        : (window.BASE_ROLLS || BASE_ROLLS);
-
-    if (!baseRollsDef || !baseRollsDef[key]) {
-        return { k: 1, rolls: [value] };
-    }
-
-    const possibleRolls = baseRollsDef[key];
-    let bestMatch = { k: 1, diff: Infinity, rolls: [value] };
-
-    function checkCombinations(k, currentSum, startIndex, depth, currentRolls) {
-        if (depth === k) {
-            const diff = Math.abs(currentSum - value);
-            if (diff < bestMatch.diff) {
-                bestMatch = { k, diff, rolls: [...currentRolls] };
-            }
-            return;
-        }
-        for (let i = startIndex; i < 4; i++) {
-            currentRolls.push(possibleRolls[i]);
-            checkCombinations(k, currentSum + possibleRolls[i], i, depth + 1, currentRolls);
-            currentRolls.pop();
-        }
-    }
-
-    for (let k = 1; k <= 6; k++) {
-        checkCombinations(k, 0, 0, 0, []);
-        if (bestMatch.diff < 0.15) break;
-    }
-
-    _rollDetailsCache.set(cacheKey, bestMatch);
-    return bestMatch;
-}
-
-function getRollCount(key, value, rarity = 5) {
-    return getRollDetails(key, value, rarity).k;
-}
 
 
 const ELEMENT_DATA = window.ELEMENT_DATA;
@@ -335,10 +291,15 @@ function saveRecentProfile(uid, playerInfo, profilePicUrl, bannerUrl) {
         signature: playerInfo.signature || '',
         ar: playerInfo.level || 0,
         achievements: playerInfo.finishAchievementNum ?? null,
+        abyssFloor: playerInfo.towerFloorIndex ?? null,
+        abyssLevel: playerInfo.towerLevelIndex ?? null,
         abyssStars: playerInfo.towerStarIndex ?? null,
+        theaterAct: playerInfo.theaterActIndex ?? null,
+        theaterMode: playerInfo.theaterModeIndex ?? null,
         theaterStars: playerInfo.theaterStarIndex ?? null,
         stygianIndex: playerInfo.stygianIndex ?? null,
         stygianSec: (playerInfo.stygianSeconds > 0) ? playerInfo.stygianSeconds : null,
+        stygianId: playerInfo.stygianId ?? null,
         pic: profilePicUrl,
         banner: bannerUrl || '',
         timestamp: Date.now()
@@ -361,6 +322,21 @@ function deleteRecentProfile(uid, event) {
     profiles = profiles.filter(p => p.uid !== uid);
     localStorage.setItem('guoba_recent_profiles', JSON.stringify(profiles));
     renderHome();
+}
+
+function setMenuSkeletonState(isSkeleton) {
+    const menu = document.querySelector('.main-content-menu') || document.getElementById('main-content-menu');
+    if (!menu) return;
+    menu.classList.toggle('is-skeleton', isSkeleton);
+    if (isSkeleton) {
+        menu.setAttribute('aria-busy', 'true');
+    } else {
+        menu.removeAttribute('aria-busy');
+    }
+    const lbContainer = menu.querySelector('.leaderboards-container');
+    const actionsRight = menu.querySelector('.main-content-menu-actions-right');
+    if (lbContainer) lbContainer.inert = isSkeleton;
+    if (actionsRight) actionsRight.inert = isSkeleton;
 }
 
 function showSkeletonCard() {
@@ -416,29 +392,32 @@ function showSkeletonCard() {
         evalContainer.style.display = 'flex';
         evalContainer.style.flex = '1';
         evalContainer.innerHTML = `
-            <div class="sk" style="width:100%; height:76px; border-radius:8px;"></div>
+            <div class="sk sk-eval-box" style="width:100%; height:76px; border-radius:8px;"></div>
         `;
     }
 
     if (pp) {
         pp.style.display = '';
         pp.innerHTML = `
-            <div class="sk" style="width:400px; height:76px; border-radius:8px;"></div>
+            <div class="sk sk-player-profile" style="width:min(400px, 100%); height:76px; border-radius:8px;"></div>
         `;
     }
 
     const toolbar = document.getElementById('toolbar-controls');
     const menu = document.querySelector('.main-content-menu');
+    const menuContainer = document.querySelector('.main-content-menu-container');
     if (menu) menu.style.display = 'flex';
+    if (menuContainer) menuContainer.style.display = 'flex';
+    setMenuSkeletonState(true);
     if (toolbar) {
         toolbar.innerHTML = `
-            <div class="sk" style="width:350px; height:50px; border-radius:8px;"></div>
-            <div style="display:flex; gap:5px; padding:5px; background:var(--bg-panel); border-radius:8px;">
+            <div class="sk sk-toolbar-select" style="width:350px; height:50px; border-radius:8px;"></div>
+            <div class="main-content-menu-team-icons sk-toolbar-team" style="display:flex; gap:5px; padding:5px; border-radius:8px;">
                 ${Array(4).fill(0).map(() =>
             `<div class="sk" style="width:40px; height:40px; border-radius:5px;"></div>`
         ).join('')}
             </div>
-            <div class="sk" style="width:106px; height:50px; border-radius:8px;"></div>
+            <div class="sk sk-toolbar-er" style="width:106px; height:50px; border-radius:8px;"></div>
         `;
     }
 
@@ -845,12 +824,16 @@ function clearSearch() {
     globalPersoData = [];
     window.globalPersoData = [];
     window.globalPersoUid = null;
+    setActiveTeamUid(null);
+    window.userLeaderboardRanks = {};
+    window.userLeaderboardRanksUid = null;
     if (window.hideCombatStatTooltip) window.hideCombatStatTooltip();
     if (window.hideBaseStatTooltip) window.hideBaseStatTooltip();
     if (window.hideArtifactStatTooltip) window.hideArtifactStatTooltip();
     if (window.hideArtifactScoreTooltip) window.hideArtifactScoreTooltip();
     if (window.hideGlobalTooltip) window.hideGlobalTooltip();
     if (window.hideTeammateTooltip) window.hideTeammateTooltip();
+    if (window.hideEnkaTooltip) window.hideEnkaTooltip();
     if (typeof preloadedSplashUrls !== 'undefined') preloadedSplashUrls.clear();
     if (typeof decodedSplashImages !== 'undefined') decodedSplashImages.clear();
     sidebarSortState = { column: 'original', direction: 'desc' };
@@ -952,6 +935,21 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
         return alert(t('error.invalidUid'));
     }
 
+    const isMainPage = window.location.pathname === '/' || window.location.pathname === '';
+    const hasMainLayout = Boolean(document.getElementById('player-profile') && document.querySelector('.main-content-menu'));
+    if (!isMainPage || !hasMainLayout) {
+        const uidInput = document.getElementById('uidInput');
+        if (uidInput) uidInput.value = uid;
+        const form = document.getElementById('sidebar-search-form');
+        if (form && !isMainPage && typeof form.requestSubmit === 'function') {
+            toggleSearchIcon(false);
+            form.requestSubmit();
+        } else {
+            window.location.href = `/?uid=${encodeURIComponent(uid)}`;
+        }
+        return;
+    }
+
     if (inflightFetchPromise && inflightUid === uid) {
         return inflightFetchPromise;
     }
@@ -977,6 +975,10 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
         if (!forceRefresh && apiSessionCache[uid] && cooldownRemaining > 0) {
             startSearchCooldown(parseInt(storedExpiry, 10));
             const cachedData = apiSessionCache[uid].data;
+            if (window.userLeaderboardRanksUid !== uid) {
+                window.userLeaderboardRanks = {};
+                window.userLeaderboardRanksUid = uid;
+            }
             window.currentPlayerNickname = cachedData.playerInfo.nickname || t('data.unknownPlayer');
             await preloadConfigsForShowcase(cachedData, charData, locData, window.HASH_TO_KEY);
             await processData(cachedData, uid);
@@ -992,17 +994,13 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
 
         if (loader) loader.innerText = t('export.processing');
 
-        // Ancien proxy
-        // const urlCible = `https://enka.network/api/uid/${uid}?t=${Date.now()}`;
-        // const proxy = `https://corsproxy.io/?${encodeURIComponent(urlCible)}`;
-
-        // Nouveau proxy
-        const proxy = `https://guobagg.clement-torchiat.workers.dev/?uid=${uid}`;
+        // Récupération sécurisée via le backend Hono (1 seule requête Enka côté serveur + mise à jour leaderboard)
+        const apiUrl = `/api/player/${uid}?includeEnka=1`;
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 30000);
 
         try {
-            const res = await fetch(proxy, { signal: controller.signal });
+            const res = await fetch(apiUrl, { signal: controller.signal });
             clearTimeout(timeoutId);
             if (!res.ok) {
                 if (res.status === 404) throw new Error("404");
@@ -1011,7 +1009,8 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
                 else throw new Error("SERVER");
             }
 
-            const data = await res.json();
+            const payload = await res.json();
+            const data = payload?.enkaData || payload;
 
             if (!data.avatarInfoList || data.avatarInfoList.length === 0) {
                 alert(t('error.emptyShowcase'));
@@ -1023,13 +1022,10 @@ async function fetchUserData(optionalUid, forceRefresh = false) {
                 return;
             }
 
-            // Envoi des données en tâche de fond pour mettre à jour le leaderboard (Fire and Forget)
-            // On transmet enkaData en POST pour éviter que le backend ne refasse une 2ème requête vers Enka
-            window.leaderboardUpdatePromise = fetch(`/api/player/${uid}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ enkaData: data })
-            }).catch(e => console.log('Mise à jour du leaderboard ignorée (ou erreur) :', e));
+            // Le leaderboard est déjà synchronisé par GET /api/player/:uid côté serveur
+            window.leaderboardUpdatePromise = Promise.resolve();
+            window.userLeaderboardRanks = {};
+            window.userLeaderboardRanksUid = uid;
 
             // Lecture du TTL dynamique Enka (en secondes) et démarrage du cooldown
             const ttlSec = (typeof data.ttl === 'number' && data.ttl > 0) ? data.ttl : 60;
@@ -1157,36 +1153,6 @@ function buildHashToKey() {
         if (SET_NAME_MAPPING[nom]) dict[hash] = SET_NAME_MAPPING[nom];
     }
     window.HASH_TO_KEY = dict;
-}
-
-function formatValueDisplay(key, val) {
-    if (['hp', 'atk', 'def', 'eleMas'].includes(key)) return Math.round(val).toLocaleString();
-    return val.toFixed(1) + '%';
-}
-
-function formatStat(propId, value) {
-    let key = STAT_MAPPING[propId];
-    if (!key && (STAT_LABELS[propId] || propId === 'dmgBonus')) key = propId;
-    if (!key) return { key: "unknown", value: value, label: propId, icon: createIcon("unknown") };
-
-    let val = value;
-    let isPercent = false;
-    if (key.endsWith('_') || ['critRate_', 'critDMG_', 'enerRech_', 'heal_'].includes(key)) {
-        isPercent = true;
-        if (val < 1.0) val = val * 100;
-    }
-
-    const iconHtml = createIcon(key);
-
-    const label = STAT_LABELS[key] || key;
-
-    return {
-        key,
-        value: val,
-        label,
-        icon: iconHtml,
-        isPercent
-    };
 }
 
 function calculateBuffedStats(baseStats, currentStats, buffsList) {
@@ -1324,1142 +1290,6 @@ function toggleBuff(charIndex, buffIndex) {
     }
 }
 
-function generateScoreBar(totalRolls, currentGrade, maxPossibleRolls = 45) {
-    if (maxPossibleRolls <= 0) maxPossibleRolls = 45;
-    const maxScale = maxPossibleRolls || 45;
-    const percent = Math.min((totalRolls / maxScale) * 100, 100);
-
-    const labels = [
-        "F", "F+", "D", "D+", "C", "C+", "B", "B+", "A", "A+",
-        "S", "S+", "SS", "SS+", "SSS", "SSS+", "WTF", "WTF+", `ARCHON (${maxScale})`
-    ];
-
-    const steps = labels.length - 1;
-    const interval = maxScale / steps;
-
-    let markers = labels.map((label, index) => ({
-        val: parseFloat((index * interval).toFixed(2)),
-        label: label
-    }));
-
-    let markersHtml = "";
-    markers.forEach(m => {
-        const left = (m.val / maxScale) * 100;
-        markersHtml += `<div class="score-marker" style="left: ${left}%;">${m.label}</div>`;
-    });
-
-    return `
-        <div class="score-bar-container">
-            <div class="score-bar-track">
-                ${markersHtml}
-                <div class="score-cursor" style="left: ${percent}%;">
-                    <div class="score-cursor-label" style="background:none; padding:0; border:none; box-shadow:none; display:flex; align-items:baseline; gap:6px; white-space:nowrap; transform: translateX(-50%); bottom: 25px;">
-                        <span style="font-size:1.2rem; font-weight:normal; color:var(--accent-gold); line-height:1;">${currentGrade}</span>
-                        <span style="font-size:0.85rem; color:#ddd;">(${totalRolls} Rolls)</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-function calculateMaxTheoreticalScore(persoObj, config) {
-    if (!config || !config.weights || !window.MAX_ROLLS) {
-        return { score: 100, totalRolls: 45 };
-    }
-
-    const forbiddenSubStats = ["heal_", "physical_dmg_"];
-
-    const sortedSubWeights = Object.entries(config.weights)
-        .filter(([key, w]) => w > 0 && !key.includes("_dmg_") && !forbiddenSubStats.includes(key))
-        .sort((a, b) => b[1] - a[1]);
-
-    if (sortedSubWeights.length === 0) return { score: 0, totalRolls: 0 };
-
-    let maxTotalRolls = 0;
-
-    let perfectArtefacts = persoObj.artefacts.map(art => {
-
-        let idealMainStatKey = art.mainStat.key;
-
-        if (art.type === "EQUIP_BRACER") {
-            idealMainStatKey = "hp";
-        } else if (art.type === "EQUIP_NECKLACE") {
-            idealMainStatKey = "atk";
-        } else {
-            if (config.idealMainStats && config.idealMainStats[art.type] && config.idealMainStats[art.type].length > 0) {
-                idealMainStatKey = config.idealMainStats[art.type][0];
-            } else {
-                const possibleMains = SLOT_POSSIBLE_MAIN_STATS[art.type] || [];
-                let bestW = -1;
-                possibleMains.forEach(stat => {
-                    let w = config.weights[stat];
-                    if (w === undefined && stat.includes("_dmg_")) w = config.weights["elemental_dmg_"];
-                    w = w || 0;
-                    if (w > bestW) {
-                        bestW = w;
-                        idealMainStatKey = stat;
-                    }
-                });
-            }
-        }
-
-        const perfectMainStat = {
-            key: idealMainStatKey,
-            value: 0,
-            label: STAT_LABELS[idealMainStatKey] || idealMainStatKey
-        };
-
-        const availableStats = sortedSubWeights.filter(sw => sw[0] !== perfectMainStat.key);
-
-        const topStats = availableStats.slice(0, 4);
-        let fakeSubStats = [];
-
-        if (topStats.length > 0) {
-            const bestStat = topStats[0];
-            fakeSubStats.push({
-                key: bestStat[0],
-                value: window.MAX_ROLLS[bestStat[0]] * 6
-            });
-            maxTotalRolls += 6;
-
-            for (let i = 1; i < topStats.length; i++) {
-                fakeSubStats.push({
-                    key: topStats[i][0],
-                    value: window.MAX_ROLLS[topStats[i][0]] * 1
-                });
-                maxTotalRolls += 1;
-            }
-        }
-
-        return { ...art, subStats: fakeSubStats, mainStat: perfectMainStat };
-    });
-
-    let fakePerso = { ...persoObj, artefacts: perfectArtefacts, isSimulation: true };
-    let simulation = calculateCharacterScore(fakePerso, config);
-
-    return {
-        score: parseFloat((simulation.score / simulation.setMultiplier).toFixed(1)),
-        totalRolls: parseFloat(simulation.totalRolls)
-    };
-}
-
-function getCritAdvice(cr, cd, config) {
-    const crWeight = (config && config.weights && config.weights['critRate_']) || 0;
-
-    if (crWeight < 1) {
-        return { color: '#888', msg: t('advice.crit.noCrit') };
-    }
-
-    const roundedCR = Math.round(cr * 10) / 10;
-    const roundedCD = Math.round(cd);
-
-    if (roundedCR > 100) return {
-        color: '#ef4444',
-        msg: t('advice.crit.overcap', cr.toFixed(1))
-    };
-
-    if (roundedCR === 100) return { color: '#00FFFF', msg: t('advice.crit.perfect100') };
-
-    if (roundedCR >= 90) {
-        if (roundedCD < 160) return {
-            color: '#eab308',
-            msg: t('advice.crit.highCDLowCR', roundedCR, roundedCD)
-        };
-        return { color: 'var(--accent-green)', msg: t('advice.crit.above90') };
-    }
-
-    if (roundedCR >= 80) return {
-        color: 'var(--accent-green)',
-        msg: t('advice.crit.above80')
-    };
-
-    if (roundedCR >= 70) {
-        if (roundedCD > 200) return {
-            color: '#f97316',
-            msg: t('advice.crit.highCDLowCR2', roundedCD, roundedCR)
-        };
-        return { color: '#eab308', msg: t('advice.crit.above70') };
-    }
-
-    if (roundedCR >= 60) return {
-        color: '#f97316',
-        msg: t('advice.crit.above60')
-    };
-
-    return {
-        color: '#ef4444',
-        msg: t('advice.crit.below60')
-    };
-}
-
-function getSetRecommendation(activeSets, config) {
-    if (!config || !config.bestSets || config.bestSets.length === 0) return null;
-    const hasBest = activeSets.some(s => config.bestSets.includes(s));
-    if (hasBest) return { type: 'success', msg: t('advice.set.best') };
-    const hasGood = config.goodSets && activeSets.some(s => config.goodSets.includes(s));
-    const recommended = config.bestSets[0].split(':')[0];
-    const hash = Object.keys(window.HASH_TO_KEY || {}).find(h => window.HASH_TO_KEY[h] === recommended);
-    const recName = hash ? getText(hash) : recommended;
-    if (hasGood) return { type: 'info', msg: t('advice.set.good', recName) };
-    return { type: 'warning', msg: t('advice.set.bad', recName) };
-}
-
-function getMainStatAdvice(persoObj, config) {
-    const slotsToCheck = ["EQUIP_SHOES", "EQUIP_RING", "EQUIP_DRESS"];
-    let warnings = [];
-    let slotsData = [];
-
-    if (!config.idealMainStats) return null;
-
-    let equippedCount = 0;
-
-    slotsToCheck.forEach(slotType => {
-        const art = persoObj.artefacts.find(a => a.type === slotType);
-        const allowedMainStats = config.idealMainStats[slotType] || [];
-
-        if (!art) {
-            slotsData.push({
-                type: slotType,
-                isEquipped: false,
-                allowedKeys: allowedMainStats
-            });
-            return;
-        }
-
-        equippedCount++;
-        const currentKey = art.mainStat.key;
-        const isOk = allowedMainStats.includes(currentKey);
-
-        slotsData.push({
-            type: slotType,
-            icon: art.icon,
-            currentKey: currentKey,
-            isOk: isOk,
-            allowedKeys: allowedMainStats,
-            isEquipped: true
-        });
-
-        if (!isOk) {
-            const pieceName = t('artifact.' + slotType);
-            const cleanList = allowedMainStats.map(statKey => STAT_LABELS[statKey] || statKey).join(" / ");
-            warnings.push({
-                piece: pieceName,
-                current: art.mainStat.label,
-                better: cleanList
-            });
-        }
-    });
-
-    if (equippedCount === 0) {
-        return {
-            type: "info",
-            title: t('advice.mainStat.title.ok'),
-            msg: t('advice.mainStat.empty'),
-            slotsData: [],
-            isEmpty: true
-        };
-    }
-
-    if (warnings.length > 0) {
-        return {
-            type: "critical",
-            title: t('advice.mainStat.title.problem'),
-            details: warnings,
-            slotsData: slotsData
-        };
-    }
-
-    return {
-        type: "success",
-        title: t('advice.mainStat.title.ok'),
-        msg: t('advice.mainStat.ok'),
-        slotsData: slotsData
-    };
-}
-
-function getFarmDifficulty(pieceType, mainStatKey) {
-    if (pieceType === "EQUIP_BRACER" || pieceType === "EQUIP_NECKLACE") {
-        return { label: t('farm.easy'), color: "#3b82f6" };
-    }
-
-    const rates = MAINSTAT_DROP_RATES[pieceType];
-    if (!rates || !rates[mainStatKey]) return { label: t('farm.hard'), color: "#eab308" };
-
-    const probability = rates[mainStatKey];
-
-    if (probability >= 19) return { label: t('farm.medium'), color: "var(--accent-green)" };
-    if (probability >= 10) return { label: t('farm.hard'), color: "#eab308" };
-    if (probability >= 5) return { label: t('farm.veryHard'), color: "#f97316" };
-    return { label: t('farm.extreme'), color: "#ef4444" };
-}
-
-function getOffPieceAdvice(persoObj) {
-    const equippedCount = persoObj.artefacts ? persoObj.artefacts.length : 0;
-
-    if (equippedCount === 0) {
-        return {
-            type: "empty",
-            msg: t('advice.offPiece.empty')
-        };
-    }
-
-    if (equippedCount > 0 && equippedCount < 5) {
-        return {
-            type: "incomplete",
-            msg: t('advice.offPiece.incomplete')
-        };
-    }
-
-    const fullSetKey = Object.keys(persoObj.setsCounter).find(key => persoObj.setsCounter[key] === 5);
-
-    if (fullSetKey) {
-        const setPieces = persoObj.artefacts.filter(art => art.setKey === fullSetKey);
-        setPieces.sort((a, b) => (a.score || 0) - (b.score || 0));
-        const worstPiece = setPieces[0];
-
-        const otherPieces = setPieces.slice(1);
-        const avgSetScore = otherPieces.reduce((a, b) => a + b.score, 0) / otherPieces.length;
-
-        const rawName = ARTIFACT_TYPE_MAPPING[worstPiece.type] || t('data.unknown');
-        const hash = Object.keys(window.HASH_TO_KEY || {}).find(h => window.HASH_TO_KEY[h] === fullSetKey);
-        const setNameTranslated = hash ? getText(hash) : fullSetKey;
-
-        return {
-            type: "info",
-            msg: t('advice.offPiece.5of5', setNameTranslated, rawName, worstPiece.score),
-            data: { offPiece: worstPiece, avgScore: avgSetScore, is5of5: true }
-        };
-    }
-
-    let offPiece = null;
-    let setPiecesScores = [];
-
-    const activeSetKeys = Object.keys(persoObj.setsCounter).filter(key => persoObj.setsCounter[key] >= 2);
-
-    persoObj.artefacts.forEach(art => {
-        if (activeSetKeys.includes(art.setKey)) {
-            setPiecesScores.push(art.score);
-        } else {
-            offPiece = art;
-        }
-    });
-
-    if (setPiecesScores.length === 0) {
-        return {
-            type: "rainbow",
-            msg: t('advice.offPiece.rainbow')
-        };
-    }
-    if (!offPiece) return null;
-
-    const rawName = ARTIFACT_TYPE_MAPPING[offPiece.type] || t('data.unknown');
-    const avgSetScore = setPiecesScores.reduce((a, b) => a + b, 0) / setPiecesScores.length;
-    const isHardMainStat = offPiece.mainStat.key.includes("dmg_") || offPiece.mainStat.key.includes("crit");
-
-    let type = "error";
-    let msg = t('advice.offPiece.bad', t('artifact.' + offPiece.type));
-
-    if (offPiece.score > avgSetScore) {
-        type = "success";
-        msg = t('advice.offPiece.good', t('artifact.' + offPiece.type));
-    } else if (isHardMainStat && offPiece.score > (avgSetScore * 0.8)) {
-        type = "warning";
-        msg = t('advice.offPiece.ok', t('artifact.' + offPiece.type));
-    }
-
-    return {
-        type: type,
-        msg: msg,
-        data: { offPiece: offPiece, avgScore: avgSetScore, is5of5: false }
-    };
-}
-
-function getTalentAdvice(persoObj, config) {
-    if (!config.talents) return null;
-    const target = config.talents;
-    const current = { auto: 0, skill: 0, burst: 0 };
-
-    if (persoObj.talents.length >= 3) {
-        current.auto = persoObj.talents[0].level;
-        current.skill = persoObj.talents[1].level;
-        current.burst = persoObj.talents[2].level;
-    }
-
-    let criticals = [];
-    let infos = [];
-
-    const check = (type, label) => {
-        const lvl = current[type];
-        const goal = target[type];
-        if (goal <= 1) return;
-
-        const diff = goal - lvl;
-        if (diff >= 2) {
-            criticals.push(t('advice.talent.item', label, goal));
-        } else if (diff >= 1) {
-            infos.push(t('advice.talent.item', label, goal));
-        }
-    };
-
-    check('auto', t('advice.talent.auto'));
-    check('skill', t('advice.talent.skill'));
-    check('burst', t('advice.talent.burst'));
-
-    if (criticals.length === 0 && infos.length === 0) {
-        return [{ type: "success", msg: t('advice.talent.ok') }];
-    }
-
-    let advices = [];
-
-    const formatList = (list) => {
-        if (list.length === 1) return list[0];
-        if (list.length === 2) return list[0] + t('ui.and') + list[1];
-        return list.slice(0, -1).join(', ') + t('ui.and') + list[list.length - 1];
-    };
-
-    if (criticals.length > 0) {
-        advices.push({
-            type: "critical",
-            msg: t('advice.talent.critical', formatList(criticals))
-        });
-    }
-
-    if (infos.length > 0) {
-        advices.push({
-            type: "info",
-            msg: t('advice.talent.info', formatList(infos))
-        });
-    }
-
-    return advices;
-}
-
-function getSetForcingAdvice(persoObj, config) {
-    const equippedCount = persoObj.artefacts ? persoObj.artefacts.length : 0;
-
-    if (equippedCount === 0) {
-        return {
-            type: "info",
-            title: t('advice.setForce.title.ok'),
-            msg: t('advice.setForce.empty'),
-            status: 'empty',
-            activeSets: []
-        };
-    }
-
-    if (equippedCount > 0 && equippedCount < 5) {
-        return {
-            type: "warning",
-            title: t('advice.setForce.title.ok'),
-            msg: t('advice.setForce.incomplete'),
-            status: 'incomplete',
-            activeSets: []
-        };
-    }
-
-    let active4pSet = null;
-
-    const charLikes2p2p = config.bestSets && config.bestSets.some(setStr => setStr.includes(":2"));
-
-    const activeSets = Object.keys(persoObj.setsCounter).filter(k => persoObj.setsCounter[k] >= 2);
-    const activeSetsData = activeSets.map(setKey => {
-        const hash = Object.keys(window.HASH_TO_KEY || {}).find(h => window.HASH_TO_KEY[h] === setKey);
-        return { key: setKey, hash: hash, count: persoObj.setsCounter[setKey] };
-    });
-
-    for (const [setKey, count] of Object.entries(persoObj.setsCounter)) {
-        if (count >= 4) {
-            active4pSet = setKey;
-            break;
-        }
-    }
-
-    if (!active4pSet) {
-        if (charLikes2p2p) {
-            return {
-                type: "success",
-                title: t('advice.setForce.title.ok'),
-                msg: t('advice.setForce.ok2p2p'),
-                status: '2p2p',
-                activeSets: activeSetsData
-            };
-        }
-        return {
-            type: "success",
-            title: t('advice.setForce.title.ok'),
-            msg: t('advice.setForce.okRainbow'),
-            status: 'rainbow',
-            activeSets: activeSetsData
-        };
-    }
-
-    const setPieces = persoObj.artefacts.filter(a => a.setKey === active4pSet);
-    const totalScore = setPieces.reduce((sum, art) => sum + art.score, 0);
-    const avgScore = totalScore / setPieces.length;
-    const setHash = Object.keys(window.HASH_TO_KEY || {}).find(h => window.HASH_TO_KEY[h] === active4pSet);
-
-    if (avgScore < 25) {
-        let warningMsg = t('advice.setForce.weak');
-        if (charLikes2p2p) {
-            warningMsg += ' ' + t('advice.setForce.weakHint2p');
-        }
-
-        return {
-            type: "error",
-            title: t('advice.setForce.title.warning'),
-            msg: warningMsg,
-            status: 'forcing',
-            targetSet: { key: active4pSet, hash: setHash, avgScore: avgScore }
-        };
-    } else {
-        const isRecommended = (
-            (config.bestSets && config.bestSets.some(s => s.split(':')[0] === active4pSet)) ||
-            (config.goodSets && config.goodSets.some(s => s.split(':')[0] === active4pSet))
-        );
-
-        if (!isRecommended) {
-            return {
-                type: "info",
-                title: t('advice.setForce.title.ok'),
-                msg: t('advice.setForce.okQualityOffMeta'),
-                status: 'offMeta4p',
-                targetSet: { key: active4pSet, hash: setHash, avgScore: avgScore }
-            };
-        }
-
-        return {
-            type: "success",
-            title: t('advice.setForce.title.ok'),
-            msg: t('advice.setForce.okQuality'),
-            status: 'good4p',
-            targetSet: { key: active4pSet, hash: setHash, avgScore: avgScore }
-        };
-    }
-}
-
-function getMetaSetAdvice(persoObj, config) {
-    if (!config.bestSets || config.bestSets.length === 0) return null;
-
-    const is2p2p = config.bestSets.every(setStr => setStr.endsWith(":2")) && config.bestSets.length >= 2;
-
-    let equippedBest = false;
-    let targetSetsData = [];
-    let recommendationStr = "";
-
-    if (is2p2p) {
-        equippedBest = config.bestSets.every(setStr => {
-            const [key, count] = setStr.split(":");
-            return (persoObj.setsCounter[key] || 0) >= parseInt(count);
-        });
-
-        targetSetsData = config.bestSets.map(setStr => {
-            const [key, count] = setStr.split(":");
-            const hash = Object.keys(window.HASH_TO_KEY || {}).find(h => window.HASH_TO_KEY[h] === key);
-            return {
-                key: key,
-                name: hash ? getText(hash) : key,
-                required: parseInt(count),
-                current: persoObj.setsCounter[key] || 0,
-                hash: hash
-            };
-        });
-
-        recommendationStr = targetSetsData.map(t => `<b>${t.name} (2p)</b>`).join(" et ");
-    } else {
-        const bestMatch = config.bestSets.find(setStr => {
-            const [key, count] = setStr.split(":");
-            return (persoObj.setsCounter[key] || 0) >= parseInt(count);
-        });
-
-        equippedBest = !!bestMatch;
-        const displaySetStr = bestMatch || config.bestSets[0];
-        const [displayKey, displayCountStr] = displaySetStr.split(":");
-        const hash = Object.keys(window.HASH_TO_KEY || {}).find(h => window.HASH_TO_KEY[h] === displayKey);
-
-        targetSetsData = [{
-            key: displayKey,
-            name: hash ? getText(hash) : displayKey,
-            required: parseInt(displayCountStr) || 4,
-            current: persoObj.setsCounter[displayKey] || 0,
-            hash: hash
-        }];
-
-        recommendationStr = `<b>${targetSetsData[0].name} (${t('ui.setPieces', targetSetsData[0].required)})</b>`;
-    }
-
-    if (equippedBest) {
-        return {
-            type: "success",
-            title: t('advice.metaSet.title.ok'),
-            msg: t('advice.metaSet.ok'),
-            targetSets: targetSetsData,
-            is2p2p: is2p2p
-        };
-    }
-
-    let equippedGood = false;
-    if (config.goodSets) {
-        equippedGood = !!config.goodSets.find(setStr => {
-            const [key, count] = setStr.split(":");
-            return (persoObj.setsCounter[key] || 0) >= parseInt(count);
-        });
-    }
-
-    if (equippedGood) {
-        return {
-            type: "info",
-            title: t('advice.metaSet.title.optimize'),
-            msg: t('advice.metaSet.good', recommendationStr),
-            targetSets: targetSetsData,
-            is2p2p: is2p2p
-        };
-    }
-
-    return {
-        type: "warning",
-        title: t('advice.metaSet.title.problem'),
-        msg: t('advice.metaSet.bad', recommendationStr),
-        targetSets: targetSetsData,
-        is2p2p: is2p2p
-    };
-}
-
-function getWeaponAdvice(persoObj) {
-    if (!persoObj.weapon) return null;
-
-    if (persoObj.weapon.level < 90) {
-        return {
-            type: "warning",
-            title: t('advice.weapon.title'),
-            msg: t('advice.weapon.low')
-        };
-    } else {
-        return {
-            type: "success",
-            title: t('advice.weapon.title'),
-            msg: t('advice.weapon.ok')
-        };
-    }
-}
-
-function getERAdvice(currentER, targetER) {
-    const diff = currentER - targetER;
-
-    if (diff >= -10 && diff <= 15) {
-        return {
-            type: "success",
-            title: t('advice.er.title.ok'),
-            msg: t('advice.er.ok', currentER.toFixed(0), targetER)
-        };
-    }
-
-    if (diff < -10) {
-        return {
-            type: "warning",
-            title: t('advice.er.title.low'),
-            msg: t('advice.er.low', currentER.toFixed(0), targetER)
-        };
-    }
-
-    if (diff > 15) {
-        return {
-            type: "info",
-            title: t('advice.er.title.excess'),
-            msg: t('advice.er.excess', currentER.toFixed(0), targetER)
-        };
-    }
-}
-
-function getLevelAdvice(persoObj) {
-    if (persoObj.level >= 100) {
-        return {
-            type: "success",
-            title: t('advice.level.title'),
-            msg: t('advice.level.legendary'),
-            maxLevel: 100,
-            barColor: 'var(--accent-green)'
-        };
-    }
-    if (persoObj.level >= 95) {
-        return {
-            type: "success",
-            title: t('advice.level.title'),
-            msg: t('advice.level.ascended'),
-            maxLevel: 95,
-            barColor: 'var(--accent-green)'
-        };
-    }
-    if (persoObj.level >= 90) {
-        return {
-            type: "success",
-            title: t('advice.level.title'),
-            msg: t('advice.level.ok'),
-            maxLevel: 90,
-            barColor: 'var(--accent-green)'
-        };
-    }
-    return {
-        type: "info",
-        title: t('advice.level.title'),
-        msg: t('advice.level.low'),
-        maxLevel: 90,
-        barColor: '#ef4444'
-    };
-}
-
-
-function calculateRollDistribution(persoObj, config) {
-    if (!config || !config.weights) return { usefulCount: 0, deadCount: 0, total: 0, usefulDetails: [], deadDetails: [] };
-
-    let usefulCount = 0;
-    let deadCount = 0;
-
-    let usefulMap = {};
-    let deadMap = {};
-
-    persoObj.artefacts.forEach(art => {
-        art.subStats.forEach(sub => {
-            let w = config.weights[sub.key];
-            if (w === undefined && sub.key.includes("_dmg_")) w = config.weights["elemental_dmg_"];
-
-            const rolls = getRollCount(sub.key, sub.value, art.stars || 5);
-
-            if (rolls > 0) {
-                if (w && w > 0) {
-                    usefulCount += rolls;
-                    usefulMap[sub.key] = (usefulMap[sub.key] || 0) + rolls;
-                } else {
-                    deadCount += rolls;
-                    deadMap[sub.key] = (deadMap[sub.key] || 0) + rolls;
-                }
-            }
-        });
-    });
-
-    const toSortedArray = (map) => {
-        return Object.entries(map)
-            .map(([key, count]) => ({
-                label: STAT_LABELS[key] || key,
-                count: count,
-                key: key
-            }))
-            .sort((a, b) => b.count - a.count);
-    };
-
-    return {
-        usefulCount,
-        deadCount,
-        total: usefulCount + deadCount,
-        usefulDetails: toSortedArray(usefulMap),
-        deadDetails: toSortedArray(deadMap)
-    };
-}
-
-function calculateDeadRolls(persoObj, config) {
-    if (!config || !config.weights) return { count: 0, details: [] };
-    let deadRolls = 0;
-    let deadStatsCounts = {};
-    persoObj.artefacts.forEach(art => {
-        art.subStats.forEach(sub => {
-            let w = config.weights[sub.key];
-            if (w === undefined && sub.key.includes("_dmg_")) w = config.weights["elemental_dmg_"];
-            if (!w || w === 0) {
-                const rolls = getRollCount(sub.key, sub.value, art.stars || 5);
-                deadRolls += rolls;
-                deadStatsCounts[sub.key] = (deadStatsCounts[sub.key] || 0) + rolls;
-            }
-        });
-    });
-    const details = Object.entries(deadStatsCounts)
-        .filter(([_, count]) => count > 0)
-        .map(([key, count]) => ({ label: STAT_LABELS[key] || key, count: count }))
-        .sort((a, b) => b.count - a.count);
-    return { count: deadRolls, details: details };
-}
-
-function getAllCrossCheckAdvice(charIndex) {
-    const SLOT_ORDER = ["EQUIP_BRACER", "EQUIP_NECKLACE", "EQUIP_SHOES", "EQUIP_RING", "EQUIP_DRESS"];
-    const currChar = globalPersoData[charIndex];
-    if (!currChar || !currChar.artefacts) return SLOT_ORDER.map(() => null);
-
-    const scoringConfig = { ...currChar.charConfig, ...(currChar.activeBuild || {}) };
-    const active4pSet = Object.keys(currChar.setsCounter || {}).find(key => currChar.setsCounter[key] >= 4);
-    const active4pCount = active4pSet ? currChar.setsCounter[active4pSet] : 0;
-
-    return SLOT_ORDER.map(slotType => {
-        const currArtIndex = currChar.artefacts.findIndex(a => a.type === slotType);
-        if (currArtIndex === -1) return null;
-        const currArt = currChar.artefacts[currArtIndex];
-
-        let bestSwap = null;
-        let maxDiff = 10;
-
-        globalPersoData.forEach((otherChar, otherIndex) => {
-            if (otherIndex === charIndex) return;
-
-            otherChar.artefacts.forEach(otherArt => {
-                if (otherArt.type !== slotType) return;
-
-                let mWeight = scoringConfig.weights[otherArt.mainStat.key];
-                if (mWeight === undefined && otherArt.mainStat.key.includes("_dmg_")) {
-                    mWeight = scoringConfig.weights["elemental_dmg_"];
-                }
-                if (!mWeight || mWeight < 1) return;
-
-                if (active4pSet) {
-                    const isCurrArtSetPiece = (currArt.setKey === active4pSet);
-                    if (isCurrArtSetPiece && active4pCount === 4) {
-                        if (otherArt.setKey !== active4pSet) return;
-                    }
-                }
-
-                const clonedOtherArt = JSON.parse(JSON.stringify(otherArt));
-                const fakeArtefacts = currChar.artefacts.map(a => ({ ...a }));
-                fakeArtefacts[currArtIndex] = clonedOtherArt;
-                const fakePerso = { ...currChar, artefacts: fakeArtefacts };
-                const newCurrEval = calculateCharacterScore(fakePerso, scoringConfig);
-                const scoredNewArt = fakePerso.artefacts[currArtIndex];
-                const diff = scoredNewArt.score - currArt.score;
-
-                if (diff > maxDiff) {
-                    if (newCurrEval.score <= currChar.evaluation.score) return;
-
-                    maxDiff = diff;
-
-                    const otherScoringConfig = { ...otherChar.charConfig, ...(otherChar.activeBuild || {}) };
-                    const fakeOtherArtefacts = otherChar.artefacts.map(a => ({ ...a }));
-                    const otherArtIndex = otherChar.artefacts.findIndex(a => a.type === slotType);
-                    fakeOtherArtefacts[otherArtIndex] = JSON.parse(JSON.stringify(currArt));
-                    const fakeOtherPerso = { ...otherChar, artefacts: fakeOtherArtefacts };
-                    const newOtherEval = calculateCharacterScore(fakeOtherPerso, otherScoringConfig);
-
-                    const currSubMap = {};
-                    currArt.subStats.forEach(s => {
-                        currSubMap[s.key] = s.value;
-                    });
-                    const newSubMap = {};
-                    scoredNewArt.subStats.forEach(s => {
-                        newSubMap[s.key] = s.value;
-                    });
-                    const allKeys = new Set([...Object.keys(currSubMap), ...Object.keys(newSubMap)]);
-                    const deltas = [];
-                    allKeys.forEach(key => {
-                        const oldVal = currSubMap[key] || 0;
-                        const newVal = newSubMap[key] || 0;
-                        const delta = newVal - oldVal;
-                        if (Math.abs(delta) < 0.01) return;
-                        const label = STAT_LABELS[key] || key;
-                        const isPercent = key.endsWith("_");
-                        const formatted = isPercent
-                            ? `${delta > 0 ? "+" : ""}${delta.toFixed(1)}% ${label}`
-                            : `${delta > 0 ? "+" : ""}${Math.round(delta)} ${label}`;
-                        deltas.push({ delta, formatted });
-                    });
-                    deltas.sort((a, b) => b.delta - a.delta);
-
-                    bestSwap = {
-                        currArt, newArt: scoredNewArt, diff, deltas,
-                        currCharName: currChar.nom, currCharIcon: currChar.image,
-                        otherCharName: otherChar.nom, otherCharIcon: otherChar.image,
-                        currEvalOld: currChar.evaluation, currEvalNew: newCurrEval,
-                        otherEvalOld: otherChar.evaluation, otherEvalNew: newOtherEval
-                    };
-                }
-            });
-        });
-
-        return bestSwap;
-    });
-}
-
-function getResinCostEstimate(pieceType, mainStatKey, currentScore) {
-    const pSetAndPiece = 0.5 * 0.2;
-
-    let pMainStat = 1.0;
-    if (pieceType !== "EQUIP_BRACER" && pieceType !== "EQUIP_NECKLACE") {
-        const rates = MAINSTAT_DROP_RATES[pieceType];
-        if (rates && rates[mainStatKey]) {
-            pMainStat = rates[mainStatKey] / 100;
-        } else {
-            pMainStat = 0.05;
-        }
-    }
-
-    const expectedArtifacts = 1 / (pSetAndPiece * pMainStat);
-
-    let baseResin = expectedArtifacts * 20;
-
-    let safeScore = Math.max(10, currentScore);
-    let difficultyMultiplier = Math.pow(safeScore / 20, 2.5);
-
-    const totalResin = Math.round(baseResin * difficultyMultiplier);
-    const daysOfFarm = Math.ceil(totalResin / 180);
-
-    let formattedResin = totalResin > 1000 ? (totalResin / 1000).toFixed(1) + 'k' : totalResin;
-
-    return {
-        resin: formattedResin,
-        days: daysOfFarm,
-        rawResin: totalResin
-    };
-}
-
-function getPriorities(persoObj) {
-    if (!persoObj.artefacts || persoObj.artefacts.length === 0) return [];
-
-    const activeSets = Object.keys(persoObj.setsCounter || {}).filter(key => persoObj.setsCounter[key] >= 2);
-
-    const sorted = [...persoObj.artefacts].sort((a, b) => {
-        const aScore = a.score !== undefined ? a.score : (a.rawScore || 0);
-        const bScore = b.score !== undefined ? b.score : (b.rawScore || 0);
-        if (aScore !== bScore) {
-            return aScore - bScore;
-        }
-        const aRaw = a.rawScore !== undefined ? a.rawScore : 0;
-        const bRaw = b.rawScore !== undefined ? b.rawScore : 0;
-        return aRaw - bRaw;
-    });
-
-    return sorted.slice(0, 3).map(art => {
-        const typeName = ARTIFACT_TYPE_MAPPING[art.type] || art.type;
-
-        const isOffPiece = !activeSets.includes(art.setKey);
-
-        return {
-            piece: typeName,
-            score: art.score,
-            grade: art.grade.letter,
-            color: art.grade.color,
-            type: art.type,
-            mainKey: art.mainStat.key,
-            setName: art.setName,
-            mainLabel: art.mainStat.label,
-            isOffPiece: isOffPiece
-        };
-    });
-}
-
-function calculateRNGQuality(persoObj, config) {
-    if (!config || !config.weights || !window.MAX_ROLLS) return 0;
-    let totalPct = 0;
-    let count = 0;
-    persoObj.artefacts.forEach(art => {
-        art.subStats.forEach(sub => {
-            let w = config.weights[sub.key];
-            if (w === undefined && sub.key.includes("_dmg_")) w = config.weights["elemental_dmg_"];
-            if (w && w > 0) {
-                const maxRollsRef = (art.stars === 4 && window.MAX_ROLLS_4) ? window.MAX_ROLLS_4 : window.MAX_ROLLS;
-                const maxVal = maxRollsRef[sub.key];
-                if (maxVal) {
-                    const rolls = getRollCount(sub.key, sub.value, art.stars || 5);
-                    if (rolls > 0) {
-                        const theoreticalMax = rolls * maxVal;
-                        totalPct += (sub.value / theoreticalMax);
-                        count++;
-                    }
-                }
-            }
-        });
-    });
-    return count > 0 ? (totalPct / count) * 100 : 0;
-}
-
-function simulateDeadStatReplacements(persoObj, config) {
-    if (!config || !config.weights) return [];
-    let suggestions = [];
-
-    persoObj.artefacts.forEach(art => {
-        let deadStats = [];
-        let presentStats = new Set();
-
-        art.subStats.forEach(sub => {
-            presentStats.add(sub.key);
-            let w = config.weights[sub.key];
-            if (w === undefined && sub.key.includes("_dmg_")) w = config.weights["elemental_dmg_"];
-
-            if (!w || w === 0) {
-                const rolls = getRollCount(sub.key, sub.value, art.stars || 5);
-                if (rolls > 0) {
-                    deadStats.push({
-                        key: sub.key,
-                        rolls: rolls,
-                        label: STAT_LABELS[sub.key] || sub.key
-                    });
-                }
-            }
-        });
-
-        if (deadStats.length === 0) return;
-
-        const desiredStats = Object.entries(config.weights)
-            .filter(([key, w]) => w > 0)
-            .sort((a, b) => b[1] - a[1])
-            .map(([key]) => key);
-
-        deadStats.sort((a, b) => b.rolls - a.rolls);
-
-        let replacements = [];
-        let usedTargets = new Set(presentStats);
-
-        deadStats.forEach(dead => {
-            let targetKey = desiredStats.find(k =>
-                !usedTargets.has(k) &&
-                !k.includes("_dmg_") &&
-                k !== art.mainStat.key
-            );
-
-            if (targetKey && SUBSTAT_RANGES[targetKey]) {
-                usedTargets.add(targetKey);
-
-                const range = SUBSTAT_RANGES[targetKey];
-                const minVal = (range.min * dead.rolls).toFixed(1);
-                const maxVal = (range.max * dead.rolls).toFixed(1);
-                const suffix = (targetKey.endsWith('_') || targetKey === "enerRech_" || targetKey === "critRate_" || targetKey === "critDMG_") ? "%" : "";
-                const targetLabel = STAT_LABELS[targetKey] || targetKey;
-
-                replacements.push({
-                    dead: `${dead.label} (${dead.rolls})`,
-                    target: `${targetLabel} (${dead.rolls})`,
-                    gain: `+${minVal} <span style="color:var(--text-primary); opacity:0.8; padding:0 2px;">${t('sim.range')}</span> ${maxVal}${suffix} ${targetLabel}`
-                });
-            }
-        });
-
-        if (replacements.length > 0) {
-            const pieceName = t('artifact.' + art.type);
-            const deadText = replacements.map(r => `<span style="color:#ff6b6b">${r.dead}</span>`).join(t('ui.and'));
-            const targetText = replacements.map(r => `<span style="color:var(--accent-gold)">${r.target}</span>`).join(t('ui.and'));
-            const gainText = replacements.map(r => `
-                <div style="display: flex; flex-direction: row; align-items: center; color: var(--accent-gold); ">
-                    <p style=" color: var(--text-primary); margin-right: 6px;">•</p>
-                    <p>${r.gain}</p>
-                </div>
-            `).join('');
-
-            suggestions.push({
-                pieceName: pieceName,
-                text: t('sim.replace', deadText, targetText),
-                gainHtml: gainText,
-                totalDeadRolls: deadStats.reduce((acc, curr) => acc + curr.rolls, 0)
-            });
-        }
-    });
-
-    suggestions.sort((a, b) => b.totalDeadRolls - a.totalDeadRolls);
-    return suggestions;
-}
-
-function calculateRerollMetrics(artifact, config) {
-    if (!config || !config.weights || !window.MAX_ROLLS) return null;
-
-    if ((artifact.stars || 5) < 4) {
-        return {
-            potential: 0,
-            risk: 0,
-            badge: {
-                text: t('reroll.na.stars', artifact.stars ?? '?'),
-                color: "#6b7280"
-            }
-        };
-    }
-
-
-    if ((artifact.stars || 5) === 4) {
-        return {
-            potential: 0,
-            risk: 0,
-            badge: {
-                text: t('reroll.na.stars', 4),
-                color: "#6b7280"
-            }
-        };
-    }
-
-    if ((artifact.level || 0) < 20) {
-        return {
-            potential: 0,
-            risk: 0,
-            badge: {
-                text: t('reroll.na.level', artifact.level ?? 0),
-                color: "#6b7280"
-            }
-        };
-    }
-
-    let totalRolls = 0;
-    let terrainWeights = [];
-    let upgradeTokens = [];
-    let maxWeightOnArtifact = 0;
-
-    artifact.subStats.forEach(sub => {
-        const rolls = getRollCount(sub.key, sub.value, artifact.stars || 5);
-        totalRolls += rolls;
-
-        let w = config.weights[sub.key];
-        if (w === undefined && sub.key.includes("_dmg_")) w = config.weights["elemental_dmg_"];
-        const weight = (w && w > 0) ? w : 0;
-
-        terrainWeights.push(weight);
-        if (weight > maxWeightOnArtifact) maxWeightOnArtifact = weight;
-
-        if (rolls > 1) {
-            for (let i = 0; i < rolls - 1; i++) {
-                upgradeTokens.push(weight);
-            }
-        }
-    });
-
-    const totalTokensAvailable = Math.max(4, totalRolls - 4);
-    const currentUpgradeValue = upgradeTokens.reduce((a, b) => a + b, 0);
-
-    const sortedTerrain = [...terrainWeights].sort((a, b) => b - a);
-    const top2Avg = (sortedTerrain[0] + sortedTerrain[1]) / 2;
-    const bot2Avg = (sortedTerrain[2] + sortedTerrain[3]) / 2;
-
-    const guaranteedTokens = Math.min(2, totalTokensAvailable);
-    const rngTokens = totalTokensAvailable - guaranteedTokens;
-
-    const expectedValue = (guaranteedTokens * top2Avg) + (rngTokens * ((top2Avg + bot2Avg) / 2));
-
-    const maxTheoreticalGain = totalTokensAvailable * maxWeightOnArtifact;
-
-    let potential = 0;
-    if (maxTheoreticalGain > 0) {
-        const valueGain = expectedValue - currentUpgradeValue;
-        if (valueGain > 0) {
-            potential = (valueGain / maxTheoreticalGain) * 100 * 2.0;
-        }
-    }
-
-    let saturation = (maxTheoreticalGain > 0) ? (currentUpgradeValue / maxTheoreticalGain) : 0;
-    let risk = Math.pow(saturation, 3.5) * 100;
-
-    if (potential > 100) potential = 100;
-    if (risk > 99) risk = 99;
-    if (risk < 1) risk = 1;
-
-    let badge = { text: t('reroll.neutral'), color: "var(--status-neutral)" };
-
-    if (sortedTerrain[0] === 0 && sortedTerrain[1] === 0) {
-        badge = { text: t("reroll.trash"), color: "var(--status-neutral)" };
-    } else if (risk > 75) {
-        badge = { text: t("reroll.tooRisky"), color: "var(--status-danger)" };
-    } else if (potential > 40 && risk < 35) {
-        badge = { text: t("reroll.recommended"), color: "var(--status-success)" };
-    } else if (potential > 15) {
-        badge = { text: t("reroll.optimizable"), color: "var(--status-warning)" };
-    } else {
-        badge = { text: t("reroll.notWorth"), color: "var(--status-danger)" };
-    }
-
-    return {
-        potential: Math.round(potential),
-        risk: Math.round(risk),
-        badge: badge
-    };
-}
-
 function getRefinedValue(val, rank) {
     if (Array.isArray(val)) {
         if (val.length === 2 && typeof val[0] === 'number') {
@@ -2496,6 +1326,8 @@ function resolveCharConfig(nom) {
 
 async function processData(data, uid = null) {
     if (!data.avatarInfoList) return;
+    const initialUidStr = uid || document.getElementById('uidInput')?.value.trim() || new URLSearchParams(window.location.search).get('uid') || '';
+    setActiveTeamUid(initialUidStr || null);
     const showcasePersos = [];
 
     const G_CHAR_CONFIG = window.CHARACTER_CONFIG || {};
@@ -2584,7 +1416,7 @@ async function processData(data, uid = null) {
         }
 
         const qualityType = getKey(info, "QualityType");
-        const rarity = qualityType === "QUALITY_ORANGE" ? 5 : 4;
+        const rarity = (qualityType === "QUALITY_ORANGE" || qualityType === "QUALITY_ORANGE_SP") ? 5 : 4;
         const level = perso.propMap['4001'] ? parseInt(perso.propMap['4001'].val) : 0;
         const constellations = perso.talentIdList ? perso.talentIdList.length : 0;
 
@@ -2697,6 +1529,7 @@ async function processData(data, uid = null) {
 
                 weapon = {
                     //name: weaponNameFR,
+                    id: item.itemId || null,
                     name: getText(flat.nameTextMapHash),
                     key: weaponKey,
                     level: item.weapon.level,
@@ -2733,9 +1566,12 @@ async function processData(data, uid = null) {
                     });
                 }
 
+                const extractedSetId = flat.setId || (flat.icon ? (String(flat.icon).match(/UI_RelicIcon_(\d+)/)?.[1] || null) : null);
+
                 artefacts.push({
                     type: flat.equipType,
                     setKey: setKey,
+                    setId: extractedSetId,
                     //setName: nomSetFR,
                     setName: getText(targetHash),
                     icon: `https://enka.network/ui/${flat.icon}.png`,
@@ -2923,8 +1759,9 @@ async function processData(data, uid = null) {
         };
 
         if (activeBuild && activeBuild.team) {
-            updateResonanceBuffs(persoObj, activeBuild.team);
-            updateTeammateBuffs(persoObj, activeBuild.team);
+            const effectiveTeam = getEffectiveTeam(persoObj);
+            updateResonanceBuffs(persoObj, effectiveTeam);
+            updateTeammateBuffs(persoObj, effectiveTeam);
         }
 
         const potentialMax = calculateMaxTheoreticalScore(persoObj, scoringConfig);
@@ -2954,13 +1791,23 @@ async function processData(data, uid = null) {
     renderSidebar();
     hideSidebarNav();
     if (globalPersoData.length > 0) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlUid = urlParams.get('uid');
+        const urlView = urlParams.get('view');
+        const urlChar = urlParams.get('char');
+
         let targetIdx = 0;
-        const urlChar = new URLSearchParams(window.location.search).get('char');
         if (urlChar) {
             const found = findCharacterIndexByUrlName(globalPersoData, urlChar);
             if (found !== -1) targetIdx = found;
         }
-        renderShowcase(targetIdx);
+
+        const isUrlRoadmap = (urlView === 'account-review' || urlView === 'roadmap') && (!urlUid || urlUid === currentUidStr);
+        if (isUrlRoadmap) {
+            showAccountRoadmap();
+        } else {
+            renderShowcase(targetIdx);
+        }
         preloadSplashArts(globalPersoData, targetIdx);
     }
 }
@@ -3078,8 +1925,9 @@ function switchBuild(charIndex, buildKey) {
     const newScoringConfig = { ...p.charConfig, ...newBuild };
     p.weights = newScoringConfig.weights;
 
-    updateResonanceBuffs(p, newBuild.team);
-    updateTeammateBuffs(p, newBuild.team);
+    const effectiveTeam = getEffectiveTeam(p);
+    updateResonanceBuffs(p, effectiveTeam);
+    updateTeammateBuffs(p, effectiveTeam);
 
     const potentialMax = calculateMaxTheoreticalScore(p, newScoringConfig);
     p.evaluation = calculateCharacterScore(p, newScoringConfig, potentialMax.totalRolls);
@@ -3091,6 +1939,84 @@ function switchBuild(charIndex, buildKey) {
     if (effectiveUid) {
         updateSnapshotCharacter(effectiveUid, p);
     }
+}
+
+function applyCustomTeamUpdate(charIndex) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p || !p.activeBuild) return;
+
+    const effectiveTeam = getEffectiveTeam(p);
+    updateResonanceBuffs(p, effectiveTeam);
+    updateTeammateBuffs(p, effectiveTeam);
+
+    renderToolbar(idx);
+    updateCombatStatsDOM(p, idx);
+    updateSpiderChartDOM(p);
+
+    const activeBuffsEl = document.getElementById('active-buffs-section');
+    if (activeBuffsEl) {
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = renderActiveBuffsSection(p, idx);
+        const newSection = wrapper.querySelector('#active-buffs-section');
+        if (newSection) {
+            activeBuffsEl.replaceWith(newSection);
+        }
+    }
+
+    let config = p.charConfig || {};
+    if (p.activeBuild) config = { ...config, ...p.activeBuild };
+    const cardsContainer = document.getElementById('combat-stats-advice-cards');
+    if (cardsContainer) {
+        cardsContainer.innerHTML = renderCombatStatsAdviceCards(p, config);
+    }
+
+    refreshTeamCustomizerModal(p, globalPersoData);
+}
+
+function openTeamCustomizer(charIndex, slotIndex = 0) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p) return;
+    openTeamCustomizerModal(p, idx, parseInt(slotIndex, 10) || 0, globalPersoData);
+}
+
+function selectTeamCustomizerSlot(charIndex, slotIndex) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p) return;
+    setTeamCustomizerSlot(p, idx, parseInt(slotIndex, 10) || 0, globalPersoData);
+}
+
+function selectCustomTeammate(charIndex, slotIndex, candidateKey) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p) return;
+    if (setCustomTeammate(p, parseInt(slotIndex, 10), candidateKey)) {
+        applyCustomTeamUpdate(idx);
+    }
+}
+
+function resetCustomTeamAction(charIndex) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p) return;
+    if (resetCustomTeam(p)) {
+        applyCustomTeamUpdate(idx);
+    }
+}
+
+function adaptCustomTeamToBox(charIndex) {
+    const idx = parseInt(charIndex, 10);
+    const p = globalPersoData[idx];
+    if (!p) return;
+    if (adaptTeamToOwnedBox(p, globalPersoData) > 0) {
+        applyCustomTeamUpdate(idx);
+    }
+}
+
+function closeTeamCustomizer() {
+    closeTeamCustomizerModal();
 }
 
 function updateResonanceBuffs(p, teamData) {
@@ -3105,13 +2031,20 @@ function updateResonanceBuffs(p, teamData) {
     if (charElement) guaranteed[charElement] = 1;
 
     teamData.forEach(mate => {
-        if (typeof mate.element === 'string') {
-            guaranteed[mate.element] = (guaranteed[mate.element] || 0) + 1;
+        if (typeof mate.element === 'string' && mate.element) {
+            const el = mate.element.toLowerCase();
+            guaranteed[el] = (guaranteed[el] || 0) + 1;
         }
         else if (Array.isArray(mate.element)) {
-            mate.element.forEach(el => {
-                potential[el] = (potential[el] || 0) + 1;
-            });
+            const uniqueElems = [...new Set(mate.element.filter(Boolean).map(el => String(el).toLowerCase()))];
+            if (uniqueElems.length === 1) {
+                const el = uniqueElems[0];
+                guaranteed[el] = (guaranteed[el] || 0) + 1;
+            } else if (uniqueElems.length > 1) {
+                uniqueElems.forEach(el => {
+                    potential[el] = (potential[el] || 0) + 1;
+                });
+            }
         }
     });
 
@@ -3196,6 +2129,21 @@ function updateTeammateBuffs(p, teamData) {
         return allowedSlots.includes(currentCharSlot);
     };
 
+    const NON_STACKABLE_TEAMMATE_WEAPONS = new Set([
+        "ThrillingTalesOfDragonSlayers"
+    ]);
+    const NON_STACKABLE_TEAMMATE_SETS = new Set([
+        "NoblesseOblige",
+        "TenacityOfTheMillelith",
+        "ScrollOfTheHeroOfCinderCity",
+        "Instructor",
+        "CelestialGift",
+        "SilkenMoonsSerenade"
+    ]);
+    const activeNonStackableWeapons = new Set();
+    const activeNonStackableSets = new Set();
+    const nonStackableSuffix = ` (${t('buff.nonStackable') || 'non cumulable'})`;
+
     resolveTeammateNames(teamData).forEach(mate => {
         const name = mate.name;
         const tmCons = mate.cons !== undefined ? parseInt(mate.cons) : 6;
@@ -3223,22 +2171,35 @@ function updateTeammateBuffs(p, teamData) {
             if (wpnData) {
                 const wpnBuffs = wpnData.buffs || [wpnData];
                 const selectMode = wpnData.selectMode || 'standard';
+                const isNonStackable = NON_STACKABLE_TEAMMATE_WEAPONS.has(mate.weapon);
+                const isDuplicate = isNonStackable && activeNonStackableWeapons.has(mate.weapon);
+                let activatedAny = false;
                 wpnBuffs.forEach((b, index) => {
                     if (!isSlotEligible(b)) return;
+                    const baseActive = b.active ?? true;
+                    const finalActive = isDuplicate ? false : baseActive;
+                    if (finalActive) activatedAny = true;
+                    const baseName = getLabel(b.label) || mate.weapon;
                     p.buffs.push({
                         id: `tm_${name}_wpn_${index}`,
                         category: categoryName,
                         source: 'teammate',
-                        name: getLabel(b.label) || mate.weapon,
+                        name: isDuplicate ? `${baseName}${nonStackableSuffix}` : baseName,
                         bonuses: b.stats || {},
-                        active: b.active ?? true,
+                        active: finalActive,
                         selectMode: selectMode
                     });
                 });
+                if (isNonStackable && activatedAny) {
+                    activeNonStackableWeapons.add(mate.weapon);
+                }
             }
         }
 
         if (mate.artifact) {
+            const isNonStackable = NON_STACKABLE_TEAMMATE_SETS.has(mate.artifact);
+            const isDuplicate = isNonStackable && activeNonStackableSets.has(mate.artifact);
+
             if (mate.artifact === "CelestialGift") {
                 const setData = window.TEAMMATE_SET_BUFFS?.["CelestialGift"];
                 if (isSlotEligible(setData)) {
@@ -3251,33 +2212,46 @@ function updateTeammateBuffs(p, teamData) {
                         dynamicBonuses[`${charEquipperElem}_dmg_`] = 0.40;
                     }
 
+                    const baseName = getLabel(window.TEAMMATE_SET_BUFFS["CelestialGift"].label);
+                    const finalActive = !isDuplicate;
                     p.buffs.push({
                         id: `tm_${name}_set_celestial`,
                         category: categoryName,
                         source: 'teammate',
-                        name: getLabel(window.TEAMMATE_SET_BUFFS["CelestialGift"].label),
+                        name: isDuplicate ? `${baseName}${nonStackableSuffix}` : baseName,
                         bonuses: dynamicBonuses,
-                        active: true,
+                        active: finalActive,
                         selectMode: 'standard'
                     });
+                    if (isNonStackable && finalActive) {
+                        activeNonStackableSets.add(mate.artifact);
+                    }
                 }
             } else {
                 const setData = window.TEAMMATE_SET_BUFFS?.[mate.artifact];
                 if (setData) {
                     const setBuffs = setData.buffs || [setData];
                     const selectMode = setData.selectMode || 'standard';
+                    let activatedAny = false;
                     setBuffs.forEach((b, index) => {
                         if (!isSlotEligible(b)) return;
+                        const baseActive = b.active ?? true;
+                        const finalActive = isDuplicate ? false : baseActive;
+                        if (finalActive) activatedAny = true;
+                        const baseName = getLabel(b.label) || mate.artifact;
                         p.buffs.push({
                             id: `tm_${name}_art_${index}`,
                             category: categoryName,
                             source: 'teammate',
-                            name: getLabel(b.label) || mate.artifact,
+                            name: isDuplicate ? `${baseName}${nonStackableSuffix}` : baseName,
                             bonuses: b.stats || {},
-                            active: b.active ?? true,
+                            active: finalActive,
                             selectMode: selectMode
                         });
                     });
+                    if (isNonStackable && activatedAny) {
+                        activeNonStackableSets.add(mate.artifact);
+                    }
                 }
             }
         }
@@ -3318,6 +2292,7 @@ function navigateToPage(page) {
 
 function renderStaticPage(page) {
     const menu = document.querySelector('.main-content-menu');
+    setMenuSkeletonState(false);
     if (menu) menu.style.display = 'none';
 
     const playerProfile = document.getElementById('player-profile');
@@ -3394,6 +2369,7 @@ async function renderHome() {
     const profiles = getRecentProfiles();
 
     const menu = document.querySelector('.main-content-menu') || document.getElementById('main-content-menu');
+    setMenuSkeletonState(false);
     if (menu) menu.style.display = 'none';
 
     if (!container) return;
@@ -3414,10 +2390,10 @@ async function renderHome() {
 
     if (profiles.length === 0) {
         profilesContentHtml = `
-            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 80px 0;">
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 12px; margin: 80px 0;">
                 <img src="${ICON_BASE_PATH}icon_score.webp" alt="" style="width: 64px; height: 64px; margin-bottom: 20px; filter: grayscale(100%); opacity: 0.4;">
                 <h2 style="color: var(--text-primary); font-size: 24px; margin-bottom: 8px; font-weight: normal;">${t('home.empty')}</h2>
-                <p style="color: var(--text-grey); font-size: 14px;">${t('home.emptyHint')}</p>
+                <p style="color: var(--text-grey); font-size: 14px; margin: 0;">${t('home.emptyHint')}</p>
             </div>
         `;
     } else if (isDashboard) {
@@ -3462,8 +2438,7 @@ async function renderHome() {
             playerProfile.style.display = '';
         }
 
-        const focusCharNom = (typeof window !== 'undefined' ? window.roadmapFocusCharNom : null)
-            || (typeof localStorage !== 'undefined' ? localStorage.getItem('guoba_roadmap_focus_char') : null);
+        const focusCharNom = getRoadmapFocusChar();
 
         profilesContentHtml = renderHomeDashboardHtml({
             profiles,
@@ -3499,17 +2474,6 @@ async function renderHome() {
             const isDiscord = String(p.uid) === discordUid;
             const server = serverMap[String(p.uid)[0]] || 'CN';
 
-            function stygianIcon() {
-                if (p.stygianIndex === null) return '';
-                if (p.stygianIndex === 6 && p.stygianSec !== null && p.stygianSec < 180) {
-                    return `<img src="${ICON}stygian_difficulty_6_minus_180.webp" class="pp-icon" alt="${t('ui.alt.stygian')}" decoding="async">`;
-                }
-                if (p.stygianIndex >= 1 && p.stygianIndex <= 6) {
-                    return `<img src="${ICON}stygian_difficulty_${p.stygianIndex}.webp" class="pp-icon" alt="${t('ui.alt.stygian')}" decoding="async">`;
-                }
-                return '';
-            }
-
             const row1 = [
                 `<span class="pp-badge pp-badge-server pp-badge-server-${server}">${server}</span>`,
                 p.achievements != null
@@ -3518,18 +2482,7 @@ async function renderHome() {
                 p.ar ? `<span class="pp-badge pp-badge-ar">AR${p.ar}</span>` : '',
             ].filter(Boolean).join('');
 
-            const row2Items = [
-                p.stygianSec != null
-                    ? `<span class="pp-badge pp-badge-stygian">${stygianIcon()}${p.stygianSec}s</span>`
-                    : '',
-                p.theaterStars != null
-                    ? `<span class="pp-badge pp-badge-theater"><img src="${ICON}icon_theater_star.webp" class="pp-icon" alt="${t('ui.alt.theater')}" decoding="async">${p.theaterStars}</span>`
-                    : '',
-                p.abyssStars != null
-                    ? `<span class="pp-badge pp-badge-abyss"><img src="${ICON}icon_abyss_star.webp" class="pp-icon" alt="${t('ui.alt.abyss')}" decoding="async">${p.abyssStars}</span>`
-                    : '',
-            ].filter(Boolean);
-            const row2 = row2Items.join('');
+            const row2 = renderEndgameBadgesRow(p);
 
             return `
         <div class="recent-account-card-wrapper ${isDiscord ? 'discord-card-wrapper' : (isFav ? 'fav-card-wrapper' : '')}" onclick="document.getElementById('uidInput').value = '${p.uid}'; fetchUserData();">
@@ -3569,10 +2522,10 @@ async function renderHome() {
                     <img class="player-profile-avatar" src="${p.pic}" alt="${t('ui.alt.avatar')}" crossorigin="anonymous" onerror="this.src='https://enka.network/ui/UI_AvatarIcon_PlayerBoy_Circle.png'" decoding="async">
                     <div class="player-profile-identity">
                         <div class="player-profile-name-row">
-                            <span class="player-profile-name">${p.nickname}</span>
+                            <span class="player-profile-name">${escapeHtml(p.nickname)}</span>
                         </div>
-                        ${p.signature ? `<span class="player-profile-sig">${p.signature}</span>` : ''}
-                        <span class="player-profile-sig" style="opacity: 0.5;">UID: ${p.uid}</span>
+                        ${p.signature ? `<span class="player-profile-sig">${escapeHtml(p.signature)}</span>` : ''}
+                        <span class="player-profile-sig" style="opacity: 0.5;">UID: ${escapeHtml(p.uid)}</span>
                     </div>
                     <div class="player-profile-stats">
                         <div class="pp-row">${row1}</div>
@@ -3594,10 +2547,10 @@ async function renderHome() {
     const rawSavedTheme = localStorage.getItem('guoba_theme');
     const savedTheme = ['abyssal', 'sea', 'wish', 'celestia', 'frostmoon'].includes(rawSavedTheme) ? rawSavedTheme : 'wish';
     const discordName = localStorage.getItem('guoba_discord_name');
-    const displayTitle = discordName ? t('home.titleWelcome').replace('{name}', discordName) : t('home.title');
+    const displayTitle = discordName ? t('home.titleWelcome').replace('{name}', escapeHtml(discordName)) : t('home.title');
 
     container.innerHTML = `
-        <div style="padding-left: 20px; padding-right: 20px; padding-top: 30px; display: flex; flex-direction: column; min-height: calc(100vh - 80px);">
+        <div class="home-root" style="padding-left: 20px; padding-right: 20px; padding-top: 30px; display: flex; flex-direction: column; min-height: calc(100vh - 80px);">
             <div style="flex: 1;">
                 ${isDashboard ? profilesContentHtml : `
                     <h2 id="home-title" style="color: var(--text-primary); font-size: 28px; margin-bottom: 10px; display: flex; align-items: safe center; flex-wrap: wrap; gap: 6px 12px; font-weight: normal;">
@@ -3607,8 +2560,8 @@ async function renderHome() {
                     ${profilesContentHtml}
                 `}
             </div>
-            <div style="border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 24px; margin-top: 40px;">
-                <p style="color: var(--text-grey); font-size: 12px; margin-bottom: 16px; margin-left: 12px;">
+            <div class="home-footer-divider" style="border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 24px; margin-top: 40px;">
+                <p class="home-legal-text" style="color: var(--text-grey); font-size: 12px; margin-bottom: 16px; margin-left: 12px;">
                 ${t('home.legal')} <br><br>
                 ${t('home.enkaCredit')} <br>
                 ${t('home.designCredit')}
@@ -3619,7 +2572,7 @@ async function renderHome() {
                 <a class="link-button-coffee" href="https://ko-fi.com/guobagg" target="_blank" rel="noopener noreferrer">
                   <img src="/assets/global/kofi.webp" alt="${t('ui.alt.kofi')}" width="20" height="20">${t('ui.coffee')}
                 </a>    
-                <div style="margin-left: auto; display: flex; gap: 8px;">
+                <div class="home-footer-controls" style="margin-left: auto; display: flex; gap: 8px;">
                     
                     <div class="custom-select-container">
                         <button onclick="toggleThemeMenu(event)" class="link-button hover-bg-hover" style="width: 100%; justify-content: space-between; border:none; background: var(--bg-panel); color: var(--text-primary); padding: 0 16px 0 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: normal; outline: none; height: 38px; display: flex; align-items: center;">
@@ -3674,7 +2627,7 @@ async function renderHome() {
                 </div>
             </div>
             
-            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 48px; margin-right: 2px;">
+            <div class="home-footer-tech" style="display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 48px; margin-right: 2px;">
                 <a class="tech-logo" href="https://astro.build" target="_blank" rel="noopener noreferrer" title="Astro">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z"/></svg>
                 </a>
@@ -3702,1496 +2655,6 @@ window.addEventListener('homeLayoutChanged', () => {
         renderHome();
     }
 });
-
-function getOrCreateTooltip(id) {
-    let el = document.getElementById(id);
-    if (!el && typeof document !== 'undefined') {
-        el = document.createElement('div');
-        el.id = id;
-        document.body.appendChild(el);
-    }
-    return el;
-}
-
-function ensureAllTooltips() {
-    if (typeof document === 'undefined') return;
-    getOrCreateTooltip('global-tooltip');
-    getOrCreateTooltip('combat-stat-tooltip');
-    getOrCreateTooltip('artifact-stat-tooltip');
-    getOrCreateTooltip('artifact-score-tooltip');
-    getOrCreateTooltip('base-stat-tooltip');
-    getOrCreateTooltip('teammate-tooltip');
-}
-
-ensureAllTooltips();
-
-window.showGlobalTooltip = function (element, text, color) {
-    const tooltip = getOrCreateTooltip('global-tooltip');
-    if (!tooltip || !element) return;
-    tooltip.innerHTML = text;
-    tooltip.style.setProperty('--tooltip-color', color || 'var(--accent-gold)');
-
-    tooltip.classList.remove('placement-top', 'placement-bottom');
-
-    const rect = element.getBoundingClientRect();
-    const tWidth = tooltip.offsetWidth || 180;
-    const tHeight = tooltip.offsetHeight || 34;
-    const gap = 8;
-    const padding = 12;
-
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const placeTop = spaceBelow < (tHeight + gap + 10) && rect.top > (tHeight + gap);
-
-    const top = placeTop ? (rect.top - tHeight - gap) : (rect.bottom + gap);
-    tooltip.classList.add(placeTop ? 'placement-top' : 'placement-bottom');
-
-    const elemCenterX = rect.left + rect.width / 2;
-    let left = elemCenterX;
-    const halfWidth = tWidth / 2;
-
-    if (left - halfWidth < padding) {
-        left = padding + halfWidth;
-    } else if (left + halfWidth > window.innerWidth - padding) {
-        left = window.innerWidth - padding - halfWidth;
-    }
-
-    const arrowX = Math.max(12, Math.min(tWidth - 12, elemCenterX - (left - halfWidth)));
-    tooltip.style.setProperty('--arrow-left', arrowX + 'px');
-
-    tooltip.style.left = left + 'px';
-    tooltip.style.top = top + 'px';
-
-    tooltip.style.visibility = 'visible';
-    tooltip.style.opacity = '1';
-    tooltip.style.transform = 'translate(-50%, 0)';
-};
-
-window.hideGlobalTooltip = function () {
-    const tooltip = document.getElementById('global-tooltip');
-    if (tooltip) {
-        const isTop = tooltip.classList.contains('placement-top');
-        tooltip.style.visibility = 'hidden';
-        tooltip.style.opacity = '0';
-        tooltip.style.transform = isTop ? 'translate(-50%, -4px)' : 'translate(-50%, 4px)';
-    }
-};
-
-const ELEMENT_COLORS_MAP = {
-    pyro: '#ef7a35',
-    hydro: '#4bc3f7',
-    dendro: '#a5c83b',
-    electro: '#b07ce8',
-    anemo: '#74c2a8',
-    cryo: '#98c8d8',
-    geo: '#e2b34a'
-};
-
-function formatBuffStatBadge(statKey, val) {
-    const isFr = (window.GUOBA_LANG !== 'en');
-    const STAT_SHORT = {
-        atk: isFr ? 'ATQ' : 'ATK',
-        atk_: isFr ? 'ATQ' : 'ATK',
-        hp: isFr ? 'PV' : 'HP',
-        hp_: isFr ? 'PV' : 'HP',
-        def: isFr ? 'DÉF' : 'DEF',
-        def_: isFr ? 'DÉF' : 'DEF',
-        eleMas: isFr ? 'ME' : 'EM',
-        enerRech_: isFr ? 'RE' : 'ER',
-        critRate_: isFr ? 'TC' : 'CR',
-        critDMG_: isFr ? 'DC' : 'CD',
-        elemental_dmg_: isFr ? 'DGT Élém.' : 'Elem. DMG',
-        pyro_dmg_: isFr ? 'DGT Pyro' : 'Pyro DMG',
-        hydro_dmg_: isFr ? 'DGT Hydro' : 'Hydro DMG',
-        cryo_dmg_: isFr ? 'DGT Cryo' : 'Cryo DMG',
-        electro_dmg_: isFr ? 'DGT Électro' : 'Electro DMG',
-        anemo_dmg_: isFr ? 'DGT Anémo' : 'Anemo DMG',
-        geo_dmg_: isFr ? 'DGT Géo' : 'Geo DMG',
-        dendro_dmg_: isFr ? 'DGT Dendro' : 'Dendro DMG',
-        physical_dmg_: isFr ? 'DGT Phys.' : 'Phys. DMG'
-    };
-
-    let label = STAT_SHORT[statKey] || statKey;
-    let formattedVal = '';
-    const isPercent = statKey.endsWith('_') || ['critRate_', 'critDMG_', 'enerRech_'].includes(statKey);
-
-    if (isPercent) {
-        const pct = (val < 1.0 && val > -1.0) ? (val * 100) : val;
-        formattedVal = (pct >= 0 ? '+' : '') + pct.toFixed(1).replace('.0', '') + '%';
-    } else {
-        formattedVal = (val >= 0 ? '+' : '') + Math.round(val).toLocaleString();
-    }
-
-    return `<span style="display:inline-flex; align-items:center; gap:2px; font-size:10px; font-weight:normal; color:var(--accent-gold); background:rgba(255,215,0,0.12); border:none; border-radius:3px; padding:1px 5px; line-height:1.2;">${formattedVal} ${label}</span>`;
-}
-
-function resolveIconFromKey(key) {
-    if (!key || !window.HASH_TO_KEY || !window.iconToNameHash) return null;
-    const hash = Object.keys(window.HASH_TO_KEY).find(h => window.HASH_TO_KEY[h] === key);
-    if (!hash) return null;
-    for (let [icon, h] of Object.entries(window.iconToNameHash)) {
-        if (String(h) === String(hash)) {
-            let cleanIcon = icon.split('/').pop().replace('.png', '');
-            if (cleanIcon.startsWith('UI_RelicIcon')) {
-                const base = cleanIcon.substring(0, cleanIcon.lastIndexOf('_'));
-                return `https://enka.network/ui/${base}_4.png`;
-            } else {
-                return `https://enka.network/ui/${cleanIcon}.png`;
-            }
-        }
-    }
-    return null;
-}
-
-function getLocalizedItemName(key) {
-    if (!key) return '';
-    if (window.HASH_TO_KEY && window.getText) {
-        const hash = Object.keys(window.HASH_TO_KEY).find(h => window.HASH_TO_KEY[h] === key);
-        if (hash) {
-            const txt = window.getText(hash);
-            if (txt) return txt;
-        }
-    }
-    return key;
-}
-
-window.resolveIconFromKey = resolveIconFromKey;
-window.getLocalizedItemName = getLocalizedItemName;
-
-window.showTeammateTooltip = function (element) {
-    if (!element) return;
-    const raw = element.getAttribute('data-teammate');
-    if (!raw) return;
-
-    let data;
-    try {
-        data = JSON.parse(decodeURIComponent(raw));
-    } catch (e) {
-        return;
-    }
-
-    const tooltip = getOrCreateTooltip('teammate-tooltip');
-    if (!tooltip) return;
-
-    const lang = (window.GUOBA_LANG) || 'fr';
-    const primaryElem = (data.elements && data.elements[0]) ? String(data.elements[0]).toLowerCase() : 'pyro';
-    const elemColor = ELEMENT_COLORS_MAP[primaryElem] || data.color || 'var(--accent-gold)';
-    tooltip.style.setProperty('--tm-color', elemColor);
-
-    let weaponIcon = data.weaponIcon;
-    let weaponName = data.weaponName;
-    if (!weaponIcon && data.weaponKey) {
-        weaponIcon = window.ITEM_ICON_MAP?.[data.weaponKey] || (window.resolveIconFromKey && window.resolveIconFromKey(data.weaponKey));
-    }
-    if (!weaponName && data.weaponKey) {
-        weaponName = (window.getLocalizedItemName && window.getLocalizedItemName(data.weaponKey)) || data.weaponKey;
-    }
-
-    let artifactIcon = data.artifactIcon;
-    let artifactName = data.artifactName;
-    if (!artifactIcon && data.artifactKey) {
-        artifactIcon = window.ITEM_ICON_MAP?.[data.artifactKey] || (window.resolveIconFromKey && window.resolveIconFromKey(data.artifactKey));
-    }
-    if (!artifactName && data.artifactKey) {
-        artifactName = (window.getLocalizedItemName && window.getLocalizedItemName(data.artifactKey)) || data.artifactKey;
-    }
-
-    let portraitBg = data.bgStyle || '';
-    if (!portraitBg) {
-        portraitBg = `background: ${elemColor || '#333'};`;
-    } else if (!portraitBg.endsWith(';')) {
-        portraitBg += ';';
-    }
-
-    let avatarHtml = '';
-    if (data.isDual && data.avatarUrl && data.secondaryAvatarUrl) {
-        avatarHtml = `
-            <div style="position:relative; width:44px; height:44px; border-radius:5px; overflow:hidden; ${portraitBg} border:none; box-shadow:none; flex-shrink:0;">
-                <div style="position:absolute; inset:0; clip-path: polygon(0 0, 100% 0, 0 100%); z-index:2; pointer-events:none;">
-                    <img src="${data.avatarUrl}" style="width:100%; height:100%; object-fit:cover;" decoding="async">
-                </div>
-                <div style="position:absolute; inset:0; clip-path: polygon(100% 0, 100% 100%, 0 100%); z-index:1; pointer-events:none;">
-                    <img src="${data.secondaryAvatarUrl}" style="width:100%; height:100%; object-fit:cover;" decoding="async">
-                </div>
-                <div style="position:absolute; inset:0; background:linear-gradient(to bottom right, transparent 49.5%, var(--text-primary) 49.5%, var(--text-primary) 50.5%, transparent 50.5%); z-index:3; pointer-events:none;"></div>
-            </div>
-        `;
-    } else {
-        const imgFit = data.isArchetype ? 'object-fit:contain;' : 'object-fit:cover;';
-        avatarHtml = `
-            <div style="position:relative; width:44px; height:44px; border-radius:5px; overflow:hidden; ${portraitBg} border:none; box-shadow:none; flex-shrink:0;">
-                <img src="${data.avatarUrl || '/assets/simulator/icons/icon_empty_slot.svg'}" style="width:100%; height:100%; ${imgFit} pointer-events:none;" decoding="async" onerror="this.src='/assets/simulator/icons/icon_unknown.webp'">
-            </div>
-        `;
-    }
-
-    const displayName = data.isDual
-        ? `${data.resolvedName}${data.secondaryResolvedName ? ' / ' + data.secondaryResolvedName : ''}`
-        : (data.resolvedName || data.role);
-
-    const elemBadges = (data.elements || [primaryElem]).filter(Boolean).map(e => {
-        const elKey = String(e).toLowerCase();
-        const c = ELEMENT_COLORS_MAP[elKey] || '#888';
-        const label = (window.t && window.t(`ui.char.spider.stat.${elKey}`)) || elKey.charAt(0).toUpperCase() + elKey.slice(1);
-        return `
-            <span style="display:inline-flex; align-items:center; gap:3px; padding:1px 6px; border-radius:4px; font-size:10px; font-weight:normal; background:color-mix(in srgb, ${c} 22%, transparent); color:${c}; border:none;">
-                <img src="/assets/simulator/icons/icon_${elKey}.webp" style="width:11px; height:11px; object-fit:contain;" alt="${elKey}">
-                <span>${label}</span>
-            </span>
-        `;
-    }).join('');
-
-    const roleBadge = data.role ? `
-        <span style="display:inline-flex; align-items:center; padding:1px 6px; border-radius:4px; font-size:10px; font-weight:normal; background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.85); border:none;">
-            ${data.role}
-        </span>
-    ` : '';
-
-    let consBadge = '';
-    if (data.cons !== undefined && data.cons !== null && parseInt(data.cons) > 0) {
-        const consText = (window.t && window.t('ui.teammate.constellationRec', data.cons)) || `C${data.cons} recommandé`;
-        consBadge = `
-            <span style="display:inline-flex; align-items:center; padding:1px 6px; border-radius:4px; font-size:10px; font-weight:normal; background:linear-gradient(135deg, rgba(255,215,0,0.25), rgba(255,160,0,0.35)); color:#ffd700; border:none;">
-                ${consText}
-            </span>
-        `;
-    }
-
-    const buffsList = [];
-    const allyNames = Array.isArray(data.names) ? data.names : (data.names ? [data.names] : []);
-    const userCons = (data.cons !== null && data.cons !== undefined) ? parseInt(data.cons) : 6;
-
-    allyNames.forEach(n => {
-        if (!n) return;
-        const tmData = window.TEAMMATE_BUFFS?.[n];
-        if (tmData && tmData.buffs) {
-            tmData.buffs.forEach(b => {
-                if (b.cons !== undefined && userCons < b.cons) return;
-                const lbl = typeof b.label === 'object' ? (b.label[lang] || b.label.fr || b.label.en) : b.label;
-                buffsList.push({ label: lbl, stats: b.stats, slot: b.slot ?? b.targetSlot });
-            });
-        }
-    });
-
-    if (data.weaponKey && window.TEAMMATE_WEAPON_BUFFS?.[data.weaponKey]) {
-        const wData = window.TEAMMATE_WEAPON_BUFFS[data.weaponKey];
-        const wBuffs = wData.buffs || [wData];
-        wBuffs.forEach(b => {
-            const lbl = typeof b.label === 'object' ? (b.label[lang] || b.label.fr || b.label.en) : (b.label || weaponName);
-            buffsList.push({ label: lbl, stats: b.stats, slot: b.slot ?? b.targetSlot });
-        });
-    }
-
-    if (data.artifactKey && window.TEAMMATE_SET_BUFFS?.[data.artifactKey]) {
-        const sData = window.TEAMMATE_SET_BUFFS[data.artifactKey];
-        const sBuffs = sData.buffs || [sData];
-        sBuffs.forEach(b => {
-            const lbl = typeof b.label === 'object' ? (b.label[lang] || b.label.fr || b.label.en) : (b.label || artifactName);
-            buffsList.push({ label: lbl, stats: b.stats, slot: b.slot ?? b.targetSlot });
-        });
-    }
-
-    let buffsHtml = '';
-    if (buffsList.length > 0) {
-        const buffsTitle = (window.t && window.t('ui.teammate.teamBuffs')) || 'Buffs & effets apportés';
-        const buffItems = buffsList.map(b => {
-            let statsHtml = '';
-            if (b.stats && typeof b.stats === 'object') {
-                const badges = Object.entries(b.stats).map(([k, v]) => formatBuffStatBadge(k, v)).join(' ');
-                if (badges) {
-                    statsHtml = `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:3px;">${badges}</div>`;
-                }
-            }
-            const slotBadge = (b.slot !== undefined && b.slot !== null)
-                ? `<span style="font-size:9px; background:rgba(255,255,255,0.15); border-radius:3px; padding:1px 4px; margin-left:4px; color:var(--text-grey);">Slot ${b.slot}</span>`
-                : '';
-            return `
-                <div style="margin-bottom:6px; font-size:11px; line-height:1.35;">
-                    <div style="color:var(--text-always-white); font-weight:normal; display:flex; align-items:flex-start; gap:5px;">
-                        <span style="color:rgba(255,255,255,0.45); font-size:12px; line-height:1; margin-top:1px;">•</span>
-                        <span>${b.label || ''}${slotBadge}</span>
-                    </div>
-                    ${statsHtml}
-                </div>
-            `;
-        }).join('');
-
-        buffsHtml = `
-            <div style="height:1px; background:rgba(255,255,255,0.1); margin:9px 0;"></div>
-            <div>
-                <div style="font-size:10px; color:rgba(255,255,255,0.5); font-weight:normal; margin-bottom:7px;">
-                    ${buffsTitle} (${buffsList.length})
-                </div>
-                <div style="display:flex; flex-direction:column;">
-                    ${buffItems}
-                </div>
-            </div>
-        `;
-    }
-
-    const configTitle = (window.t && window.t('ui.teammate.recommendedConfig')) || 'Équipement recommandé';
-    const weaponLabel = (window.t && window.t('ui.teammate.weapon')) || 'Arme';
-    const artifactLabel = (window.t && window.t('ui.teammate.artifact')) || 'Set d\'artéfacts';
-    const unrestrictedLabel = (window.t && window.t('ui.teammate.unrestricted')) || 'Libre / Non requis';
-
-    const weaponImgHtml = weaponIcon
-        ? `<img src="${weaponIcon}" style="width:28px; height:28px; border-radius:5px; object-fit:cover; background:var(--shadow-subtle); border:none; flex-shrink:0;" alt="weapon" decoding="async">`
-        : `<div style="width:28px; height:28px; border-radius:5px; background:var(--shadow-subtle); border:none; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><img src="/assets/simulator/icons/icon_sword.webp" style="width:16px; height:16px; object-fit:contain; opacity:0.4;"></div>`;
-
-    const artifactImgHtml = artifactIcon
-        ? `<img src="${artifactIcon}" style="width:28px; height:28px; border-radius:5px; object-fit:cover; background:var(--shadow-subtle); border:none; flex-shrink:0;" alt="artifact" decoding="async">`
-        : `<div style="width:28px; height:28px; border-radius:5px; background:var(--shadow-subtle); border:none; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><img src="/assets/simulator/icons/icon_unknown.webp" style="width:16px; height:16px; object-fit:contain; opacity:0.4;"></div>`;
-
-    tooltip.innerHTML = `
-        <div style="display:flex; flex-direction:column;">
-            <div style="display:flex; align-items:center; gap:10px;">
-                ${avatarHtml}
-                <div style="min-width:0; flex:1; display:flex; flex-direction:column; gap:3px;">
-                    <div style="font-size:13.5px; font-weight:normal; color:var(--text-always-white); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                        ${displayName}
-                    </div>
-                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px;">
-                        ${elemBadges}
-                        ${roleBadge}
-                        ${consBadge}
-                    </div>
-                </div>
-            </div>
-
-            <div style="height:1px; background:rgba(255,255,255,0.1); margin:9px 0;"></div>
-
-            <div>
-                <div style="font-size:10px; color:rgba(255,255,255,0.5); font-weight:normal; margin-bottom:7px;">
-                    ${configTitle}
-                </div>
-                
-                <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-                    ${weaponImgHtml}
-                    <div style="min-width:0; flex:1;">
-                        <div style="font-size:9.5px; color:rgba(255,255,255,0.4); line-height:1;">${weaponLabel}</div>
-                        <div style="font-size:11.5px; font-weight:normal; color:${weaponName ? 'var(--text-always-white)' : 'rgba(255,255,255,0.45)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">
-                            ${weaponName || unrestrictedLabel}
-                        </div>
-                    </div>
-                </div>
-
-                <div style="display:flex; align-items:center; gap:8px;">
-                    ${artifactImgHtml}
-                    <div style="min-width:0; flex:1;">
-                        <div style="font-size:9.5px; color:rgba(255,255,255,0.4); line-height:1;">${artifactLabel}</div>
-                        <div style="font-size:11.5px; font-weight:normal; color:${artifactName ? 'var(--text-always-white)' : 'rgba(255,255,255,0.45)'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">
-                            ${artifactName || unrestrictedLabel}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            ${buffsHtml}
-        </div>
-    `;
-
-    tooltip.classList.remove('placement-top', 'placement-bottom');
-    tooltip.style.visibility = 'hidden';
-    tooltip.style.display = 'block';
-
-    const rect = element.getBoundingClientRect();
-    const tWidth = tooltip.offsetWidth || 310;
-    const tHeight = tooltip.offsetHeight || 180;
-    const gap = 9;
-    const padding = 12;
-
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const placeTop = spaceBelow < (tHeight + gap + 10) && rect.top > (tHeight + gap);
-
-    const top = placeTop ? (rect.top - tHeight - gap) : (rect.bottom + gap);
-    tooltip.classList.add(placeTop ? 'placement-top' : 'placement-bottom');
-
-    const elemCenterX = rect.left + rect.width / 2;
-    let left = elemCenterX - tWidth / 2;
-
-    if (left < padding) {
-        left = padding;
-    } else if (left + tWidth > window.innerWidth - padding) {
-        left = window.innerWidth - padding - tWidth;
-    }
-
-    const arrowX = Math.max(14, Math.min(tWidth - 14, elemCenterX - left));
-    tooltip.style.setProperty('--arrow-left', arrowX + 'px');
-
-    tooltip.style.left = left + 'px';
-    tooltip.style.top = top + 'px';
-    tooltip.style.visibility = 'visible';
-    tooltip.style.opacity = '1';
-    tooltip.style.transform = 'translateY(0) scale(1)';
-};
-
-window.hideTeammateTooltip = function () {
-    const tooltip = document.getElementById('teammate-tooltip');
-    if (tooltip) {
-        tooltip.classList.remove('is-active');
-        const isTop = tooltip.classList.contains('placement-top');
-        tooltip.style.visibility = 'hidden';
-        tooltip.style.opacity = '0';
-        tooltip.style.transform = isTop ? 'translateY(-6px) scale(0.98)' : 'translateY(6px) scale(0.98)';
-    }
-};
-
-window.showCombatStatTooltip = function (element, charIndex, statKey) {
-    if (!element) return;
-
-    let charIdx = charIndex;
-    if (charIdx === null || charIdx === undefined || isNaN(charIdx)) {
-        charIdx = element.dataset.charIndex !== undefined && element.dataset.charIndex !== ''
-            ? parseInt(element.dataset.charIndex)
-            : 0;
-    }
-    const dataList = (typeof globalPersoData !== 'undefined' && globalPersoData && globalPersoData.length > 0)
-        ? globalPersoData
-        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-    const p = dataList[charIdx] || dataList[0];
-    if (!p) return;
-
-    const sKey = statKey || element.dataset.statKey;
-    if (!sKey) return;
-
-    const breakdown = getStatBuffBreakdown(p, sKey);
-    if (!breakdown || !breakdown.buffs || breakdown.buffs.length === 0) {
-        window.hideCombatStatTooltip();
-        return;
-    }
-
-    const tooltip = getOrCreateTooltip('combat-stat-tooltip');
-    if (!tooltip) return;
-
-    const showcaseWrapper = element.closest('.showcase-wrapper');
-    const charHex = (showcaseWrapper && showcaseWrapper.style.getPropertyValue('--char-hex'))
-        || getComputedStyle(element).getPropertyValue('--char-hex')
-        || 'var(--accent-gold)';
-    tooltip.style.setProperty('--char-hex', charHex);
-
-    const getDisplayCategory = (cat) => {
-        if (!cat) return t('ui.char.buffsTitle');
-        const translatedCat = t('buff.category.' + cat);
-        return (translatedCat === 'buff.category.' + cat) ? cat : translatedCat;
-    };
-
-    const grouped = {};
-    breakdown.buffs.forEach(b => {
-        const cat = getDisplayCategory(b.category);
-        if (!grouped[cat]) grouped[cat] = [];
-        grouped[cat].push(b);
-    });
-
-    let buffsGroupsHtml = '';
-    for (const [catName, buffsList] of Object.entries(grouped)) {
-        let catBuffsRows = '';
-        buffsList.forEach(b => {
-            catBuffsRows += `
-                <div class="stat-tooltip-buff-row" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; margin-bottom: 2px;">
-                    <div style="display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1;">
-                        <span style="color: rgba(255, 255, 255, 0.4); flex-shrink: 0; font-size: 12px; line-height: 1;">-</span>
-                        <span style="color: var(--text-always-white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${b.name}">${b.name}</span>
-                    </div>
-                    <span style="color: var(--accent-gold); font-weight: normal; flex-shrink: 0; white-space: nowrap; margin-left: 6px;">${b.displayValue}</span>
-                </div>
-            `;
-        });
-
-        buffsGroupsHtml += `
-            <div class="stat-tooltip-category-group" style="margin-bottom: 6px;">
-                <div style="font-size: 11px; font-weight: normal; color: rgba(255, 255, 255, 0.85); margin-bottom: 3px; display: flex; align-items: center; gap: 5px;">
-                    <span style="display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; flex-shrink: 0;"></span>
-                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${catName}</span>
-                </div>
-                <div style="display: flex; flex-direction: column; padding-left: 6px;">
-                    ${catBuffsRows}
-                </div>
-            </div>
-        `;
-    }
-
-    const tooltipHtml = `
-        <div class="stat-tooltip-content" style="display: flex; flex-direction: column; gap: 6px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 5px;">
-                <div style="display: flex; align-items: center; gap: 6px; font-weight: normal; color: var(--text-always-white); font-size: 12px;">
-                    ${breakdown.statIcon}
-                    <span>${breakdown.statLabel}</span>
-                </div>
-                <span style="font-size: 10px; color: rgba(255, 255, 255, 0.5); text-transform: uppercase; letter-spacing: 0.5px;">${t('ui.char.combatStats')}</span>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: rgba(255, 255, 255, 0.7); margin-top: 2px;">
-                <span>${t('ui.statTooltip.unbuffed')}</span>
-                <span style="font-family: 'ShinShin', sans-serif; color: var(--text-always-white); font-weight: normal;">${breakdown.initialDisplay}</span>
-            </div>
-
-            <div style="margin-top: 4px; margin-bottom: 2px;">
-                <div style="font-size: 10px; color: rgba(255, 255, 255, 0.5); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">
-                    ${t('ui.statTooltip.activeBuffs')} (${breakdown.buffs.length})
-                </div>
-                <div style="display: flex; flex-direction: column;">
-                    ${buffsGroupsHtml}
-                </div>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; border-top: 1px solid rgba(255, 255, 255, 0.15); padding-top: 6px; margin-top: 2px;">
-                <span style="font-weight: normal; color: var(--text-always-white);">${t('ui.statTooltip.buffedTotal')}</span>
-                <div style="text-align: right;">
-                    <span style="color: var(--text-always-white); font-weight: normal; font-size: 13px;">${breakdown.finalDisplay}</span>
-                    <span style="color: rgba(255, 255, 255, 0.55); font-size: 11px; margin-left: 3px;">(${breakdown.totalGainDisplay})</span>
-                </div>
-            </div>
-        </div>
-    `;
-
-    tooltip.innerHTML = tooltipHtml;
-
-    tooltip.style.visibility = 'hidden';
-    tooltip.style.display = 'block';
-    tooltip.style.opacity = '0';
-    tooltip.style.transform = 'translateY(10px) scale(0.98)';
-
-    const rect = element.getBoundingClientRect();
-    const actualRect = tooltip.getBoundingClientRect();
-    const width = actualRect.width || 280;
-    const height = actualRect.height || 140;
-
-    let top = rect.top - height - 8;
-    if (top < 10) {
-        top = rect.bottom + 8;
-    }
-
-    let left = rect.left + (rect.width / 2) - (width / 2);
-    if (left < 10) left = 10;
-    if (left + width > window.innerWidth - 10) {
-        left = window.innerWidth - width - 10;
-    }
-
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${top}px`;
-    tooltip.style.visibility = 'visible';
-    tooltip.style.opacity = '1';
-    tooltip.style.transform = 'translateY(0) scale(1)';
-
-    // Cross-highlight in BuffsPanel
-    document.querySelectorAll('.buff-row.highlighted-by-stat').forEach(el => el.classList.remove('highlighted-by-stat'));
-    breakdown.buffs.forEach(b => {
-        const buffEl = document.querySelector(`.equipment-area .buff-row[data-buff-index="${b.buffIndex}"]`);
-        if (buffEl) {
-            buffEl.classList.add('highlighted-by-stat');
-        }
-    });
-};
-
-window.hideCombatStatTooltip = function () {
-    const tooltip = document.getElementById('combat-stat-tooltip');
-    if (tooltip) {
-        tooltip.style.visibility = 'hidden';
-        tooltip.style.opacity = '0';
-        tooltip.style.transform = 'translateY(10px) scale(0.98)';
-    }
-    document.querySelectorAll('.buff-row.highlighted-by-stat').forEach(el => el.classList.remove('highlighted-by-stat'));
-};
-
-window.showArtifactStatTooltip = function (element, charIndex, artIndex, subIndex) {
-    if (!element) return;
-
-    let charIdx = charIndex;
-    if (charIdx === null || charIdx === undefined || isNaN(charIdx)) {
-        charIdx = element.dataset.charIndex !== undefined && element.dataset.charIndex !== ''
-            ? parseInt(element.dataset.charIndex)
-            : 0;
-    }
-    const dataList = (typeof globalPersoData !== 'undefined' && globalPersoData && globalPersoData.length > 0)
-        ? globalPersoData
-        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-    const p = dataList[charIdx] || dataList[0];
-    if (!p || !p.artefacts) return;
-
-    let aIdx = artIndex !== undefined ? parseInt(artIndex) : parseInt(element.dataset.artIndex || 0);
-    let sIdx = subIndex !== undefined ? parseInt(subIndex) : parseInt(element.dataset.subIndex || 0);
-
-    const art = p.artefacts[aIdx];
-    if (!art || !art.subStats || !art.subStats[sIdx]) return;
-
-    const sub = art.subStats[sIdx];
-    const tooltip = getOrCreateTooltip('artifact-stat-tooltip');
-    if (!tooltip) return;
-
-    const showcaseWrapper = element.closest('.showcase-wrapper');
-    const charHex = (showcaseWrapper && showcaseWrapper.style.getPropertyValue('--char-hex'))
-        || getComputedStyle(element).getPropertyValue('--char-hex')
-        || 'var(--accent-gold)';
-    tooltip.style.setProperty('--char-hex', charHex);
-
-    const stars = art.stars || 5;
-    const pieceName = t('artifact.' + art.type);
-    const statIcon = createIcon(sub.key);
-
-    if (stars < 4) {
-        tooltip.innerHTML = `
-            <div class="stat-tooltip-content" style="display: flex; flex-direction: column; gap: 6px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 5px;">
-                    <div style="display: flex; align-items: center; gap: 6px; font-weight: normal; color: var(--text-always-white); font-size: 12px; white-space: nowrap;">
-                        ${statIcon}
-                        <span>${sub.label}</span>
-                    </div>
-                    <span style="font-size: 10px; color: rgba(255, 255, 255, 0.5); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;">${pieceName}</span>
-                </div>
-                <div style="font-size: 11px; color: rgba(255, 255, 255, 0.6); margin-top: 4px;">
-                    ${t('analysis.s5.unavailable', stars)}
-                </div>
-            </div>
-        `;
-    } else {
-        const details = (typeof window !== 'undefined' && window.getRollDetails)
-            ? window.getRollDetails(sub.key, sub.value, stars)
-            : (typeof getRollDetails === 'function' ? getRollDetails(sub.key, sub.value, stars) : { k: 1, rolls: [sub.value] });
-
-        const baseRollsRef = (stars === 4
-            ? ((typeof window !== 'undefined' && window.BASE_ROLLS_4) ? window.BASE_ROLLS_4 : BASE_ROLLS_4)
-            : ((typeof window !== 'undefined' && window.BASE_ROLLS) ? window.BASE_ROLLS : BASE_ROLLS));
-        const baseRolls = baseRollsRef?.[sub.key] || [];
-        const colors = ['var(--roll-weak)', 'var(--roll-mid)', 'var(--roll-strong)', 'var(--roll-perfect)'];
-        const tierNames = [
-            t('analysis.s5.rollWeak'),
-            t('analysis.s5.rollMed'),
-            t('analysis.s5.rollStrong'),
-            t('analysis.s5.rollPerfect')
-        ];
-
-        const rollsArray = (details && details.rolls && details.rolls.length > 0) ? details.rolls : [sub.value];
-        const rollsCount = rollsArray.length;
-
-        const rollsEquationHtml = rollsArray.map((rollValue, index) => {
-            let tierIndex = baseRolls.indexOf(rollValue);
-            if (tierIndex === -1 && baseRolls.length > 0) {
-                let minDiff = Infinity;
-                baseRolls.forEach((br, i) => {
-                    const diff = Math.abs(br - rollValue);
-                    if (diff < minDiff) {
-                        minDiff = diff;
-                        tierIndex = i;
-                    }
-                });
-            }
-            const color = (tierIndex >= 0 && tierIndex < colors.length) ? colors[tierIndex] : 'var(--text-always-white)';
-            const displayVal = (sub.key === "atk" || sub.key === "def" || sub.key === "hp")
-                ? Math.round(rollValue)
-                : (typeof rollValue === 'number' ? rollValue.toFixed(1) : rollValue);
-            const plusSign = (index < rollsArray.length - 1) ? ' <span style="color: rgba(255, 255, 255, 0.4); margin: 0 2px;">+</span> ' : '';
-            return `<span style="color:${color}; font-weight: normal;">${displayVal}</span>${plusSign}`;
-        }).join('');
-
-        let rollsBreakdownListHtml = '';
-        rollsArray.forEach((rollValue, idx) => {
-            let tierIndex = baseRolls.indexOf(rollValue);
-            if (tierIndex === -1 && baseRolls.length > 0) {
-                let minDiff = Infinity;
-                baseRolls.forEach((br, i) => {
-                    const diff = Math.abs(br - rollValue);
-                    if (diff < minDiff) {
-                        minDiff = diff;
-                        tierIndex = i;
-                    }
-                });
-            }
-            const color = (tierIndex >= 0 && tierIndex < colors.length) ? colors[tierIndex] : 'var(--text-always-white)';
-            const tierLabel = (tierIndex >= 0 && tierIndex < tierNames.length) ? tierNames[tierIndex] : '';
-            const displayVal = (sub.key === "atk" || sub.key === "def" || sub.key === "hp")
-                ? Math.round(rollValue)
-                : (typeof rollValue === 'number' ? rollValue.toFixed(1) : rollValue);
-
-            const isPercentage = (sub.key !== "atk" && sub.key !== "def" && sub.key !== "hp" && sub.key !== "eleMas");
-            const formattedRollVal = isPercentage ? `+${displayVal}%` : `+${displayVal}`;
-
-            rollsBreakdownListHtml += `
-                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 2px 0;">
-                    <div style="display: flex; align-items: center; gap: 5px;">
-                        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: ${color};"></span>
-                        <span style="color: rgba(255, 255, 255, 0.85);">Roll ${idx + 1}</span>
-                        ${tierLabel ? `<span style="font-size: 10px; color: ${color}; opacity: 0.9; margin-left: 2px;">(${tierLabel})</span>` : ''}
-                    </div>
-                    <span style="font-family: monospace; font-weight: normal; color: ${color};">${formattedRollVal}</span>
-                </div>
-            `;
-        });
-
-        tooltip.innerHTML = `
-            <div class="stat-tooltip-content" style="display: flex; flex-direction: column; gap: 6px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 5px;">
-                    <div style="display: flex; align-items: center; gap: 6px; font-weight: normal; color: var(--text-always-white); font-size: 12px; white-space: nowrap;">
-                        ${statIcon}
-                        <span>${sub.label}</span>
-                    </div>
-                    <span style="font-size: 10px; color: rgba(255, 255, 255, 0.5); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;">${pieceName} (+${art.level || 0})</span>
-                </div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-top: 2px;">
-                    <span style="color: rgba(255, 255, 255, 0.7); font-size: 11px;">${t('analysis.s5.title')}</span>
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="color: var(--text-always-white); font-weight: normal; font-size: 13px;">${formatValueDisplay(sub.key, sub.value)}</span>
-                        <span style="font-size: 10px; background: rgba(255, 255, 255, 0.1); color: var(--text-always-white); padding: 1px 6px; border-radius: 4px; font-weight: normal;">${t('ui.statTooltip.rollCount', rollsCount)}</span>
-                    </div>
-                </div>
-
-                <div style="background: var(--shadow-subtle); border-radius: 6px; padding: 6px 8px; margin-top: 2px;">
-                    <div style="font-size: 10px; color: rgba(255, 255, 255, 0.5); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
-                        ${t('ui.statTooltip.rollBreakdown')}
-                    </div>
-                    <div style="font-family: monospace; font-size: 12px; line-height: 1.3;">
-                        ${rollsEquationHtml}
-                    </div>
-                </div>
-
-                <div style="display: flex; flex-direction: column; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 4px;">
-                    ${rollsBreakdownListHtml}
-                </div>
-            </div>
-        `;
-    }
-
-    tooltip.style.visibility = 'hidden';
-    tooltip.style.display = 'block';
-    tooltip.style.opacity = '0';
-    tooltip.style.transform = 'translateY(10px) scale(0.98)';
-
-    const rect = element.getBoundingClientRect();
-    const actualRect = tooltip.getBoundingClientRect();
-    const width = actualRect.width || 260;
-    const height = actualRect.height || 140;
-
-    let top = rect.top - height - 8;
-    if (top < 10) {
-        top = rect.bottom + 8;
-    }
-
-    let left = rect.left + (rect.width / 2) - (width / 2);
-    if (left < 10) left = 10;
-    if (left + width > window.innerWidth - 10) {
-        left = window.innerWidth - width - 10;
-    }
-
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${top}px`;
-    tooltip.style.visibility = 'visible';
-    tooltip.style.opacity = '1';
-    tooltip.style.transform = 'translateY(0) scale(1)';
-};
-
-window.hideArtifactStatTooltip = function () {
-    const tooltip = document.getElementById('artifact-stat-tooltip');
-    if (tooltip) {
-        tooltip.style.visibility = 'hidden';
-        tooltip.style.opacity = '0';
-        tooltip.style.transform = 'translateY(10px) scale(0.98)';
-    }
-};
-
-window.hideArtifactScoreTooltip = function () {
-    const tooltip = document.getElementById('artifact-score-tooltip');
-    if (tooltip) {
-        tooltip.style.visibility = 'hidden';
-        tooltip.style.opacity = '0';
-        tooltip.style.transform = 'translateY(10px) scale(0.98)';
-    }
-};
-
-window.showArtifactScoreTooltip = function (element, charIndex, artIndex) {
-    if (!element) return;
-
-    let charIdx = charIndex !== undefined ? parseInt(charIndex) : 0;
-    const dataList = (typeof globalPersoData !== 'undefined' && globalPersoData && globalPersoData.length > 0)
-        ? globalPersoData
-        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-    const p = dataList[charIdx] || dataList[0];
-    if (!p || !p.artefacts) return;
-
-    let aIdx = artIndex !== undefined ? parseInt(artIndex) : 0;
-    const art = p.artefacts[aIdx];
-    if (!art) return;
-
-    const tooltip = getOrCreateTooltip('artifact-score-tooltip');
-    if (!tooltip) return;
-
-    const showcaseWrapper = element.closest('.showcase-wrapper');
-    const charHex = (showcaseWrapper && showcaseWrapper.style.getPropertyValue('--char-hex'))
-        || getComputedStyle(element).getPropertyValue('--char-hex')
-        || 'var(--accent-gold)';
-    tooltip.style.setProperty('--char-hex', charHex);
-
-    const pieceName = t('artifact.' + art.type);
-    const rawScore = art.rawScore !== undefined ? art.rawScore : art.score;
-
-    tooltip.innerHTML = `
-        <div class="stat-tooltip-content" style="display: flex; flex-direction: column; gap: 6px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 5px;">
-                <div style="display: flex; align-items: center; gap: 6px; color: var(--text-always-white); font-size: 12px; white-space: nowrap;">
-                    <img src="/assets/simulator/icons/icon_score_white.webp" style="width: 17px; height: 17px;" alt="Score">
-                    <span>${t('ui.char.score')} ${t('ui.art.rawScore.title')}</span>
-                </div>
-                <span style="font-size: 10px; color: rgba(255, 255, 255, 0.5); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;">${pieceName}</span>
-            </div>
-            
-            <div style="font-size: 11px; color: rgba(255, 255, 255, 0.7); margin-top: 2px; line-height: 1.4;">
-                ${t('ui.art.rawScore.desc')}
-            </div>
-            
-            <div style="background: var(--shadow-subtle); border-radius: 6px; padding: 6px 8px; margin-top: 4px; display: flex; flex-direction: column; gap: 6px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 6px;">
-                    <span style="font-size: 11px; color: rgba(255, 255, 255, 0.8);">${t('ui.art.rawScore.total')}</span>
-                    <span style="font-family: monospace; font-size: 12px; color: var(--text-always-white);">${rawScore}</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 11px; color: rgba(255, 255, 255, 0.8);">${t('ui.art.rawScore.displayed')}</span>
-                    <span style="font-family: monospace; font-size: 12px; color: var(--text-always-white);">${art.score}/100</span>
-                </div>
-            </div>
-        </div>
-    `;
-
-    tooltip.style.visibility = 'hidden';
-    tooltip.style.display = 'block';
-    tooltip.style.opacity = '0';
-    tooltip.style.transform = 'translateY(10px) scale(0.98)';
-
-    const rect = element.getBoundingClientRect();
-    const actualRect = tooltip.getBoundingClientRect();
-    const width = actualRect.width || 260;
-    const height = actualRect.height || 100;
-
-    let top = rect.top - height - 8;
-    if (top < 10) {
-        top = rect.bottom + 8;
-    }
-
-    let left = rect.left + (rect.width / 2) - (width / 2);
-    if (left < 10) left = 10;
-    if (left + width > window.innerWidth - 10) {
-        left = window.innerWidth - width - 10;
-    }
-
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${top}px`;
-    tooltip.style.visibility = 'visible';
-    tooltip.style.opacity = '1';
-    tooltip.style.transform = 'translateY(0) scale(1)';
-};
-
-function isArtifactStatMatching(artStatKey, targetBaseStatKey, dmgBonusKey) {
-    if (!artStatKey || !targetBaseStatKey) return false;
-    if (targetBaseStatKey === 'hp') return artStatKey === 'hp' || artStatKey === 'hp_';
-    if (targetBaseStatKey === 'atk') return artStatKey === 'atk' || artStatKey === 'atk_';
-    if (targetBaseStatKey === 'def') return artStatKey === 'def' || artStatKey === 'def_';
-    if (targetBaseStatKey === 'eleMas') return artStatKey === 'eleMas';
-    if (targetBaseStatKey === 'critRate_') return artStatKey === 'critRate_';
-    if (targetBaseStatKey === 'critDMG_') return artStatKey === 'critDMG_';
-    if (targetBaseStatKey === 'enerRech_') return artStatKey === 'enerRech_';
-    if (targetBaseStatKey === 'heal_') return artStatKey === 'heal_';
-    if (targetBaseStatKey === 'dmgBonus') {
-        if (dmgBonusKey && artStatKey === dmgBonusKey) return true;
-        return artStatKey.includes('dmg_');
-    }
-    return artStatKey === targetBaseStatKey;
-}
-
-function getBaseStatBreakdown(persoObj, statKey) {
-    if (!persoObj || !persoObj.combatStats) return null;
-    const s = persoObj.combatStats;
-    const fp = persoObj.fightPropMap || {};
-    const weapon = persoObj.weapon;
-    const artefacts = persoObj.artefacts || [];
-    const charName = persoObj.nom || t('ui.char.character');
-    const weaponName = weapon ? weapon.name : t('ui.char.weapon');
-
-    const formatPct = (val) => (typeof val === 'number' ? val.toFixed(1) + '%' : val);
-    const formatInt = (val) => (typeof val === 'number' ? Math.round(val).toLocaleString() : val);
-
-    const getArtifactLabel = (mainVal, subsVal, isPct = true) => {
-        const fmt = isPct ? ((v) => v.toFixed(1) + '%') : ((v) => Math.round(v).toLocaleString());
-        if (mainVal > 0 && subsVal > 0) {
-            return `${t('ui.char.artifacts')} (${fmt(mainVal)} + ${fmt(subsVal)})`;
-        }
-        if (mainVal > 0) {
-            return `${t('ui.char.artifacts')} (${fmt(mainVal)})`;
-        }
-        return `${t('ui.char.artifacts')} (${fmt(subsVal)})`;
-    };
-
-    if (statKey === 'hp') {
-        const totalHp = Math.round(fp[2000] !== undefined ? fp[2000] : s.hp);
-        const baseHp = Math.round(persoObj.baseStats?.hp || fp[1] || 0);
-
-        let artHpPctMain = 0;
-        let artHpPctSubs = 0;
-        let flowerFlat = 0;
-        let subsFlatHp = 0;
-
-        artefacts.forEach(art => {
-            if (art.mainStat) {
-                if (art.mainStat.key === 'hp_') {
-                    artHpPctMain += art.mainStat.value;
-                } else if (art.mainStat.key === 'hp') {
-                    if (art.type === 'EQUIP_BRACER') flowerFlat += art.mainStat.value;
-                }
-            }
-            (art.subStats || []).forEach(sub => {
-                if (sub.key === 'hp_') {
-                    artHpPctSubs += sub.value;
-                } else if (sub.key === 'hp') {
-                    subsFlatHp += sub.value;
-                }
-            });
-        });
-
-        const artHpPct = artHpPctMain + artHpPctSubs;
-        const artHpFlat = flowerFlat + subsFlatHp;
-
-        let weaponHpPct = 0;
-        if (weapon && weapon.subStat && weapon.subStat.key === 'hp_') {
-            weaponHpPct = weapon.subStat.value;
-        }
-
-        const totalFlatHp = fp[2] !== undefined ? Math.round(fp[2]) : artHpFlat;
-        const subsFlat = Math.max(0, totalFlatHp - Math.round(flowerFlat));
-
-        const rawTotalHpPct = (fp[3] !== undefined)
-            ? (fp[3] * 100)
-            : (baseHp > 0 ? (((totalHp - totalFlatHp) / baseHp - 1) * 100) : 0);
-        const totalHpPct = Math.max(0, rawTotalHpPct);
-        const residualHpPct = Math.max(0, totalHpPct - artHpPct - weaponHpPct);
-
-        return {
-            statKey: 'hp',
-            statLabel: t('stat.hp'),
-            statIcon: createIcon('hp'),
-            totalDisplay: formatInt(totalHp),
-            type: 'composite',
-            sections: [
-                {
-                    title: t('ui.statTooltip.baseStat', t('stat.hp')),
-                    total: formatInt(baseHp),
-                    items: [
-                        { label: `${t('ui.char.character')} (${charName})`, value: formatInt(baseHp) }
-                    ]
-                },
-                totalHpPct >= 0.1 || artHpPct > 0 || weaponHpPct > 0 ? {
-                    title: t('ui.statTooltip.bonusPct', t('stat.hp_')),
-                    total: `+${totalHpPct.toFixed(1)}%`,
-                    items: [
-                        artHpPct > 0 ? {
-                            label: getArtifactLabel(artHpPctMain, artHpPctSubs, true),
-                            value: `+${formatPct(artHpPct)}`
-                        } : null,
-                        weaponHpPct > 0 ? {
-                            label: `${t('ui.char.weapon')} (${weaponName})`,
-                            value: `+${formatPct(weaponHpPct)}`
-                        } : null,
-                        residualHpPct >= 0.1 ? {
-                            label: `${t('ui.buff.set2p')} / ${t('ui.char.ascension')}`,
-                            value: `+${formatPct(residualHpPct)}`
-                        } : null
-                    ].filter(Boolean)
-                } : null,
-                totalFlatHp > 0 ? {
-                    title: t('ui.statTooltip.bonusFlat', t('stat.hp')),
-                    total: `+${formatInt(totalFlatHp)}`,
-                    items: [
-                        flowerFlat > 0 ? { label: t('artifact.EQUIP_BRACER'), value: `+${formatInt(flowerFlat)}` } : null,
-                        subsFlat > 0 ? { label: t('ui.statTooltip.artifactSubstats'), value: `+${formatInt(subsFlat)}` } : null
-                    ].filter(Boolean)
-                } : null
-            ].filter(Boolean)
-        };
-    }
-
-    if (statKey === 'atk') {
-        const totalAtk = Math.round(fp[2001] !== undefined ? fp[2001] : s.atk);
-        const totalBaseAtk = Math.round(persoObj.baseStats?.atk || fp[4] || 0);
-        const weaponBaseAtk = Math.round(weapon?.baseAtk?.value || 0);
-        const charBaseAtk = Math.max(0, totalBaseAtk - weaponBaseAtk);
-
-        let artAtkPctMain = 0;
-        let artAtkPctSubs = 0;
-        let featherFlat = 0;
-        let subsFlatAtk = 0;
-
-        artefacts.forEach(art => {
-            if (art.mainStat) {
-                if (art.mainStat.key === 'atk_') {
-                    artAtkPctMain += art.mainStat.value;
-                } else if (art.mainStat.key === 'atk') {
-                    if (art.type === 'EQUIP_NECKLACE') featherFlat += art.mainStat.value;
-                }
-            }
-            (art.subStats || []).forEach(sub => {
-                if (sub.key === 'atk_') {
-                    artAtkPctSubs += sub.value;
-                } else if (sub.key === 'atk') {
-                    subsFlatAtk += sub.value;
-                }
-            });
-        });
-
-        const artAtkPct = artAtkPctMain + artAtkPctSubs;
-        const artAtkFlat = featherFlat + subsFlatAtk;
-
-        let weaponAtkPct = 0;
-        if (weapon && weapon.subStat && weapon.subStat.key === 'atk_') {
-            weaponAtkPct = weapon.subStat.value;
-        }
-
-        const totalFlatAtk = fp[5] !== undefined ? Math.round(fp[5]) : artAtkFlat;
-        const subsFlat = Math.max(0, totalFlatAtk - Math.round(featherFlat));
-
-        const rawTotalAtkPct = (fp[6] !== undefined)
-            ? (fp[6] * 100)
-            : (totalBaseAtk > 0 ? (((totalAtk - totalFlatAtk) / totalBaseAtk - 1) * 100) : 0);
-        const totalAtkPct = Math.max(0, rawTotalAtkPct);
-        const residualAtkPct = Math.max(0, totalAtkPct - artAtkPct - weaponAtkPct);
-
-        return {
-            statKey: 'atk',
-            statLabel: t('stat.atk'),
-            statIcon: createIcon('atk'),
-            totalDisplay: formatInt(totalAtk),
-            type: 'composite',
-            sections: [
-                {
-                    title: t('ui.statTooltip.baseStat', t('stat.atk')),
-                    total: formatInt(totalBaseAtk),
-                    items: [
-                        { label: `${t('ui.char.character')} (${charName})`, value: formatInt(charBaseAtk) },
-                        weaponBaseAtk > 0 ? { label: `${t('ui.char.weapon')} (${weaponName})`, value: formatInt(weaponBaseAtk) } : null
-                    ].filter(Boolean)
-                },
-                totalAtkPct >= 0.1 || artAtkPct > 0 || weaponAtkPct > 0 ? {
-                    title: t('ui.statTooltip.bonusPct', t('stat.atk_')),
-                    total: `+${totalAtkPct.toFixed(1)}%`,
-                    items: [
-                        artAtkPct > 0 ? {
-                            label: getArtifactLabel(artAtkPctMain, artAtkPctSubs, true),
-                            value: `+${formatPct(artAtkPct)}`
-                        } : null,
-                        weaponAtkPct > 0 ? {
-                            label: `${t('ui.char.weapon')} (${weaponName})`,
-                            value: `+${formatPct(weaponAtkPct)}`
-                        } : null,
-                        residualAtkPct >= 0.1 ? {
-                            label: `${t('ui.buff.set2p')} / ${t('ui.char.ascension')}`,
-                            value: `+${formatPct(residualAtkPct)}`
-                        } : null
-                    ].filter(Boolean)
-                } : null,
-                totalFlatAtk > 0 ? {
-                    title: t('ui.statTooltip.bonusFlat', t('stat.atk')),
-                    total: `+${formatInt(totalFlatAtk)}`,
-                    items: [
-                        featherFlat > 0 ? { label: t('artifact.EQUIP_NECKLACE'), value: `+${formatInt(featherFlat)}` } : null,
-                        subsFlat > 0 ? { label: t('ui.statTooltip.artifactSubstats'), value: `+${formatInt(subsFlat)}` } : null
-                    ].filter(Boolean)
-                } : null
-            ].filter(Boolean)
-        };
-    }
-
-    if (statKey === 'def') {
-        const totalDef = Math.round(fp[2002] !== undefined ? fp[2002] : s.def);
-        const baseDef = Math.round(persoObj.baseStats?.def || fp[7] || 0);
-
-        let artDefPctMain = 0;
-        let artDefPctSubs = 0;
-        let subsFlatDef = 0;
-
-        artefacts.forEach(art => {
-            if (art.mainStat) {
-                if (art.mainStat.key === 'def_') {
-                    artDefPctMain += art.mainStat.value;
-                }
-            }
-            (art.subStats || []).forEach(sub => {
-                if (sub.key === 'def_') {
-                    artDefPctSubs += sub.value;
-                } else if (sub.key === 'def') {
-                    subsFlatDef += sub.value;
-                }
-            });
-        });
-
-        const artDefPct = artDefPctMain + artDefPctSubs;
-        const artDefFlat = subsFlatDef;
-
-        let weaponDefPct = 0;
-        if (weapon && weapon.subStat && weapon.subStat.key === 'def_') {
-            weaponDefPct = weapon.subStat.value;
-        }
-
-        const totalFlatDef = fp[8] !== undefined ? Math.round(fp[8]) : artDefFlat;
-        const rawTotalDefPct = (fp[9] !== undefined)
-            ? (fp[9] * 100)
-            : (baseDef > 0 ? (((totalDef - totalFlatDef) / baseDef - 1) * 100) : 0);
-        const totalDefPct = Math.max(0, rawTotalDefPct);
-        const residualDefPct = Math.max(0, totalDefPct - artDefPct - weaponDefPct);
-
-        return {
-            statKey: 'def',
-            statLabel: t('stat.def'),
-            statIcon: createIcon('def'),
-            totalDisplay: formatInt(totalDef),
-            type: 'composite',
-            sections: [
-                {
-                    title: t('ui.statTooltip.baseStat', t('stat.def')),
-                    total: formatInt(baseDef),
-                    items: [
-                        { label: `${t('ui.char.character')} (${charName})`, value: formatInt(baseDef) }
-                    ]
-                },
-                totalDefPct >= 0.1 || artDefPct > 0 || weaponDefPct > 0 ? {
-                    title: t('ui.statTooltip.bonusPct', t('stat.def_')),
-                    total: `+${totalDefPct.toFixed(1)}%`,
-                    items: [
-                        artDefPct > 0 ? {
-                            label: getArtifactLabel(artDefPctMain, artDefPctSubs, true),
-                            value: `+${formatPct(artDefPct)}`
-                        } : null,
-                        weaponDefPct > 0 ? {
-                            label: `${t('ui.char.weapon')} (${weaponName})`,
-                            value: `+${formatPct(weaponDefPct)}`
-                        } : null,
-                        residualDefPct >= 0.1 ? {
-                            label: `${t('ui.buff.set2p')} / ${t('ui.char.ascension')}`,
-                            value: `+${formatPct(residualDefPct)}`
-                        } : null
-                    ].filter(Boolean)
-                } : null,
-                totalFlatDef > 0 ? {
-                    title: t('ui.statTooltip.bonusFlat', t('stat.def')),
-                    total: `+${formatInt(totalFlatDef)}`,
-                    items: [
-                        { label: t('ui.statTooltip.artifactSubstats'), value: `+${formatInt(totalFlatDef)}` }
-                    ]
-                } : null
-            ].filter(Boolean)
-        };
-    }
-
-    if (statKey === 'critRate_') {
-        const totalVal = fp[20] !== undefined ? (fp[20] * 100) : s.cr;
-        const baseNat = 5.0;
-
-        let weaponVal = (weapon && weapon.subStat && weapon.subStat.key === 'critRate_') ? weapon.subStat.value : 0;
-        let artMainVal = 0;
-        let artSubsVal = 0;
-
-        artefacts.forEach(art => {
-            if (art.mainStat && art.mainStat.key === 'critRate_') artMainVal += art.mainStat.value;
-            (art.subStats || []).forEach(sub => {
-                if (sub.key === 'critRate_') artSubsVal += sub.value;
-            });
-        });
-        const artVal = artMainVal + artSubsVal;
-        const residualVal = Math.max(0, totalVal - baseNat - weaponVal - artVal);
-
-        return {
-            statKey: 'critRate_',
-            statLabel: t('stat.critRate_'),
-            statIcon: createIcon('critRate_'),
-            totalDisplay: formatPct(totalVal),
-            type: 'simple',
-            items: [
-                { label: `${t('ui.char.base')} (${t('ui.char.character')})`, value: formatPct(baseNat) },
-                weaponVal > 0 ? { label: `${t('ui.char.weapon')} (${weaponName})`, value: `+${formatPct(weaponVal)}` } : null,
-                artVal > 0 ? { label: getArtifactLabel(artMainVal, artSubsVal, true), value: `+${formatPct(artVal)}` } : null,
-                residualVal >= 0.1 ? { label: `${t('ui.char.ascension')} / ${t('ui.buff.set2p')}`, value: `+${formatPct(residualVal)}` } : null
-            ].filter(Boolean)
-        };
-    }
-
-    if (statKey === 'critDMG_') {
-        const totalVal = fp[22] !== undefined ? (fp[22] * 100) : s.cd;
-        const baseNat = 50.0;
-
-        let weaponVal = (weapon && weapon.subStat && weapon.subStat.key === 'critDMG_') ? weapon.subStat.value : 0;
-        let artMainVal = 0;
-        let artSubsVal = 0;
-
-        artefacts.forEach(art => {
-            if (art.mainStat && art.mainStat.key === 'critDMG_') artMainVal += art.mainStat.value;
-            (art.subStats || []).forEach(sub => {
-                if (sub.key === 'critDMG_') artSubsVal += sub.value;
-            });
-        });
-        const artVal = artMainVal + artSubsVal;
-        const residualVal = Math.max(0, totalVal - baseNat - weaponVal - artVal);
-
-        return {
-            statKey: 'critDMG_',
-            statLabel: t('stat.critDMG_'),
-            statIcon: createIcon('critDMG_'),
-            totalDisplay: formatPct(totalVal),
-            type: 'simple',
-            items: [
-                { label: `${t('ui.char.base')} (${t('ui.char.character')})`, value: formatPct(baseNat) },
-                weaponVal > 0 ? { label: `${t('ui.char.weapon')} (${weaponName})`, value: `+${formatPct(weaponVal)}` } : null,
-                artVal > 0 ? { label: getArtifactLabel(artMainVal, artSubsVal, true), value: `+${formatPct(artVal)}` } : null,
-                residualVal >= 0.1 ? { label: `${t('ui.char.ascension')} / ${t('ui.buff.set2p')}`, value: `+${formatPct(residualVal)}` } : null
-            ].filter(Boolean)
-        };
-    }
-
-    if (statKey === 'enerRech_') {
-        const totalVal = fp[23] !== undefined ? (fp[23] * 100) : s.er;
-        const baseNat = 100.0;
-
-        let weaponVal = (weapon && weapon.subStat && weapon.subStat.key === 'enerRech_') ? weapon.subStat.value : 0;
-        let artMainVal = 0;
-        let artSubsVal = 0;
-
-        artefacts.forEach(art => {
-            if (art.mainStat && art.mainStat.key === 'enerRech_') artMainVal += art.mainStat.value;
-            (art.subStats || []).forEach(sub => {
-                if (sub.key === 'enerRech_') artSubsVal += sub.value;
-            });
-        });
-        const artVal = artMainVal + artSubsVal;
-        const residualVal = Math.max(0, totalVal - baseNat - weaponVal - artVal);
-
-        return {
-            statKey: 'enerRech_',
-            statLabel: t('stat.enerRech_'),
-            statIcon: createIcon('enerRech_'),
-            totalDisplay: formatPct(totalVal),
-            type: 'simple',
-            items: [
-                { label: `${t('ui.char.base')} (${t('ui.char.character')})`, value: formatPct(baseNat) },
-                weaponVal > 0 ? { label: `${t('ui.char.weapon')} (${weaponName})`, value: `+${formatPct(weaponVal)}` } : null,
-                artVal > 0 ? { label: getArtifactLabel(artMainVal, artSubsVal, true), value: `+${formatPct(artVal)}` } : null,
-                residualVal >= 0.1 ? { label: `${t('ui.buff.set2p')} / ${t('ui.char.ascension')}`, value: `+${formatPct(residualVal)}` } : null
-            ].filter(Boolean)
-        };
-    }
-
-    if (statKey === 'eleMas') {
-        const totalVal = Math.round(fp[28] !== undefined ? fp[28] : (s.em || s.eleMas || 0));
-
-        let weaponVal = (weapon && weapon.subStat && weapon.subStat.key === 'eleMas') ? Math.round(weapon.subStat.value) : 0;
-        let artMainVal = 0;
-        let artSubsVal = 0;
-
-        artefacts.forEach(art => {
-            if (art.mainStat && art.mainStat.key === 'eleMas') artMainVal += Math.round(art.mainStat.value);
-            (art.subStats || []).forEach(sub => {
-                if (sub.key === 'eleMas') artSubsVal += Math.round(sub.value);
-            });
-        });
-        const artVal = artMainVal + artSubsVal;
-        const residualVal = Math.max(0, totalVal - weaponVal - artVal);
-
-        return {
-            statKey: 'eleMas',
-            statLabel: t('stat.eleMas'),
-            statIcon: createIcon('eleMas'),
-            totalDisplay: formatInt(totalVal),
-            type: 'simple',
-            items: [
-                weaponVal > 0 ? { label: `${t('ui.char.weapon')} (${weaponName})`, value: `+${formatInt(weaponVal)}` } : null,
-                artVal > 0 ? { label: getArtifactLabel(artMainVal, artSubsVal, false), value: `+${formatInt(artVal)}` } : null,
-                residualVal >= 1 ? { label: `${t('ui.buff.set2p')} / ${t('ui.char.ascension')}`, value: `+${formatInt(residualVal)}` } : null
-            ].filter(Boolean)
-        };
-    }
-
-    if (statKey === 'heal_') {
-        const totalVal = fp[26] !== undefined ? (fp[26] * 100) : (s.hb || 0);
-
-        let artMainVal = 0;
-        artefacts.forEach(art => {
-            if (art.mainStat && art.mainStat.key === 'heal_') artMainVal += art.mainStat.value;
-        });
-        const residualVal = Math.max(0, totalVal - artMainVal);
-
-        return {
-            statKey: 'heal_',
-            statLabel: t('stat.heal_'),
-            statIcon: createIcon('heal_'),
-            totalDisplay: formatPct(totalVal),
-            type: 'simple',
-            items: [
-                artMainVal > 0 ? { label: `${t('ui.char.artifacts')} (${t('artifact.EQUIP_DRESS')})`, value: `+${formatPct(artMainVal)}` } : null,
-                residualVal >= 0.1 ? { label: `${t('ui.buff.set2p')} / ${t('ui.char.ascension')}`, value: `+${formatPct(residualVal)}` } : null
-            ].filter(Boolean)
-        };
-    }
-
-    if (statKey === 'dmgBonus') {
-        const totalVal = s.dmgBonus;
-        const dmgStat = formatStat(s.dmgBonusKey, s.dmgBonus / 100);
-
-        let weaponVal = (weapon && weapon.subStat && weapon.subStat.key === s.dmgBonusKey) ? weapon.subStat.value : 0;
-        let artMainVal = 0;
-        artefacts.forEach(art => {
-            if (art.mainStat && art.mainStat.key === s.dmgBonusKey) artMainVal += art.mainStat.value;
-        });
-        const residualVal = Math.max(0, totalVal - weaponVal - artMainVal);
-
-        return {
-            statKey: 'dmgBonus',
-            statLabel: dmgStat.label,
-            statIcon: dmgStat.icon,
-            totalDisplay: formatPct(totalVal),
-            type: 'simple',
-            items: [
-                artMainVal > 0 ? { label: `${t('ui.char.artifacts')} (${t('artifact.EQUIP_RING')})`, value: `+${formatPct(artMainVal)}` } : null,
-                weaponVal > 0 ? { label: `${t('ui.char.weapon')} (${weaponName})`, value: `+${formatPct(weaponVal)}` } : null,
-                residualVal >= 0.1 ? { label: `${t('ui.buff.set2p')} / ${t('ui.char.ascension')}`, value: `+${formatPct(residualVal)}` } : null
-            ].filter(Boolean)
-        };
-    }
-
-    return null;
-}
-
-window.showBaseStatTooltip = function (element, charIndex, statKey) {
-    if (!element) return;
-
-    let charIdx = charIndex;
-    if (charIdx === null || charIdx === undefined || isNaN(charIdx)) {
-        charIdx = element.dataset.charIndex !== undefined && element.dataset.charIndex !== ''
-            ? parseInt(element.dataset.charIndex)
-            : 0;
-    }
-    const dataList = (typeof globalPersoData !== 'undefined' && globalPersoData && globalPersoData.length > 0)
-        ? globalPersoData
-        : ((typeof window !== 'undefined' && window.globalPersoData) ? window.globalPersoData : []);
-    const p = dataList[charIdx] || dataList[0];
-    if (!p) return;
-
-    const sKey = statKey || element.dataset.statKey;
-    if (!sKey) return;
-
-    const breakdown = getBaseStatBreakdown(p, sKey);
-    if (!breakdown) return;
-
-    const tooltip = getOrCreateTooltip('base-stat-tooltip');
-    if (!tooltip) return;
-
-    const showcaseWrapper = element.closest('.showcase-wrapper');
-    const charHex = (showcaseWrapper && showcaseWrapper.style.getPropertyValue('--char-hex'))
-        || getComputedStyle(element).getPropertyValue('--char-hex')
-        || 'var(--accent-gold)';
-    tooltip.style.setProperty('--char-hex', charHex);
-
-    // Cross-highlight matching artifact main stats and substats
-    const dmgBonusKey = p.combatStats?.dmgBonusKey;
-    const equipArea = showcaseWrapper ? showcaseWrapper.querySelector('.equipment-area') : document.querySelector('.equipment-area');
-    if (equipArea) {
-        const artItems = equipArea.querySelectorAll('[data-stat-key]');
-        artItems.forEach(item => {
-            const itemKey = item.dataset.statKey;
-            if (isArtifactStatMatching(itemKey, sKey, dmgBonusKey)) {
-                item.classList.add('highlighted-by-base-stat');
-            } else {
-                item.classList.remove('highlighted-by-base-stat');
-            }
-        });
-    }
-
-    let contentHtml = '';
-    if (breakdown.type === 'composite') {
-        contentHtml = breakdown.sections.map(section => {
-            if (!section || !section.items || section.items.length === 0) return '';
-            const itemsHtml = section.items.map(item => `
-                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 1px 0 1px 8px; color: rgba(255, 255, 255, 0.75);">
-                    <div style="display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1;">
-                        <span style="color: rgba(255, 255, 255, 0.35); flex-shrink: 0;">•</span>
-                        <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.label}</span>
-                    </div>
-                    <span style="font-family: 'ShinShin', sans-serif; font-weight: normal; color: rgba(255, 255, 255, 0.75); margin-left: 6px; flex-shrink: 0;">${item.value}</span>
-                </div>
-            `).join('');
-
-            return `
-                <div style="margin-bottom: 5px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: normal; color: rgba(255, 255, 255, 0.9); margin-bottom: 2px;">
-                        <span>${section.title}</span>
-                        <span style="color: var(--text-always-white); font-weight: normal; font-family: 'ShinShin', sans-serif;">${section.total}</span>
-                    </div>
-                    <div style="display: flex; flex-direction: column;">
-                        ${itemsHtml}
-                    </div>
-                </div>
-            `;
-        }).join('');
-    } else {
-        const itemsHtml = (breakdown.items || []).map(item => `
-            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 2px 0 2px 4px; color: rgba(255, 255, 255, 0.85);">
-                <div style="display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1;">
-                    <span style="color: rgba(255, 255, 255, 0.35); flex-shrink: 0;">•</span>
-                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.label}</span>
-                </div>
-                <span style="font-family: 'ShinShin', sans-serif; font-weight: normal; color: var(--text-always-white); margin-left: 6px; flex-shrink: 0;">${item.value}</span>
-            </div>
-        `).join('');
-
-        contentHtml = `
-            <div style="display: flex; flex-direction: column; gap: 2px; margin-top: 2px;">
-                ${itemsHtml}
-            </div>
-        `;
-    }
-
-    tooltip.innerHTML = `
-        <div class="stat-tooltip-content" style="display: flex; flex-direction: column; gap: 6px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 5px;">
-                <div style="display: flex; align-items: center; gap: 6px; font-weight: normal; color: var(--text-always-white); font-size: 12px; white-space: nowrap;">
-                    ${breakdown.statIcon}
-                    <span>${breakdown.statLabel}</span>
-                </div>
-                <span style="color: var(--text-always-white); font-weight: normal; font-size: 13px; white-space: nowrap;">${breakdown.totalDisplay}</span>
-            </div>
-            ${contentHtml}
-        </div>
-    `;
-
-    tooltip.style.visibility = 'hidden';
-    tooltip.style.display = 'block';
-    tooltip.style.opacity = '0';
-    tooltip.style.transform = 'translateY(10px) scale(0.98)';
-
-    const rect = element.getBoundingClientRect();
-    const actualRect = tooltip.getBoundingClientRect();
-    const width = actualRect.width || 260;
-    const height = actualRect.height || 140;
-
-    let top = rect.top - height - 8;
-    if (top < 10) {
-        top = rect.bottom + 8;
-    }
-
-    let left = rect.left + (rect.width / 2) - (width / 2);
-    if (left < 10) left = 10;
-    if (left + width > window.innerWidth - 10) {
-        left = window.innerWidth - width - 10;
-    }
-
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${top}px`;
-    tooltip.style.visibility = 'visible';
-    tooltip.style.opacity = '1';
-    tooltip.style.transform = 'translateY(0) scale(1)';
-};
-
-window.hideBaseStatTooltip = function () {
-    const tooltip = document.getElementById('base-stat-tooltip');
-    if (tooltip) {
-        tooltip.style.visibility = 'hidden';
-        tooltip.style.opacity = '0';
-        tooltip.style.transform = 'translateY(10px) scale(0.98)';
-    }
-    document.querySelectorAll('.highlighted-by-base-stat').forEach(el => {
-        el.classList.remove('highlighted-by-base-stat');
-    });
-};
 
 function renderGlobalEvaluation(playerInfo) {
     let topHeader = document.getElementById("top-header-area");
@@ -5270,6 +2733,7 @@ function renderShowcase(index) {
 
     if (menu) menu.style.display = 'flex';
     if (menuContainer) menuContainer.style.display = 'flex';
+    setMenuSkeletonState(false);
     setupMenuHorizontalScroll();
 
     container.innerHTML = renderShowcaseComponent(p, index);
@@ -5277,6 +2741,35 @@ function renderShowcase(index) {
     selectCharacter(index);
     updateLeaderboardRank(index);
     initCompareModule(p, index);
+}
+
+let activeRankRequestId = 0;
+const inflightRankPromises = new Map();
+
+function applyLeaderboardRankUI(data, leaderboardId, placeholder, badgeTop, badgeRank, link) {
+    if (data && data.rank > 0 && data.total > 0) {
+        const percentage = window.formatTopPercentage(data.rank, data.total);
+        placeholder.innerHTML = `Top ${percentage} % - ${data.rank} / ${data.total}`;
+        if (badgeTop) {
+            badgeTop.innerHTML = `Top ${percentage} %`;
+            badgeTop.style.opacity = '1';
+        }
+        if (badgeRank) {
+            badgeRank.innerHTML = `${data.rank} / ${data.total}`;
+            badgeRank.style.opacity = '1';
+        }
+        if (link) {
+            const page = Math.max(1, Math.ceil(data.rank / 100));
+            link.href = `/leaderboards/${leaderboardId}?page=${page}`;
+        }
+    } else {
+        placeholder.innerHTML = `<span style="opacity: 0.5;">${t('ui.lb.unranked')}</span>`;
+        if (badgeTop) {
+            badgeTop.innerHTML = t('ui.lb.unranked');
+            badgeTop.style.opacity = '0.5';
+        }
+        if (badgeRank) badgeRank.innerHTML = ``;
+    }
 }
 
 async function updateLeaderboardRank(index) {
@@ -5316,6 +2809,14 @@ async function updateLeaderboardRank(index) {
         return;
     }
 
+    const requestId = ++activeRankRequestId;
+
+    // Réutiliser le cache local déjà chargé via /api/ranks/:uid ou un appel précédent
+    if (window.userLeaderboardRanksUid === uid && window.userLeaderboardRanks && window.userLeaderboardRanks[leaderboardId]) {
+        applyLeaderboardRankUI(window.userLeaderboardRanks[leaderboardId], leaderboardId, placeholder, badgeTop, badgeRank, link);
+        return;
+    }
+
     placeholder.innerHTML = `<span style="opacity: 0.5;">...</span>`;
 
     if (badgeTop) {
@@ -5333,34 +2834,29 @@ async function updateLeaderboardRank(index) {
             await window.leaderboardUpdatePromise;
         }
 
-        const res = await fetch(`/api/rank/${leaderboardId}/${uid}`);
-        if (!res.ok) throw new Error("Rank API returned error");
-        const data = await res.json();
-
-        if (data.rank > 0 && data.total > 0) {
-            const percentage = window.formatTopPercentage(data.rank, data.total);
-            placeholder.innerHTML = `Top ${percentage} % - ${data.rank} / ${data.total}`;
-            if (badgeTop) {
-                badgeTop.innerHTML = `Top ${percentage} %`;
-                badgeTop.style.opacity = '1';
-            }
-            if (badgeRank) {
-                badgeRank.innerHTML = `${data.rank} / ${data.total}`;
-                badgeRank.style.opacity = '1';
-            }
-            if (link) {
-                const page = Math.max(1, Math.ceil(data.rank / 100));
-                link.href = `/leaderboards/${leaderboardId}?page=${page}`;
-            }
-        } else {
-            placeholder.innerHTML = `<span style="opacity: 0.5;">${t('ui.lb.unranked')}</span>`;
-            if (badgeTop) {
-                badgeTop.innerHTML = t('ui.lb.unranked');
-                badgeTop.style.opacity = '0.5';
-            }
-            if (badgeRank) badgeRank.innerHTML = ``;
+        const cacheKey = `${uid}:${leaderboardId}`;
+        let rankPromise = inflightRankPromises.get(cacheKey);
+        if (!rankPromise) {
+            rankPromise = (async () => {
+                const res = await fetch(`/api/rank/${leaderboardId}/${uid}`);
+                if (!res.ok) throw new Error("Rank API returned error");
+                return res.json();
+            })().finally(() => {
+                inflightRankPromises.delete(cacheKey);
+            });
+            inflightRankPromises.set(cacheKey, rankPromise);
         }
+
+        const data = await rankPromise;
+        if (window.userLeaderboardRanksUid === uid) {
+            window.userLeaderboardRanks = window.userLeaderboardRanks || {};
+            window.userLeaderboardRanks[leaderboardId] = data;
+        }
+        if (requestId !== activeRankRequestId) return;
+
+        applyLeaderboardRankUI(data, leaderboardId, placeholder, badgeTop, badgeRank, link);
     } catch (err) {
+        if (requestId !== activeRankRequestId) return;
         console.error(err);
         placeholder.innerHTML = `<span style="opacity: 0.5;">${t('ui.lb.error')}</span>`;
         if (badgeTop) {
@@ -5378,6 +2874,7 @@ function showAccountRoadmap() {
             globalPersoData = window.lastKnownCharacters;
             window.globalPersoData = window.lastKnownCharacters;
             window.globalPersoUid = window.lastKnownCharactersUid || null;
+            setActiveTeamUid(window.globalPersoUid);
         }
     }
     if (!container || !globalPersoData || globalPersoData.length === 0) return;
@@ -5402,6 +2899,7 @@ function showAccountRoadmap() {
     const menu = document.querySelector('.main-content-menu') || document.getElementById('main-content-menu');
     const menuContainer = document.querySelector('.main-content-menu-container') || document.getElementById('main-content-menu-container');
 
+    setMenuSkeletonState(false);
     if (menu) menu.style.display = 'none';
     if (menuContainer) menuContainer.style.display = 'none';
 
@@ -5415,6 +2913,61 @@ function showAccountRoadmap() {
     }
 }
 
+function syncRemovedArchivedCharacters(uid, removedKeys = null) {
+    if (!uid) return;
+    const activeUid = window.globalPersoUid
+        || document.getElementById('uidInput')?.value.trim()
+        || new URLSearchParams(window.location.search).get('uid')
+        || '';
+
+    if (!activeUid || String(activeUid).trim() !== String(uid).trim()) return;
+    if (!Array.isArray(globalPersoData) || globalPersoData.length === 0) return;
+
+    const removedKeySet = removedKeys === null
+        ? null
+        : new Set((Array.isArray(removedKeys) ? removedKeys : [...removedKeys]).map(String));
+
+    const isRoadmapActive = Boolean(document.getElementById('roadmapSidebarBtn')?.classList.contains('active'));
+    const activeCard = document.querySelector('#sidebar-list .char-card.active');
+    const prevIdx = activeCard
+        ? parseInt(activeCard.dataset.originalIndex, 10)
+        : $selectedCharIndex.get();
+    const prevChar = Number.isInteger(prevIdx) ? globalPersoData[prevIdx] : null;
+    const prevKey = prevChar ? getCharacterKey(prevChar) : null;
+
+    const nextList = globalPersoData.filter((p) => {
+        if (!p || !p.isArchived) return true;
+        if (removedKeySet === null) return false;
+        return !removedKeySet.has(getCharacterKey(p));
+    });
+
+    if (nextList.length === globalPersoData.length) return;
+
+    globalPersoData = nextList;
+    setCharacterList(globalPersoData);
+    window.globalPersoData = globalPersoData;
+    window.lastKnownCharacters = globalPersoData;
+    idbSet(`guoba_cached_chars_${activeUid}`, globalPersoData).catch(() => {});
+
+    const storedUserData = $userData.get();
+    if (storedUserData && storedUserData.playerInfo) {
+        renderGlobalEvaluationComponent(storedUserData.playerInfo, globalPersoData, activeUid);
+    }
+
+    const foundIdx = prevKey ? globalPersoData.findIndex(p => getCharacterKey(p) === prevKey) : -1;
+    const targetIdx = foundIdx !== -1 ? foundIdx : 0;
+
+    renderSidebar(isRoadmapActive ? -1 : targetIdx);
+
+    if (isRoadmapActive) {
+        if (globalPersoData.length > 0) {
+            showAccountRoadmap();
+        }
+    } else if (globalPersoData.length > 0 && (foundIdx === -1 || foundIdx !== prevIdx)) {
+        renderShowcase(targetIdx);
+    }
+}
+
 loadGameData();
 
 function setupUidInputBinding() {
@@ -5424,8 +2977,12 @@ function setupUidInputBinding() {
         uidInput.focus();
         uidInput.addEventListener('keydown', function (event) {
             if (event.key === 'Enter') {
-                event.preventDefault();
-                fetchUserData();
+                const isMainPage = window.location.pathname === '/' || window.location.pathname === '';
+                const hasMainLayout = Boolean(document.getElementById('player-profile') && document.querySelector('.main-content-menu'));
+                if (isMainPage && hasMainLayout) {
+                    event.preventDefault();
+                    fetchUserData();
+                }
             }
         });
 
@@ -5445,407 +3002,15 @@ function setupUidInputBinding() {
 }
 setupUidInputBinding();
 
-window.exportBuildAsImage = async function () {
-    const element = document.querySelector('.top-row');
-    if (!element) return alert(t('error.noBuild'));
-
-    const btns = Array.from(document.querySelectorAll('button[onclick="exportBuildAsImage()"]'));
-    const originalContents = new Map();
-    btns.forEach(btn => {
-        originalContents.set(btn, btn.innerHTML);
-        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; margin-right: 5px;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg> <span style="white-space: nowrap;">${t('export.processing')}</span>`;
-        btn.style.pointerEvents = 'none';
-    });
-
-    const wrapper = document.querySelector('.showcase-wrapper');
-    const addedClasses = [];
-    let prevCharHex = null;
-    if (wrapper) {
-        wrapper.classList.forEach(cls => {
-            if (cls.startsWith('mode-') && !element.classList.contains(cls)) {
-                element.classList.add(cls);
-                addedClasses.push(cls);
-            }
-        });
-        const charHex = wrapper.style.getPropertyValue('--char-hex');
-        if (charHex) {
-            prevCharHex = element.style.getPropertyValue('--char-hex');
-            element.style.setProperty('--char-hex', charHex);
-        }
-    }
-
-    const activeModes = [
-        { key: 'guoba_custom_card_design', val: 'modern', cls: 'mode-modern' },
-        { key: 'guoba_custom_shadow_mode', val: 'no-shadow', cls: 'mode-no-shadow' },
-        { key: 'guoba_custom_shadow_mode', val: 'glow', cls: 'mode-glow-shadow' },
-        { key: 'guoba_custom_border_mode', val: 'no-border', cls: 'mode-no-border' },
-        { key: 'guoba_custom_corner_mode', val: 'square', cls: 'mode-square-corners' },
-        { key: 'guoba_custom_rarity_mode', val: 'no-rarity', cls: 'mode-no-rarity' },
-        { key: 'guoba_custom_rolldots_mode', val: 'no-dots', cls: 'mode-no-roll-dots' },
-        { key: 'guoba_custom_rolldots_mode', val: 'colored', cls: 'mode-colored-roll-dots' },
-        { key: 'guoba_custom_deaddim_mode', val: 'no-dim', cls: 'mode-no-dead-dim' },
-        { key: 'guoba_custom_deaddim_mode', val: 'strike', cls: 'mode-strike-dead-dim' },
-        { key: 'guoba_custom_score_mode', val: 'rolls', cls: 'mode-score-rolls' },
-        { key: 'guoba_custom_artscore_mode', val: 'cv', cls: 'mode-artifact-cv' },
-        { key: 'guoba_custom_bgsplash_mode', val: 'no-splash', cls: 'mode-no-bg-splash' },
-        { key: 'guoba_custom_style_mode', val: 'transparent', cls: 'mode-transparent' },
-        { key: 'guoba_custom_theme_mode', val: 'dark', cls: 'mode-dark' }
-    ];
-
-    activeModes.forEach(({ key, val, cls }) => {
-        const isSet = (wrapper && wrapper.classList.contains(cls)) ||
-            (window.customizationState && Object.values(window.customizationState).includes(val)) ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem(key) === val);
-        if (isSet && !element.classList.contains(cls)) {
-            element.classList.add(cls);
-            addedClasses.push(cls);
-        }
-    });
-
-    const bgDiv = element.querySelector('.background-splash-art');
-    let originalBgImage = "";
-
-    if (bgDiv) {
-        try {
-            const computedStyle = window.getComputedStyle(bgDiv);
-            const bgUrlMatch = computedStyle.backgroundImage.match(/url\(["']?([^"']*)["']?\)/);
-
-            if (bgUrlMatch && bgUrlMatch[1] && !bgUrlMatch[1].startsWith('data:') && !bgUrlMatch[1].startsWith('blob:')) {
-                const imgUrl = bgUrlMatch[1];
-                originalBgImage = bgDiv.style.backgroundImage;
-
-                const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(imgUrl) + '&output=png';
-
-                const res = await fetch(proxyUrl);
-                if (!res.ok) throw new Error("Erreur wsrv : " + res.status);
-
-                const blob = await res.blob();
-                const reader = new FileReader();
-
-                await new Promise((resolve, reject) => {
-                    reader.onloadend = resolve;
-                    reader.onerror = reject;
-                    reader.readAsDataURL(blob);
-                });
-
-                if (reader.result) {
-                    bgDiv.style.backgroundImage = `url('${reader.result}')`;
-                }
-            }
-        } catch (e) {
-            console.warn("Le fond n'a pas pu être chargé (export continu sans fond) :", e);
-        }
-    }
-
-    const isModernExport = element.classList.contains('mode-modern') ||
-        (window.customizationState?.cardDesignMode === 'modern') ||
-        (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_card_design') === 'modern');
-    let originalBgFilter = "";
-    let originalBgBlend = "";
-    if (bgDiv && isModernExport) {
-        originalBgFilter = bgDiv.style.filter;
-        originalBgBlend = bgDiv.style.mixBlendMode;
-        const isDarkExport = element.classList.contains('mode-dark') ||
-            (window.customizationState?.themeMode === 'dark') ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_theme_mode') === 'dark');
-        const brightness = isDarkExport ? '0.25' : '0.35';
-        bgDiv.style.setProperty('filter', `blur(40px) brightness(${brightness}) saturate(1.5) contrast(1.25)`, 'important');
-        bgDiv.style.setProperty('mix-blend-mode', 'screen', 'important');
-    }
-
-    await new Promise(r => setTimeout(r, 50));
-    element.classList.add('export-mode');
-    const exportWidth = 1153;
-    const exportHeight = 856;
-
-    let domtoimage = window.domtoimage;
-    if (!domtoimage) {
-        const mod = await import('dom-to-image-more');
-        domtoimage = mod.default || mod;
-    }
-
-    domtoimage.toPng(element, {
-        bgcolor: null,
-        scale: 2,
-        width: exportWidth,
-        height: exportHeight,
-        style: {
-            width: `${exportWidth}px`,
-            height: `${exportHeight}px`,
-            overflow: 'visible',
-            margin: '0',
-            padding: '0'
-        },
-        filter: (node) => {
-            if (node.nodeType === 1) {
-                const display = window.getComputedStyle(node).display;
-                if (display === 'none') {
-                    return false;
-                }
-            }
-            return true;
-        },
-        onclone: (clonedElement) => {
-            const hasNoShadow = clonedElement.classList.contains('mode-no-shadow') ||
-                (window.customizationState?.shadowMode === 'no-shadow') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_shadow_mode') === 'no-shadow');
-
-            const isGlowShadow = clonedElement.classList.contains('mode-glow-shadow') ||
-                (window.customizationState?.shadowMode === 'glow') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_shadow_mode') === 'glow');
-
-            const hasSquareCorners = clonedElement.classList.contains('mode-square-corners') ||
-                (window.customizationState?.cornerMode === 'square') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_corner_mode') === 'square');
-
-            const hasNoBorder = clonedElement.classList.contains('mode-no-border') ||
-                (window.customizationState?.borderMode === 'no-border') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_border_mode') === 'no-border');
-
-            const hasNoRarity = clonedElement.classList.contains('mode-no-rarity') ||
-                (window.customizationState?.rarityMode === 'no-rarity') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_rarity_mode') === 'no-rarity');
-
-            const hasNoDeadDim = clonedElement.classList.contains('mode-no-dead-dim') ||
-                (window.customizationState?.deadDimMode === 'no-dim') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_deaddim_mode') === 'no-dim');
-
-            const isDeadDimStrike = clonedElement.classList.contains('mode-strike-dead-dim') ||
-                (window.customizationState?.deadDimMode === 'strike') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_deaddim_mode') === 'strike');
-
-            const isModern = isModernExport || clonedElement.classList.contains('mode-modern');
-
-            // 1. OMBRES : supprimer box-shadow si no-shadow, ou appliquer lueur colorée si glow en mode classique
-            if (hasNoShadow) {
-                clonedElement.style.setProperty('box-shadow', 'none', 'important');
-                clonedElement.querySelectorAll('*').forEach(el => {
-                    el.style.setProperty('box-shadow', 'none', 'important');
-                });
-            } else if (isGlowShadow && !isModern) {
-                const charHex = clonedElement.style.getPropertyValue('--char-hex') || window.customizationState?.activeHex || '#ffffff';
-                clonedElement.querySelectorAll(
-                    '.card, .character-portrait-container, .showcase-area-base-stats, .showcase-area-score, .showcase-area-skills, .showcase-area-combat-stats, .buff-category-card, .artifact-card, .weapon-card, .buffs-card'
-                ).forEach(el => {
-                    el.style.setProperty('box-shadow', `0 0 14px 0 color-mix(in srgb, ${charHex} 30%, transparent), rgba(255, 255, 255, 0.3) 0px 0px 2px inset`, 'important');
-                });
-            }
-
-            // 2. ANGLES CARRÉS : border-radius à 0 sur la fiche et toutes les cartes
-            if (hasSquareCorners) {
-                clonedElement.style.setProperty('border-radius', '0', 'important');
-                clonedElement.querySelectorAll(
-                    '.card, .character-portrait-container, .showcase-area-container, .showcase-area-base-stats, .showcase-area-score, .showcase-area-skills, .showcase-area-combat-stats, .buff-category-card, .item-img, .weapon-stats-row, .artifact-card, .weapon-card, .buffs-card'
-                ).forEach(el => {
-                    el.style.setProperty('border-radius', '0', 'important');
-                });
-            }
-
-            // 3. SANS BORDURES : border-color transparent sur les cartes
-            if (hasNoBorder) {
-                clonedElement.querySelectorAll(
-                    '.card, .character-portrait-container, .showcase-area-base-stats, .showcase-area-score, .showcase-area-skills, .showcase-area-combat-stats, .buff-category-card, .artifact-card, .weapon-card, .buffs-card'
-                ).forEach(el => {
-                    el.style.setProperty('border-color', 'transparent', 'important');
-                });
-            }
-
-            // 4. SANS RARETÉ / GRADE
-            if (hasNoRarity) {
-                clonedElement.querySelectorAll('.item-img').forEach(el => {
-                    el.style.setProperty('border', 'none', 'important');
-                });
-                const scoreBox = clonedElement.querySelector('.showcase-area-score');
-                if (scoreBox) {
-                    if (hasNoBorder) {
-                        scoreBox.style.setProperty('border-color', 'transparent', 'important');
-                    } else {
-                        scoreBox.style.setProperty('border', '1px solid var(--char-card-border, rgba(255, 255, 255, 0.4))', 'important');
-                    }
-                }
-                clonedElement.querySelectorAll('.artifact-card .artifact-set-name, .item-header .artifact-set-name').forEach(el => {
-                    el.style.setProperty('color', 'rgba(255, 255, 255, 0.6)', 'important');
-                });
-                clonedElement.querySelectorAll('.showcase-area-score .score-grade-value, .showcase-area-combat-stats .stat-row.is-buffed p:last-of-type').forEach(el => {
-                    el.style.setProperty('color', 'var(--text-always-white, #ffffff)', 'important');
-                });
-            }
-
-            // 5. STATS INUTILES (GRISÉES / BARRÉES / NORMALES)
-            if (hasNoDeadDim) {
-                clonedElement.querySelectorAll('.substat-row.dead').forEach(el => {
-                    el.style.setProperty('opacity', '1', 'important');
-                    el.querySelectorAll('p').forEach(p => p.style.removeProperty('text-decoration'));
-                });
-            } else if (isDeadDimStrike) {
-                clonedElement.querySelectorAll('.substat-row.dead').forEach(el => {
-                    el.style.setProperty('opacity', '0.45', 'important');
-                    el.querySelectorAll('p').forEach(p => {
-                        p.style.setProperty('text-decoration', 'line-through', 'important');
-                        p.style.setProperty('text-decoration-thickness', '1.5px', 'important');
-                    });
-                });
-            } else {
-                clonedElement.querySelectorAll('.substat-row.dead').forEach(el => {
-                    el.style.setProperty('opacity', '0.4', 'important');
-                    el.querySelectorAll('p').forEach(p => p.style.removeProperty('text-decoration'));
-                });
-            }
-
-            // 5b. POINTS DE ROLLS SUBSTATS (Masqués / Colorisés / Blancs)
-            const isRollDotsColored = clonedElement.classList.contains('mode-colored-roll-dots') ||
-                (window.customizationState?.rollDotsMode === 'colored') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_rolldots_mode') === 'colored');
-
-            const hasNoRollDots = clonedElement.classList.contains('mode-no-roll-dots') ||
-                (window.customizationState?.rollDotsMode === 'no-dots') ||
-                (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_rolldots_mode') === 'no-dots');
-
-            if (hasNoRollDots) {
-                clonedElement.querySelectorAll('.substat-rolls-indicator').forEach(el => {
-                    el.style.setProperty('display', 'none', 'important');
-                });
-            } else if (isRollDotsColored) {
-                clonedElement.querySelectorAll('.substat-roll-dot').forEach(el => {
-                    const dotColor = el.style.getPropertyValue('--dot-color');
-                    if (dotColor) {
-                        el.style.setProperty('background-color', dotColor, 'important');
-                    }
-                });
-            }
-
-            // 6. MODE MODERNE : Filter & blend-mode sur background-splash-art et modern-splash-tint
-            if (isModernExport) {
-                const bgSplash = clonedElement.querySelector('.background-splash-art');
-                if (bgSplash) {
-                    const isDarkExport = clonedElement.classList.contains('mode-dark') ||
-                        (window.customizationState?.themeMode === 'dark') ||
-                        (typeof localStorage !== 'undefined' && localStorage.getItem('guoba_custom_theme_mode') === 'dark');
-                    const brightness = isDarkExport ? '0.25' : '0.35';
-                    bgSplash.style.setProperty('filter', `blur(40px) brightness(${brightness}) saturate(1.5) contrast(1.25)`, 'important');
-                    bgSplash.style.setProperty('mix-blend-mode', 'screen', 'important');
-                }
-
-                const modernTint = clonedElement.querySelector('.modern-splash-tint');
-                if (modernTint) {
-                    modernTint.style.setProperty('opacity', '0.4', 'important');
-                    modernTint.style.setProperty('visibility', 'visible', 'important');
-                    modernTint.style.setProperty('mix-blend-mode', 'soft-light', 'important');
-                    const charHex = clonedElement.style.getPropertyValue('--char-hex') || window.customizationState?.activeHex;
-                    if (charHex) {
-                        modernTint.style.setProperty('background', charHex, 'important');
-                    }
-                }
-
-                // Arrondis adoucis (10px) si non angles carrés
-                if (!hasSquareCorners) {
-                    clonedElement.style.setProperty('border-radius', '10px', 'important');
-                    clonedElement.querySelectorAll(
-                        '.card, .character-portrait-container, .showcase-area-container, .showcase-area-base-stats, .showcase-area-score, .showcase-area-skills, .showcase-area-combat-stats, .buff-category-card, .artifact-card, .weapon-card, .buffs-card'
-                    ).forEach(el => {
-                        el.style.setProperty('border-radius', '10px', 'important');
-                    });
-                }
-
-                // Micro-biseau supérieur (Glass highlight) et ombres sur les cartes
-                const modernCards = clonedElement.querySelectorAll(
-                    '.card, .character-portrait-container, .showcase-area-base-stats, .showcase-area-skills, .showcase-area-combat-stats, .buff-category-card, .artifact-card, .weapon-card, .buffs-card'
-                );
-                const charHex = clonedElement.style.getPropertyValue('--char-hex') || window.customizationState?.activeHex || '#ffffff';
-                modernCards.forEach(el => {
-                    if (hasNoShadow) {
-                        el.style.setProperty('box-shadow', 'inset 0 1px 0 0 rgba(255, 255, 255, 0.15)', 'important');
-                    } else if (isGlowShadow) {
-                        el.style.setProperty('box-shadow', `0 0 14px 0 color-mix(in srgb, ${charHex} 30%, transparent), inset 0 1px 0 0 rgba(255, 255, 255, 0.15)`, 'important');
-                    } else {
-                        el.style.setProperty('box-shadow', 'rgb(0, 0, 0) 1px 1px 6px, inset 0 1px 0 0 rgba(255, 255, 255, 0.15)', 'important');
-                    }
-                });
-
-                // Lueur diffuse sur le badge de score
-                const scoreBox = clonedElement.querySelector('.showcase-area-score');
-                if (scoreBox) {
-                    if (!hasNoRarity) {
-                        const gradeColor = scoreBox.style.getPropertyValue('--grade-color') || scoreBox.style.borderColor || '#ffd700';
-                        if (hasNoShadow) {
-                            scoreBox.style.setProperty('box-shadow', `0 0 16px -2px color-mix(in srgb, ${gradeColor} 35%, transparent), inset 0 1px 0 0 rgba(255, 255, 255, 0.2)`, 'important');
-                        } else if (isGlowShadow) {
-                            scoreBox.style.setProperty('box-shadow', `0 0 14px 0 color-mix(in srgb, ${charHex} 30%, transparent), 0 0 16px -2px color-mix(in srgb, ${gradeColor} 35%, transparent), inset 0 1px 0 0 rgba(255, 255, 255, 0.2)`, 'important');
-                        } else {
-                            scoreBox.style.setProperty('box-shadow', `rgb(0, 0, 0) 1px 1px 6px, 0 0 16px -2px color-mix(in srgb, ${gradeColor} 35%, transparent), inset 0 1px 0 0 rgba(255, 255, 255, 0.2)`, 'important');
-                        }
-                    } else {
-                        if (hasNoShadow) {
-                            scoreBox.style.setProperty('box-shadow', 'inset 0 1px 0 0 rgba(255, 255, 255, 0.15)', 'important');
-                        } else if (isGlowShadow) {
-                            scoreBox.style.setProperty('box-shadow', `0 0 14px 0 color-mix(in srgb, ${charHex} 30%, transparent), inset 0 1px 0 0 rgba(255, 255, 255, 0.15)`, 'important');
-                        } else {
-                            scoreBox.style.setProperty('box-shadow', 'rgb(0, 0, 0) 1px 1px 6px, inset 0 1px 0 0 rgba(255, 255, 255, 0.15)', 'important');
-                        }
-                    }
-                }
-            } else {
-                const modernTint = clonedElement.querySelector('.modern-splash-tint');
-                if (modernTint) {
-                    modernTint.style.setProperty('opacity', '0', 'important');
-                    modernTint.style.setProperty('visibility', 'hidden', 'important');
-                }
-            }
-        }
-    })
-        .then(function (dataUrl) {
-            const nameEl = document.querySelector('.showcase-area-base-stats h2');
-            const charName = nameEl ? nameEl.innerText.trim() : 'Genshin_Build';
-
-            const uidInput = document.getElementById('uidInput');
-            const uid = uidInput ? uidInput.value.trim() : '';
-
-            const fileName = uid ? `Build_${charName}_${uid}.png` : `Build_${charName}.png`;
-
-            const link = document.createElement('a');
-            link.download = fileName;
-            link.href = dataUrl;
-            link.click();
-        })
-        .catch(function (error) {
-            console.error('Erreur export dom-to-image :', error);
-            alert(t('error.exportFail'));
-        })
-        .finally(function () {
-            element.classList.remove('export-mode');
-            addedClasses.forEach(cls => element.classList.remove(cls));
-            if (prevCharHex !== null) {
-                if (prevCharHex) {
-                    element.style.setProperty('--char-hex', prevCharHex);
-                } else {
-                    element.style.removeProperty('--char-hex');
-                }
-            }
-            if (bgDiv && originalBgImage) {
-                bgDiv.style.backgroundImage = originalBgImage;
-            }
-            if (bgDiv && isModernExport) {
-                if (originalBgFilter) {
-                    bgDiv.style.filter = originalBgFilter;
-                } else {
-                    bgDiv.style.removeProperty('filter');
-                }
-                if (originalBgBlend) {
-                    bgDiv.style.mixBlendMode = originalBgBlend;
-                } else {
-                    bgDiv.style.removeProperty('mix-blend-mode');
-                }
-            }
-            btns.forEach(btn => {
-                if (originalContents.has(btn)) {
-                    btn.innerHTML = originalContents.get(btn);
-                }
-                btn.style.pointerEvents = '';
-            });
-        });
-};
+let hasInitializedCurrentPage = false;
+document.addEventListener('astro:after-swap', () => {
+    hasInitializedCurrentPage = false;
+});
 
 function initMainPageApp() {
+    if (hasInitializedCurrentPage) return;
+    hasInitializedCurrentPage = true;
+
     ensureAllTooltips();
     setupUidInputBinding();
     setupMenuHorizontalScroll();
@@ -5855,7 +3020,6 @@ function initMainPageApp() {
 
     const urlParams = new URLSearchParams(window.location.search);
     const urlUid = urlParams.get('uid');
-    const urlChar = urlParams.get('char');
 
     const urlPage = urlParams.get('page');
     if (urlPage && STATIC_PAGES.includes(urlPage)) {
@@ -5869,17 +3033,6 @@ function initMainPageApp() {
 
         fetchUserData(urlUid).then(() => {
             toggleSearchIcon(true);
-
-            const urlView = urlParams.get('view');
-            if ((urlView === 'account-review' || urlView === 'roadmap') && globalPersoData && globalPersoData.length > 0) {
-                showAccountRoadmap();
-            } else if (urlChar && globalPersoData && globalPersoData.length > 0) {
-                const targetIndex = findCharacterIndexByUrlName(globalPersoData, urlChar);
-
-                if (targetIndex !== -1) {
-                    renderShowcase(targetIndex);
-                }
-            }
         }).catch(err => {
             console.error("Erreur lors du chargement via URL :", err);
             const uidInput = document.getElementById('uidInput');
@@ -5930,7 +3083,9 @@ window.fetchSidebarRanks = async function (uid) {
         });
         if (res.ok) {
             const data = await res.json();
-            window.userLeaderboardRanks = data.ranks;
+            if (window.globalPersoUid !== uid) return;
+            window.userLeaderboardRanksUid = uid;
+            window.userLeaderboardRanks = { ...(window.userLeaderboardRanks || {}), ...(data.ranks || {}) };
             const activeCard = document.querySelector('#sidebar-list .char-card.active');
             const activeOriginalIndex = activeCard ? parseInt(activeCard.dataset.originalIndex) : -1;
             renderSidebar(activeOriginalIndex);
@@ -5970,6 +3125,9 @@ window.addEventListener("rankingDecimalsChanged", () => {
 });
 
 window.addEventListener('popstate', () => {
+    const isMainPage = window.location.pathname === '/' || window.location.pathname === '';
+    if (!isMainPage) return;
+
     const urlParams = new URLSearchParams(window.location.search);
     const uid = urlParams.get('uid');
     const char = urlParams.get('char');
@@ -6004,8 +3162,6 @@ window.addEventListener('popstate', () => {
 
 if (typeof window !== 'undefined') {
     window.createIcon = createIcon;
-    window.getRollDetails = getRollDetails;
-    window.getRollCount = getRollCount;
     window.toggleThemeMenu = toggleThemeMenu;
     window.toggleLangMenu = toggleLangMenu;
     window.selectCustomTheme = selectCustomTheme;
@@ -6040,27 +3196,6 @@ if (typeof window !== 'undefined') {
     window.getShortKey = getShortKey;
     window.mapTargetKey = mapTargetKey;
     window.toggleBuff = toggleBuff;
-    window.generateScoreBar = generateScoreBar;
-    window.calculateMaxTheoreticalScore = calculateMaxTheoreticalScore;
-    window.getCritAdvice = getCritAdvice;
-    window.getSetRecommendation = getSetRecommendation;
-    window.getMainStatAdvice = getMainStatAdvice;
-    window.getFarmDifficulty = getFarmDifficulty;
-    window.getOffPieceAdvice = getOffPieceAdvice;
-    window.getTalentAdvice = getTalentAdvice;
-    window.getSetForcingAdvice = getSetForcingAdvice;
-    window.getMetaSetAdvice = getMetaSetAdvice;
-    window.getWeaponAdvice = getWeaponAdvice;
-    window.getERAdvice = getERAdvice;
-    window.getLevelAdvice = getLevelAdvice;
-    window.calculateRollDistribution = calculateRollDistribution;
-    window.calculateDeadRolls = calculateDeadRolls;
-    window.getAllCrossCheckAdvice = getAllCrossCheckAdvice;
-    window.getResinCostEstimate = getResinCostEstimate;
-    window.getPriorities = getPriorities;
-    window.calculateRNGQuality = calculateRNGQuality;
-    window.simulateDeadStatReplacements = simulateDeadStatReplacements;
-    window.calculateRerollMetrics = calculateRerollMetrics;
     window.getRefinedValue = getRefinedValue;
     window.resolveCharConfig = resolveCharConfig;
     window.processData = processData;
@@ -6084,15 +3219,13 @@ if (typeof window !== 'undefined') {
     window.renderShowcase = renderShowcase;
     window.showAccountRoadmap = showAccountRoadmap;
     window.showAccountReview = showAccountRoadmap;
-    window.showCombatStatTooltip = showCombatStatTooltip;
-    window.hideCombatStatTooltip = hideCombatStatTooltip;
-    window.showArtifactStatTooltip = showArtifactStatTooltip;
-    window.hideArtifactStatTooltip = hideArtifactStatTooltip;
-    window.showArtifactScoreTooltip = showArtifactScoreTooltip;
-    window.hideArtifactScoreTooltip = hideArtifactScoreTooltip;
-    window.showBaseStatTooltip = showBaseStatTooltip;
-    window.hideBaseStatTooltip = hideBaseStatTooltip;
-    window.showTeammateTooltip = showTeammateTooltip;
-    window.hideTeammateTooltip = hideTeammateTooltip;
-    window.showShowcaseTooltip = window.showCombatStatTooltip;
+    window.exportBuildAsImage = exportBuildAsImage;
+    window.copyBuildAsImage = copyBuildAsImage;
+    window.syncRemovedArchivedCharacters = syncRemovedArchivedCharacters;
+    window.openTeamCustomizer = openTeamCustomizer;
+    window.selectTeamCustomizerSlot = selectTeamCustomizerSlot;
+    window.selectCustomTeammate = selectCustomTeammate;
+    window.resetCustomTeamAction = resetCustomTeamAction;
+    window.adaptCustomTeamToBox = adaptCustomTeamToBox;
+    window.closeTeamCustomizer = closeTeamCustomizer;
 }

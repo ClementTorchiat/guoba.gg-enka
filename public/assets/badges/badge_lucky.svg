@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Genshin 5-star Wish shooting star -->
+  <path d="M3.5 20.5L12.5 11.5" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M5.2 15.2L10.5 9.9" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M15.4 3.2C15.9 7.3 17.4 8.9 21.2 9.8C17.4 10.7 15.9 12.3 15.4 16.4C14.9 12.3 13.4 10.7 9.6 9.8C13.4 8.9 14.9 7.3 15.4 3.2Z" fill="#FFFFFF"/>
+  <circle cx="8.2" cy="6.2" r="1" fill="#FFFFFF" fill-opacity="0.8"/>
+</svg>
