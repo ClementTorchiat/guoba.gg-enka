@@ -346,6 +346,7 @@ export function renderGlobalEvaluation(playerInfo, globalPersoData, uidStr = '')
     const badgesData = badgesConfig
         .filter(b => b.condition(stats))
         .map(b => ({
+            id: b.id,
             icon: USE_CUSTOM_BADGE_ICONS
                 ? (b.getIcon ? b.getIcon(stats) : b.icon)
                 : (b.emoji || b.icon),
@@ -353,18 +354,33 @@ export function renderGlobalEvaluation(playerInfo, globalPersoData, uidStr = '')
             desc: b.getDesc ? b.getDesc(stats) : t(b.descKey),
             bgRgba: b.bg,
             tooltipColor: b.tooltipColor,
-            priority: b.priority
+            priority: b.priority,
+            tier: b.tier || 'standard',
+            glowColor: b.glowColor || null,
+            glowAccent: b.glowAccent || null
         }))
         .sort((a, b) => a.priority - b.priority);
 
+    let animatedIndex = 0;
     const badges = badgesData.map(b => {
         const safeDesc = b.desc.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, "\\'");
-        const priorityClass = b.priority === 1 ? ' guoba-badge-legendary' : '';
+        const tierClass = b.tier === 'prestige'
+            ? ' guoba-badge-prestige'
+            : (b.tier === 'rare' ? ' guoba-badge-rare' : '');
+        const styleParts = [`background: ${b.bgRgba}`];
+        if (b.tier === 'prestige' && b.glowColor) {
+            styleParts.push(`--badge-glow: ${b.glowColor}`);
+            styleParts.push(`--badge-glow-accent: ${b.glowAccent || b.glowColor}`);
+        }
+        if (b.tier === 'prestige' || b.tier === 'rare') {
+            styleParts.push(`--badge-anim-delay: -${(animatedIndex * 1.35).toFixed(2)}s`);
+            animatedIndex++;
+        }
         const iconHtml = typeof b.icon === 'string' && b.icon.startsWith('/')
             ? `<img class="guoba-badge-icon guoba-badge-icon-img" src="${b.icon}" alt="" loading="lazy" decoding="async">`
             : `<span class="guoba-badge-icon">${b.icon}</span>`;
         return `
-            <div class="guoba-badge${priorityClass}" style="background: ${b.bgRgba};"
+            <div class="guoba-badge${tierClass}" data-badge-id="${b.id}" style="${styleParts.join('; ')};"
                  onmouseenter="showGlobalTooltip(this, '${safeDesc}', '${b.tooltipColor}')"
                  onmouseleave="hideGlobalTooltip()">
                 ${iconHtml}
@@ -391,9 +407,9 @@ export function renderGlobalEvaluation(playerInfo, globalPersoData, uidStr = '')
                     <p class="player-profile-stat-val" style="font-size: 14px; color: var(--text-always-white); margin:0;">${avgScore.toFixed(1)}</p>
                 </div>
             </div>
-            <div class="player-profile-badges-col" style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; padding: 4px 8px 4px 0; box-sizing: border-box;">
-                <p style="font-size: 9px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin: 1px 0 3px 0; line-height: 1; flex-shrink: 0;">${t('ui.eval.badges')}</p>
-                <div class="card-buff-list-container badges-scroll" style="display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; overflow-y: auto; overflow-x: hidden; padding-right: 6px; max-height: 48px;">
+            <div class="player-profile-badges-col" style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; padding: 4px 8px 2px 4px; margin-left: -4px; box-sizing: border-box;">
+                <p style="font-size: 9px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin: 1px 0 2px 0; line-height: 1; flex-shrink: 0;">${t('ui.eval.badges')}</p>
+                <div class="card-buff-list-container badges-scroll" style="display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; overflow-y: auto; overflow-x: hidden; padding: 3px 6px 4px 4px; margin: 0 0 0 -4px; max-height: 58px; box-sizing: border-box;">
                     ${badges.length > 0 ? badges.join('') : `<p style="color: rgba(255,255,255,0.5); font-size: 11px; font-style: italic;">${t('ui.eval.noBadge')}</p>`}
                 </div>
             </div>

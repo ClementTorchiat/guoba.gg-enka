@@ -555,4 +555,40 @@ describe('badgesConfig — custom icons & emoji fallback integrity', () => {
         ]);
         expect(knightsIds).toContain('knightsFavonius');
     });
+
+    it('enforces the 3-tier rarity system (prestige, rare, standard) with glow colors and priority ordering', () => {
+        const expectedPrestige = [
+            'creator', 'contributor', 'bestie',
+            'celestia', 'onsetGoblet', 'holyGrail', 'perfection', 'eliteAbsolute',
+            'legend', 'carnagePlague',
+            'leviathan', 'stellaFortuna', 'archivist', 'og'
+        ];
+        const expectedRare = [
+            'sandrone', 'masterEndgame', 'arcanaMaster', 'narval',
+            'goldenRatio', 'fourStarGlory', 'setPurist', 'monopoly'
+        ];
+
+        const prestigeBadges = badgesConfig.filter(b => b.tier === 'prestige');
+        const rareBadges = badgesConfig.filter(b => b.tier === 'rare');
+        const standardBadges = badgesConfig.filter(b => b.tier === 'standard');
+
+        expect(prestigeBadges.map(b => b.id).sort()).toEqual([...expectedPrestige].sort());
+        expect(rareBadges.map(b => b.id).sort()).toEqual([...expectedRare].sort());
+        expect(prestigeBadges.length + rareBadges.length + standardBadges.length).toBe(badgesConfig.length);
+
+        for (const b of prestigeBadges) {
+            expect(b.priority, `Prestige badge "${b.id}" must have priority 0`).toBe(0);
+            expect(b.glowColor, `Prestige badge "${b.id}" must define glowColor`).toMatch(/^#[0-9a-f]{6}$/i);
+            expect(b.glowAccent, `Prestige badge "${b.id}" must define glowAccent`).toMatch(/^#[0-9a-f]{6}$/i);
+            expect(b.tooltipColor).toBe(b.glowColor);
+        }
+
+        for (const b of rareBadges) {
+            expect(b.priority, `Rare badge "${b.id}" must have priority 1`).toBe(1);
+        }
+
+        for (const b of standardBadges) {
+            expect([2, 3]).toContain(b.priority);
+        }
+    });
 });

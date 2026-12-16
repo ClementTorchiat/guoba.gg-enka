@@ -87,9 +87,14 @@ function getElementBadgeIcon(elem) {
         : '/assets/badges/badge_perfection.svg';
 }
 
-const getPriority = (bg) => {
-    if (bg.includes('linear-gradient')) return 1;
-    if (bg.includes('107, 114, 128')) return 3;
+const TIER_PRIORITY = {
+    prestige: 0,
+    rare: 1
+};
+
+const getPriority = (badge) => {
+    if (badge.tier && badge.tier in TIER_PRIORITY) return TIER_PRIORITY[badge.tier];
+    if (badge.bg.includes('107, 114, 128')) return 3;
     return 2;
 };
 
@@ -99,6 +104,9 @@ const defaultTooltipColor = "rgba(255, 255, 255, 0.4)";
 export const badgesConfig = [
     {
         id: "creator",
+        tier: "prestige",
+        glowColor: "#7dd3fc",
+        glowAccent: "#f8fafc",
         icon: "/assets/badges/badge_creator.svg",
         emoji: "👑",
         nameKey: "badge.creator.name",
@@ -108,6 +116,9 @@ export const badgesConfig = [
     },
     {
         id: "contributor",
+        tier: "prestige",
+        glowColor: "#cbd5e1",
+        glowAccent: "#94a3b8",
         icon: "/assets/badges/badge_contributor.svg",
         emoji: "🛠️",
         nameKey: "badge.contributor.name",
@@ -117,6 +128,9 @@ export const badgesConfig = [
     },
     {
         id: "bestie",
+        tier: "prestige",
+        glowColor: "#f472b6",
+        glowAccent: "#fbcfe8",
         icon: "/assets/badges/badge_bestie.svg",
         emoji: "💖",
         nameKey: "badge.bestie.name",
@@ -126,6 +140,9 @@ export const badgesConfig = [
     },
     {
         id: "celestia",
+        tier: "prestige",
+        glowColor: "#fde047",
+        glowAccent: "#7dd3fc",
         icon: "/assets/badges/badge_celestia.svg",
         emoji: "🕊️",
         nameKey: "badge.celestia.name",
@@ -135,6 +152,7 @@ export const badgesConfig = [
     },
     {
         id: "sandrone",
+        tier: "rare",
         icon: "/assets/badges/badge_sandrone.svg",
         emoji: "⚙️",
         nameKey: "badge.sandrone.name",
@@ -145,6 +163,7 @@ export const badgesConfig = [
     // Endgame Master
     {
         id: "masterEndgame",
+        tier: "rare",
         icon: "/assets/badges/badge_master_endgame.svg",
         emoji: "👑",
         nameKey: "badge.masterEndgame.name",
@@ -182,6 +201,9 @@ export const badgesConfig = [
     // Stygian Diff 6
     {
         id: "legend",
+        tier: "prestige",
+        glowColor: "#a855f7",
+        glowAccent: "#facc15",
         icon: "/assets/simulator/icons/stygian_difficulty_6_minus_180.webp",
         emoji: "🌌",
         nameKey: "badge.legend.name",
@@ -191,6 +213,9 @@ export const badgesConfig = [
     },
     {
         id: "carnagePlague",
+        tier: "prestige",
+        glowColor: "#f87171",
+        glowAccent: "#fb923c",
         icon: "/assets/simulator/icons/stygian_difficulty_6.webp",
         emoji: "🩸",
         nameKey: "badge.carnagePlague.name",
@@ -201,6 +226,7 @@ export const badgesConfig = [
     // Imaginarium Theater Lunar (12★ / 2 Arcanums)
     {
         id: "arcanaMaster",
+        tier: "rare",
         icon: "/assets/simulator/icons/icon_theater_arcanum.webp",
         emoji: "🃏",
         nameKey: "badge.arcanaMaster.name",
@@ -210,6 +236,9 @@ export const badgesConfig = [
     },
     {
         id: "archivist",
+        tier: "prestige",
+        glowColor: "#34d399",
+        glowAccent: "#fde047",
         icon: "/assets/simulator/icons/icon_achievements.webp",
         emoji: "📜",
         nameKey: "badge.archivist.name",
@@ -228,6 +257,9 @@ export const badgesConfig = [
     },
     {
         id: "perfection",
+        tier: "prestige",
+        glowColor: "#fde047",
+        glowAccent: "#ffffff",
         icon: "/assets/badges/badge_perfection.svg",
         emoji: "🌟",
         nameKey: "badge.perfection.name",
@@ -255,6 +287,7 @@ export const badgesConfig = [
     },
     {
         id: "narval",
+        tier: "rare",
         icon: "/assets/badges/badge_narval.svg",
         emoji: "🐋",
         nameKey: "badge.narval.name",
@@ -291,6 +324,9 @@ export const badgesConfig = [
     },
     {
         id: "og",
+        tier: "prestige",
+        glowColor: "#eab308",
+        glowAccent: "#fef3c7",
         icon: "/assets/badges/badge_og.svg",
         emoji: "🕰️",
         nameKey: "badge.og.name",
@@ -300,6 +336,9 @@ export const badgesConfig = [
     },
     {
         id: "leviathan",
+        tier: "prestige",
+        glowColor: "#22d3ee",
+        glowAccent: "#60a5fa",
         icon: "/assets/badges/badge_leviathan.svg",
         emoji: "🔱",
         nameKey: "badge.leviathan.name",
@@ -309,6 +348,9 @@ export const badgesConfig = [
     },
     {
         id: "stellaFortuna",
+        tier: "prestige",
+        glowColor: "#60a5fa",
+        glowAccent: "#e0f2fe",
         icon: "/assets/badges/badge_stella_fortuna.svg",
         emoji: "💫",
         nameKey: "badge.stellaFortuna.name",
@@ -318,6 +360,9 @@ export const badgesConfig = [
     },
     {
         id: "holyGrail",
+        tier: "prestige",
+        glowColor: "#facc15",
+        glowAccent: "#fef08a",
         icon: "/assets/badges/badge_holy_grail.svg",
         emoji: "🏆",
         nameKey: "badge.holyGrail.name",
@@ -327,6 +372,9 @@ export const badgesConfig = [
     },
     {
         id: "onsetGoblet",
+        tier: "prestige",
+        glowColor: "#c084fc",
+        glowAccent: "#38bdf8",
         icon: "/assets/badges/badge_onset_goblet.svg",
         emoji: "🦄",
         nameKey: "badge.onsetGoblet.name",
@@ -336,6 +384,9 @@ export const badgesConfig = [
     },
     {
         id: "eliteAbsolute",
+        tier: "prestige",
+        glowColor: "#38bdf8",
+        glowAccent: "#fde047",
         icon: "/assets/badges/badge_elite_s.svg",
         emoji: "💎",
         nameKey: "badge.eliteAbsolute.name",
@@ -345,6 +396,7 @@ export const badgesConfig = [
     },
     {
         id: "goldenRatio",
+        tier: "rare",
         icon: "/assets/badges/badge_golden_ratio.svg",
         emoji: "📐",
         nameKey: "badge.goldenRatio.name",
@@ -354,6 +406,7 @@ export const badgesConfig = [
     },
     {
         id: "fourStarGlory",
+        tier: "rare",
         icon: "/assets/badges/badge_four_star_glory.svg",
         emoji: "⭐",
         nameKey: "badge.fourStarGlory.name",
@@ -372,6 +425,7 @@ export const badgesConfig = [
     },
     {
         id: "setPurist",
+        tier: "rare",
         icon: "/assets/badges/badge_set_purist.svg",
         emoji: "🔷",
         nameKey: "badge.setPurist.name",
@@ -907,6 +961,7 @@ export const badgesConfig = [
     },
     {
         id: "monopoly",
+        tier: "rare",
         getIcon: (s) => getElementBadgeIcon(s.monopolyElem),
         emoji: "🔮",
         getName: (s) => t('badge.monopoly.name', s.monopolyElem.charAt(0).toUpperCase() + s.monopolyElem.slice(1)),
@@ -952,6 +1007,7 @@ export const badgesConfig = [
     }
 ].map(badge => ({
     ...badge,
-    priority: getPriority(badge.bg),
-    tooltipColor: badge.tooltipColor || defaultTooltipColor
+    tier: badge.tier || "standard",
+    priority: getPriority(badge),
+    tooltipColor: badge.tooltipColor || badge.glowColor || defaultTooltipColor
 }));
