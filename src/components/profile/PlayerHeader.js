@@ -65,9 +65,9 @@ export function renderPlayerProfileCard(playerInfo, uid, charData = {}) {
                 <div class="player-profile-identity">
                     <div class="player-profile-name-row">
                         <span class="player-profile-name">${nickname}</span>
+                        <span class="player-profile-uid">${safeUid}</span>
                     </div>
-                    ${signature ? `<span class="player-profile-sig">${signature}</span>` : ''}
-                    <span class="player-profile-sig" style="opacity: 0.5;">UID: ${safeUid}</span>
+                    ${signature ? `<span class="player-profile-sig" title="${signature}">${signature}</span>` : ''}
                 </div>
                 <div class="player-profile-stats">
                     <div class="pp-row">${row1}</div>

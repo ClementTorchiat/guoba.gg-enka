@@ -2744,7 +2744,8 @@ main {
     align-self: flex-end;
     width: fit-content;
     min-width: 400px;
-    flex-shrink: 0;
+    max-width: clamp(400px, 46%, 510px);
+    flex-shrink: 1;
 }
 
 .player-profile-card {
@@ -2781,8 +2782,8 @@ main {
     display: flex;
     align-items: center;
     height: 100%;
-    padding: 0 12px 0 6px;
-    gap: 12px;
+    padding: 0 10px 0 6px;
+    gap: 10px;
 }
 
 .player-profile-avatar {
@@ -2797,43 +2798,51 @@ main {
 .player-profile-identity {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    justify-content: center;
+    gap: 3px;
     min-width: 0;
     flex: 1;
 }
 
 .player-profile-name-row {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: baseline;
-    gap: 3px;
+    gap: 6px;
     min-width: 0;
 }
 
 .player-profile-name {
     font-size: 16px;
+    line-height: 1.2;
     color: var(--text-always-white);
     letter-spacing: 0.5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
     text-shadow: 0 0 5px #000;
 }
 
 .player-profile-uid {
-    font-size: 11px;
-    color: var(--text-secondary);
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.55);
     white-space: nowrap;
     flex-shrink: 0;
-    text-decoration: underline;
     text-shadow: 0 0 5px #000;
 }
 
 .player-profile-sig {
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.5);
+    line-height: 1.25;
+    color: rgba(255, 255, 255, 0.55);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
     text-overflow: ellipsis;
+    overflow-wrap: break-word;
     text-shadow: 0 0 5px #000;
 }
 
@@ -3087,6 +3096,7 @@ main {
 
 #global-evaluation {
     flex: 1;
+    min-width: 0;
     border-radius: 8px;
     position: relative;
     overflow: hidden;
@@ -4307,6 +4317,7 @@ html.reduce-transparency #enka-tooltip-host[data-tooltip-context="showcase"] .Am
         order: -1;
         width: 100%;
         min-width: 0;
+        max-width: none;
         align-self: stretch;
     }
 
@@ -4742,6 +4753,11 @@ html.reduce-transparency #enka-tooltip-host[data-tooltip-context="showcase"] .Am
     .player-profile-avatar {
         width: 50px;
         height: 50px;
+    }
+
+    .player-profile-name-row {
+        flex-wrap: wrap;
+        gap: 2px 6px;
     }
 
     .player-profile-name {

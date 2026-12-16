@@ -1419,9 +1419,9 @@ export function renderHomeDashboardHtml(data) {
                         <div class="player-profile-identity">
                             <div class="player-profile-name-row">
                                 <span class="player-profile-name">${escapeHtml(p.nickname)}</span>
+                                <span class="player-profile-uid">${escapeHtml(p.uid)}</span>
                             </div>
-                            ${p.signature ? `<span class="player-profile-sig">${escapeHtml(p.signature)}</span>` : ''}
-                            <span class="player-profile-sig" style="opacity: 0.5;">UID: ${escapeHtml(p.uid)}</span>
+                            ${p.signature ? `<span class="player-profile-sig" title="${escapeHtml(p.signature)}">${escapeHtml(p.signature)}</span>` : ''}
                         </div>
                         <div class="player-profile-stats">
                             <div class="pp-row">${row1}</div>
