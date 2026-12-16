@@ -8964,11 +8964,6 @@ html.reduce-transparency .modern-splash-tint {
 
 .stygian-boss-grid-upcoming {
     opacity: 0.82;
-    transition: opacity 0.2s ease;
-}
-
-.stygian-boss-grid-upcoming:hover {
-    opacity: 1;
 }
 
 .stygian-boss-grid-ended {
