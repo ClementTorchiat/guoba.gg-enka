@@ -1,10 +1,18 @@
 {
-  "selectMode": "ChainBreaker",
+  "selectMode": "exclusive",
   "buffs": [
     {
       "label": {
         "fr": "Si l'équipe est composée d'1 personnage de Natlan ou d'un élément différent du porteur (ATQ%)",
         "en": "If the party includes 1 character from Natlan or of a different element than the wearer (ATK%)"
+      },
+      "autoCondition": {
+        "type": "teamMemberMatchCount",
+        "anyOf": [
+          { "region": "natlan" },
+          { "diffElementFromSelf": true }
+        ],
+        "exact": 1
       },
       "stats": {
         "atk_": [
@@ -18,6 +26,14 @@
         "fr": "Si l'équipe est composée de 2 personnages de Natlan ou d'un élément différent du porteur (ATQ%)",
         "en": "If the party includes 2 characters from Natlan or of a different element than the wearer (ATK%)"
       },
+      "autoCondition": {
+        "type": "teamMemberMatchCount",
+        "anyOf": [
+          { "region": "natlan" },
+          { "diffElementFromSelf": true }
+        ],
+        "exact": 2
+      },
       "stats": {
         "atk_": [
           0.096,
@@ -29,6 +45,14 @@
       "label": {
         "fr": "Si l'équipe est composée de 3 personnages de Natlan ou d'un élément différent du porteur (ATQ% et Maîtrise élémentaire)",
         "en": "If the party includes 3 characters from Natlan or of a different element than the wearer (ATK% & EM)"
+      },
+      "autoCondition": {
+        "type": "teamMemberMatchCount",
+        "anyOf": [
+          { "region": "natlan" },
+          { "diffElementFromSelf": true }
+        ],
+        "exact": 3
       },
       "stats": {
         "atk_": [
@@ -45,6 +69,14 @@
       "label": {
         "fr": "Si l'équipe est composée de 4 personnages de Natlan ou d'un élément différent du porteur (ATQ% et Maîtrise élémentaire)",
         "en": "If the party includes 4 characters from Natlan or of a different element than the wearer (ATK% & EM)"
+      },
+      "autoCondition": {
+        "type": "teamMemberMatchCount",
+        "anyOf": [
+          { "region": "natlan" },
+          { "diffElementFromSelf": true }
+        ],
+        "exact": 4
       },
       "stats": {
         "atk_": [

@@ -22,6 +22,10 @@
           "active": false,
           "stats": {
             "elemental_dmg_": 0.5
+          },
+          "autoCondition": {
+            "type": "hasTeamElement",
+            "element": "cryo"
           }
         }
       ]

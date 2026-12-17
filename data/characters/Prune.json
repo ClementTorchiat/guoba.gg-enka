@@ -18,6 +18,11 @@
           "active": true,
           "stats": {
             "atk_": 0.6
+          },
+          "autoCondition": {
+            "type": "teamTagCount",
+            "tag": "hexerei",
+            "min": 2
           }
         }
       ]

@@ -24,6 +24,19 @@
           },
           "stats": {
             "atk_": 0.225
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "teamTagCount",
+                "tag": "hexerei",
+                "min": 2
+              },
+              {
+                "type": "hasTeamElement",
+                "element": "pyro"
+              }
+            ]
           }
         },
         {
@@ -33,6 +46,19 @@
           },
           "stats": {
             "eleMas": 90
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "teamTagCount",
+                "tag": "hexerei",
+                "min": 2
+              },
+              {
+                "type": "hasTeamElement",
+                "element": "hydro"
+              }
+            ]
           }
         }
       ]
@@ -49,6 +75,19 @@
           "cons": 6,
           "stats": {
             "atk_": 0.225
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "teamTagCount",
+                "tag": "hexerei",
+                "min": 2
+              },
+              {
+                "type": "hasTeamElement",
+                "element": "pyro"
+              }
+            ]
           }
         },
         {
@@ -59,6 +98,19 @@
           "cons": 6,
           "stats": {
             "eleMas": 90
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "teamTagCount",
+                "tag": "hexerei",
+                "min": 2
+              },
+              {
+                "type": "hasTeamElement",
+                "element": "hydro"
+              }
+            ]
           }
         }
       ]

@@ -7,6 +7,10 @@
       },
       "stats": {
         "pyro_dmg_": 0.35
+      },
+      "autoCondition": {
+        "type": "hasTeamElement",
+        "element": "pyro"
       }
     },
     {
@@ -16,6 +20,10 @@
       },
       "stats": {
         "hydro_dmg_": 0.35
+      },
+      "autoCondition": {
+        "type": "hasTeamElement",
+        "element": "hydro"
       }
     },
     {
@@ -25,6 +33,10 @@
       },
       "stats": {
         "cryo_dmg_": 0.35
+      },
+      "autoCondition": {
+        "type": "hasTeamElement",
+        "element": "cryo"
       }
     },
     {
@@ -34,6 +46,10 @@
       },
       "stats": {
         "electro_dmg_": 0.35
+      },
+      "autoCondition": {
+        "type": "hasTeamElement",
+        "element": "electro"
       }
     }
   ],

@@ -11,6 +11,11 @@
           0.2,
           0.05
         ]
+      },
+      "autoCondition": {
+        "type": "teamTagCount",
+        "tag": "hexerei",
+        "max": 1
       }
     },
     {
@@ -23,6 +28,11 @@
           0.35,
           0.0875
         ]
+      },
+      "autoCondition": {
+        "type": "teamTagCount",
+        "tag": "hexerei",
+        "min": 2
       }
     }
   ]

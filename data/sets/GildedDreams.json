@@ -1,5 +1,4 @@
 {
-  "selectMode": "exclusive",
   "4": [
     {
       "label": {
@@ -9,6 +8,10 @@
       "active": false,
       "stats": {
         "atk_": 0.42
+      },
+      "autoCondition": {
+        "type": "sameElementAllies",
+        "exact": 3
       }
     },
     {
@@ -20,6 +23,10 @@
       "stats": {
         "atk_": 0.28,
         "eleMas": 50
+      },
+      "autoCondition": {
+        "type": "sameElementAllies",
+        "exact": 2
       }
     },
     {
@@ -31,6 +38,10 @@
       "stats": {
         "atk_": 0.14,
         "eleMas": 100
+      },
+      "autoCondition": {
+        "type": "sameElementAllies",
+        "exact": 1
       }
     },
     {
@@ -41,7 +52,12 @@
       "active": false,
       "stats": {
         "eleMas": 150
+      },
+      "autoCondition": {
+        "type": "sameElementAllies",
+        "exact": 0
       }
     }
-  ]
+  ],
+  "selectMode": "exclusive"
 }

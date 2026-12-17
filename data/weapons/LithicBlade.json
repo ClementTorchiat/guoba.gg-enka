@@ -16,6 +16,11 @@
           0.03,
           0.01
         ]
+      },
+      "autoCondition": {
+        "type": "teamRegionCount",
+        "region": "liyue",
+        "exact": 1
       }
     },
     {
@@ -33,6 +38,11 @@
           0.06,
           0.02
         ]
+      },
+      "autoCondition": {
+        "type": "teamRegionCount",
+        "region": "liyue",
+        "exact": 2
       }
     },
     {
@@ -50,6 +60,11 @@
           0.09,
           0.03
         ]
+      },
+      "autoCondition": {
+        "type": "teamRegionCount",
+        "region": "liyue",
+        "exact": 3
       }
     },
     {
@@ -67,6 +82,11 @@
           0.12,
           0.04
         ]
+      },
+      "autoCondition": {
+        "type": "teamRegionCount",
+        "region": "liyue",
+        "exact": 4
       }
     }
   ]

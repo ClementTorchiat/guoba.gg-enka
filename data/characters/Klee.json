@@ -24,6 +24,11 @@
           "cons": 1,
           "stats": {
             "atk_": 0.6
+          },
+          "autoCondition": {
+            "type": "teamTagCount",
+            "tag": "hexerei",
+            "min": 2
           }
         },
         {
@@ -34,6 +39,11 @@
           "cons": 6,
           "stats": {
             "elemental_dmg_": 0.5
+          },
+          "autoCondition": {
+            "type": "teamTagCount",
+            "tag": "hexerei",
+            "min": 2
           }
         }
       ]

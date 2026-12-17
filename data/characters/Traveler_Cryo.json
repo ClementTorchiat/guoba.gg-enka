@@ -48,6 +48,20 @@
           "cons": 2,
           "stats": {
             "eleMas": 60
+          },
+          "autoCondition": {
+            "not": {
+              "any": [
+                {
+                  "type": "hasTeamElement",
+                  "element": "electro"
+                },
+                {
+                  "type": "hasTeamElement",
+                  "element": "anemo"
+                }
+              ]
+            }
           }
         },
         {
@@ -58,6 +72,18 @@
           "cons": 2,
           "stats": {
             "eleMas": 120
+          },
+          "autoCondition": {
+            "any": [
+              {
+                "type": "hasTeamElement",
+                "element": "electro"
+              },
+              {
+                "type": "hasTeamElement",
+                "element": "anemo"
+              }
+            ]
           }
         }
       ]

@@ -1,7 +1,7 @@
 // src/scripts/snapshotManager.js
 // Gestionnaire de snapshots de personnages persistants par UID via IndexedDB (zéro dépendance externe)
 import { idbGet, idbSet, idbDel } from './db.js';
-import { loadCharacterConfig } from './configLoader.js';
+import { loadCharacterConfig, loadWeaponConfig, SET_PASSIVES } from './configLoader.js';
 import { calculateCharacterScore, calculateMaxTheoreticalScore } from './scoring.js';
 import { getEffectiveTeam } from './teamCustomization.js';
 import { getLabel } from './data.js';
@@ -223,8 +223,9 @@ export async function syncArchivedCharacterConfig(archivedPerso) {
     const scoringConfig = { ...rawConfig, ...archivedPerso.activeBuild };
     archivedPerso.weights = scoringConfig.weights;
 
-    // Synchroniser les autoCondition depuis la config JSON fraîche vers les buffs déjà persistés
-    syncBuffAutoConditions(archivedPerso, rawConfig, getLabel);
+    // Synchroniser les autoCondition depuis les configs JSON fraîches (perso, arme, sets) vers les buffs déjà persistés
+    const weaponConfig = archivedPerso.weapon?.key ? await loadWeaponConfig(archivedPerso.weapon.key) : null;
+    syncBuffAutoConditions(archivedPerso, rawConfig, getLabel, weaponConfig, SET_PASSIVES);
 
     // Mise à jour des résonances, des buffs de coéquipiers et des buffs conditionnels si disponibles
     if (archivedPerso.activeBuild?.team) {

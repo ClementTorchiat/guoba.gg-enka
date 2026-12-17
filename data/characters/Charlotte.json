@@ -22,6 +22,11 @@
           "active": true,
           "stats": {
             "heal_": 0.15
+          },
+          "autoCondition": {
+            "type": "allyRegionCount",
+            "region": "fontaine",
+            "exact": 3
           }
         },
         {
@@ -33,6 +38,11 @@
           "stats": {
             "heal_": 0.1,
             "cryo_dmg_": 0.05
+          },
+          "autoCondition": {
+            "type": "allyRegionCount",
+            "region": "fontaine",
+            "exact": 2
           }
         },
         {
@@ -44,6 +54,11 @@
           "stats": {
             "heal_": 0.05,
             "cryo_dmg_": 0.1
+          },
+          "autoCondition": {
+            "type": "allyRegionCount",
+            "region": "fontaine",
+            "exact": 1
           }
         },
         {
@@ -54,6 +69,11 @@
           "active": false,
           "stats": {
             "cryo_dmg_": 0.15
+          },
+          "autoCondition": {
+            "type": "allyRegionCount",
+            "region": "fontaine",
+            "exact": 0
           }
         }
       ]

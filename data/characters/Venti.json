@@ -19,6 +19,11 @@
           "active": true,
           "stats": {
             "elemental_dmg_": 0.25
+          },
+          "autoCondition": {
+            "type": "teamTagCount",
+            "tag": "hexerei",
+            "min": 2
           }
         },
         {
@@ -30,6 +35,11 @@
           "active": false,
           "stats": {
             "critDMG_": 1
+          },
+          "autoCondition": {
+            "type": "teamTagCount",
+            "tag": "hexerei",
+            "min": 2
           }
         }
       ]

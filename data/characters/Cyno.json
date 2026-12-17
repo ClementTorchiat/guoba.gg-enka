@@ -21,6 +21,19 @@
           "cons": 1,
           "stats": {
             "eleMas": 200
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "teamTagCount",
+                "tag": "stellar",
+                "min": 1
+              },
+              {
+                "type": "hasTeamElement",
+                "element": "cryo"
+              }
+            ]
           }
         }
       ]

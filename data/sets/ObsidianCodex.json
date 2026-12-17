@@ -7,6 +7,10 @@
       },
       "stats": {
         "critRate_": 0.4
+      },
+      "autoCondition": {
+        "type": "selfHasTag",
+        "tag": "nightsoul"
       }
     }
   ]

@@ -11,6 +11,10 @@
           0.16,
           0.04
         ]
+      },
+      "autoCondition": {
+        "type": "sameElementTeam",
+        "exact": 1
       }
     },
     {
@@ -23,6 +27,10 @@
           0.32,
           0.08
         ]
+      },
+      "autoCondition": {
+        "type": "sameElementTeam",
+        "exact": 2
       }
     },
     {
@@ -35,6 +43,10 @@
           0.48,
           0.12
         ]
+      },
+      "autoCondition": {
+        "type": "sameElementTeam",
+        "min": 3
       }
     }
   ]

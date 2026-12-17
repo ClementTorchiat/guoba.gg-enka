@@ -8,7 +8,19 @@
       "stats": {
         "critRate_": 0.16
       },
-      "active": true
+      "active": true,
+      "autoCondition": {
+        "all": [
+          {
+            "type": "hasTeamElement",
+            "element": "cryo"
+          },
+          {
+            "type": "hasTeamElement",
+            "element": "electro"
+          }
+        ]
+      }
     }
   ]
 }

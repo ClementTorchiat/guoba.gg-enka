@@ -23,6 +23,22 @@
           "stats": {
             "atk_": 0.06,
             "eleMas": 75
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "selfCons",
+                "max": 3
+              },
+              {
+                "type": "allyElementCount",
+                "elements": [
+                  "cryo",
+                  "anemo"
+                ],
+                "exact": 0
+              }
+            ]
           }
         },
         {
@@ -34,6 +50,22 @@
           "stats": {
             "atk_": 0.12,
             "eleMas": 50
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "selfCons",
+                "max": 3
+              },
+              {
+                "type": "allyElementCount",
+                "elements": [
+                  "cryo",
+                  "anemo"
+                ],
+                "exact": 1
+              }
+            ]
           }
         },
         {
@@ -45,6 +77,22 @@
           "stats": {
             "atk_": 0.18,
             "eleMas": 25
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "selfCons",
+                "max": 3
+              },
+              {
+                "type": "allyElementCount",
+                "elements": [
+                  "cryo",
+                  "anemo"
+                ],
+                "exact": 2
+              }
+            ]
           }
         },
         {
@@ -55,6 +103,22 @@
           "active": false,
           "stats": {
             "atk_": 0.24
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "selfCons",
+                "max": 3
+              },
+              {
+                "type": "allyElementCount",
+                "elements": [
+                  "cryo",
+                  "anemo"
+                ],
+                "exact": 3
+              }
+            ]
           }
         },
         {
@@ -67,6 +131,22 @@
           "stats": {
             "atk_": 0.18,
             "eleMas": 225
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "selfCons",
+                "min": 4
+              },
+              {
+                "type": "allyElementCount",
+                "elements": [
+                  "cryo",
+                  "anemo"
+                ],
+                "exact": 0
+              }
+            ]
           }
         },
         {
@@ -79,6 +159,22 @@
           "stats": {
             "atk_": 0.36,
             "eleMas": 150
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "selfCons",
+                "min": 4
+              },
+              {
+                "type": "allyElementCount",
+                "elements": [
+                  "cryo",
+                  "anemo"
+                ],
+                "exact": 1
+              }
+            ]
           }
         },
         {
@@ -91,6 +187,22 @@
           "stats": {
             "atk_": 0.54,
             "eleMas": 75
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "selfCons",
+                "min": 4
+              },
+              {
+                "type": "allyElementCount",
+                "elements": [
+                  "cryo",
+                  "anemo"
+                ],
+                "exact": 2
+              }
+            ]
           }
         },
         {
@@ -102,6 +214,22 @@
           "cons": 4,
           "stats": {
             "atk_": 0.72
+          },
+          "autoCondition": {
+            "all": [
+              {
+                "type": "selfCons",
+                "min": 4
+              },
+              {
+                "type": "allyElementCount",
+                "elements": [
+                  "cryo",
+                  "anemo"
+                ],
+                "exact": 3
+              }
+            ]
           }
         }
       ]

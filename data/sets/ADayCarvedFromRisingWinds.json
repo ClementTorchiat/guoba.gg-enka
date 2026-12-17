@@ -16,6 +16,10 @@
       },
       "stats": {
         "critRate_": 0.2
+      },
+      "autoCondition": {
+        "type": "selfHasTag",
+        "tag": "hexerei"
       }
     }
   ]

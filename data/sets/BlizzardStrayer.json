@@ -7,6 +7,10 @@
       },
       "stats": {
         "critRate_": 0.2
+      },
+      "autoCondition": {
+        "type": "hasTeamElement",
+        "element": "cryo"
       }
     },
     {
@@ -16,6 +20,18 @@
       },
       "stats": {
         "critRate_": 0.2
+      },
+      "autoCondition": {
+        "all": [
+          {
+            "type": "hasTeamElement",
+            "element": "cryo"
+          },
+          {
+            "type": "hasTeamElement",
+            "element": "hydro"
+          }
+        ]
       }
     }
   ]

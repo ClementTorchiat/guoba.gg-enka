@@ -435,3 +435,397 @@ describe('CombatStatsList.getStatBuffBreakdown — cohérence tooltips DGT élé
         expect(electroBreakdown.buffs.map(b => b.gain)).toEqual([25, 20, 40, 40]);
     });
 });
+
+const SETS_DIR = path.join(ROOT_DIR, 'data', 'sets');
+const WEAPONS_DIR = path.join(ROOT_DIR, 'data', 'weapons');
+
+const VALID_CONDITION_TYPES = new Set([
+    'all', 'any', 'not',
+    'selfElement', 'selfCons',
+    'hasAllyElement', 'hasTeamElement',
+    'allyElementCount', 'teamElementCount',
+    'uniqueElements', 'sameElementAllies', 'sameElementTeam', 'diffElementAllies',
+    'selfHasTag', 'selfRegion',
+    'allyTagCount', 'teamTagCount',
+    'allyRegionCount', 'teamRegionCount',
+    'hasTeammate', 'teamMemberMatchCount'
+]);
+
+function assertValidAutoCondition(cond, origin) {
+    if (!cond || typeof cond !== 'object') {
+        throw new Error(`${origin}: autoCondition invalide`);
+    }
+    if (Array.isArray(cond.all)) {
+        cond.all.forEach((c, i) => assertValidAutoCondition(c, `${origin}.all[${i}]`));
+        return;
+    }
+    if (Array.isArray(cond.any)) {
+        cond.any.forEach((c, i) => assertValidAutoCondition(c, `${origin}.any[${i}]`));
+        return;
+    }
+    if (cond.not) {
+        assertValidAutoCondition(cond.not, `${origin}.not`);
+        return;
+    }
+    if (!VALID_CONDITION_TYPES.has(cond.type)) {
+        throw new Error(`${origin}: type autoCondition inconnu "${cond.type}"`);
+    }
+    if (Array.isArray(cond.conditions)) {
+        cond.conditions.forEach((c, i) => assertValidAutoCondition(c, `${origin}.conditions[${i}]`));
+    }
+    if (cond.condition) {
+        assertValidAutoCondition(cond.condition, `${origin}.condition`);
+    }
+}
+
+function buildBuffsFromList(list, category, selectMode = 'standard') {
+    return list.map((item, idx) => {
+        const isActive = item.active !== undefined
+            ? item.active
+            : (selectMode === 'exclusive' ? idx === list.length - 1 : true);
+        const obj = {
+            id: `${category}_${idx}`,
+            category,
+            name: typeof item.label === 'string' ? item.label : (item.label?.fr || String(idx)),
+            bonuses: item.stats || {},
+            active: isActive,
+            selectMode
+        };
+        if (item.autoCondition) {
+            obj.autoCondition = item.autoCondition;
+            obj.defaultActive = isActive;
+        }
+        return obj;
+    });
+}
+
+describe('Déploiement global des autoCondition — intégrité & scénarios réels', () => {
+    it('toutes les autoCondition des JSON (characters, sets, weapons) sont syntaxiquement et sémantiquement valides', () => {
+        let count = 0;
+
+        for (const f of fs.readdirSync(CHARS_DIR).filter(x => x.endsWith('.json'))) {
+            const d = JSON.parse(fs.readFileSync(path.join(CHARS_DIR, f), 'utf8'));
+            for (const g of d.buffs || []) {
+                for (const b of (g.buffs || g.data || [])) {
+                    if (b.autoCondition) {
+                        assertValidAutoCondition(b.autoCondition, `characters/${f}`);
+                        count++;
+                    }
+                }
+            }
+        }
+
+        for (const f of fs.readdirSync(SETS_DIR).filter(x => x.endsWith('.json'))) {
+            const d = JSON.parse(fs.readFileSync(path.join(SETS_DIR, f), 'utf8'));
+            for (const k of ['2', '4']) {
+                const arr = Array.isArray(d[k]) ? d[k] : [];
+                for (const b of arr) {
+                    if (b.autoCondition) {
+                        assertValidAutoCondition(b.autoCondition, `sets/${f}`);
+                        count++;
+                    }
+                }
+            }
+        }
+
+        for (const f of fs.readdirSync(WEAPONS_DIR).filter(x => x.endsWith('.json'))) {
+            const d = JSON.parse(fs.readFileSync(path.join(WEAPONS_DIR, f), 'utf8'));
+            const list = Array.isArray(d.buffs) ? d.buffs : [];
+            for (const item of list) {
+                const sub = item.buffs || item.data;
+                if (Array.isArray(sub)) {
+                    for (const b of sub) {
+                        if (b.autoCondition) {
+                            assertValidAutoCondition(b.autoCondition, `weapons/${f}`);
+                            count++;
+                        }
+                    }
+                } else if (item.autoCondition) {
+                    assertValidAutoCondition(item.autoCondition, `weapons/${f}`);
+                    count++;
+                }
+            }
+        }
+
+        expect(count).toBeGreaterThanOrEqual(80);
+    });
+
+    it('Vesna A4 choisit le palier base en C0–C3 et le palier C4 en C4+ selon les alliés Cryo/Anémo', () => {
+        const vesnaCfg = JSON.parse(fs.readFileSync(path.join(CHARS_DIR, 'Vesna.json'), 'utf8'));
+        const defaultTeam = vesnaCfg.builds['DPS Astrodispersion'].team; // Anastasya(cryo), Vodyanitsa(hydro), Odette(cryo) => 2 Cryo/Anemo
+
+        const vesnaC0 = {
+            nom: 'Vesna',
+            cons: 0,
+            combatStats: { dmgBonusKey: 'anemo_dmg_' },
+            buffs: buildBuffsFromCharConfig(vesnaCfg, 0)
+        };
+        applyConditionalBuffs(vesnaC0, defaultTeam);
+        const activeC0 = vesnaC0.buffs.filter(b => b.category.startsWith('A4') && b.active);
+        expect(activeC0).toHaveLength(1);
+        expect(activeC0[0].name).toBe('2 alliés Cryo ou Anémo');
+
+        const vesnaC4 = {
+            nom: 'Vesna',
+            cons: 4,
+            combatStats: { dmgBonusKey: 'anemo_dmg_' },
+            buffs: buildBuffsFromCharConfig(vesnaCfg, 4)
+        };
+        applyConditionalBuffs(vesnaC4, defaultTeam);
+        const activeC4 = vesnaC4.buffs.filter(b => b.category.startsWith('A4') && b.active);
+        expect(activeC4).toHaveLength(1);
+        expect(activeC4[0].name).toBe('2 alliés Cryo ou Anémo (C4)');
+    });
+
+    it('Navia A4 reste au palier 2 (40% ATQ) même avec 3 alliés PHEC', () => {
+        const naviaCfg = JSON.parse(fs.readFileSync(path.join(CHARS_DIR, 'Navia.json'), 'utf8'));
+        const list = naviaCfg.buffs[0].data;
+        const navia = {
+            nom: 'Navia',
+            cons: 0,
+            combatStats: { dmgBonusKey: 'geo_dmg_' },
+            buffs: buildBuffsFromList(list, 'Passifs', 'exclusive')
+        };
+        applyConditionalBuffs(navia, [
+            { name: 'Furina', element: 'hydro' },
+            { name: 'Bennett', element: 'pyro' },
+            { name: 'Xiangling', element: 'pyro' }
+        ]);
+        const active = navia.buffs.filter(b => b.active);
+        expect(active).toHaveLength(1);
+        expect(active[0].name).toContain('2 alliés');
+    });
+
+    it('Fischl et Cyno adaptent leurs buffs Hexerei / Radiance selon le build choisi', () => {
+        const fischlCfg = JSON.parse(fs.readFileSync(path.join(CHARS_DIR, 'Fischl.json'), 'utf8'));
+        const fischl = {
+            nom: 'Fischl',
+            cons: 6,
+            combatStats: { dmgBonusKey: 'electro_dmg_' },
+            buffs: buildBuffsFromCharConfig(fischlCfg, 6)
+        };
+        applyConditionalBuffs(fischl, fischlCfg.builds['Sub-DPS Surcharge Hexerei'].team);
+        expect(fischl.buffs.filter(b => b.active).map(b => b.name)).toEqual([
+            'Hexerei : Nocturne fantomatique (Surcharge - ATQ%)',
+            'C6 Hexerei : Oiseau de la nuit éternelle (Surcharge - ATQ%)'
+        ]);
+
+        applyConditionalBuffs(fischl, fischlCfg.builds['Sub-DPS Suractivation'].team);
+        expect(fischl.buffs.filter(b => b.active)).toHaveLength(0);
+
+        const cynoCfg = JSON.parse(fs.readFileSync(path.join(CHARS_DIR, 'Cyno.json'), 'utf8'));
+        const cyno = {
+            nom: 'Cyno',
+            cons: 1,
+            combatStats: { dmgBonusKey: 'electro_dmg_' },
+            buffs: buildBuffsFromCharConfig(cynoCfg, 1)
+        };
+        applyConditionalBuffs(cyno, cynoCfg.builds['DPS Exubérance'].team);
+        expect(cyno.buffs[0].active).toBe(false);
+        applyConditionalBuffs(cyno, cynoCfg.builds['DPS Astroconduction'].team);
+        expect(cyno.buffs[0].active).toBe(true);
+    });
+
+    it('Sets clés (GildedDreams, NightOfTheSkysUnveiling, CelestialGift, ADayCarvedFromRisingWinds, Scroll) s’adaptent exactement', () => {
+        const gd = JSON.parse(fs.readFileSync(path.join(SETS_DIR, 'GildedDreams.json'), 'utf8'));
+        const persoGD = {
+            nom: 'Alhaitham',
+            combatStats: { dmgBonusKey: 'dendro_dmg_' },
+            buffs: buildBuffsFromList(gd['4'], 'Rêve doré (Set)', gd.selectMode)
+        };
+        applyConditionalBuffs(persoGD, [
+            { name: 'Nahida', element: 'dendro' },
+            { name: 'Yelan', element: 'hydro' },
+            { name: 'Kuki_Shinobu', element: 'electro' }
+        ]);
+        expect(persoGD.buffs.findIndex(b => b.active)).toBe(2); // 1 même + 2 diff
+
+        const notsu = JSON.parse(fs.readFileSync(path.join(SETS_DIR, 'NightOfTheSkysUnveiling.json'), 'utf8'));
+        const persoMoonsign = {
+            nom: 'Zibai',
+            combatStats: { dmgBonusKey: 'geo_dmg_' },
+            buffs: buildBuffsFromList(notsu['4'], 'Nuit (Set)', notsu.selectMode)
+        };
+        applyConditionalBuffs(persoMoonsign, [
+            { name: 'Zhongli', element: 'geo' },
+            { name: 'Furina', element: 'hydro' },
+            { name: 'Gorou', element: 'geo' }
+        ]);
+        expect(persoMoonsign.buffs.map(b => b.active)).toEqual([true, false]); // Lueur Naissante (1)
+
+        applyConditionalBuffs(persoMoonsign, [
+            { name: 'Illuga', element: 'geo' },
+            { name: 'Columbina', element: 'hydro' },
+            { name: 'Linnea', element: 'geo' }
+        ]);
+        expect(persoMoonsign.buffs.map(b => b.active)).toEqual([false, true]); // Lueur Ascendante (2+)
+
+        const cg = JSON.parse(fs.readFileSync(path.join(SETS_DIR, 'CelestialGift.json'), 'utf8'));
+        const varkaCG = {
+            nom: 'Varka',
+            combatStats: { dmgBonusKey: 'anemo_dmg_' },
+            buffs: buildBuffsFromList(cg['4'], 'Don céleste (Set)', cg.selectMode)
+        };
+        applyConditionalBuffs(varkaCG, [
+            { name: 'Bennett', element: 'pyro' },
+            { name: 'Xiangling', element: 'pyro' },
+            { name: 'Faruzan', element: 'anemo' }
+        ]);
+        expect(varkaCG.buffs.map(b => b.active)).toEqual([true, false]); // 1 Hexerei -> 20%
+        applyConditionalBuffs(varkaCG, [
+            { name: 'Durin', element: 'pyro' },
+            { name: 'Bennett', element: 'pyro' },
+            { name: 'Faruzan', element: 'anemo' }
+        ]);
+        expect(varkaCG.buffs.map(b => b.active)).toEqual([false, true]); // 2 Hexerei -> 40%
+
+        const scroll = JSON.parse(fs.readFileSync(path.join(SETS_DIR, 'ScrollOfTheHeroOfCinderCity.json'), 'utf8'));
+        const bennettScroll = {
+            nom: 'Bennett',
+            combatStats: { dmgBonusKey: 'pyro_dmg_' },
+            buffs: buildBuffsFromList(scroll['4'], 'Parchemin (Set)', scroll.selectMode)
+        };
+        applyConditionalBuffs(bennettScroll, [{ name: 'Furina', element: 'hydro' }]);
+        expect(bennettScroll.buffs.map(b => b.active)).toEqual([true, false]);
+
+        const travPyroScroll = {
+            nom: 'Voyageur Pyro',
+            combatStats: { dmgBonusKey: 'pyro_dmg_' },
+            buffs: buildBuffsFromList(scroll['4'], 'Parchemin (Set)', scroll.selectMode)
+        };
+        applyConditionalBuffs(travPyroScroll, [{ name: 'Furina', element: 'hydro' }]);
+        expect(travPyroScroll.buffs.map(b => b.active)).toEqual([true, true]);
+    });
+
+    it('Armes clés (TheFirstGreatMagic, WaveridingWhirl, AthameArtis, WintersHeavyHeart) s’adaptent exactement', () => {
+        const tfgm = JSON.parse(fs.readFileSync(path.join(WEAPONS_DIR, 'TheFirstGreatMagic.json'), 'utf8'));
+        const lyney = {
+            nom: 'Lyney',
+            combatStats: { dmgBonusKey: 'pyro_dmg_' },
+            buffs: buildBuffsFromList(tfgm.buffs, 'TFGM', tfgm.selectMode)
+        };
+        applyConditionalBuffs(lyney, [
+            { name: 'Furina', element: 'hydro' },
+            { name: 'Kazuha', element: 'anemo' },
+            { name: 'Zhongli', element: 'geo' }
+        ]);
+        expect(lyney.buffs.map(b => b.active)).toEqual([true, false, false]); // 1 Pyro (lui seul)
+
+        applyConditionalBuffs(lyney, [
+            { name: 'Bennett', element: 'pyro' },
+            { name: 'Xiangling', element: 'pyro' },
+            { name: 'Kazuha', element: 'anemo' }
+        ]);
+        expect(lyney.buffs.map(b => b.active)).toEqual([false, false, true]); // 3 Pyro
+
+        const wwh = JSON.parse(fs.readFileSync(path.join(WEAPONS_DIR, 'WaveridingWhirl.json'), 'utf8'));
+        const mualani = {
+            nom: 'Mualani',
+            combatStats: { dmgBonusKey: 'hydro_dmg_' },
+            buffs: buildBuffsFromList(wwh.buffs, 'WWH', wwh.selectMode)
+        };
+        applyConditionalBuffs(mualani, [
+            { name: 'Mavuika', element: 'pyro' },
+            { name: 'Xilonen', element: 'geo' },
+            { name: 'Sucrose', element: 'anemo' }
+        ]);
+        expect(mualani.buffs.map(b => b.active)).toEqual([true, true, false]); // 1 Hydro (Mualani)
+
+        applyConditionalBuffs(mualani, [
+            { name: 'Furina', element: 'hydro' },
+            { name: 'Mavuika', element: 'pyro' },
+            { name: 'Xilonen', element: 'geo' }
+        ]);
+        expect(mualani.buffs.map(b => b.active)).toEqual([true, true, true]); // 2 Hydro
+
+        const athame = JSON.parse(fs.readFileSync(path.join(WEAPONS_DIR, 'AthameArtis.json'), 'utf8'));
+        const durin = {
+            nom: 'Durin',
+            combatStats: { dmgBonusKey: 'pyro_dmg_' },
+            buffs: buildBuffsFromList(athame.buffs, 'Athame', athame.selectMode)
+        };
+        applyConditionalBuffs(durin, [
+            { name: 'Bennett', element: 'pyro' },
+            { name: 'Xiangling', element: 'pyro' },
+            { name: 'Kazuha', element: 'anemo' }
+        ]);
+        expect(durin.buffs.map(b => b.active)).toEqual([true, false]); // 1 Hexerei -> 20%
+        applyConditionalBuffs(durin, [
+            { name: 'Varka', element: 'anemo' },
+            { name: 'Bennett', element: 'pyro' },
+            { name: 'Kazuha', element: 'anemo' }
+        ]);
+        expect(durin.buffs.map(b => b.active)).toEqual([false, true]); // 2 Hexerei -> 35%
+
+        const whh = JSON.parse(fs.readFileSync(path.join(WEAPONS_DIR, 'WintersHeavyHeart.json'), 'utf8'));
+        const whhBuffs = [
+            ...buildBuffsFromList(whh.buffs[0].buffs, 'WHH_Cryo', 'exclusive'),
+            ...buildBuffsFromList(whh.buffs[1].buffs, 'WHH_Electro', 'exclusive'),
+            ...buildBuffsFromList(whh.buffs[2].buffs, 'WHH_Radiance', 'exclusive')
+        ];
+        const mitya = {
+            nom: 'Mitya',
+            combatStats: { dmgBonusKey: 'electro_dmg_' },
+            buffs: whhBuffs
+        };
+        // Avec Radiance (Mitya stellar + Odette cryo + Danica electro) => seul groupe 2 actif (3 Cryo/Électro)
+        applyConditionalBuffs(mitya, [
+            { name: 'Odette', element: 'cryo' },
+            { name: 'Danica', element: 'electro' },
+            { name: 'Kazuha', element: 'anemo' }
+        ]);
+        expect(mitya.buffs.filter(b => b.category === 'WHH_Cryo' && b.active)).toHaveLength(0);
+        expect(mitya.buffs.filter(b => b.category === 'WHH_Electro' && b.active)).toHaveLength(0);
+        expect(mitya.buffs.filter(b => b.category === 'WHH_Radiance' && b.active).map(b => b.name)).toEqual(['3 Alliés Cryo ou Électro']);
+
+        // Sans Radiance (aucun Cryo) => groupes normaux actifs (2 Électro), Radiance off
+        applyConditionalBuffs(mitya, [
+            { name: 'Fischl', element: 'electro' },
+            { name: 'Nahida', element: 'dendro' },
+            { name: 'Kazuha', element: 'anemo' }
+        ]);
+        expect(mitya.buffs.filter(b => b.category === 'WHH_Cryo' && b.active)).toHaveLength(0);
+        expect(mitya.buffs.filter(b => b.category === 'WHH_Electro' && b.active).map(b => b.name)).toEqual(['2 Alliés Électro']);
+        expect(mitya.buffs.filter(b => b.category === 'WHH_Radiance' && b.active)).toHaveLength(0);
+
+        const cb = JSON.parse(fs.readFileSync(path.join(WEAPONS_DIR, 'ChainBreaker.json'), 'utf8'));
+        const chasca = {
+            nom: 'Chasca',
+            combatStats: { dmgBonusKey: 'anemo_dmg_' },
+            buffs: buildBuffsFromList(cb.buffs, 'ChainBreaker', cb.selectMode)
+        };
+        // Chasca (Natlan) + Mavuika (Natlan + Pyro) + Citlali (Natlan + Cryo) + Bennett (Pyro) => 4 stacks sans double-comptage
+        applyConditionalBuffs(chasca, [
+            { name: 'Mavuika', element: 'pyro' },
+            { name: 'Citlali', element: 'cryo' },
+            { name: 'Bennett', element: 'pyro' }
+        ]);
+        expect(chasca.buffs.map(b => b.active)).toEqual([false, false, false, true]);
+
+        // Ganyu (Liyue, Cryo) + Shenhe (Liyue, Cryo) + Escoffier (Fontaine, Cryo) + Furina (Fontaine, Hydro) => 1 stack
+        const ganyu = {
+            nom: 'Ganyu',
+            combatStats: { dmgBonusKey: 'cryo_dmg_' },
+            buffs: buildBuffsFromList(cb.buffs, 'ChainBreaker', cb.selectMode)
+        };
+        applyConditionalBuffs(ganyu, [
+            { name: 'Shenhe', element: 'cryo' },
+            { name: 'Escoffier', element: 'cryo' },
+            { name: 'Furina', element: 'hydro' }
+        ]);
+        expect(ganyu.buffs.map(b => b.active)).toEqual([true, false, false, false]);
+
+        // Mono-Pyro hors Natlan => 0 stack
+        const lyneyCB = {
+            nom: 'Lyney',
+            combatStats: { dmgBonusKey: 'pyro_dmg_' },
+            buffs: buildBuffsFromList(cb.buffs, 'ChainBreaker', cb.selectMode)
+        };
+        applyConditionalBuffs(lyneyCB, [
+            { name: 'Bennett', element: 'pyro' },
+            { name: 'Xiangling', element: 'pyro' },
+            { name: 'Dehya', element: 'pyro' }
+        ]);
+        expect(lyneyCB.buffs.map(b => b.active)).toEqual([false, false, false, false]);
+    });
+});

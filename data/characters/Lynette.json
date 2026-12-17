@@ -22,6 +22,10 @@
           "active": false,
           "stats": {
             "atk_": 0.08
+          },
+          "autoCondition": {
+            "type": "uniqueElements",
+            "exact": 1
           }
         },
         {
@@ -32,6 +36,10 @@
           "active": false,
           "stats": {
             "atk_": 0.12
+          },
+          "autoCondition": {
+            "type": "uniqueElements",
+            "exact": 2
           }
         },
         {
@@ -42,6 +50,10 @@
           "active": true,
           "stats": {
             "atk_": 0.16
+          },
+          "autoCondition": {
+            "type": "uniqueElements",
+            "exact": 3
           }
         },
         {
@@ -52,6 +64,10 @@
           "active": false,
           "stats": {
             "atk_": 0.2
+          },
+          "autoCondition": {
+            "type": "uniqueElements",
+            "exact": 4
           }
         }
       ]

@@ -18,6 +18,42 @@
                             24,
                             6
                         ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "not": {
+                                    "all": [
+                                        {
+                                            "type": "teamTagCount",
+                                            "tag": "stellar",
+                                            "min": 1
+                                        },
+                                        {
+                                            "type": "hasTeamElement",
+                                            "element": "cryo"
+                                        },
+                                        {
+                                            "any": [
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "electro"
+                                                },
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "anemo"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "element": "cryo",
+                                "exact": 1
+                            }
+                        ]
                     }
                 },
                 {
@@ -30,6 +66,42 @@
                         "eleMas": [
                             48,
                             12
+                        ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "not": {
+                                    "all": [
+                                        {
+                                            "type": "teamTagCount",
+                                            "tag": "stellar",
+                                            "min": 1
+                                        },
+                                        {
+                                            "type": "hasTeamElement",
+                                            "element": "cryo"
+                                        },
+                                        {
+                                            "any": [
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "electro"
+                                                },
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "anemo"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "element": "cryo",
+                                "exact": 2
+                            }
                         ]
                     }
                 },
@@ -44,6 +116,42 @@
                             72,
                             18
                         ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "not": {
+                                    "all": [
+                                        {
+                                            "type": "teamTagCount",
+                                            "tag": "stellar",
+                                            "min": 1
+                                        },
+                                        {
+                                            "type": "hasTeamElement",
+                                            "element": "cryo"
+                                        },
+                                        {
+                                            "any": [
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "electro"
+                                                },
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "anemo"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "element": "cryo",
+                                "exact": 3
+                            }
+                        ]
                     }
                 },
                 {
@@ -56,6 +164,42 @@
                         "eleMas": [
                             96,
                             24
+                        ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "not": {
+                                    "all": [
+                                        {
+                                            "type": "teamTagCount",
+                                            "tag": "stellar",
+                                            "min": 1
+                                        },
+                                        {
+                                            "type": "hasTeamElement",
+                                            "element": "cryo"
+                                        },
+                                        {
+                                            "any": [
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "electro"
+                                                },
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "anemo"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "element": "cryo",
+                                "exact": 4
+                            }
                         ]
                     }
                 }
@@ -79,6 +223,42 @@
                             0.048,
                             0.012
                         ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "not": {
+                                    "all": [
+                                        {
+                                            "type": "teamTagCount",
+                                            "tag": "stellar",
+                                            "min": 1
+                                        },
+                                        {
+                                            "type": "hasTeamElement",
+                                            "element": "cryo"
+                                        },
+                                        {
+                                            "any": [
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "electro"
+                                                },
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "anemo"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "element": "electro",
+                                "exact": 1
+                            }
+                        ]
                     }
                 },
                 {
@@ -91,6 +271,42 @@
                         "atk_": [
                             0.096,
                             0.024
+                        ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "not": {
+                                    "all": [
+                                        {
+                                            "type": "teamTagCount",
+                                            "tag": "stellar",
+                                            "min": 1
+                                        },
+                                        {
+                                            "type": "hasTeamElement",
+                                            "element": "cryo"
+                                        },
+                                        {
+                                            "any": [
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "electro"
+                                                },
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "anemo"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "element": "electro",
+                                "exact": 2
+                            }
                         ]
                     }
                 },
@@ -105,6 +321,42 @@
                             0.144,
                             0.036
                         ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "not": {
+                                    "all": [
+                                        {
+                                            "type": "teamTagCount",
+                                            "tag": "stellar",
+                                            "min": 1
+                                        },
+                                        {
+                                            "type": "hasTeamElement",
+                                            "element": "cryo"
+                                        },
+                                        {
+                                            "any": [
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "electro"
+                                                },
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "anemo"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "element": "electro",
+                                "exact": 3
+                            }
+                        ]
                     }
                 },
                 {
@@ -117,6 +369,42 @@
                         "atk_": [
                             0.192,
                             0.048
+                        ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "not": {
+                                    "all": [
+                                        {
+                                            "type": "teamTagCount",
+                                            "tag": "stellar",
+                                            "min": 1
+                                        },
+                                        {
+                                            "type": "hasTeamElement",
+                                            "element": "cryo"
+                                        },
+                                        {
+                                            "any": [
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "electro"
+                                                },
+                                                {
+                                                    "type": "hasTeamElement",
+                                                    "element": "anemo"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "element": "electro",
+                                "exact": 4
+                            }
                         ]
                     }
                 }
@@ -140,6 +428,43 @@
                             20,
                             5
                         ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "all": [
+                                    {
+                                        "type": "teamTagCount",
+                                        "tag": "stellar",
+                                        "min": 1
+                                    },
+                                    {
+                                        "type": "hasTeamElement",
+                                        "element": "cryo"
+                                    },
+                                    {
+                                        "any": [
+                                            {
+                                                "type": "hasTeamElement",
+                                                "element": "electro"
+                                            },
+                                            {
+                                                "type": "hasTeamElement",
+                                                "element": "anemo"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "elements": [
+                                    "cryo",
+                                    "electro"
+                                ],
+                                "exact": 1
+                            }
+                        ]
                     }
                 },
                 {
@@ -152,6 +477,43 @@
                         "eleMas": [
                             40,
                             10
+                        ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "all": [
+                                    {
+                                        "type": "teamTagCount",
+                                        "tag": "stellar",
+                                        "min": 1
+                                    },
+                                    {
+                                        "type": "hasTeamElement",
+                                        "element": "cryo"
+                                    },
+                                    {
+                                        "any": [
+                                            {
+                                                "type": "hasTeamElement",
+                                                "element": "electro"
+                                            },
+                                            {
+                                                "type": "hasTeamElement",
+                                                "element": "anemo"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "elements": [
+                                    "cryo",
+                                    "electro"
+                                ],
+                                "exact": 2
+                            }
                         ]
                     }
                 },
@@ -166,6 +528,43 @@
                             60,
                             15
                         ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "all": [
+                                    {
+                                        "type": "teamTagCount",
+                                        "tag": "stellar",
+                                        "min": 1
+                                    },
+                                    {
+                                        "type": "hasTeamElement",
+                                        "element": "cryo"
+                                    },
+                                    {
+                                        "any": [
+                                            {
+                                                "type": "hasTeamElement",
+                                                "element": "electro"
+                                            },
+                                            {
+                                                "type": "hasTeamElement",
+                                                "element": "anemo"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "elements": [
+                                    "cryo",
+                                    "electro"
+                                ],
+                                "exact": 3
+                            }
+                        ]
                     }
                 },
                 {
@@ -178,6 +577,43 @@
                         "eleMas": [
                             80,
                             20
+                        ]
+                    },
+                    "autoCondition": {
+                        "all": [
+                            {
+                                "all": [
+                                    {
+                                        "type": "teamTagCount",
+                                        "tag": "stellar",
+                                        "min": 1
+                                    },
+                                    {
+                                        "type": "hasTeamElement",
+                                        "element": "cryo"
+                                    },
+                                    {
+                                        "any": [
+                                            {
+                                                "type": "hasTeamElement",
+                                                "element": "electro"
+                                            },
+                                            {
+                                                "type": "hasTeamElement",
+                                                "element": "anemo"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "teamElementCount",
+                                "elements": [
+                                    "cryo",
+                                    "electro"
+                                ],
+                                "exact": 4
+                            }
                         ]
                     }
                 }

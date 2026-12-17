@@ -28,6 +28,10 @@
         "dendro_dmg_": 0.28,
         "anemo_dmg_": 0.28,
         "geo_dmg_": 0.28
+      },
+      "autoCondition": {
+        "type": "selfHasTag",
+        "tag": "nightsoul"
       }
     }
   ],

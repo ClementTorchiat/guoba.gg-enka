@@ -33,6 +33,11 @@
           "cons": 1,
           "stats": {
             "def_": 0.5
+          },
+          "autoCondition": {
+            "type": "teamTagCount",
+            "tag": "hexerei",
+            "min": 2
           }
         }
       ]

@@ -11,6 +11,11 @@
           60,
           15
         ]
+      },
+      "autoCondition": {
+        "type": "teamTagCount",
+        "tag": "moonsign",
+        "exact": 1
       }
     },
     {
@@ -23,6 +28,11 @@
           120,
           30
         ]
+      },
+      "autoCondition": {
+        "type": "teamTagCount",
+        "tag": "moonsign",
+        "min": 2
       }
     }
   ]

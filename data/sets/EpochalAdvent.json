@@ -8,7 +8,11 @@
             "stats": {
                 "critRate_": 0.2
             },
-            "active": true
+            "active": true,
+            "autoCondition": {
+                "type": "selfElement",
+                "element": "cryo"
+            }
         },
         {
             "label": {
@@ -18,7 +22,32 @@
             "stats": {
                 "critRate_": 0.2
             },
-            "active": true
+            "active": true,
+            "autoCondition": {
+                "all": [
+                    {
+                        "type": "selfElement",
+                        "element": "cryo"
+                    },
+                    {
+                        "type": "teamTagCount",
+                        "tag": "stellar",
+                        "min": 1
+                    },
+                    {
+                        "any": [
+                            {
+                                "type": "hasTeamElement",
+                                "element": "electro"
+                            },
+                            {
+                                "type": "hasTeamElement",
+                                "element": "anemo"
+                            }
+                        ]
+                    }
+                ]
+            }
         }
     ],
     "selectMode": "cumulative"

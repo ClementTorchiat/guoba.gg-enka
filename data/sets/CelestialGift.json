@@ -7,6 +7,19 @@
       },
       "stats": {
         "elemental_dmg_": 0.2
+      },
+      "autoCondition": {
+        "all": [
+          {
+            "type": "selfHasTag",
+            "tag": "hexerei"
+          },
+          {
+            "type": "teamTagCount",
+            "tag": "hexerei",
+            "max": 1
+          }
+        ]
       }
     },
     {
@@ -16,6 +29,19 @@
       },
       "stats": {
         "elemental_dmg_": 0.4
+      },
+      "autoCondition": {
+        "all": [
+          {
+            "type": "selfHasTag",
+            "tag": "hexerei"
+          },
+          {
+            "type": "teamTagCount",
+            "tag": "hexerei",
+            "min": 2
+          }
+        ]
       }
     }
   ],

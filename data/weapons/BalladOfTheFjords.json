@@ -10,6 +10,10 @@
           120,
           30
         ]
+      },
+      "autoCondition": {
+        "type": "uniqueElements",
+        "min": 3
       }
     }
   ]

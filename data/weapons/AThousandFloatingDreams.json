@@ -11,6 +11,10 @@
           96,
           24
         ]
+      },
+      "autoCondition": {
+        "type": "sameElementAllies",
+        "exact": 3
       }
     },
     {
@@ -27,6 +31,10 @@
           0.1,
           0.04
         ]
+      },
+      "autoCondition": {
+        "type": "sameElementAllies",
+        "exact": 2
       }
     },
     {
@@ -43,6 +51,10 @@
           0.2,
           0.08
         ]
+      },
+      "autoCondition": {
+        "type": "sameElementAllies",
+        "exact": 1
       }
     },
     {
@@ -55,6 +67,10 @@
           0.3,
           0.12
         ]
+      },
+      "autoCondition": {
+        "type": "sameElementAllies",
+        "exact": 0
       }
     }
   ]

@@ -38,6 +38,11 @@
           "cons": 2,
           "stats": {
             "eleMas": 80
+          },
+          "autoCondition": {
+            "type": "teamTagCount",
+            "tag": "hexerei",
+            "min": 2
           }
         }
       ]
@@ -67,6 +72,11 @@
           "cons": 4,
           "stats": {
             "critDMG_": 0.15
+          },
+          "autoCondition": {
+            "type": "teamTagCount",
+            "tag": "hexerei",
+            "min": 2
           }
         }
       ]

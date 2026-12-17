@@ -54,23 +54,47 @@ window.TEAMMATE_BUFFS = {
             {
                 label: { fr: "Hexerei - Si Surcharge déclenchée (ATQ%)", en: "Hexerei - If Overload triggered (ATK%)" },
                 active: false,
+                autoCondition: {
+                    all: [
+                        { type: "teamTagCount", tag: "hexerei", min: 2 },
+                        { type: "hasTeamElement", element: "pyro" }
+                    ]
+                },
                 stats: { atk_: 0.225 }
             },
             {
                 label: { fr: "Hexerei - Si Électrocution ou Sélénocution déclenchée (EM)", en: "Hexerei - If Electro-charged or Lunar-charged (EM)" },
                 active: false,
+                autoCondition: {
+                    all: [
+                        { type: "teamTagCount", tag: "hexerei", min: 2 },
+                        { type: "hasTeamElement", element: "hydro" }
+                    ]
+                },
                 stats: { eleMas: 90 }
             },
             {
                 label: { fr: "Hexerei - C6 - Si Surcharge déclenchée (ATQ%)", en: "Hexerei - C6 - If Overload triggered (ATK%)" },
                 active: false,
                 cons: 6,
+                autoCondition: {
+                    all: [
+                        { type: "teamTagCount", tag: "hexerei", min: 2 },
+                        { type: "hasTeamElement", element: "pyro" }
+                    ]
+                },
                 stats: { atk_: 0.225 }
             },
             {
                 label: { fr: "Hexerei - C6 - Si Électrocution ou Sélénocution déclenchée (EM)", en: "Hexerei - C6 - If Electro-charged or Lunar-charged (EM)" },
                 active: false,
                 cons: 6,
+                autoCondition: {
+                    all: [
+                        { type: "teamTagCount", tag: "hexerei", min: 2 },
+                        { type: "hasTeamElement", element: "hydro" }
+                    ]
+                },
                 stats: { eleMas: 90 }
             },
         ]
@@ -309,6 +333,12 @@ window.TEAMMATE_BUFFS = {
                 label: { fr: "Théorie de l'entropie (Hexerei uniquement - DGT Élémentaires)", en: "Chaotic Entropy (Hexerei only - Elemental DMG)" },
                 cons: 6,
                 active: false,
+                autoCondition: {
+                    all: [
+                        { type: "selfHasTag", tag: "hexerei" },
+                        { type: "teamTagCount", tag: "hexerei", min: 2 }
+                    ]
+                },
                 stats: { elemental_dmg_: 0.0857142 }
             }
         ]
@@ -476,6 +506,7 @@ window.TEAMMATE_BUFFS = {
                 label: { fr: "Archive naturaliste universelle (Si le personnage est Lunaire - EM)", en: "Universal Naturalist Archive (If the character is Moonsign - EM)" },
                 active: false,
                 slot: 1,
+                autoCondition: { type: "selfHasTag", tag: "moonsign" },
                 stats: { eleMas: 120 }
             }
         ]
@@ -486,6 +517,7 @@ window.TEAMMATE_BUFFS = {
             {
                 label: { fr: "Hexerei (ATQ%)", en: "Hexerei (ATK%)" },
                 active: true,
+                autoCondition: { type: "teamTagCount", tag: "hexerei", min: 2 },
                 stats: { atk_: 0.30 }
             },
             {
@@ -543,6 +575,7 @@ window.TEAMMATE_BUFFS = {
                 label: { fr: "C6 : La force de percer les lignes ennemies (DGTs Électro uniquement - Taux Crit)", en: "C6: The Strength to Breach Enemy Lines (Electro DMG only - Crit Rate)" },
                 cons: 6,
                 active: false,
+                autoCondition: { type: "selfElement", element: "electro" },
                 stats: { critRate_: 0.10 }
             },
             {

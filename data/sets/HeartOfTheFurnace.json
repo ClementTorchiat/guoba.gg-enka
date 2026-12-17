@@ -8,7 +8,32 @@
             "stats": {
                 "atk_": 0.12
             },
-            "active": true
+            "active": true,
+            "autoCondition": {
+                "all": [
+                    {
+                        "type": "teamTagCount",
+                        "tag": "stellar",
+                        "min": 1
+                    },
+                    {
+                        "type": "hasTeamElement",
+                        "element": "cryo"
+                    },
+                    {
+                        "any": [
+                            {
+                                "type": "hasTeamElement",
+                                "element": "electro"
+                            },
+                            {
+                                "type": "hasTeamElement",
+                                "element": "anemo"
+                            }
+                        ]
+                    }
+                ]
+            }
         }
     ]
 }

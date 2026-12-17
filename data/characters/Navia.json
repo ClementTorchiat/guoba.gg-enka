@@ -19,6 +19,16 @@
           "active": false,
           "stats": {
             "atk_": 0.2
+          },
+          "autoCondition": {
+            "type": "allyElementCount",
+            "elements": [
+              "pyro",
+              "hydro",
+              "cryo",
+              "electro"
+            ],
+            "exact": 1
           }
         },
         {
@@ -29,6 +39,16 @@
           "active": true,
           "stats": {
             "atk_": 0.4
+          },
+          "autoCondition": {
+            "type": "allyElementCount",
+            "elements": [
+              "pyro",
+              "hydro",
+              "cryo",
+              "electro"
+            ],
+            "min": 2
           }
         }
       ]

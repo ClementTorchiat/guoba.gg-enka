@@ -25,6 +25,11 @@
               "source": "def",
               "percent": 0.05
             }
+          },
+          "autoCondition": {
+            "type": "allyTagCount",
+            "excludeTag": "moonsign",
+            "min": 1
           }
         }
       ]

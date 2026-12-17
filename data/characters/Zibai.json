@@ -22,6 +22,11 @@
           "active": false,
           "stats": {
             "def_": 0.15
+          },
+          "autoCondition": {
+            "type": "allyElementCount",
+            "element": "geo",
+            "exact": 1
           }
         },
         {
@@ -32,6 +37,11 @@
           "active": true,
           "stats": {
             "def_": 0.3
+          },
+          "autoCondition": {
+            "type": "allyElementCount",
+            "element": "geo",
+            "exact": 2
           }
         },
         {
@@ -42,6 +52,11 @@
           "active": false,
           "stats": {
             "def_": 0.45
+          },
+          "autoCondition": {
+            "type": "allyElementCount",
+            "element": "geo",
+            "exact": 3
           }
         }
       ]
@@ -61,6 +76,11 @@
           "active": true,
           "stats": {
             "eleMas": 60
+          },
+          "autoCondition": {
+            "type": "allyElementCount",
+            "element": "hydro",
+            "exact": 1
           }
         },
         {
@@ -71,6 +91,11 @@
           "active": false,
           "stats": {
             "eleMas": 120
+          },
+          "autoCondition": {
+            "type": "allyElementCount",
+            "element": "hydro",
+            "exact": 2
           }
         },
         {
@@ -81,6 +106,11 @@
           "active": false,
           "stats": {
             "eleMas": 180
+          },
+          "autoCondition": {
+            "type": "allyElementCount",
+            "element": "hydro",
+            "exact": 3
           }
         }
       ]

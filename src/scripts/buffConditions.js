@@ -164,6 +164,7 @@ export function buildTeamContext(persoObj, effectiveTeam = []) {
     const potentialAllyTags = new Set();
 
     const allyCanonicalNames = new Set();
+    const members = [];
 
     let knownAllyElementSlots = 0;
     let unknownElementSlots = 0;
@@ -172,6 +173,19 @@ export function buildTeamContext(persoObj, effectiveTeam = []) {
     let hasAmbiguousElements = false;
     let hasAmbiguousRegions = false;
     let hasAmbiguousTags = false;
+
+    members.push({
+        isSelf: true,
+        element: selfElement,
+        potentialElements: selfElement ? [selfElement] : [],
+        ambiguousElement: !selfElement,
+        region: selfMeta.region,
+        potentialRegions: selfMeta.region ? [selfMeta.region] : [],
+        ambiguousRegion: !selfMeta.region,
+        tags: new Set(selfMeta.tags),
+        potentialTags: new Set(selfMeta.tags),
+        ambiguousTags: !selfMeta.key
+    });
 
     if (selfElement) {
         incrementCount(teamElementCounts, selfElement);
@@ -210,22 +224,36 @@ export function buildTeamContext(persoObj, effectiveTeam = []) {
             ? mate.name.filter(Boolean)
             : (typeof mate.name === 'string' && mate.name ? [mate.name] : []);
 
+        let mateRegion = null;
+        let matePotentialRegions = [];
+        let mateAmbiguousRegion = false;
+        const mateTags = new Set();
+        const matePotentialTags = new Set();
+        let mateAmbiguousTags = false;
+
         if (rawNames.length === 1) {
             const meta = getCharacterMeta(rawNames[0], singleElem);
             if (meta.key) {
                 allyCanonicalNames.add(meta.key);
                 if (meta.region) {
+                    mateRegion = meta.region;
+                    matePotentialRegions = [meta.region];
                     incrementCount(allyRegionCounts, meta.region);
                     incrementCount(teamRegionCounts, meta.region);
                 } else {
+                    mateAmbiguousRegion = true;
                     hasAmbiguousRegions = true;
                     unknownRegionSlots++;
                 }
                 for (const tag of meta.tags) {
+                    mateTags.add(tag);
+                    matePotentialTags.add(tag);
                     incrementCount(allyTagCounts, tag);
                     incrementCount(teamTagCounts, tag);
                 }
             } else {
+                mateAmbiguousRegion = true;
+                mateAmbiguousTags = true;
                 hasAmbiguousRegions = true;
                 hasAmbiguousTags = true;
                 unknownRegionSlots++;
@@ -238,9 +266,13 @@ export function buildTeamContext(persoObj, effectiveTeam = []) {
             // Région commune à toutes les options ?
             const uniqueRegions = [...new Set(metas.map(m => m.region).filter(Boolean))];
             if (allResolved && uniqueRegions.length === 1) {
+                mateRegion = uniqueRegions[0];
+                matePotentialRegions = [uniqueRegions[0]];
                 incrementCount(allyRegionCounts, uniqueRegions[0]);
                 incrementCount(teamRegionCounts, uniqueRegions[0]);
             } else {
+                mateAmbiguousRegion = true;
+                matePotentialRegions = allResolved ? uniqueRegions : [];
                 hasAmbiguousRegions = true;
                 unknownRegionSlots++;
                 uniqueRegions.forEach(r => potentialAllyRegions.add(r));
@@ -250,16 +282,24 @@ export function buildTeamContext(persoObj, effectiveTeam = []) {
             const allTagsUnion = new Set();
             metas.forEach(m => m.tags.forEach(t => allTagsUnion.add(t)));
             if (!allResolved) {
+                mateAmbiguousTags = true;
                 hasAmbiguousTags = true;
                 unknownTagSlots++;
-                allTagsUnion.forEach(t => potentialAllyTags.add(t));
+                allTagsUnion.forEach(t => {
+                    matePotentialTags.add(t);
+                    potentialAllyTags.add(t);
+                });
             } else {
                 for (const tag of allTagsUnion) {
                     const everyHasTag = metas.every(m => m.tags.includes(tag));
                     if (everyHasTag) {
+                        mateTags.add(tag);
+                        matePotentialTags.add(tag);
                         incrementCount(allyTagCounts, tag);
                         incrementCount(teamTagCounts, tag);
                     } else {
+                        mateAmbiguousTags = true;
+                        matePotentialTags.add(tag);
                         hasAmbiguousTags = true;
                         potentialAllyTags.add(tag);
                     }
@@ -267,15 +307,31 @@ export function buildTeamContext(persoObj, effectiveTeam = []) {
             }
         } else {
             // Slot flex sans nom de personnage
+            mateAmbiguousRegion = true;
+            mateAmbiguousTags = true;
             hasAmbiguousRegions = true;
             hasAmbiguousTags = true;
             unknownRegionSlots++;
             unknownTagSlots++;
         }
+
+        members.push({
+            isSelf: false,
+            element: singleElem,
+            potentialElements: elems,
+            ambiguousElement: !singleElem,
+            region: mateRegion,
+            potentialRegions: matePotentialRegions,
+            ambiguousRegion: mateAmbiguousRegion,
+            tags: mateTags,
+            potentialTags: matePotentialTags,
+            ambiguousTags: mateAmbiguousTags
+        });
     }
 
     const uniqueTeamElements = Object.keys(teamElementCounts);
     const sameElementAllies = selfElement ? (allyElementCounts[selfElement] || 0) : 0;
+    const sameElementTeam = selfElement ? sameElementAllies + 1 : 0;
     const diffElementAllies = selfElement
         ? Math.max(0, knownAllyElementSlots - sameElementAllies)
         : 0;
@@ -283,6 +339,7 @@ export function buildTeamContext(persoObj, effectiveTeam = []) {
     return {
         selfKey: selfMeta.key,
         selfElement,
+        selfCons: Number(persoObj?.cons || 0),
         selfRegion: selfMeta.region,
         selfTags: new Set(selfMeta.tags),
         allyCount: team.length,
@@ -291,6 +348,7 @@ export function buildTeamContext(persoObj, effectiveTeam = []) {
         potentialAllyElements,
         uniqueTeamElements,
         sameElementAllies,
+        sameElementTeam,
         diffElementAllies,
         allyRegionCounts,
         teamRegionCounts,
@@ -299,6 +357,7 @@ export function buildTeamContext(persoObj, effectiveTeam = []) {
         teamTagCounts,
         potentialAllyTags,
         allyCanonicalNames,
+        members,
         hasAmbiguousElements,
         hasAmbiguousRegions,
         hasAmbiguousTags,
@@ -381,6 +440,16 @@ export function evaluateAutoCondition(condition, ctx) {
         }
 
         // --- NIVEAU 1 : ÉLÉMENTS ---
+        case 'selfElement': {
+            const targetElems = normalizeElementList(condition.elements || condition.element);
+            if (targetElems.length === 0 || !ctx.selfElement) return null;
+            return targetElems.includes(ctx.selfElement);
+        }
+
+        case 'selfCons': {
+            return checkBounds(ctx.selfCons, condition);
+        }
+
         case 'hasAllyElement':
         case 'hasTeamElement': {
             const counts = type === 'hasAllyElement' ? ctx.allyElementCounts : ctx.teamElementCounts;
@@ -437,6 +506,16 @@ export function evaluateAutoCondition(condition, ctx) {
             return checkBoundsWithUncertainty(ctx.sameElementAllies, maxAdd, condition);
         }
 
+        case 'sameElementTeam': {
+            if (!ctx.selfElement) return null;
+            const couldMatchUnknown = ctx.hasAmbiguousElements && (
+                ctx.potentialAllyElements.size === 0 ||
+                ctx.potentialAllyElements.has(ctx.selfElement)
+            );
+            const maxAdd = couldMatchUnknown ? ctx.unknownElementSlots : 0;
+            return checkBoundsWithUncertainty(ctx.sameElementTeam, maxAdd, condition);
+        }
+
         case 'diffElementAllies': {
             if (!ctx.selfElement) return null;
             const couldMatchUnknown = ctx.hasAmbiguousElements && (
@@ -468,6 +547,16 @@ export function evaluateAutoCondition(condition, ctx) {
 
         case 'allyTagCount':
         case 'teamTagCount': {
+            if (condition.excludeTag && type === 'allyTagCount') {
+                const excludedTag = condition.excludeTag;
+                const knownAllies = Math.max(0, ctx.allyCount - ctx.unknownTagSlots);
+                const taggedAllies = ctx.allyTagCounts[excludedTag] || 0;
+                const guaranteedWithoutTag = Math.max(0, knownAllies - taggedAllies);
+                const couldLackTag = ctx.hasAmbiguousTags && (ctx.unknownTagSlots > 0 || ctx.potentialAllyTags.has(excludedTag));
+                const maxAdd = couldLackTag ? Math.max(ctx.unknownTagSlots, ctx.potentialAllyTags.has(excludedTag) ? 1 : 0) : 0;
+                return checkBoundsWithUncertainty(guaranteedWithoutTag, maxAdd, condition);
+            }
+
             const tag = condition.tag;
             if (!tag) return null;
             if (type === 'teamTagCount' && !ctx.selfKey) return null;
@@ -522,6 +611,71 @@ export function evaluateAutoCondition(condition, ctx) {
             return matchMode === 'all'
                 ? canonicalTargets.every(k => ctx.allyCanonicalNames.has(k))
                 : canonicalTargets.some(k => ctx.allyCanonicalNames.has(k));
+        }
+
+        case 'teamMemberMatchCount': {
+            const includeSelf = condition.includeSelf !== false;
+            const criteria = Array.isArray(condition.anyOf) ? condition.anyOf : [];
+            if (criteria.length === 0 || !Array.isArray(ctx.members)) return null;
+
+            const evalMemberCriterion = (member, crit) => {
+                if (crit.region) {
+                    if (member.region) return member.region === crit.region;
+                    if (member.ambiguousRegion) {
+                        if (member.potentialRegions.length > 0 && !member.potentialRegions.includes(crit.region)) {
+                            return false;
+                        }
+                        return null;
+                    }
+                    return false;
+                }
+                if (crit.tag) {
+                    if (member.tags.has(crit.tag)) return true;
+                    if (member.ambiguousTags) {
+                        if (member.potentialTags.size > 0 && !member.potentialTags.has(crit.tag)) {
+                            return false;
+                        }
+                        return null;
+                    }
+                    return false;
+                }
+                if (crit.diffElementFromSelf) {
+                    if (!ctx.selfElement) return null;
+                    if (member.isSelf) return false;
+                    if (member.element) return member.element !== ctx.selfElement;
+                    if (member.ambiguousElement) {
+                        if (member.potentialElements.length > 0 && member.potentialElements.every(e => e !== ctx.selfElement)) {
+                            return true;
+                        }
+                        return null;
+                    }
+                    return false;
+                }
+                if (crit.element) {
+                    const target = String(crit.element).toLowerCase();
+                    if (member.element) return member.element === target;
+                    if (member.ambiguousElement) {
+                        if (member.potentialElements.length > 0 && !member.potentialElements.includes(target)) {
+                            return false;
+                        }
+                        return null;
+                    }
+                    return false;
+                }
+                return false;
+            };
+
+            let guaranteed = 0;
+            let uncertain = 0;
+
+            for (const member of ctx.members) {
+                if (!includeSelf && member.isSelf) continue;
+                const resList = criteria.map(c => evalMemberCriterion(member, c));
+                if (resList.includes(true)) guaranteed++;
+                else if (resList.includes(null)) uncertain++;
+            }
+
+            return checkBoundsWithUncertainty(guaranteed, uncertain, condition);
         }
 
         default:
@@ -646,41 +800,32 @@ export function applyConditionalBuffs(persoObj, effectiveTeam = []) {
 
 /**
  * Synchronise les champs `autoCondition` et `defaultActive` des définitions JSON fraîches
- * vers les buffs déjà persistés d'un personnage archivé (snapshot IndexedDB).
+ * (personnage, arme, sets d'artéfacts) vers les buffs déjà persistés d'un personnage archivé.
  */
-export function syncBuffAutoConditions(persoObj, rawConfig, getLabelFn) {
-    if (!persoObj || !Array.isArray(persoObj.buffs) || !rawConfig?.buffs) return;
+export function syncBuffAutoConditions(persoObj, rawConfig, getLabelFn, weaponConfig = null, setPassivesMap = null) {
+    if (!persoObj || !Array.isArray(persoObj.buffs)) return;
 
-    const constellations = Number(persoObj.cons || 0);
+    const syncList = (list, categoryLabel, selectMode = 'standard', categoryMatchMode = 'exact') => {
+        if (!Array.isArray(list) || list.length === 0) return;
 
-    for (const group of rawConfig.buffs) {
-        const list = group.data || group.buffs;
-        if (!Array.isArray(list) || list.length === 0) continue;
-
-        const filtered = list.filter(b => {
-            if (!b) return false;
-            if (b.cons !== undefined && constellations < b.cons) return false;
-            if (b.maxCons !== undefined && constellations > b.maxCons) return false;
-            return true;
-        });
-        if (filtered.length === 0) continue;
-
-        const categoryLabel = typeof getLabelFn === 'function'
-            ? getLabelFn(group.category)
-            : (typeof group.category === 'string' ? group.category : (group.category?.fr || group.category?.en || ''));
-
-        filtered.forEach((item, idx) => {
+        list.forEach((item, idx) => {
+            if (!item) return;
             const expectedId = `${categoryLabel}_${idx}`;
             const itemName = typeof getLabelFn === 'function'
                 ? getLabelFn(item.label, idx)
                 : (typeof item.label === 'string' ? item.label : (item.label?.fr || item.label?.en || ''));
 
-            const matched = persoObj.buffs.find(b =>
-                b && b.source !== 'teammate' && (
-                    b.id === expectedId ||
-                    (b.category === categoryLabel && b.name === itemName)
-                )
-            );
+            const matched = persoObj.buffs.find(b => {
+                if (!b || b.source === 'teammate') return false;
+                if (categoryMatchMode === 'exact' && categoryLabel && b.id === expectedId) return true;
+                if (categoryLabel) {
+                    const catOk = categoryMatchMode === 'includes'
+                        ? String(b.category || '').includes(categoryLabel)
+                        : b.category === categoryLabel;
+                    return catOk && b.name === itemName;
+                }
+                return Boolean(itemName && b.name === itemName);
+            });
             if (!matched) return;
 
             if (item.autoCondition) {
@@ -688,13 +833,64 @@ export function syncBuffAutoConditions(persoObj, rawConfig, getLabelFn) {
                 if (matched.defaultActive === undefined) {
                     const fallbackActive = item.active !== undefined
                         ? item.active
-                        : (group.selectMode === 'exclusive' ? idx === filtered.length - 1 : true);
+                        : (selectMode === 'exclusive' ? idx === list.length - 1 : true);
                     matched.defaultActive = fallbackActive;
                 }
             } else if (matched.autoCondition) {
                 delete matched.autoCondition;
             }
         });
+    };
+
+    const constellations = Number(persoObj.cons || 0);
+
+    // 1. Buffs du personnage
+    if (rawConfig?.buffs) {
+        for (const group of rawConfig.buffs) {
+            const list = group.data || group.buffs;
+            if (!Array.isArray(list) || list.length === 0) continue;
+
+            const filtered = list.filter(b => {
+                if (!b) return false;
+                if (b.cons !== undefined && constellations < b.cons) return false;
+                if (b.maxCons !== undefined && constellations > b.maxCons) return false;
+                return true;
+            });
+            if (filtered.length === 0) continue;
+
+            const categoryLabel = typeof getLabelFn === 'function'
+                ? getLabelFn(group.category)
+                : (typeof group.category === 'string' ? group.category : (group.category?.fr || group.category?.en || ''));
+
+            syncList(filtered, categoryLabel, group.selectMode || 'standard');
+        }
+    }
+
+    // 2. Buffs de l'arme équipée
+    if (weaponConfig && Array.isArray(weaponConfig.buffs)) {
+        const isGrouped = weaponConfig.buffs.length > 0 && (weaponConfig.buffs[0].buffs || weaponConfig.buffs[0].data);
+        if (isGrouped) {
+            for (const group of weaponConfig.buffs) {
+                const list = group.data || group.buffs;
+                const grpCat = typeof getLabelFn === 'function'
+                    ? getLabelFn(group.category)
+                    : (typeof group.category === 'string' ? group.category : (group.category?.fr || group.category?.en || ''));
+                syncList(list, grpCat, group.selectMode || 'standard', 'includes');
+            }
+        } else {
+            syncList(weaponConfig.buffs, '', weaponConfig.selectMode || 'standard');
+        }
+    }
+
+    // 3. Buffs des sets d'artéfacts équipés
+    if (setPassivesMap && persoObj.setsCounter) {
+        for (const [setKey, count] of Object.entries(persoObj.setsCounter)) {
+            const setBonuses = setPassivesMap[setKey];
+            if (!setBonuses) continue;
+            const mode = setBonuses.selectMode || 'standard';
+            if (count >= 2 && Array.isArray(setBonuses[2])) syncList(setBonuses[2], '', mode);
+            if (count >= 4 && Array.isArray(setBonuses[4])) syncList(setBonuses[4], '', mode);
+        }
     }
 }
 
