@@ -4,6 +4,8 @@ import { idbGet, idbSet, idbDel } from './db.js';
 import { loadCharacterConfig } from './configLoader.js';
 import { calculateCharacterScore, calculateMaxTheoreticalScore } from './scoring.js';
 import { getEffectiveTeam } from './teamCustomization.js';
+import { getLabel } from './data.js';
+import { syncBuffAutoConditions, applyConditionalBuffs } from './buffConditions.js';
 
 export function getCharacterKey(perso) {
     if (!perso) return '';
@@ -221,14 +223,26 @@ export async function syncArchivedCharacterConfig(archivedPerso) {
     const scoringConfig = { ...rawConfig, ...archivedPerso.activeBuild };
     archivedPerso.weights = scoringConfig.weights;
 
-    // Mise à jour des résonances et des buffs de coéquipiers si disponibles
-    if (typeof window !== 'undefined' && archivedPerso.activeBuild?.team) {
+    // Synchroniser les autoCondition depuis la config JSON fraîche vers les buffs déjà persistés
+    syncBuffAutoConditions(archivedPerso, rawConfig, getLabel);
+
+    // Mise à jour des résonances, des buffs de coéquipiers et des buffs conditionnels si disponibles
+    if (archivedPerso.activeBuild?.team) {
         const effectiveTeam = getEffectiveTeam(archivedPerso);
-        if (typeof window.updateResonanceBuffs === 'function') {
-            window.updateResonanceBuffs(archivedPerso, effectiveTeam);
-        }
-        if (typeof window.updateTeammateBuffs === 'function') {
-            window.updateTeammateBuffs(archivedPerso, effectiveTeam);
+        if (typeof window !== 'undefined') {
+            if (typeof window.updateResonanceBuffs === 'function') {
+                window.updateResonanceBuffs(archivedPerso, effectiveTeam);
+            }
+            if (typeof window.updateTeammateBuffs === 'function') {
+                window.updateTeammateBuffs(archivedPerso, effectiveTeam);
+            }
+            if (typeof window.updateConditionalBuffs === 'function') {
+                window.updateConditionalBuffs(archivedPerso, effectiveTeam);
+            } else {
+                applyConditionalBuffs(archivedPerso, effectiveTeam);
+            }
+        } else {
+            applyConditionalBuffs(archivedPerso, effectiveTeam);
         }
     }
 

@@ -38,7 +38,7 @@ window.TEAMMATE_SET_BUFFS = {
     "ScrollOfTheHeroOfCinderCity": {
         label: { fr: "Parchemin du héro de la cité de braise : Bonus de DGT Élémentaire", en: "Scroll Of The Hero Of Cinder City: Elemental DMG Bonus" },
         active: true,
-        stats: { elemental_dmg_: 0.40 }
+        isDynamicElementBuff: true
     },
     "SilkenMoonsSerenade": {
         label: { fr: "Sérénade de la lune soyeuse : EM à l'équipe", en: "Silken Moon Serenade: EM to team" },

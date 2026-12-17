@@ -31,6 +31,7 @@ import {
     adaptTeamToOwnedBox,
     setActiveTeamUid
 } from './teamCustomization.js';
+import { applyConditionalBuffs } from './buffConditions.js';
 import {
     openTeamCustomizerModal,
     refreshTeamCustomizerModal,
@@ -1594,6 +1595,9 @@ async function processData(data, uid = null) {
                 const resolved = {};
                 if (!statsObj) return resolved;
                 for (const [k, v] of Object.entries(statsObj)) {
+                    if (k === 'active' || k === 'condition' || k === 'autoCondition' || k === 'selectMode' || k === 'label' || k === 'cons' || k === 'maxCons') {
+                        continue;
+                    }
                     if (typeof v === 'object' && v.percent) {
                         resolved[k] = { ...v, percent: getRefinedValue(v.percent, weaponRank) };
                     } else {
@@ -1620,14 +1624,19 @@ async function processData(data, uid = null) {
                     if (selectMode === 'exclusive' && item.active === undefined) {
                         isActive = (idx === configData.length - 1);
                     }
-                    buffs.push({
+                    const buffObj = {
                         id: `${category}_${idx}`,
                         category,
                         name,
                         bonuses: finalStats,
                         active: isActive,
                         selectMode: selectMode
-                    });
+                    };
+                    if (item.autoCondition) {
+                        buffObj.autoCondition = item.autoCondition;
+                        buffObj.defaultActive = isActive;
+                    }
+                    buffs.push(buffObj);
                 });
             } else {
                 if (configData.condition) {
@@ -1642,20 +1651,30 @@ async function processData(data, uid = null) {
                     if (typeof val === 'object' && statKey.endsWith('_scaling')) {
                         const targetStat = statKey.replace('_bonus_scaling', '');
                         const percentDisplay = (val.percent * 100).toFixed(2) + "%";
-                        buffs.push({
+                        const buffObj = {
                             id: `${category}_${statKey}`, category,
                             name: `${STAT_LABELS[targetStat]} (+${percentDisplay} ${val.source})`,
                             bonuses: { [statKey]: val }, active: isActive, selectMode: selectMode
-                        });
+                        };
+                        if (configData.autoCondition) {
+                            buffObj.autoCondition = configData.autoCondition;
+                            buffObj.defaultActive = isActive;
+                        }
+                        buffs.push(buffObj);
                         continue;
                     }
                     if (typeof val !== 'object') {
                         const valDisplay = (val < 2) ? Math.round(val * 100) + "%" : val;
-                        buffs.push({
+                        const buffObj = {
                             id: `${category}_${statKey}`, category,
                             name: `${STAT_LABELS[statKey]} (+${valDisplay})`,
                             bonuses: { [statKey]: val }, active: isActive, selectMode: selectMode
-                        });
+                        };
+                        if (configData.autoCondition) {
+                            buffObj.autoCondition = configData.autoCondition;
+                            buffObj.defaultActive = isActive;
+                        }
+                        buffs.push(buffObj);
                     }
                 }
             }
@@ -1763,6 +1782,7 @@ async function processData(data, uid = null) {
             const effectiveTeam = getEffectiveTeam(persoObj);
             updateResonanceBuffs(persoObj, effectiveTeam);
             updateTeammateBuffs(persoObj, effectiveTeam);
+            updateConditionalBuffs(persoObj, effectiveTeam);
         }
 
         const potentialMax = calculateMaxTheoreticalScore(persoObj, scoringConfig);
@@ -1929,6 +1949,7 @@ function switchBuild(charIndex, buildKey) {
     const effectiveTeam = getEffectiveTeam(p);
     updateResonanceBuffs(p, effectiveTeam);
     updateTeammateBuffs(p, effectiveTeam);
+    updateConditionalBuffs(p, effectiveTeam);
 
     const potentialMax = calculateMaxTheoreticalScore(p, newScoringConfig);
     p.evaluation = calculateCharacterScore(p, newScoringConfig, potentialMax.totalRolls);
@@ -1950,6 +1971,7 @@ function applyCustomTeamUpdate(charIndex) {
     const effectiveTeam = getEffectiveTeam(p);
     updateResonanceBuffs(p, effectiveTeam);
     updateTeammateBuffs(p, effectiveTeam);
+    updateConditionalBuffs(p, effectiveTeam);
 
     renderToolbar(idx);
     updateCombatStatsDOM(p, idx);
@@ -2155,7 +2177,7 @@ function updateTeammateBuffs(p, teamData) {
             tmData.buffs.forEach((buffDef, idx) => {
                 if (buffDef.cons !== undefined && tmCons < buffDef.cons) return;
                 if (!isSlotEligible(buffDef)) return;
-                p.buffs.push({
+                const tmBuffObj = {
                     id: `tm_${name}_${idx}`,
                     category: categoryName,
                     source: 'teammate',
@@ -2163,7 +2185,12 @@ function updateTeammateBuffs(p, teamData) {
                     bonuses: buffDef.stats,
                     active: buffDef.active ?? true,
                     selectMode: buffDef.selectMode || 'standard'
-                });
+                };
+                if (buffDef.autoCondition) {
+                    tmBuffObj.autoCondition = buffDef.autoCondition;
+                    tmBuffObj.defaultActive = buffDef.active ?? true;
+                }
+                p.buffs.push(tmBuffObj);
             });
         }
 
@@ -2181,7 +2208,7 @@ function updateTeammateBuffs(p, teamData) {
                     const finalActive = isDuplicate ? false : baseActive;
                     if (finalActive) activatedAny = true;
                     const baseName = getLabel(b.label) || mate.weapon;
-                    p.buffs.push({
+                    const tmWpnBuffObj = {
                         id: `tm_${name}_wpn_${index}`,
                         category: categoryName,
                         source: 'teammate',
@@ -2189,7 +2216,12 @@ function updateTeammateBuffs(p, teamData) {
                         bonuses: b.stats || {},
                         active: finalActive,
                         selectMode: selectMode
-                    });
+                    };
+                    if (!isDuplicate && b.autoCondition) {
+                        tmWpnBuffObj.autoCondition = b.autoCondition;
+                        tmWpnBuffObj.defaultActive = finalActive;
+                    }
+                    p.buffs.push(tmWpnBuffObj);
                 });
                 if (isNonStackable && activatedAny) {
                     activeNonStackableWeapons.add(mate.weapon);
@@ -2201,36 +2233,40 @@ function updateTeammateBuffs(p, teamData) {
             const isNonStackable = NON_STACKABLE_TEAMMATE_SETS.has(mate.artifact);
             const isDuplicate = isNonStackable && activeNonStackableSets.has(mate.artifact);
 
-            if (mate.artifact === "CelestialGift") {
-                const setData = window.TEAMMATE_SET_BUFFS?.["CelestialGift"];
+            const setData = window.TEAMMATE_SET_BUFFS?.[mate.artifact];
+            if (setData?.isDynamicElementBuff) {
                 if (isSlotEligible(setData)) {
                     const charActiveElem = p.combatStats.dmgBonusKey.replace('_dmg_', '');
                     const charEquipperElem = Array.isArray(mate.element) ? mate.element[0] : mate.element;
 
                     let dynamicBonuses = {};
-                    dynamicBonuses[`${charActiveElem}_dmg_`] = 0.40;
+                    const bonusAmount = setData.bonusValue ?? 0.40;
+                    dynamicBonuses[`${charActiveElem}_dmg_`] = bonusAmount;
                     if (charEquipperElem && charEquipperElem !== charActiveElem) {
-                        dynamicBonuses[`${charEquipperElem}_dmg_`] = 0.40;
+                        dynamicBonuses[`${charEquipperElem}_dmg_`] = bonusAmount;
                     }
 
-                    const baseName = getLabel(window.TEAMMATE_SET_BUFFS["CelestialGift"].label);
+                    const baseName = getLabel(setData.label);
                     const finalActive = !isDuplicate;
-                    p.buffs.push({
-                        id: `tm_${name}_set_celestial`,
+                    const dynBuffObj = {
+                        id: `tm_${name}_set_${mate.artifact.toLowerCase()}`,
                         category: categoryName,
                         source: 'teammate',
                         name: isDuplicate ? `${baseName}${nonStackableSuffix}` : baseName,
                         bonuses: dynamicBonuses,
                         active: finalActive,
                         selectMode: 'standard'
-                    });
+                    };
+                    if (!isDuplicate && setData.autoCondition) {
+                        dynBuffObj.autoCondition = setData.autoCondition;
+                        dynBuffObj.defaultActive = finalActive;
+                    }
+                    p.buffs.push(dynBuffObj);
                     if (isNonStackable && finalActive) {
                         activeNonStackableSets.add(mate.artifact);
                     }
                 }
-            } else {
-                const setData = window.TEAMMATE_SET_BUFFS?.[mate.artifact];
-                if (setData) {
+            } else if (setData) {
                     const setBuffs = setData.buffs || [setData];
                     const selectMode = setData.selectMode || 'standard';
                     let activatedAny = false;
@@ -2240,7 +2276,7 @@ function updateTeammateBuffs(p, teamData) {
                         const finalActive = isDuplicate ? false : baseActive;
                         if (finalActive) activatedAny = true;
                         const baseName = getLabel(b.label) || mate.artifact;
-                        p.buffs.push({
+                        const tmSetBuffObj = {
                             id: `tm_${name}_art_${index}`,
                             category: categoryName,
                             source: 'teammate',
@@ -2248,16 +2284,26 @@ function updateTeammateBuffs(p, teamData) {
                             bonuses: b.stats || {},
                             active: finalActive,
                             selectMode: selectMode
-                        });
+                        };
+                        if (!isDuplicate && b.autoCondition) {
+                            tmSetBuffObj.autoCondition = b.autoCondition;
+                            tmSetBuffObj.defaultActive = finalActive;
+                        }
+                        p.buffs.push(tmSetBuffObj);
                     });
-                    if (isNonStackable && activatedAny) {
-                        activeNonStackableSets.add(mate.artifact);
-                    }
+                if (isNonStackable && activatedAny) {
+                    activeNonStackableSets.add(mate.artifact);
                 }
             }
         }
     });
 
+    p.buffedStats = calculateBuffedStats(p.baseStats, p.combatStats, p.buffs);
+}
+
+function updateConditionalBuffs(p, teamData) {
+    if (!p || !teamData) return;
+    applyConditionalBuffs(p, teamData);
     p.buffedStats = calculateBuffedStats(p.baseStats, p.combatStats, p.buffs);
 }
 
@@ -3207,6 +3253,7 @@ if (typeof window !== 'undefined') {
     window.resolveTeammateName = resolveTeammateName;
     window.resolveTeammateNames = resolveTeammateNames;
     window.updateTeammateBuffs = updateTeammateBuffs;
+    window.updateConditionalBuffs = updateConditionalBuffs;
     window.enrichTeammateIcons = enrichTeammateIcons;
     window.updateERTarget = updateERTarget;
     window.navigateToPage = navigateToPage;

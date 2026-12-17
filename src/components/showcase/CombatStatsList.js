@@ -22,6 +22,8 @@ export function getStatBuffBreakdown(persoObj, statKey) {
     let finalValue = 0;
     let isPct = false;
     let targetBonusKeys = [];
+    let isNativeElem = false;
+    let targetDmgKey = null;
 
     if (statKey === 'hp') {
         statLabel = t('stat.hp');
@@ -80,8 +82,8 @@ export function getStatBuffBreakdown(persoObj, statKey) {
         isPct = true;
         targetBonusKeys = ['heal_'];
     } else if (statKey === 'elemental_dmg_' || statKey === 'dmgBonus' || (persoObj.buffedStats && statKey === persoObj.buffedStats.dmgBonusKey) || (typeof statKey === 'string' && statKey.endsWith('_dmg_'))) {
-        const isNativeElem = (statKey === 'elemental_dmg_' || statKey === 'dmgBonus' || (persoObj.buffedStats && statKey === persoObj.buffedStats.dmgBonusKey));
-        const targetDmgKey = isNativeElem ? (buffedStats.dmgBonusKey || combatStats.dmgBonusKey) : statKey;
+        isNativeElem = (statKey === 'elemental_dmg_' || statKey === 'dmgBonus' || (persoObj.buffedStats && statKey === persoObj.buffedStats.dmgBonusKey));
+        targetDmgKey = isNativeElem ? (buffedStats.dmgBonusKey || combatStats.dmgBonusKey) : statKey;
         const currentVal = isNativeElem ? (buffedStats.dmgBonus || 0) : (buffedStats[targetDmgKey] || 0);
         const initialDmgVal = isNativeElem ? (combatStats.dmgBonus || 0) : (combatStats[targetDmgKey] || 0);
         const dmgStat = formatStat(targetDmgKey, currentVal / 100);
@@ -111,10 +113,14 @@ export function getStatBuffBreakdown(persoObj, statKey) {
             if (typeof v === 'object' && k.endsWith('_scaling')) {
                 const targetStatRaw = k.replace('_bonus_scaling', '');
                 const normalizedTargetKey = targetStatRaw.endsWith('_') ? targetStatRaw : (targetStatRaw + '_');
-                const isElementalMatch = (statKey === 'elemental_dmg_' || statKey === 'dmgBonus' || (buffedStats.dmgBonusKey && statKey === buffedStats.dmgBonusKey)) &&
-                    (targetStatRaw === 'elemental_dmg' || targetStatRaw === 'elemental_dmg_' || targetStatRaw === buffedStats.dmgBonusKey || targetStatRaw.endsWith('_dmg_') || targetStatRaw.endsWith('_dmg'));
-                const isSpecificDmgMatch = typeof statKey === 'string' && statKey.endsWith('_dmg_') &&
-                    (normalizedTargetKey === statKey || targetStatRaw === 'elemental_dmg' || targetStatRaw === 'elemental_dmg_');
+                const isElementalMatch = isNativeElem && (
+                    targetStatRaw === 'elemental_dmg' ||
+                    targetStatRaw === 'elemental_dmg_' ||
+                    normalizedTargetKey === targetDmgKey
+                );
+                const isSpecificDmgMatch = !isNativeElem && Boolean(targetDmgKey) && (
+                    normalizedTargetKey === targetDmgKey
+                );
 
                 const matches = (
                     (statKey === 'atk' && targetStatRaw.startsWith('atk')) ||
@@ -163,9 +169,7 @@ export function getStatBuffBreakdown(persoObj, statKey) {
                     }
                 }
             } else if (typeof v !== 'object') {
-                const isTarget = targetBonusKeys.includes(k) || 
-                    (k.endsWith('_dmg_') && (statKey === 'elemental_dmg_' || statKey === 'dmgBonus' || (buffedStats.dmgBonusKey && statKey === buffedStats.dmgBonusKey))) ||
-                    (k === 'elemental_dmg_' && typeof statKey === 'string' && statKey.endsWith('_dmg_'));
+                const isTarget = targetBonusKeys.includes(k);
                 if (isTarget) {
                     if (k === 'atk_' && baseStats.atk) {
                         const absGain = baseStats.atk * v;

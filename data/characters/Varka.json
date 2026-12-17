@@ -17,6 +17,10 @@
             "en": "A1: Party with Pyro (Anemo DMG, Pyro DMG)"
           },
           "active": true,
+          "autoCondition": {
+            "type": "hasAllyElement",
+            "element": "pyro"
+          },
           "stats": {
             "elemental_dmg_bonus_scaling": {
               "source": "atk",
@@ -36,6 +40,10 @@
             "en": "A1: Party with Hydro (Anemo DMG, Hydro DMG)"
           },
           "active": false,
+          "autoCondition": {
+            "type": "hasAllyElement",
+            "element": "hydro"
+          },
           "stats": {
             "elemental_dmg_bonus_scaling": {
               "source": "atk",
@@ -55,6 +63,10 @@
             "en": "A1: Party with Electro (Anemo DMG, Electro DMG)"
           },
           "active": false,
+          "autoCondition": {
+            "type": "hasAllyElement",
+            "element": "electro"
+          },
           "stats": {
             "elemental_dmg_bonus_scaling": {
               "source": "atk",
@@ -74,6 +86,10 @@
             "en": "A1: Party with Cryo (Anemo DMG, Cryo DMG)"
           },
           "active": false,
+          "autoCondition": {
+            "type": "hasAllyElement",
+            "element": "cryo"
+          },
           "stats": {
             "elemental_dmg_bonus_scaling": {
               "source": "atk",
@@ -103,6 +119,10 @@
           },
           "active": true,
           "cons": 4,
+          "autoCondition": {
+            "type": "hasAllyElement",
+            "element": "pyro"
+          },
           "stats": {
             "anemo_dmg_": 0.2,
             "pyro_dmg_": 0.2
@@ -115,6 +135,10 @@
           },
           "active": false,
           "cons": 4,
+          "autoCondition": {
+            "type": "hasAllyElement",
+            "element": "hydro"
+          },
           "stats": {
             "anemo_dmg_": 0.2,
             "hydro_dmg_": 0.2
@@ -127,6 +151,10 @@
           },
           "active": false,
           "cons": 4,
+          "autoCondition": {
+            "type": "hasAllyElement",
+            "element": "electro"
+          },
           "stats": {
             "anemo_dmg_": 0.2,
             "electro_dmg_": 0.2
@@ -139,6 +167,10 @@
           },
           "active": false,
           "cons": 4,
+          "autoCondition": {
+            "type": "hasAllyElement",
+            "element": "cryo"
+          },
           "stats": {
             "anemo_dmg_": 0.2,
             "cryo_dmg_": 0.2
