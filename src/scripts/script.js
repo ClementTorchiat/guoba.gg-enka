@@ -2431,11 +2431,11 @@ async function renderHome() {
         localStorage.removeItem('guoba_favorite_uid');
     }
 
-    const isDashboard = (profiles.length > 0 && homeLayout === 'dashboard');
+    const isDashboard = (homeLayout === 'dashboard');
 
     let profilesContentHtml = '';
 
-    if (profiles.length === 0) {
+    if (profiles.length === 0 && !isDashboard) {
         profilesContentHtml = `
             <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 12px; margin: 80px 0;">
                 <img src="${ICON_BASE_PATH}icon_score.webp" alt="" style="width: 64px; height: 64px; margin-bottom: 20px; filter: grayscale(100%); opacity: 0.4;">

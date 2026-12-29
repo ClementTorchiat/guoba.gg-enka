@@ -374,28 +374,43 @@ export function getEndgameCyclesInfo(serverKey = 'EU', options = {}) {
     // ─────────────────────────────────────────────────────────────
     // 1. Théâtre de l'Imaginarium (du 1er 04:00 au 1er du mois suivant 03:59:59)
     // ─────────────────────────────────────────────────────────────
-    const theaterEnd = new Date(serverNow.getFullYear(), serverNow.getMonth() + 1, 1, 3, 59, 59);
+    let theaterStart;
+    if (serverNow.getDate() > 1 || (serverNow.getDate() === 1 && serverNow.getHours() >= 4)) {
+        theaterStart = new Date(serverNow.getFullYear(), serverNow.getMonth(), 1, 4, 0, 0);
+    } else {
+        theaterStart = new Date(serverNow.getFullYear(), serverNow.getMonth() - 1, 1, 4, 0, 0);
+    }
+    const theaterEnd = new Date(theaterStart.getFullYear(), theaterStart.getMonth() + 1, 1, 3, 59, 59);
     const theaterDiffMs = Math.max(0, theaterEnd.getTime() - serverTimeMs);
     const theaterDays = Math.floor(theaterDiffMs / 86400000);
     const theaterHours = Math.floor((theaterDiffMs % 86400000) / 3600000);
+    const theaterStartUtcMs = Date.UTC(theaterStart.getFullYear(), theaterStart.getMonth(), theaterStart.getDate(), 4, 0, 0) - (s.offsetHours * 3600000);
+    const theaterEndUtcMs = Date.UTC(theaterEnd.getFullYear(), theaterEnd.getMonth(), theaterEnd.getDate(), 3, 59, 59) - (s.offsetHours * 3600000);
 
-    // Éléments du Théâtre de la saison en cours (résolus d'après le mois YYYY-MM)
-    const currentYearMonth = `${serverNow.getFullYear()}-${String(serverNow.getMonth() + 1).padStart(2, '0')}`;
+    // Éléments du Théâtre de la saison en cours (et suivante si configurée)
+    const currentYearMonth = `${theaterStart.getFullYear()}-${String(theaterStart.getMonth() + 1).padStart(2, '0')}`;
+    const nextMonthDate = new Date(theaterStart.getFullYear(), theaterStart.getMonth() + 1, 1);
+    const nextYearMonth = `${nextMonthDate.getFullYear()}-${String(nextMonthDate.getMonth() + 1).padStart(2, '0')}`;
     const activeTheater = THEATER_SCHEDULES.find(t => t.month === currentYearMonth);
+    const nextTheater = THEATER_SCHEDULES.find(t => t.month === nextYearMonth);
     const theaterElements = activeTheater ? activeTheater.elements : ['pyro', 'hydro', 'geo'];
+    const theaterNextElements = nextTheater ? nextTheater.elements : null;
 
     // ─────────────────────────────────────────────────────────────
     // 2. Profondeurs Spiralées (Reset le 16 du mois à 04:00 -> fin le 16 à 03:59:59)
     // ─────────────────────────────────────────────────────────────
-    let abyssEnd;
-    if (serverNow.getDate() < 16 || (serverNow.getDate() === 16 && serverNow.getHours() < 4)) {
-        abyssEnd = new Date(serverNow.getFullYear(), serverNow.getMonth(), 16, 3, 59, 59);
+    let abyssStart;
+    if (serverNow.getDate() > 16 || (serverNow.getDate() === 16 && serverNow.getHours() >= 4)) {
+        abyssStart = new Date(serverNow.getFullYear(), serverNow.getMonth(), 16, 4, 0, 0);
     } else {
-        abyssEnd = new Date(serverNow.getFullYear(), serverNow.getMonth() + 1, 16, 3, 59, 59);
+        abyssStart = new Date(serverNow.getFullYear(), serverNow.getMonth() - 1, 16, 4, 0, 0);
     }
+    const abyssEnd = new Date(abyssStart.getFullYear(), abyssStart.getMonth() + 1, 16, 3, 59, 59);
     const abyssDiffMs = Math.max(0, abyssEnd.getTime() - serverTimeMs);
     const abyssDays = Math.floor(abyssDiffMs / 86400000);
     const abyssHours = Math.floor((abyssDiffMs % 86400000) / 3600000);
+    const abyssStartUtcMs = Date.UTC(abyssStart.getFullYear(), abyssStart.getMonth(), abyssStart.getDate(), 4, 0, 0) - (s.offsetHours * 3600000);
+    const abyssEndUtcMs = Date.UTC(abyssEnd.getFullYear(), abyssEnd.getMonth(), abyssEnd.getDate(), 3, 59, 59) - (s.offsetHours * 3600000);
 
     // ─────────────────────────────────────────────────────────────
     // 3. Carnage Chtonien (Stygian Onslaught)
@@ -435,6 +450,8 @@ export function getEndgameCyclesInfo(serverKey = 'EU', options = {}) {
     let cycleSecondsLeft = 0;
     let startsInMs = 0;
     let startUtcMs = null;
+    let bonusEndUtcMs = null;
+    let endUtcMs = null;
     let startServerIso = null;
     let bosses = [];
 
@@ -443,6 +460,8 @@ export function getEndgameCyclesInfo(serverKey = 'EU', options = {}) {
         startServerIso = activeRotation.start || null;
         const bounds = getStygianRotationBoundsUtcMs(activeRotation, s.offsetHours);
         startUtcMs = bounds.startUtcMs;
+        bonusEndUtcMs = bounds.bonusEndUtcMs;
+        endUtcMs = bounds.endUtcMs;
 
         if (isUpcoming) {
             startsInMs = Math.max(0, bounds.startUtcMs - nowUtcMs);
@@ -474,22 +493,10 @@ export function getEndgameCyclesInfo(serverKey = 'EU', options = {}) {
     const ONE_DAY_MS = 24 * 3600 * 1000;
 
     // Théâtre : dernier reset le 1er du mois à 04:00 (Server Time)
-    let theaterStart;
-    if (serverNow.getDate() > 1 || (serverNow.getDate() === 1 && serverNow.getHours() >= 4)) {
-        theaterStart = new Date(serverNow.getFullYear(), serverNow.getMonth(), 1, 4, 0, 0);
-    } else {
-        theaterStart = new Date(serverNow.getFullYear(), serverNow.getMonth() - 1, 1, 4, 0, 0);
-    }
     const timeSinceTheaterReset = serverTimeMs - theaterStart.getTime();
     const isTheaterNew = timeSinceTheaterReset >= 0 && timeSinceTheaterReset < ONE_DAY_MS;
 
     // Abysses : dernier reset le 16 du mois à 04:00 (Server Time)
-    let abyssStart;
-    if (serverNow.getDate() > 16 || (serverNow.getDate() === 16 && serverNow.getHours() >= 4)) {
-        abyssStart = new Date(serverNow.getFullYear(), serverNow.getMonth(), 16, 4, 0, 0);
-    } else {
-        abyssStart = new Date(serverNow.getFullYear(), serverNow.getMonth() - 1, 16, 4, 0, 0);
-    }
     const timeSinceAbyssReset = serverTimeMs - abyssStart.getTime();
     const isAbyssNew = timeSinceAbyssReset >= 0 && timeSinceAbyssReset < ONE_DAY_MS;
 
@@ -505,6 +512,8 @@ export function getEndgameCyclesInfo(serverKey = 'EU', options = {}) {
     return {
         server: s.id,
         serverName: s.name,
+        nowUtcMs,
+        serverOffsetHours: s.offsetHours,
         hasRecentReset,
         recentResets: {
             theater: isTheaterNew,
@@ -515,11 +524,16 @@ export function getEndgameCyclesInfo(serverKey = 'EU', options = {}) {
             daysLeft: theaterDays,
             hoursLeft: theaterHours,
             elements: theaterElements,
+            nextElements: theaterNextElements,
+            startUtcMs: theaterStartUtcMs,
+            endUtcMs: theaterEndUtcMs,
             isNew: isTheaterNew
         },
         abyss: {
             daysLeft: abyssDays,
             hoursLeft: abyssHours,
+            startUtcMs: abyssStartUtcMs,
+            endUtcMs: abyssEndUtcMs,
             isNew: isAbyssNew
         },
         stygian: {
@@ -536,6 +550,8 @@ export function getEndgameCyclesInfo(serverKey = 'EU', options = {}) {
             cycleSecondsLeft,
             startsInMs,
             startUtcMs,
+            bonusEndUtcMs,
+            endUtcMs,
             startServerIso,
             bosses
         }

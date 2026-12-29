@@ -9035,87 +9035,1535 @@ html.reduce-transparency .modern-splash-tint {
     transform: translateY(-1px);
 }
 
-/* --- DASHBOARD ACCUEIL MODERNE --- */
-.dash-container {
+/* --- DASHBOARD ACCUEIL MODERNE (PLEINE LARGEUR) --- */
+.dash-page {
     display: flex;
-    gap: 28px;
+    flex-direction: column;
+    gap: 32px;
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.dash-dotted-divider {
+    width: 100%;
+    border-top: 1px dashed var(--dotted-line);
+    box-sizing: border-box;
+}
+
+/* ── BLOC 1 : HERO IMMERSIF ── */
+.dash-hero-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dash-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-panel);
+    border-radius: 8px;
+    padding: 26px 28px;
+    box-sizing: border-box;
+}
+
+.dash-hero-splash {
+    position: absolute;
+    top: -18%;
+    right: -4%;
+    width: 62%;
+    height: 140%;
+    object-fit: cover;
+    object-position: center 22%;
+    filter: blur(2px) brightness(0.72) saturate(1.1);
+    opacity: 0.42;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+}
+
+.dash-hero-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background:
+        radial-gradient(ellipse 58% 95% at 88% 30%, color-mix(in srgb, var(--dash-hero-hex, var(--accent-gold)) 22%, transparent) 0%, transparent 72%),
+        linear-gradient(96deg, var(--bg-panel) 28%, color-mix(in srgb, var(--bg-panel) 62%, transparent) 64%, transparent 100%);
+}
+
+html.reduce-transparency .dash-hero-splash {
+    display: none !important;
+}
+
+.dash-hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.dash-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.dash-hero-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.dash-hero-eyebrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-grey);
+}
+
+.dash-hero-greeting {
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.dash-hero-sep {
+    opacity: 0.45;
+}
+
+.dash-hero-focus strong {
+    font-weight: normal;
+    color: var(--text-primary);
+}
+
+.dash-hero-title {
+    margin: 0;
+    font-size: clamp(24px, 2.4vw, 34px);
+    font-weight: normal;
+    line-height: 1.15;
+    color: var(--text-primary);
+}
+
+.dash-hero-summary {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text-grey);
+}
+
+.dash-hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.dash-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent-gold);
+    color: #141620;
+    font-family: 'ShinShin', sans-serif;
+    font-size: 13px;
+    font-weight: normal;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: filter 0.18s ease, transform 0.15s ease;
+}
+
+.dash-btn-primary:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.dash-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--shadow-subtle);
+    color: var(--text-primary);
+    font-family: 'ShinShin', sans-serif;
+    font-size: 13px;
+    font-weight: normal;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.dash-btn-secondary:hover {
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+}
+
+.dash-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    color: var(--text-grey);
+    font-family: 'ShinShin', sans-serif;
+    font-size: 12px;
+    font-weight: normal;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.dash-btn-ghost:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.dash-hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 16px;
+    padding-top: 18px;
+    border-top: 1px solid var(--divider-subtle);
+}
+
+.dash-hero-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.dash-hero-metric-val {
+    font-size: 26px;
+    line-height: 1.05;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-hero-metric-label {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Formulaire UID visiteur */
+.dash-visitor-form {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    max-width: 520px;
+    width: 100%;
+}
+
+.dash-visitor-input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--shadow-subtle);
+    color: var(--text-primary);
+    font-family: 'ShinShin', sans-serif;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+    transition: background-color 0.18s ease;
+}
+
+.dash-visitor-input:focus {
+    background: var(--bg-hover);
+}
+
+/* Nudges d'action sous le Hero */
+.dash-nudges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 12px;
+}
+
+.dash-nudge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: none;
+    border-left: 3px solid var(--accent-gold);
+    border-radius: 8px;
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    text-align: left;
+    font-family: 'ShinShin', sans-serif;
+    cursor: pointer;
+    min-width: 0;
+    box-sizing: border-box;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.dash-nudge:hover {
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+}
+
+.dash-nudge-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.dash-nudge-avatar.is-contain {
+    object-fit: contain;
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+.dash-nudge-texts {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.dash-nudge-title {
+    font-size: 14px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-nudge-sub {
+    font-size: 12px;
+    color: var(--text-grey);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-nudge-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* ── BLOC 2 : PROFILS RÉCENTS EN GRILLE HORIZONTALE ── */
+.dash-profiles-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dash-profiles-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.dash-profiles-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dash-recent-header {
+    margin: 0;
+    font-size: 18px;
+    font-weight: normal;
+    color: var(--text-primary);
+}
+
+.dash-count-pill {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: var(--shadow-subtle);
+    color: var(--text-grey);
+}
+
+.dash-profiles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dash-profiles-grid .recent-account-card-wrapper {
     width: 100%;
     box-sizing: border-box;
 }
 
-.dash-col-left {
-    min-height: 0;
+.dash-profile-slot.is-extra {
+    display: none;
 }
 
-.dash-left-top {
-    flex-shrink: 0;
+.dash-profiles-grid.is-expanded .dash-profile-slot.is-extra {
+    display: block;
 }
 
-.dash-left-bottom {
-    flex: 1;
-    min-height: 0;
+/* ── SECTIONS GUOBA (En-têtes alignés sur Advice) ── */
+.dash-section {
     display: flex;
     flex-direction: column;
+    gap: 16px;
 }
 
-.dash-recent-header {
+.dash-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.dash-section-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 320px;
+}
+
+.dash-section-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: normal;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.dash-section-icon {
+    color: var(--accent-gold);
     flex-shrink: 0;
 }
 
-.dash-recent-list-wrapper {
-    flex: 1;
-    min-height: 0;
-    position: relative;
+.dash-section-pill {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    color: var(--accent-gold);
+    line-height: 1.3;
 }
 
-.dash-recent-list {
-    position: absolute;
-    top: -14px;
-    left: -18px;
-    right: -18px;
-    bottom: 0;
-    padding: 14px 18px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+.dash-section-desc {
+    margin: 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--text-grey);
+    color: var(--text-grey);
+    font-size: 14px;
+    line-height: 1.45;
 }
 
-.dash-recent-list>.recent-account-card-wrapper {
+.dash-section-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     flex-shrink: 0;
 }
 
-.dash-recent-list::-webkit-scrollbar {
-    width: 6px;
+.dash-reset-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    font-size: 12px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
-.dash-recent-list::-webkit-scrollbar-track {
+.dash-server-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    color: var(--text-primary);
+    font-family: 'ShinShin', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.18s ease;
+}
+
+.dash-server-btn:hover {
+    background: var(--bg-hover);
+}
+
+/* Badges utilitaires */
+.dash-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: nowrap;
+    font-weight: normal;
+}
+
+.dash-badge-focus {
+    background: var(--status-info-bg);
+    color: var(--accent-gold);
+}
+
+.dash-badge-info {
+    background: var(--status-info-bg);
+    color: var(--status-info);
+}
+
+.dash-badge-success {
+    background: var(--status-success-bg);
+    color: var(--status-success);
+}
+
+.dash-badge-rarity {
+    background: var(--shadow-subtle);
+    color: var(--rarity-5);
+}
+
+.dash-badge-neutral {
+    background: var(--shadow-subtle);
+    color: var(--text-grey);
+}
+
+.dash-badge-gold {
+    background: var(--accent-gold);
+    color: #141620;
+}
+
+.dash-badge-stygian {
+    background: rgba(139, 45, 139, 0.45);
+    color: var(--text-always-white);
+}
+
+/* ── BLOC 3 : BARRE 7 JOURS & CARTES DE FARM ── */
+.dash-day-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    background: var(--shadow-subtle);
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.dash-day-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 46px;
+    padding: 0 6px;
+    border: none;
+    border-radius: 6px;
     background: transparent;
+    color: var(--text-secondary);
+    font-family: 'ShinShin', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.dash-recent-list::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 4px;
+.dash-day-btn:hover:not(.active) {
+    background: var(--bg-hover);
+    color: var(--text-primary);
 }
 
-.dash-recent-list::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.4);
+.dash-day-btn.active {
+    background: var(--bg-active);
+    color: var(--text-always-white);
 }
 
-.dash-widget {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+.dash-day-btn:focus-visible {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: -2px;
+}
+
+.dash-day-short {
+    line-height: 1;
+}
+
+.dash-day-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 6px;
+}
+
+.dash-day-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+}
+
+.dash-day-dot.is-need {
+    background: var(--text-muted);
+}
+
+.dash-day-btn.active .dash-day-dot.is-need {
+    background: var(--accent-gold);
+}
+
+.dash-day-dot.is-today {
+    background: var(--status-success);
+}
+
+.dash-day-panel {
+    animation: dashFadeIn 0.22s ease;
+}
+
+.dash-day-panel[hidden] {
+    display: none !important;
+}
+
+.dash-farming-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dash-farming-card {
+    background: var(--bg-panel);
+    border-radius: 8px;
+    border-left: 3px solid var(--status-info);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    box-sizing: border-box;
+    min-width: 0;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.dash-farming-card:hover {
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+}
+
+.dash-farming-generic-card {
+    cursor: default;
+}
+
+.dash-farming-generic-card:hover {
+    background: var(--bg-panel);
+    transform: none;
+}
+
+.dash-farming-artifact-card.is-full {
+    grid-column: 1 / -1;
+}
+
+.dash-farming-artifact-card.is-stygian {
+    background: linear-gradient(135deg, rgba(139, 45, 139, 0.28) 0%, var(--bg-panel) 65%);
+}
+
+.dash-farming-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+}
+
+.dash-farming-card-id {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+
+.dash-farming-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.dash-farming-avatar.is-contain {
+    object-fit: contain;
+    padding: 3px;
+    box-sizing: border-box;
+}
+
+.dash-artifact-split-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dash-stygian-mark {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    padding: 3px;
+    box-sizing: border-box;
+}
+
+.dash-farming-card-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.dash-farming-name-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.dash-farming-name {
+    font-size: 15px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-farming-sub {
+    font-size: 12px;
+    color: var(--text-grey);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-resin-badge {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--shadow-subtle);
+    color: var(--status-success);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.dash-farming-goals {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dash-goal-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.dash-goal-chip.is-locked {
+    background: var(--status-info-bg);
+}
+
+.dash-goal-cur,
+.dash-goal-arrow {
+    color: var(--text-grey);
+}
+
+.dash-goal-target {
+    color: var(--status-success);
+}
+
+.dash-goal-chip.is-locked .dash-goal-target {
+    color: var(--status-info);
+}
+
+.dash-farming-mats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dash-mat-tile {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 48px;
+    padding: 6px 8px 7px 8px;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    box-sizing: border-box;
+}
+
+.dash-mat-tile::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--mat-rarity, var(--rarity-4));
+    opacity: 0.9;
+}
+
+.dash-mat-qty {
+    font-size: 11px;
+    line-height: 1.1;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-artifact-sets-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dash-set-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    color: var(--text-primary);
+    font-size: 12px;
+}
+
+.dash-artifact-beneficiaries {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dash-benef-label {
+    font-size: 12px;
+    color: var(--text-grey);
+}
+
+.dash-benef-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 999px;
+    background: var(--shadow-subtle);
+    color: var(--text-primary);
+    font-size: 12px;
+}
+
+.dash-benef-pill img {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.dash-empty-day-card {
+    background: var(--bg-panel);
+    border-radius: 8px;
+    padding: 20px;
+    color: var(--text-grey);
+    font-size: 14px;
+    text-align: center;
+}
+
+.dash-empty-day-card p {
+    margin: 0;
+}
+
+/* ── BLOC 4 : CYCLES ENDGAME (FRISE TIMELINE & CARTES PANORAMIQUES) ── */
+.dash-endgame-new-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    color: var(--text-always-white);
+    line-height: 1.25;
+}
+
+.dash-endgame-view {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: dashFadeIn 0.22s ease;
+}
+
+.dash-endgame-view[hidden] {
+    display: none !important;
+}
+
+.dash-timeline-card {
+    background: var(--bg-panel);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-sizing: border-box;
+}
+
+.dash-timeline-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.dash-timeline-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dash-timeline-title {
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.dash-timeline-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-grey);
+}
+
+.dash-tl-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dash-tl-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+.dash-tl-swatch.is-bonus {
+    background: rgba(168, 85, 247, 0.85);
+}
+
+.dash-tl-swatch.is-today {
+    background: var(--accent-gold);
+}
+
+.dash-timeline-scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.dash-timeline-body {
+    position: relative;
+    min-width: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 24px;
+    padding-bottom: 4px;
+}
+
+.dash-tl-axis {
+    position: absolute;
+    top: 0;
+    left: 200px;
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.dash-tl-axis span.is-today {
+    color: var(--accent-gold);
+}
+
+.dash-tl-axis span.is-last {
+    text-align: right;
+}
+
+.dash-tl-today-line {
+    position: absolute;
+    top: 20px;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent-gold);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent-gold) 65%, transparent);
+    pointer-events: none;
+    z-index: 4;
+}
+
+.dash-tl-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.dash-tl-meta {
+    width: 186px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.dash-tl-name {
+    font-size: 13px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-tl-record {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.dash-tl-norecord {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.dash-tl-elems {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.dash-tl-track {
+    position: relative;
+    flex: 1;
+    height: 38px;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    overflow: hidden;
+}
+
+.dash-tl-bar {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    border-radius: 5px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-sizing: border-box;
+    font-size: 12px;
+    color: var(--text-always-white);
+    overflow: hidden;
+}
+
+.dash-tl-bar-stygian {
+    background: linear-gradient(
+        90deg,
+        rgba(139, 45, 139, 0.88) 0%,
+        rgba(139, 45, 139, 0.88) var(--bonus-stop, 0%),
+        rgba(96, 40, 120, 0.45) var(--bonus-stop, 0%),
+        rgba(75, 32, 98, 0.35) 100%
+    );
+}
+
+.dash-tl-bar-stygian.is-upcoming {
+    background: repeating-linear-gradient(
+        -45deg,
+        rgba(139, 45, 139, 0.36),
+        rgba(139, 45, 139, 0.36) 8px,
+        rgba(139, 45, 139, 0.20) 8px,
+        rgba(139, 45, 139, 0.20) 16px
+    );
+}
+
+.dash-tl-bar-theater {
+    background: linear-gradient(90deg, rgba(82, 42, 138, 0.78), rgba(109, 62, 175, 0.56));
+}
+
+.dash-tl-bar-abyss {
+    background: linear-gradient(90deg, rgba(37, 68, 126, 0.82), rgba(37, 51, 85, 0.58));
+}
+
+.dash-tl-bar-next {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-grey);
+}
+
+.dash-tl-bar-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.dash-tl-bar-right {
+    font-size: 11px;
+    opacity: 0.8;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.dash-tl-next-elems {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.dash-tl-empty {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Grille 3 colonnes des Boss du Carnage */
+.dash-bosses-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.dash-bosses-grid.is-upcoming {
+    opacity: 0.85;
+}
+
+.dash-bosses-grid.is-ended {
+    opacity: 0.55;
+}
+
+.dash-boss-card {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    min-height: 126px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    box-sizing: border-box;
+    background: var(--bg-panel);
+    transition: transform 0.18s ease;
+}
+
+.dash-boss-card:hover {
+    transform: translateY(-2px);
+}
+
+.dash-boss-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.dash-boss-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(14, 16, 24, 0.38) 0%, rgba(14, 16, 24, 0.88) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.dash-boss-name {
+    position: relative;
+    z-index: 2;
+    font-size: 14px;
+    line-height: 1.25;
+    color: var(--text-always-white);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+.dash-boss-tips {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Vue Cartes Panoramiques Endgame */
+.dash-endgame-card {
+    background: var(--bg-panel);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-sizing: border-box;
+}
+
+.dash-endgame-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.dash-endgame-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dash-endgame-card-title {
+    font-size: 16px;
+    color: var(--text-primary);
+}
+
+.dash-endgame-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.dash-endgame-pair-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dash-endgame-mini-card {
+    border-left: 3px solid var(--roadmap-accent);
+    justify-content: space-between;
+}
+
+.dash-endgame-mini-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.dash-theater-elems {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+}
+
+.dash-time-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.dash-time-badge.is-urgent {
+    color: var(--status-warning);
+}
+
+/* ── BLOC 5 : ACCÈS RAPIDES & SANDRONE ── */
+.dash-bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 16px;
+    align-items: stretch;
+}
+
+.dash-shortcut-card,
+.dash-tip-card {
+    background: var(--bg-panel);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.dash-bottom-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.dash-bottom-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: normal;
+    color: var(--text-primary);
+}
+
+.dash-bottom-head span {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.dash-shortcuts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.dash-shortcut-tile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border: none;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    color: var(--text-primary);
+    text-align: left;
+    text-decoration: none;
+    font-family: 'ShinShin', sans-serif;
+    cursor: pointer;
+    min-width: 0;
+    box-sizing: border-box;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.dash-shortcut-tile:hover {
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+}
+
+.dash-shortcut-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    background: var(--bg-panel);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dash-shortcut-texts {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.dash-shortcut-title {
+    font-size: 13px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-shortcut-sub {
+    font-size: 11px;
+    color: var(--text-grey);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-shortcut-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    flex-shrink: 0;
+}
+
+/* Carte Sandrone */
+.dash-tip-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.dash-tip-cog {
+    position: absolute;
+    right: -26px;
+    bottom: -44px;
+    width: 135px;
+    height: 135px;
+    object-fit: contain;
+    opacity: 0.07;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+}
+
+.dash-tip-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.dash-tip-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.dash-tip-avatar {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.dash-tip-identity h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 1.2;
+    color: var(--text-primary);
+}
+
+.dash-tip-identity span {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.dash-tip-reroll {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    background: var(--shadow-subtle);
+    color: var(--text-grey);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.2s ease;
+}
+
+.dash-tip-reroll:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.dash-tip-reroll:active svg {
+    transform: rotate(120deg);
+}
+
+.dash-tip-text {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text-grey);
+}
+
+.dash-tip-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
 }
 
 .stygian-tip-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    backdrop-filter: blur(4px);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: normal;
+    color: var(--text-always-white);
+    line-height: 1.25;
+    max-width: 100%;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .stygian-tip-pill.good {
-    background: rgba(37, 96, 89, 0.4) !important;
+    background: rgba(37, 96, 89, 0.62) !important;
 }
 
 .stygian-tip-pill.bad {
-    background: rgba(88, 39, 31, 0.4) !important;
+    background: rgba(112, 42, 34, 0.62) !important;
 }
 
 .stygian-reaction-icon {
@@ -9250,189 +10698,6 @@ html.reduce-transparency .modern-splash-tint {
     opacity: 0.55;
 }
 
-.dash-farming-slide {
-    animation: dashFadeIn 0.35s ease;
-}
-
-@property --dash-dots-fade-start {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 0px;
-}
-
-@property --dash-dots-fade-end {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 0px;
-}
-
-.dash-carousel-controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-}
-
-.dash-carousel-nav {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-    flex-shrink: 0;
-    touch-action: manipulation;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.dash-carousel-nav:hover {
-    background: var(--shadow-subtle);
-    color: var(--text-primary);
-}
-
-.dash-carousel-nav:focus-visible {
-    outline: 2px solid var(--accent-blue, #4f8cff);
-    outline-offset: 1px;
-}
-
-.dash-carousel-counter {
-    font-size: 11px;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    flex-shrink: 0;
-    margin-left: 2px;
-}
-
-.dash-dots {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    height: 18px;
-    padding: 0 4px;
-    min-width: 0;
-    max-width: 100%;
-    flex: 0 1 auto;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: 24px;
-    touch-action: manipulation;
-    box-sizing: border-box;
-    --fade-size: 20px;
-    --fade-dir: right;
-    --fade-start-pos: 0;
-    --fade-end-pos: 100%;
-    mask:
-        linear-gradient(black, black) no-clip subtract,
-        linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--dash-dots-fade-start) 100% no-repeat no-clip,
-        linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--dash-dots-fade-end) 100% no-repeat no-clip;
-    animation: dashDotsRevealStart linear both, dashDotsHideEnd linear both;
-    animation-timeline: scroll(self inline);
-    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
-}
-
-.dash-dots::-webkit-scrollbar {
-    display: none;
-}
-
-@keyframes dashDotsRevealStart {
-    to {
-        --dash-dots-fade-start: var(--fade-size);
-    }
-}
-
-@keyframes dashDotsHideEnd {
-    from {
-        --dash-dots-fade-end: var(--fade-size);
-    }
-}
-
-@supports not (animation-timeline: scroll()) {
-    .dash-dots {
-        transition: --dash-dots-fade-start 0.2s, --dash-dots-fade-end 0.2s;
-    }
-
-    .dash-dots.more-start {
-        --dash-dots-fade-start: var(--fade-size);
-    }
-
-    .dash-dots.more-end {
-        --dash-dots-fade-end: var(--fade-size);
-    }
-}
-
-.dash-dot {
-    width: 6px;
-    height: 6px;
-    padding: 0;
-    border: none;
-    appearance: none;
-    display: block;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.25);
-    cursor: pointer;
-    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, border-radius 0.25s ease;
-    position: relative;
-    overflow: hidden;
-    flex-shrink: 0;
-    touch-action: manipulation;
-}
-
-.dash-dot:focus-visible {
-    outline: 2px solid var(--accent-blue, #4f8cff);
-    outline-offset: 2px;
-}
-
-.dash-dot:hover:not(.active) {
-    background: rgba(255, 255, 255, 0.5);
-    transform: scale(1.2);
-}
-
-.dash-dot.active {
-    width: 24px;
-    height: 6px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.2);
-    cursor: default;
-}
-
-.dash-dot-fill {
-    display: block;
-    width: 0%;
-    height: 100%;
-    border-radius: 3px;
-    background: var(--text-always-white, #ffffff);
-}
-
-.dash-dot.active .dash-dot-fill {
-    animation: dashDotProgress 5.5s linear forwards;
-}
-
-#dash-farming-carousel:hover .dash-dot.active .dash-dot-fill {
-    animation-play-state: paused;
-}
-
-@keyframes dashDotProgress {
-    from {
-        width: 0%;
-    }
-
-    to {
-        width: 100%;
-    }
-}
-
 @keyframes dashFadeIn {
     from {
         opacity: 0;
@@ -9445,33 +10710,62 @@ html.reduce-transparency .modern-splash-tint {
     }
 }
 
-@media (max-width: 960px) {
-    .dash-container {
-        flex-direction: column !important;
+@media (prefers-reduced-motion: reduce) {
+    .dash-day-panel,
+    .dash-endgame-view {
+        animation: none;
     }
 
-    .dash-col-right {
-        min-width: 0 !important;
-        width: 100%;
-        max-width: 100%;
-    }
-
-    .dash-recent-list-wrapper {
-        position: static !important;
-        flex: none !important;
-    }
-
-    .dash-recent-list {
-        position: static !important;
-        max-height: 480px;
-        margin: 0 -10px !important;
-        padding: 10px 10px !important;
+    .dash-btn-primary:hover,
+    .dash-btn-secondary:hover,
+    .dash-nudge:hover,
+    .dash-farming-card:hover,
+    .dash-boss-card:hover,
+    .dash-shortcut-tile:hover {
+        transform: none;
     }
 }
 
-@media (max-width: 680px) {
-    .dash-recent-list {
-        max-height: 220px;
+@media (max-width: 1200px) {
+    .dash-profiles-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1024px) {
+    .dash-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dash-bosses-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .dash-hero {
+        padding: 18px 16px;
+    }
+
+    .dash-hero-splash {
+        width: 85%;
+        opacity: 0.24;
+    }
+
+    .dash-profiles-grid,
+    .dash-farming-grid,
+    .dash-bosses-grid,
+    .dash-endgame-pair-grid,
+    .dash-shortcuts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dash-visitor-form {
+        flex-direction: column;
+    }
+
+    .dash-section-title {
+        font-size: 20px;
     }
 }
 
@@ -9489,7 +10783,9 @@ html:is([data-theme="celestia"], [data-theme="frostmoon"]) main {
 
 /* Titres principaux */
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) #home-title,
-html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget h3,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-section-title,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-bottom-head h3,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-tip-identity h3,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-recent-header,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .sidebar-title h2,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .mobile-topbar-brand .mobile-topbar-title,
@@ -9518,7 +10814,13 @@ html:is([data-theme="celestia"], [data-theme="frostmoon"]) .search-container,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) #sidebar-collapse-btn,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .mobile-topbar-btn,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .mobile-sidebar-close-btn,
-html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-hero,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-day-strip,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-timeline-card,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-endgame-card:not(.dash-endgame-mini-card),
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-shortcut-card,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-tip-card,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-empty-day-card,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .customization-bar,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .custom-select-menu,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .data-select-menu,
@@ -9593,12 +10895,28 @@ html:is([data-theme="celestia"], [data-theme="frostmoon"]) #global-evaluation>di
 }
 
 /* Sous-cartes du dashboard d'accueil & boutons pied de page */
-html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget .stygian-boss-card,
-html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget .stygian-upcoming-banner,
-html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-widget [onclick^="openRoadmapFromHome"],
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-nudge,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-farming-card,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-endgame-mini-card {
+    border-top: 1px solid var(--theme-accent-border-soft);
+    border-right: 1px solid var(--theme-accent-border-soft);
+    border-bottom: 1px solid var(--theme-accent-border-soft);
+    border-left-width: 3px;
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-boss-card,
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-page .stygian-upcoming-banner,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .links>.link-button,
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .links>.link-button-coffee {
     border: 1px solid var(--theme-accent-border-soft);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-section-desc {
+    border-left-color: var(--theme-accent-line-mid);
+}
+
+html:is([data-theme="celestia"], [data-theme="frostmoon"]) .dash-day-btn.active {
+    background: var(--theme-segmented-bg);
 }
 
 html:is([data-theme="celestia"], [data-theme="frostmoon"]) .main-content-menu-help:hover,
@@ -9805,7 +11123,13 @@ html[data-theme="abyssal"] .search-container,
 html[data-theme="abyssal"] #sidebar-collapse-btn,
 html[data-theme="abyssal"] .mobile-topbar-btn,
 html[data-theme="abyssal"] .mobile-sidebar-close-btn,
-html[data-theme="abyssal"] .dash-widget,
+html[data-theme="abyssal"] .dash-hero,
+html[data-theme="abyssal"] .dash-day-strip,
+html[data-theme="abyssal"] .dash-timeline-card,
+html[data-theme="abyssal"] .dash-endgame-card:not(.dash-endgame-mini-card),
+html[data-theme="abyssal"] .dash-shortcut-card,
+html[data-theme="abyssal"] .dash-tip-card,
+html[data-theme="abyssal"] .dash-empty-day-card,
 html[data-theme="abyssal"] .customization-bar,
 html[data-theme="abyssal"] .custom-select-menu,
 html[data-theme="abyssal"] .data-select-menu,
@@ -9874,9 +11198,27 @@ html[data-theme="abyssal"] #global-evaluation>div>div[style*="border-right"] {
     border-right-color: rgba(255, 255, 255, 0.36) !important;
 }
 
-html[data-theme="abyssal"] .dash-widget .stygian-boss-card,
-html[data-theme="abyssal"] .dash-widget .stygian-upcoming-banner,
-html[data-theme="abyssal"] .dash-widget [onclick^="openRoadmapFromHome"],
+html[data-theme="abyssal"] .dash-nudge,
+html[data-theme="abyssal"] .dash-farming-card,
+html[data-theme="abyssal"] .dash-endgame-mini-card {
+    border-top: 1px solid rgba(255, 255, 255, 0.36);
+    border-right: 1px solid rgba(255, 255, 255, 0.36);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.36);
+    border-left-width: 3px !important;
+}
+
+html[data-theme="abyssal"] .dash-day-btn.active {
+    background: #24242E;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px #ffffff;
+}
+
+html[data-theme="abyssal"] .dash-section-desc {
+    border-left-color: rgba(255, 255, 255, 0.72);
+}
+
+html[data-theme="abyssal"] .dash-boss-card,
+html[data-theme="abyssal"] .dash-page .stygian-upcoming-banner,
 html[data-theme="abyssal"] .links>.link-button,
 html[data-theme="abyssal"] .links>.link-button-coffee,
 html[data-theme="abyssal"] .player-profile-card,
